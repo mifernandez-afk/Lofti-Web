@@ -1,4 +1,6 @@
 {
+  "buildCommand": "mkdir -p public/css public/js && cp -r img/* public/img/ && cp -r css/* public/css/ && cp -r js/* public/js/ && cp styles.css public/ && for f in *.html; do cp \"$f\" public/; done",
+  "outputDirectory": "public",
   "cleanUrls": true,
   "headers": [
     {
