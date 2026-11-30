@@ -1,0 +1,10 @@
+{
+  "name": "lofti",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test js/pricing.test.js",
+    "dev": "cd server && node --watch index.js",
+    "preview": "npx serve . -p 8080"
+  }
+}

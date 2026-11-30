@@ -1,10 +1,18 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
+import prisma from '../lib/prisma.js';
 import { requireAuth, requireOwner } from '../middleware/auth.js';
 
 const router = Router();
-const prisma = new PrismaClient();
 const PAGE_SIZE = 12;
+
+const VALID_TYPES = ['departamento', 'casa', 'pieza', 'estudio'];
+const VALID_COMUNAS = [
+  'Santiago', 'Providencia', 'Las Condes', 'Ñuñoa', 'La Florida',
+  'Macul', 'San Miguel', 'Maipú', 'Puente Alto', 'La Reina',
+  'Vitacura', 'Lo Barnechea', 'Peñalolén', 'Recoleta', 'Independencia',
+  'Estación Central', 'San Joaquín', 'La Cisterna', 'San Bernardo',
+  'Huechuraba', 'Quilicura', 'Cerrillos', 'Lo Prado', 'Quinta Normal'
+];
 
 router.get('/', async (req, res) => {
   try {
@@ -50,7 +58,7 @@ router.get('/:id', async (req, res) => {
   try {
     const property = await prisma.property.findUnique({
       where: { id: Number(req.params.id) },
-      include: { owner: { select: { name: true, verified: true, phone: true } } }
+      include: { owner: { select: { name: true, verified: true } } }
     });
 
     if (!property) {
@@ -70,6 +78,27 @@ router.post('/', requireOwner, async (req, res) => {
 
     if (!title || !address || !comuna || !type || !price || !rooms || bathrooms == null) {
       return res.status(400).json({ error: 'Faltan campos obligatorios' });
+    }
+    if (typeof title !== 'string' || title.length > 200) {
+      return res.status(400).json({ error: 'Título inválido (máx 200 caracteres)' });
+    }
+    if (typeof address !== 'string' || address.length > 300) {
+      return res.status(400).json({ error: 'Dirección inválida (máx 300 caracteres)' });
+    }
+    if (!VALID_COMUNAS.includes(comuna)) {
+      return res.status(400).json({ error: 'Comuna no válida' });
+    }
+    if (!VALID_TYPES.includes(type)) {
+      return res.status(400).json({ error: 'Tipo debe ser: ' + VALID_TYPES.join(', ') });
+    }
+    if (!Number.isFinite(Number(price)) || Number(price) <= 0 || Number(price) > 50000000) {
+      return res.status(400).json({ error: 'Precio debe ser positivo y razonable' });
+    }
+    if (!Number.isInteger(Number(rooms)) || Number(rooms) < 1 || Number(rooms) > 20) {
+      return res.status(400).json({ error: 'Piezas debe ser entero entre 1 y 20' });
+    }
+    if (description && (typeof description !== 'string' || description.length > 2000)) {
+      return res.status(400).json({ error: 'Descripción máx 2000 caracteres' });
     }
 
     const property = await prisma.property.create({

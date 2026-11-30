@@ -26,6 +26,8 @@ app.use(cors({
   credentials: true
 }));
 
+// TODO: MemoryStore pierde sesiones al reiniciar y no escala a multiples procesos.
+// Antes de produccion, reemplazar por connect-pg-simple, connect-redis u otro store persistente.
 app.use(session({
   secret: SESSION_SECRET,
   resave: false,

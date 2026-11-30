@@ -14,7 +14,9 @@
     'Ñuñoa': 'var(--match-soft)', 'Santiago': 'var(--brand-soft)', 'Macul': 'var(--home-soft)'
   };
   var IMGS = ['img/ejemplo__requisitos_de_una_pie.webp', 'img/card.webp', 'img/ejemplo_de_publicaci_n.webp', 'img/img_15.webp'];
-  var API_BASE = window.location.port === '3000' ? '' : 'http://localhost:3000';
+  var API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+    ? (window.location.port === '3000' ? '' : 'http://localhost:3000')
+    : '';
   var DATA = [];
   var TIPO_LABEL = { depto: 'Departamento', casa: 'Casa', pieza: 'Pieza' };
   var COMUNAS = ['Providencia', 'Ñuñoa', 'Santiago', 'Las Condes', 'Macul'];
@@ -122,7 +124,7 @@
   function cardHTML(d) {
     var demoBadge = d.demo ? '<span class="exp-badge exp-badge--demo">Demo</span>' : '';
     return '<div class="exp-photo" style="background:' + TINT[d.comuna] + '">'
-      + '<img class="exp-img" src="' + IMGS[(d.id - 1) % IMGS.length] + '" alt="" loading="lazy">'
+      + '<img class="exp-img" src="' + IMGS[(d.id - 1) % IMGS.length] + '" alt="' + esc(d.titulo) + '" loading="lazy">'
       + '<span class="exp-badge">Ejemplo</span>' + demoBadge
       + '<span class="exp-tag">' + d.piezas + (d.piezas > 1 ? ' piezas' : ' pieza') + '</span>'
       + '</div>'
@@ -140,6 +142,11 @@
       return;
     }
     leafletLoading = true;
+    if (!document.querySelector('link[href="css/leaflet.css"]')) {
+      var lk = document.createElement('link');
+      lk.rel = 'stylesheet'; lk.href = 'css/leaflet.css';
+      document.head.appendChild(lk);
+    }
     var s = document.createElement('script');
     s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
     s.integrity = 'sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH';
@@ -224,7 +231,7 @@
   // --- Sidebar card HTML (horizontal: photo left, details right) ---
   function sidebarCardHTML(d) {
     var demoTag = d.demo ? ' <span class="sb-demo">(demo)</span>' : '';
-    return '<img class="sb-photo" src="' + IMGS[(d.id - 1) % IMGS.length] + '" alt="" loading="lazy">'
+    return '<img class="sb-photo" src="' + IMGS[(d.id - 1) % IMGS.length] + '" alt="' + esc(d.titulo) + '" loading="lazy">'
       + '<div class="sb-body">'
       + '<span class="sb-title">' + esc(d.titulo) + demoTag + '</span>'
       + '<span class="sb-meta">' + d.piezas + ' dorm · ' + esc(d.bano) + ' · ' + d.m2 + ' m²</span>'
