@@ -46,6 +46,66 @@
     return '<svg class="i" width="' + (size || 20) + '" height="' + (size || 20) + '" aria-hidden="true"><use href="#' + id + '"/></svg>';
   }
 
+  function contractHTML() {
+    var p = DEMO_PROPERTY;
+    return '<div style="max-width:700px;margin:0 auto;font-family:Geist,system-ui,sans-serif;color:#1F1B19;line-height:1.7">'
+      + '<img src="img/principal.png" alt="Lofti" style="height:28px;display:block;margin:0 auto 12px">'
+      + '<h4 style="color:#6B1518;text-align:center;font-size:1.125rem;margin:0 0 20px">CONTRATO DE ARRIENDO</h4>'
+      + '<p>En Santiago de Chile, con fecha 1 de septiembre de 2026, entre:</p>'
+      + '<p><b>ARRENDADOR:</b> Carolina Munoz Sepulveda, RUT 12.345.678-9, con domicilio en ' + p.address + ', comuna de ' + p.comuna + '.</p>'
+      + '<p><b>ARRENDATARIO:</b> Martin Soto Vergara, RUT 98.765.432-1, con domicilio en Av. Providencia 2140, depto 503, comuna de Providencia.</p>'
+      + '<p>Se ha convenido el siguiente contrato de arriendo:</p>'
+      + '<p><b>PRIMERO:</b> El arrendador entrega en arriendo al arrendatario el inmueble ubicado en ' + p.address + ', comuna de ' + p.comuna + ', correspondiente a un ' + p.title + '.</p>'
+      + '<p><b>SEGUNDO:</b> La renta mensual de arriendo sera de <mark>' + fmt(p.rent) + '</mark> (cuatrocientos cincuenta mil pesos), pagaderos dentro de los primeros 5 dias de cada mes.</p>'
+      + '<p><b>TERCERO:</b> El plazo del arriendo es de 12 meses, desde el <mark>' + formatDate(p.startDate) + '</mark> hasta el <mark>' + formatDate(p.endDate) + '</mark>.</p>'
+      + '<p><b>CUARTO:</b> El arrendatario entrega en este acto la suma de $450.000 (cuatrocientos cincuenta mil pesos) en concepto de garantia, equivalente a un mes de renta.</p>'
+      + '<p><b>QUINTO:</b> El inmueble se destinara exclusivamente a habitacion del arrendatario y su grupo familiar. No podra subarrendar total ni parcialmente sin autorizacion escrita del arrendador.</p>'
+      + '<p><b>SEXTO:</b> El arrendatario se obliga a mantener el inmueble en buen estado de conservacion y a restituirlo al termino del contrato en las mismas condiciones en que lo recibio, salvo el deterioro por uso normal.</p>'
+      + '<p><b>SEPTIMO:</b> Los gastos comunes, electricidad, agua y gas seran de cargo del arrendatario.</p>'
+      + '<p><b>OCTAVO:</b> La renta se reajustara anualmente segun la variacion del IPC.</p>'
+      + '<p><b>NOVENO:</b> Cualquier controversia sera resuelta por los tribunales ordinarios de justicia de Santiago.</p>'
+      + '<p style="margin-top:24px;font-size:.8125rem;color:#5C5349;text-align:center"><em>Documento referencial generado por Lofti. No constituye asesoria legal.</em></p>'
+      + '</div>';
+  }
+
+  function showFullContract() {
+    var existing = document.getElementById('dash-contract-overlay');
+    if (existing) { existing.remove(); return; }
+    var ov = document.createElement('div');
+    ov.id = 'dash-contract-overlay';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(31,27,25,.5);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto';
+    var box = document.createElement('div');
+    box.style.cssText = 'background:#fff;border-radius:12px;max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:32px 28px;box-shadow:0 12px 48px rgba(0,0,0,.18);position:relative';
+    box.innerHTML = '<button type="button" id="dash-contract-close" style="position:absolute;top:12px;right:16px;background:none;border:none;font-size:1.5rem;cursor:pointer;color:#5C5349;line-height:1">&times;</button>'
+      + contractHTML();
+    ov.appendChild(box);
+    document.body.appendChild(ov);
+    function closeOv() { ov.remove(); document.removeEventListener('keydown', onEsc); }
+    function onEsc(e) { if (e.key === 'Escape') closeOv(); }
+    ov.addEventListener('click', function(e) { if (e.target === ov) closeOv(); });
+    document.getElementById('dash-contract-close').addEventListener('click', closeOv);
+    document.addEventListener('keydown', onEsc);
+  }
+
+  function downloadContractPDF() {
+    var w = window.open('', '_blank');
+    if (!w) return;
+    w.document.write('<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">'
+      + '<title>Contrato de Arriendo - Lofti</title>'
+      + '<style>'
+      + 'body{font-family:"Geist",system-ui,sans-serif;max-width:700px;margin:40px auto;padding:0 24px;color:#1F1B19;line-height:1.7}'
+      + 'h4{color:#6B1518;text-align:center;font-size:1.125rem;margin:0 0 20px}'
+      + 'p{margin:0 0 10px;font-size:.9375rem}'
+      + 'mark{background:rgba(174,164,50,.25);padding:1px 4px;border-radius:3px}'
+      + 'img{height:28px;display:block;margin:0 auto 12px}'
+      + '@media print{body{margin:20px}}'
+      + '</style></head><body>'
+      + contractHTML()
+      + '</body></html>');
+    w.document.close();
+    setTimeout(function() { w.print(); }, 300);
+  }
+
   function renderGreeting() {
     var av = document.getElementById('dash-avatar');
     var nameEl = document.getElementById('dash-name');
@@ -107,9 +167,14 @@
       + '<span class="muted" style="font-size:.8125rem">' + elapsed + ' de ' + months + ' meses transcurridos</span>'
       + '</div>'
       + '<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">'
-      + '<button type="button" class="btn btn-brand btn-sm">Ver contrato completo</button>'
-      + '<button type="button" class="btn btn-ghost btn-sm">Descargar PDF</button>'
+      + '<button type="button" class="btn btn-brand btn-sm" id="dash-view-contract">Ver contrato completo</button>'
+      + '<button type="button" class="btn btn-ghost btn-sm" id="dash-download-pdf">Descargar PDF</button>'
       + '</div>';
+
+    var viewBtn = card.querySelector('#dash-view-contract');
+    var dlBtn = card.querySelector('#dash-download-pdf');
+    if (viewBtn) viewBtn.addEventListener('click', showFullContract);
+    if (dlBtn) dlBtn.addEventListener('click', downloadContractPDF);
   }
 
   function contractRow(label, value) {

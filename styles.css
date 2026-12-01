@@ -1058,6 +1058,7 @@ body { background: var(--page-white); }
 .v9-card .btn { margin-top: auto; align-self: flex-start; min-height: 38px; padding: 0 16px; font-size: .8125rem; }
 
 /* Hero cards: compact and centered */
+.hero-center .v9-cards { position: relative; z-index: 2; }
 .hero-center .v9-card { padding: clamp(18px, 2.5vw, 28px); gap: 10px; text-align: center; align-items: center; }
 .hero-center .v9-card .btn { align-self: center; }
 
@@ -1754,68 +1755,75 @@ body { background: var(--page-white); }
 
 /* ═══════════════ Negociacion ═══════════════ */
 .neg-layout { display: grid; grid-template-columns: 320px 1fr; min-height: calc(100vh - 120px); gap: 0; margin-top: 0; position: relative; }
-.neg-sidebar { border-right: 1px solid var(--line); overflow-y: auto; }
-.neg-sidebar-header { padding: 20px 16px 12px; border-bottom: 1px solid var(--line); }
-.neg-sidebar-header .h3 { margin: 0; }
+.neg-sidebar { border-right: 1px solid var(--line); overflow-y: auto; background: var(--surface); }
+.neg-sidebar-header { padding: 20px 20px 14px; border-bottom: 2px solid var(--brand); }
+.neg-sidebar-header .h3 { margin: 0; font: 600 1.125rem/1.3 var(--serif); color: var(--ink); letter-spacing: -.01em; }
 
 .neg-conv-list { display: flex; flex-direction: column; }
-.neg-conv-item { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; background: none; border: none; border-bottom: 1px solid var(--line); cursor: pointer; text-align: left; width: 100%; font: inherit; transition: background .1s; }
-.neg-conv-item:hover { background: rgba(0,0,0,.03); }
-.neg-conv-item--active { background: rgba(107,21,24,.06); }
+.neg-conv-item { display: flex; align-items: flex-start; gap: 12px; padding: 14px 20px; background: none; border: none; border-bottom: 1px solid rgba(0,0,0,.06); border-left: 3px solid transparent; cursor: pointer; text-align: left; width: 100%; font: inherit; transition: background .15s, border-color .15s; }
+.neg-conv-item:hover { background: rgba(107,21,24,.03); }
+.neg-conv-item--active { background: var(--paper); border-left-color: var(--brand); box-shadow: inset 0 1px 0 rgba(0,0,0,.03), inset 0 -1px 0 rgba(0,0,0,.03); }
 .neg-conv-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .neg-conv-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.neg-conv-top strong { font: 500 .9375rem/1.3 var(--sans); }
+.neg-conv-top strong { font: 600 .875rem/1.3 var(--sans); color: var(--ink); }
 .neg-conv-prop { font: 400 .8125rem/1.3 var(--sans); color: var(--muted); }
 .neg-conv-preview { font-size: .8125rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
-.neg-conv-status { font: 600 .6875rem/1 var(--sans); padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+.neg-conv-status { font: 600 .625rem/1 var(--sans); padding: 3px 8px; border-radius: 10px; white-space: nowrap; letter-spacing: .02em; text-transform: uppercase; }
 .neg-status--negociando { background: rgba(174,164,50,.15); color: #7a7420; }
 .neg-status--acordado { background: rgba(107,21,24,.1); color: var(--brand); }
 .neg-status--firmado { background: rgba(39,174,96,.12); color: #1e8449; }
 
+.neg-conv-item .av,
+.neg-main-info .av { background: var(--brand); color: #fff; font-weight: 600; box-shadow: 0 1px 3px rgba(107,21,24,.2); }
+
 .neg-main { display: flex; flex-direction: column; height: calc(100vh - 120px); }
-.neg-main-header { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.neg-main-header { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--surface); }
 .neg-main-info { display: flex; align-items: center; gap: 10px; flex: 1; }
 .neg-back { display: none; }
 
-.neg-stepbar-wrap { padding: 12px 16px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.neg-stepbar-wrap { padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--paper); }
 .neg-steps { display: flex; gap: 0; list-style: none; margin: 0; padding: 0; counter-reset: step; }
-.neg-steps li { flex: 1; text-align: center; position: relative; padding: 8px 4px; font: 500 .8125rem/1 var(--sans); color: var(--muted); }
-.neg-steps li::before { content: counter(step); counter-increment: step; display: block; width: 28px; height: 28px; margin: 0 auto 6px; border-radius: 50%; border: 2px solid var(--line); line-height: 24px; font-weight: 600; font-size: .75rem; background: var(--paper); color: var(--muted); transition: all .2s; }
-.neg-steps li.active { color: var(--brand); }
-.neg-steps li.active::before { border-color: var(--brand); background: var(--brand); color: #fff; }
+.neg-steps li { flex: 1; text-align: center; position: relative; padding: 8px 4px; font: 500 .75rem/1 var(--sans); color: var(--muted); letter-spacing: .01em; }
+.neg-steps li::before { content: counter(step); counter-increment: step; display: block; width: 32px; height: 32px; margin: 0 auto 6px; border-radius: 50%; border: 2px solid var(--line); line-height: 28px; font-weight: 600; font-size: .8125rem; background: var(--paper); color: var(--muted); transition: all .25s; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.neg-steps li.active { color: var(--brand); font-weight: 600; }
+.neg-steps li.active::before { border-color: var(--brand); background: var(--brand); color: #fff; box-shadow: 0 2px 6px rgba(107,21,24,.25); }
 .neg-steps li.done { color: var(--ink); cursor: pointer; }
-.neg-steps li.done::before { border-color: #27ae60; background: #27ae60; color: #fff; content: '✓'; }
+.neg-steps li.done::before { border-color: #27ae60; background: #27ae60; color: #fff; content: '✓'; box-shadow: 0 1px 3px rgba(39,174,96,.2); }
 .neg-steps li.done:hover { color: var(--brand); }
-.neg-steps li:not(:last-child)::after { content: ''; position: absolute; top: 22px; left: calc(50% + 18px); width: calc(100% - 36px); height: 2px; background: var(--line); }
+.neg-steps li.done:hover::before { box-shadow: 0 2px 6px rgba(39,174,96,.3); transform: scale(1.05); }
+.neg-steps li:not(:last-child)::after { content: ''; position: absolute; top: 24px; left: calc(50% + 20px); width: calc(100% - 40px); height: 2px; background: var(--line); border-radius: 1px; }
 .neg-steps li.done:not(:last-child)::after { background: #27ae60; }
 .neg-steps li.active:not(:last-child)::after { background: linear-gradient(90deg, var(--brand) 50%, var(--line) 50%); }
 
-.neg-role-wrap { padding: 8px 16px; border-bottom: 1px solid var(--line); }
-.neg-role { display: flex; gap: 4px; }
-.neg-role button { padding: 6px 12px; font: 500 .75rem/1 var(--sans); border-radius: 16px; border: 1px solid var(--line); background: none; cursor: pointer; transition: all .15s; color: var(--muted); }
-.neg-role button[aria-pressed="true"] { background: var(--brand); color: #fff; border-color: var(--brand); }
+.neg-role-wrap { padding: 8px 20px; border-bottom: 1px solid var(--line); background: rgba(0,0,0,.015); }
+.neg-role { display: flex; gap: 4px; background: var(--paper); border-radius: 20px; padding: 3px; border: 1px solid var(--line); width: fit-content; }
+.neg-role button { padding: 6px 14px; font: 500 .75rem/1 var(--sans); border-radius: 16px; border: none; background: none; cursor: pointer; transition: all .15s; color: var(--muted); }
+.neg-role button[aria-pressed="true"] { background: var(--brand); color: #fff; box-shadow: 0 1px 3px rgba(107,21,24,.2); }
 .neg-role button:hover:not([aria-pressed="true"]) { background: rgba(0,0,0,.04); }
 
-.neg-content { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.neg-content { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
 
-.neg-chat { display: flex; flex-direction: column; gap: 6px; }
-.neg-chat .bubble { max-width: 80%; padding: 10px 14px; border-radius: 16px; }
+.neg-chat { display: flex; flex-direction: column; gap: 8px; }
+.neg-chat .bubble { max-width: 78%; padding: 10px 16px; border-radius: 18px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
 .neg-chat .bubble.me { align-self: flex-end; background: var(--brand); color: #fff; border-bottom-right-radius: 4px; }
-.neg-chat .bubble.other { align-self: flex-start; background: var(--line); color: var(--ink); border-bottom-left-radius: 4px; }
+.neg-chat .bubble.other { align-self: flex-start; background: var(--surface); color: var(--ink); border-bottom-left-radius: 4px; border: 1px solid rgba(0,0,0,.04); }
 .neg-chat .bubble-text { display: block; font: 400 .9375rem/1.5 var(--sans); }
-.neg-chat .bubble-time { display: block; font: 400 .6875rem/1 var(--sans); margin-top: 4px; opacity: .6; }
+.neg-chat .bubble-time { display: block; font: 400 .6875rem/1 var(--sans); margin-top: 4px; opacity: .5; }
 .neg-chat .bubble.me .bubble-time { text-align: right; }
 
 .neg-body { display: flex; flex-direction: column; gap: 12px; }
 .neg-step-info { display: flex; flex-direction: column; gap: 12px; }
 
-.neg-input-bar { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); background: var(--paper); }
+.neg-input-bar { display: flex; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--line); background: var(--surface); }
+.neg-input-bar .msg-input { border-radius: 20px; padding: 10px 16px; }
 
-.neg-empty { display: flex; align-items: center; justify-content: center; grid-column: 2; }
+.neg-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; grid-column: 2; gap: 8px; }
+.neg-empty::before { content: '💬'; font-size: 2rem; opacity: .4; }
+.neg-empty .muted { font: 400 .9375rem/1.5 var(--sans); }
 
 /* Proposals */
 .neg-proposal-list { display: flex; flex-direction: column; gap: 8px; }
-.neg-proposal { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-md, 8px); padding: 14px 16px; }
+.neg-proposal { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
 .neg-proposal--counter { border-left: 3px solid var(--accent, #AEA432); }
 .neg-proposal--agreed { border-left: 3px solid #27ae60; background: rgba(39,174,96,.05); }
 .neg-proposal-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
@@ -1855,10 +1863,11 @@ body { background: var(--page-white); }
 button[disabled] { opacity: .5; cursor: not-allowed; }
 
 /* Contract preview with change highlights */
-.neg-contract-preview { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-md, 8px); padding: 24px; font: 400 .9375rem/1.6 var(--sans); box-shadow: 0 1px 4px rgba(0,0,0,.06); }
-.neg-contract-preview h4 { font: 600 1rem/1.3 var(--sans); margin: 0 0 12px; text-align: center; }
-.neg-contract-preview p { margin: 0 0 10px; }
-.neg-contract-preview mark { background: rgba(174,164,50,.25); padding: 1px 4px; border-radius: 3px; }
+.neg-contract-preview { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 28px 24px; font: 400 .9375rem/1.7 var(--sans); box-shadow: 0 2px 8px rgba(0,0,0,.06), 0 0 0 1px rgba(0,0,0,.02); }
+.neg-contract-preview h4 { font: 600 1.0625rem/1.3 var(--sans); margin: 0 0 12px; text-align: center; }
+.neg-contract-preview p { margin: 0 0 12px; }
+.neg-contract-preview p b { color: var(--ink); }
+.neg-contract-preview mark { background: rgba(174,164,50,.2); padding: 2px 5px; border-radius: 3px; font-weight: 500; }
 .neg-contract-changed { background: rgba(174,164,50,.12); border-left: 3px solid var(--accent, #AEA432); padding: 8px 12px; border-radius: 0 6px 6px 0; margin: 8px 0; font: 500 .8125rem/1.5 var(--sans); }
 .neg-contract-locked { color: var(--muted); font-style: italic; }
 
@@ -1869,20 +1878,20 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .neg-cancel-bar { display: flex; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); margin-top: 12px; }
 
 /* Firma locked state */
-.neg-locked-notice { background: rgba(107,21,24,.06); border: 1px solid rgba(107,21,24,.2); border-radius: 8px; padding: 14px 16px; display: flex; align-items: flex-start; gap: 10px; }
+.neg-locked-notice { background: rgba(107,21,24,.05); border: 1px solid rgba(107,21,24,.15); border-radius: 10px; padding: 14px 16px; display: flex; align-items: flex-start; gap: 10px; box-shadow: 0 1px 3px rgba(107,21,24,.04); }
 .neg-locked-notice b { font: 600 .875rem/1.4 var(--sans); color: var(--brand); }
 .neg-locked-notice p { margin: 0; font: 400 .8125rem/1.5 var(--sans); color: var(--ink); }
 
 /* Sign cards */
 .sign-row { display: flex; gap: 12px; margin: 8px 0; }
-.sign-card { flex: 1; padding: 16px; border: 1px solid var(--line); border-radius: 8px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.sign-card b { font: 500 .9375rem/1.3 var(--sans); }
-.sign-card .st { font: 400 .8125rem/1 var(--sans); color: var(--muted); }
-.sign-card.signed { border-color: #27ae60; background: rgba(39,174,96,.05); }
-.sign-card.signed .st { color: #27ae60; }
+.sign-card { flex: 1; padding: 20px 16px; border: 1px solid var(--line); border-radius: 10px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.04); transition: border-color .2s, box-shadow .2s; }
+.sign-card b { font: 600 .9375rem/1.3 var(--sans); }
+.sign-card .st { font: 500 .8125rem/1 var(--sans); color: var(--muted); padding: 4px 10px; border-radius: 10px; background: rgba(0,0,0,.04); }
+.sign-card.signed { border-color: #27ae60; background: rgba(39,174,96,.04); box-shadow: 0 2px 6px rgba(39,174,96,.1); }
+.sign-card.signed .st { color: #fff; background: #27ae60; }
 
 /* Payment rows */
-.neg-pago-detail { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-md, 8px); padding: 16px; }
+.neg-pago-detail { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.04); }
 .pay2-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font: 400 .9375rem/1.4 var(--sans); }
 .pay2-row.sub { padding-left: 12px; font-size: .8125rem; color: var(--muted); border-top: 1px solid rgba(0,0,0,.04); }
 .pay2-row.total { border-top: 2px solid var(--line); padding-top: 12px; margin-top: 4px; font-weight: 600; }
