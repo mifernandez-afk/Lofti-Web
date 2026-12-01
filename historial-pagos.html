@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>(function(){try{if(/[?&]exit/.test(location.search)){localStorage.removeItem('lofti-role');location.replace('/puerta');return}if(!localStorage.getItem('lofti-role'))location.replace('/puerta')}catch(e){location.replace('/puerta')}})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" href="img/img_0.png">
+<title>Historial de pagos | Lofti</title>
+<meta name="description" content="Revisa tu historial de pagos y descarga recibos en Lofti.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com/leaflet@1.9.4/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com; connect-src 'self' http://localhost:3000; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap"></noscript>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a href="#main" class="skip-link">Ir al contenido</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-download" viewBox="0 0 256 256"><path d="M240,136v64a16,16,0,0,1-16,16H32a16,16,0,0,1-16-16V136a16,16,0,0,1,16-16H80a8,8,0,0,1,0,16H32v64H224V136H176a8,8,0,0,1,0-16h48A16,16,0,0,1,240,136Zm-85.66-18.34a8,8,0,0,0-11.32,0L136,124.69V32a8,8,0,0,0-16,0v92.69L106.34,111.31a8,8,0,0,0-11.32,11.32l32,32a8,8,0,0,0,11.32,0l32-32A8,8,0,0,0,154.34,117.66ZM200,168a12,12,0,1,0-12,12A12,12,0,0,0,200,168Z"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 256 256"><path d="M200,24H56A16,16,0,0,0,40,40V216a8,8,0,0,0,11.58,7.15L80,208.84l28.42,14.31a8,8,0,0,0,7.16,0L144,208.84l28.42,14.31a8,8,0,0,0,7.16,0L208,208.84V40A16,16,0,0,0,200,24Zm0,169.07-20.42-10.29a8,8,0,0,0-7.16,0L144,197.09l-28.42-14.31a8,8,0,0,0-7.16,0L80,197.09,56,193.07V40H200ZM168,88a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,88Zm0,32a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,120Zm0,32a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,152Z"/></symbol>
+  </defs>
+</svg>
+
+<div id="site-header"></div>
+<script src="js/site-nav.js?v=13" defer></script>
+
+<main id="main">
+  <section class="band">
+    <div class="shell">
+      <h1 class="h2">Historial de pagos</h1>
+      <p class="lead">Revisa tus pagos anteriores y descarga recibos.</p>
+    </div>
+  </section>
+
+  <div class="shell pay-layout">
+    <div class="pay-summary" id="pay-summary"></div>
+
+    <div class="pay-header">
+      <div class="pay-filters">
+        <select class="prf-input" id="pay-filter-year" style="width:auto">
+          <option>2024</option>
+          <option selected>2025</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="pay-export">
+        <svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-download"/></svg> Exportar CSV
+      </button>
+    </div>
+
+    <div style="overflow-x:auto">
+      <table class="pay-table">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Concepto</th>
+            <th>Metodo</th>
+            <th>Monto</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="pay-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="height:80px"></div>
+</main>
+
+<script src="js/historial-pagos.js" defer></script>
+</body>
+</html>

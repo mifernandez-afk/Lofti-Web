@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>(function(){try{if(/[?&]exit/.test(location.search)){localStorage.removeItem('lofti-role');location.replace('/puerta');return}if(!localStorage.getItem('lofti-role'))location.replace('/puerta')}catch(e){location.replace('/puerta')}})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" href="img/img_0.png">
+<title>Reviews y valoraciones | Lofti</title>
+<meta name="description" content="Lee y deja valoraciones sobre tu experiencia de arriendo en Lofti.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com/leaflet@1.9.4/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com; connect-src 'self' http://localhost:3000; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap"></noscript>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a href="#main" class="skip-link">Ir al contenido</a>
+
+<div id="site-header"></div>
+<script src="js/site-nav.js?v=13" defer></script>
+
+<main id="main">
+  <section class="band">
+    <div class="shell">
+      <h1 class="h2">Reviews y valoraciones</h1>
+      <p class="lead">Comparte tu experiencia para ayudar a otros arrendatarios.</p>
+    </div>
+  </section>
+
+  <div class="shell rev-layout">
+    <!-- Summary -->
+    <div class="rev-summary" id="rev-summary"></div>
+
+    <!-- Write review -->
+    <div class="card rev-form" style="padding:24px;margin-bottom:28px">
+      <h2 class="h3" style="margin-bottom:12px">Escribe tu valoracion</h2>
+      <form id="rev-form">
+        <div class="rev-form-stars" id="rev-form-stars"></div>
+        <div class="prf-input-group" style="margin-top:8px">
+          <textarea id="rev-text" class="pub-textarea" placeholder="Como fue tu experiencia? Que destacas del arriendo?" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-brand btn-sm">Publicar valoracion</button>
+      </form>
+    </div>
+
+    <!-- Reviews list -->
+    <h2 class="h3" style="margin-bottom:16px">Valoraciones recientes</h2>
+    <div class="rev-list" id="rev-list"></div>
+  </div>
+
+  <div style="height:80px"></div>
+</main>
+
+<script src="js/reviews.js" defer></script>
+</body>
+</html>

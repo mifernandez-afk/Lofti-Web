@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>(function(){try{if(/[?&]exit/.test(location.search)){localStorage.removeItem('lofti-role');location.replace('/puerta');return}if(!localStorage.getItem('lofti-role'))location.replace('/puerta')}catch(e){location.replace('/puerta')}})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" href="img/img_0.png">
+<title>Reportar problema | Lofti</title>
+<meta name="description" content="Reporta danos, reparaciones o problemas de tu arriendo en Lofti.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com/leaflet@1.9.4/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com; connect-src 'self' http://localhost:3000; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap"></noscript>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a href="#main" class="skip-link">Ir al contenido</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-wrench" viewBox="0 0 256 256"><path d="M226.76,69a8,8,0,0,0-12.84-2.88l-40.3,37.19-17.23-3.7-3.7-17.23,37.19-40.3A8,8,0,0,0,187,29.24,72,72,0,0,0,88,96c0,1.3,0,2.6.1,3.89L33.44,147.65a28,28,0,0,0,39.6,39.6l47.76-54.66c1.29.06,2.59.1,3.89.1A72,72,0,0,0,226.76,69ZM160,120a56.07,56.07,0,0,1-56,56,55.09,55.09,0,0,1-5-.23,8,8,0,0,0-6.51,2.39L41.68,235.14a12,12,0,0,1-17-17L81.84,167.47a8,8,0,0,0,2.39-6.51A55.09,55.09,0,0,1,84,156a56,56,0,0,1,76-52.35l-32.84,35.56a8,8,0,0,0-1.85,6.68l5.6,26.07a8,8,0,0,0,6.09,6.09l26.07,5.6a8,8,0,0,0,6.68-1.85l35.56-32.84A56.07,56.07,0,0,1,160,120Z"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 256 256"><path d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 256 256"><path d="M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.67a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 256 256"><path d="M237.66,18.34a8,8,0,0,0-11.32,0l-52.4,52.41-5.37-5.38a28,28,0,0,0-39.6,0L100.69,93.66a8,8,0,0,0,0,11.31L119,123.28,18.34,223.94a8,8,0,0,0,11.32,11.32L130.33,134.6l18.35,18.34a8,8,0,0,0,11.32,0l28.28-28.28a28,28,0,0,0,0-39.6l-5.38-5.37,52.41-52.4A8,8,0,0,0,237.66,18.34ZM177,113.69,154.34,136.3l-36.69-36.69L140.26,77a12,12,0,0,1,17,0l19.8,19.8A12,12,0,0,1,177,113.69Z"/></symbol>
+  </defs>
+</svg>
+
+<div id="site-header"></div>
+<script src="js/site-nav.js?v=13" defer></script>
+
+<main id="main">
+  <section class="band">
+    <div class="shell">
+      <h1 class="h2">Reportar un problema</h1>
+      <p class="lead">Informa danos, filtraciones, problemas electricos o solicita reparaciones.</p>
+    </div>
+  </section>
+
+  <div class="shell rep-layout">
+    <div class="card" style="padding:28px">
+      <h2 class="h3" style="margin-bottom:16px">Nuevo reporte</h2>
+      <form id="rep-form" class="rep-form">
+        <div class="prf-input-group">
+          <label>Tipo de problema</label>
+          <div class="rep-categories" id="rep-categories">
+            <label class="rep-cat" data-cat="dano">
+              <svg class="i" width="28" height="28" aria-hidden="true"><use href="#i-warning"/></svg>
+              Dano estructural
+              <input type="radio" name="rep-cat" value="dano">
+            </label>
+            <label class="rep-cat" data-cat="filtracion">
+              <svg class="i" width="28" height="28" aria-hidden="true"><use href="#i-drop"/></svg>
+              Filtracion / humedad
+              <input type="radio" name="rep-cat" value="filtracion">
+            </label>
+            <label class="rep-cat" data-cat="electrico">
+              <svg class="i" width="28" height="28" aria-hidden="true"><use href="#i-plug"/></svg>
+              Problema electrico
+              <input type="radio" name="rep-cat" value="electrico">
+            </label>
+            <label class="rep-cat" data-cat="reparacion">
+              <svg class="i" width="28" height="28" aria-hidden="true"><use href="#i-wrench"/></svg>
+              Reparacion general
+              <input type="radio" name="rep-cat" value="reparacion">
+            </label>
+          </div>
+        </div>
+
+        <div class="prf-input-group">
+          <label for="rep-desc">Describe el problema</label>
+          <textarea id="rep-desc" class="pub-textarea" placeholder="Que paso, donde esta, desde cuando..." required></textarea>
+        </div>
+
+        <div class="prf-input-group">
+          <label>Urgencia</label>
+          <div class="rep-urgency" id="rep-urgency">
+            <div class="rep-urg" data-urg="baja">Baja</div>
+            <div class="rep-urg" data-urg="media">Media</div>
+            <div class="rep-urg rep-urg--alta" data-urg="alta">Alta</div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-brand">Enviar reporte</button>
+      </form>
+    </div>
+
+    <div class="rep-history">
+      <h2 class="h3" style="margin-bottom:16px">Reportes anteriores</h2>
+      <div id="rep-history-list"></div>
+    </div>
+  </div>
+
+  <div style="height:80px"></div>
+</main>
+
+<script src="js/reportar.js" defer></script>
+</body>
+</html>

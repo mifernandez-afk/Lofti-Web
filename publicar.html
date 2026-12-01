@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>(function(){try{if(/[?&]exit/.test(location.search)){localStorage.removeItem('lofti-role');location.replace('/puerta');return}if(!localStorage.getItem('lofti-role'))location.replace('/puerta')}catch(e){location.replace('/puerta')}})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" href="img/img_0.png">
+<title>Publicar propiedad | Lofti</title>
+<meta name="description" content="Publica tu propiedad en Lofti y encuentra arrendatarios verificados.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com/leaflet@1.9.4/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com; connect-src 'self' http://localhost:3000; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap"></noscript>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a href="#main" class="skip-link">Ir al contenido</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-house" viewBox="0 0 256 256"><path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 256 256"><path d="M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.66-3.56L100.28,48h55.43l13.63,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z"/></symbol>
+  </defs>
+</svg>
+
+<div id="site-header"></div>
+<script src="js/site-nav.js?v=13" defer></script>
+
+<main id="main">
+  <section class="band">
+    <div class="shell">
+      <h1 class="h2">Publicar propiedad</h1>
+      <p class="lead">Completa los datos de tu propiedad para crear el aviso.</p>
+    </div>
+  </section>
+
+  <div class="shell pub-layout">
+    <div class="card" style="padding:28px">
+      <form id="pub-form" class="pub-form">
+        <div class="prf-input-group">
+          <label for="pub-title">Titulo del aviso</label>
+          <input type="text" id="pub-title" class="prf-input" placeholder="Ej: Departamento luminoso en Providencia" required>
+        </div>
+
+        <div class="pub-row">
+          <div class="prf-input-group">
+            <label for="pub-type">Tipo de propiedad</label>
+            <select id="pub-type" class="prf-input" required>
+              <option value="">Seleccionar</option>
+              <option>Departamento</option>
+              <option>Casa</option>
+              <option>Pieza</option>
+              <option>Estudio</option>
+            </select>
+          </div>
+          <div class="prf-input-group">
+            <label for="pub-comuna">Comuna</label>
+            <select id="pub-comuna" class="prf-input" required>
+              <option value="">Seleccionar</option>
+              <option>Providencia</option>
+              <option>Santiago</option>
+              <option>Las Condes</option>
+              <option>Nunoa</option>
+              <option>Macul</option>
+              <option>La Florida</option>
+              <option>Vitacura</option>
+              <option>La Reina</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="prf-input-group">
+          <label for="pub-address">Direccion</label>
+          <input type="text" id="pub-address" class="prf-input" placeholder="Calle, numero, depto" required>
+        </div>
+
+        <div class="pub-row">
+          <div class="prf-input-group">
+            <label for="pub-rooms">Dormitorios</label>
+            <select id="pub-rooms" class="prf-input">
+              <option>1</option><option>2</option><option selected>3</option><option>4</option><option>5+</option>
+            </select>
+          </div>
+          <div class="prf-input-group">
+            <label for="pub-baths">Banos</label>
+            <select id="pub-baths" class="prf-input">
+              <option>1</option><option selected>2</option><option>3</option><option>4+</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pub-row">
+          <div class="prf-input-group">
+            <label for="pub-size">Superficie (m²)</label>
+            <input type="number" id="pub-size" class="prf-input" placeholder="Ej: 65" min="10">
+          </div>
+          <div class="prf-input-group">
+            <label for="pub-price">Arriendo mensual (CLP)</label>
+            <input type="number" id="pub-price" class="prf-input" placeholder="Ej: 450000" min="50000" step="10000" required>
+          </div>
+        </div>
+
+        <div class="prf-input-group">
+          <label for="pub-desc">Descripcion</label>
+          <textarea id="pub-desc" class="pub-textarea" placeholder="Describe tu propiedad: ubicacion, amenities, reglas, etc."></textarea>
+        </div>
+
+        <div class="prf-input-group">
+          <label>Fotos</label>
+          <a href="subir-fotos.html" class="btn btn-ghost btn-sm" style="align-self:flex-start">
+            <svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-camera"/></svg> Subir fotos de la propiedad
+          </a>
+        </div>
+
+        <button type="submit" class="btn btn-brand">Ver preview del aviso</button>
+      </form>
+    </div>
+
+    <!-- Preview -->
+    <div id="pub-preview" class="pub-preview" hidden>
+      <div class="pub-preview-img" id="pub-preview-img">
+        <svg class="i" width="48" height="48" aria-hidden="true"><use href="#i-house"/></svg>
+      </div>
+      <div class="pub-preview-body">
+        <div class="pub-preview-price" id="pub-preview-price"></div>
+        <div class="pub-preview-addr" id="pub-preview-addr"></div>
+        <div class="pub-preview-features" id="pub-preview-features"></div>
+        <p id="pub-preview-desc" style="margin-top:12px;font-size:.9375rem;color:var(--ink-2)"></p>
+        <p class="muted" style="margin-top:16px;font-size:.8125rem">Este es un preview. El aviso se publicara cuando el equipo Lofti revise y apruebe tu propiedad.</p>
+      </div>
+    </div>
+  </div>
+
+  <div style="height:80px"></div>
+</main>
+
+<script src="js/publicar.js" defer></script>
+</body>
+</html>
