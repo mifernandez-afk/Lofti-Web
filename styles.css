@@ -1832,7 +1832,8 @@ body { background: var(--page-white); }
 .neg-sim-box { text-align: center; padding: 8px 0; }
 
 /* Non-negotiable terms */
-.neg-term-row { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+.neg-term-row { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); transition: border-color .15s, box-shadow .15s; }
+.neg-term-row:not(.neg-term-row--locked):hover { border-color: rgba(174,164,50,.4); box-shadow: 0 1px 3px rgba(0,0,0,.04); }
 .neg-term-row--locked { opacity: .7; background: rgba(0,0,0,.02); }
 .neg-term-row--locked .neg-term-input { pointer-events: none; color: var(--muted); }
 .neg-term-label { font: 500 .875rem/1.3 var(--sans); color: var(--ink); min-width: 120px; }
@@ -1841,8 +1842,20 @@ body { background: var(--page-white); }
 .neg-term-lock { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: .75rem; transition: all .15s; flex-shrink: 0; }
 .neg-term-lock--active { background: var(--brand); color: #fff; border-color: var(--brand); }
 
+.neg-term-label-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 120px; }
+.neg-term-label-wrap .neg-term-label { min-width: auto; }
+.neg-term-badge { font: 600 .625rem/1 var(--sans); padding: 2px 6px; border-radius: 4px; text-transform: uppercase; letter-spacing: .04em; width: fit-content; }
+.neg-term-badge--open { background: rgba(174,164,50,.15); color: #7a7420; }
+.neg-term-badge--locked { background: rgba(0,0,0,.06); color: var(--muted); }
+.neg-term-row:not(.neg-term-row--locked) .neg-term-input:not([style*="border:none"]) { border-color: rgba(174,164,50,.5); background: rgba(174,164,50,.04); }
+.neg-term-row:not(.neg-term-row--locked) .neg-term-input:focus { border-color: var(--brand); background: var(--paper); box-shadow: 0 0 0 3px rgba(107,21,24,.08); }
+.neg-terms-list { display: flex; flex-direction: column; gap: 8px; }
+.btn-accent { background: #AEA432; color: #fff; border: none; border-radius: 8px; padding: 10px 20px; font: 600 .875rem/1 var(--sans); cursor: pointer; transition: background .15s; }
+.btn-accent:hover { background: #9a9020; }
+button[disabled] { opacity: .5; cursor: not-allowed; }
+
 /* Contract preview with change highlights */
-.neg-contract-preview { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-md, 8px); padding: 20px; font: 400 .9375rem/1.6 var(--sans); }
+.neg-contract-preview { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-md, 8px); padding: 24px; font: 400 .9375rem/1.6 var(--sans); box-shadow: 0 1px 4px rgba(0,0,0,.06); }
 .neg-contract-preview h4 { font: 600 1rem/1.3 var(--sans); margin: 0 0 12px; text-align: center; }
 .neg-contract-preview p { margin: 0 0 10px; }
 .neg-contract-preview mark { background: rgba(174,164,50,.25); padding: 1px 4px; border-radius: 3px; }

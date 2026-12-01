@@ -283,8 +283,14 @@
         lockBtn = '<button type="button" class="neg-term-lock' + lockActive + '" data-lock="' + key + '" title="' + (t.locked ? 'No negociable (bloqueado)' : 'Negociable (desbloquear)') + '">' + (t.locked ? '🔒' : '🔓') + '</button>';
       }
 
+      var statusBadge = '';
+      if (!readOnly && !isOwner) {
+        statusBadge = t.locked
+          ? '<span class="neg-term-badge neg-term-badge--locked">Fijado</span>'
+          : '<span class="neg-term-badge neg-term-badge--open">Negociable</span>';
+      }
       html += '<div class="neg-term-row' + lockedClass + changedClass + '">'
-        + '<span class="neg-term-label">' + t.label + '</span>'
+        + '<div class="neg-term-label-wrap"><span class="neg-term-label">' + t.label + '</span>' + statusBadge + '</div>'
         + inputHtml
         + lockBtn
         + '</div>';
@@ -341,7 +347,9 @@
     var offerAmount = activeConv.offer;
 
     bodyEl.innerHTML = '<div class="neg-step-info">'
-      + '<p class="proc-note">Define las condiciones del arriendo. Las marcadas con 🔒 no son negociables. ' + (isOwner ? 'Como dueno, puedes bloquear/desbloquear cada campo.' : 'Los campos bloqueados fueron fijados por el propietario.') + '</p>'
+      + '<p class="proc-note">' + (isOwner
+        ? 'Define las condiciones del arriendo. Las marcadas con 🔒 no son negociables. Como dueno, puedes bloquear/desbloquear cada campo.'
+        : 'Revisa las condiciones propuestas. Los campos marcados <b style="color:var(--ink)">Negociable</b> se pueden editar directamente: cambia el valor para proponer tu contrapropuesta.') + '</p>'
       + '<div class="neg-terms-list" id="neg-terms">' + renderTermsEditor(false) + '</div>'
       + '<div id="neg-acuerdo-actions"></div>'
       + '<div class="neg-cancel-bar">'
@@ -386,10 +394,15 @@
           renderConvList();
         });
       } else {
+        var changesMade = hasPendingChanges(activeConv);
+        var changesCount = pendingChangeCount(activeConv);
         actsEl.innerHTML = '<div class="neg-edit-actions">'
-          + '<button type="button" class="btn btn-brand" id="neg-accept-terms">Aceptar condiciones</button>'
-          + '<button type="button" class="btn btn-ghost" id="neg-send-counter-terms">Enviar contraoferta</button>'
-          + '</div>';
+          + '<button type="button" class="btn btn-brand" id="neg-accept-terms">Aceptar todas las condiciones</button>'
+          + '<button type="button" class="btn ' + (changesMade ? 'btn-accent' : 'btn-ghost') + '" id="neg-send-counter-terms"' + (!changesMade ? ' disabled title="Edita un campo negociable primero"' : '') + '>'
+          + (changesMade ? 'Enviar contraoferta (' + changesCount + ' cambio' + (changesCount > 1 ? 's' : '') + ')' : 'Edita un campo para contraoferta')
+          + '</button>'
+          + '</div>'
+          + (!changesMade ? '<p class="proc-note" style="margin-top:4px;font-size:.8125rem">Modifica los campos marcados <b style="color:var(--ink)">Negociable</b> arriba para enviar una contrapropuesta.</p>' : '');
         document.getElementById('neg-accept-terms').addEventListener('click', function() {
           var keys = Object.keys(activeConv.terms);
           for (var i = 0; i < keys.length; i++) {
@@ -406,15 +419,28 @@
           renderBody();
           renderConvList();
         });
-        document.getElementById('neg-send-counter-terms').addEventListener('click', function() {
-          activeConv.messages.push({
-            from: 'me',
-            text: 'He enviado cambios en las condiciones. Revisa por favor.',
-            time: new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })
+        var counterBtn = document.getElementById('neg-send-counter-terms');
+        if (counterBtn && !counterBtn.disabled) {
+          counterBtn.addEventListener('click', function() {
+            var changes = [];
+            var keys = Object.keys(activeConv.terms);
+            for (var i = 0; i < keys.length; i++) {
+              if (activeConv.terms[keys[i]].changed) changes.push(activeConv.terms[keys[i]].label + ': ' + fmtTermValue(activeConv.terms[keys[i]]));
+            }
+            activeConv.messages.push({
+              from: 'me',
+              text: 'Contraoferta enviada: ' + changes.join(', ') + '.',
+              time: new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })
+            });
+            activeConv.messages.push({
+              from: 'other',
+              text: 'Revisare los cambios propuestos.',
+              time: new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })
+            });
+            renderChat();
+            renderBody();
           });
-          renderChat();
-          alert('Contraoferta enviada (demo). El propietario revisara los cambios.');
-        });
+        }
       }
     } else {
       actsEl.innerHTML = '<div class="neg-proposal neg-proposal--agreed" style="margin-top:8px">'
@@ -469,6 +495,7 @@
       + '<p style="font:400 .6875rem/1.4 var(--sans);color:var(--muted)">Este es un modelo referencial generado por Lofti. No constituye asesoria legal.</p>'
       + '</div>'
       + '</div>'
+      + '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn btn-ghost btn-sm" id="neg-download-contract">Descargar contrato (PDF)</button></div>'
       + (canEdit ? '<div class="neg-terms-list" id="neg-terms" style="margin-top:12px"><p style="font:600 .875rem/1.4 var(--sans);margin:0 0 8px">Editar condiciones:</p>' + renderTermsEditor(false) + '</div>' : '')
       + '<div id="neg-contrato-actions" style="margin-top:12px"></div>'
       + '<div class="neg-cancel-bar">'
@@ -477,6 +504,9 @@
       + '</div>';
 
     if (canEdit) bindTermEvents();
+
+    var dlBtn = document.getElementById('neg-download-contract');
+    if (dlBtn) dlBtn.addEventListener('click', function() { downloadContract(); });
 
     var actsEl = document.getElementById('neg-contrato-actions');
 
@@ -532,6 +562,28 @@
     }
   }
 
+  function downloadContract() {
+    if (!activeConv) return;
+    var contractEl = document.querySelector('.neg-contract-preview');
+    if (!contractEl) return;
+    var w = window.open('', '_blank');
+    if (!w) return;
+    w.document.write('<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">'
+      + '<title>Contrato de Arriendo - Lofti</title>'
+      + '<style>'
+      + 'body{font-family:"Geist",system-ui,sans-serif;max-width:700px;margin:40px auto;padding:0 24px;color:#1F1B19;line-height:1.6}'
+      + 'h4{color:#6B1518;text-align:center;font-size:1.125rem;margin:0 0 12px}'
+      + 'p{margin:0 0 10px;font-size:.9375rem}'
+      + 'mark{background:rgba(174,164,50,.25);padding:1px 4px;border-radius:3px}'
+      + 'img{height:32px;display:block;margin:0 auto 8px}'
+      + '.neg-change-badge{display:none}'
+      + '@media print{body{margin:20px}}'
+      + '</style></head><body>'
+      + contractEl.innerHTML
+      + '</body></html>');
+    w.document.close();
+    setTimeout(function() { w.print(); }, 300);
+  }
 
   function renderStepFirma() {
     if (hasPendingChanges(activeConv)) {

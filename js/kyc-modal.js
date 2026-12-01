@@ -42,7 +42,7 @@
         +'<button type="button" class="btn btn-brand btn-lg" id="kyc-to-proc" style="width:100%">Continuar: chatear y acordar</button>'
         +'<button type="button" class="btn btn-ghost" id="kyc-close2" style="width:100%;margin-top:10px">Cerrar</button>';
       document.getElementById('kyc-close2').addEventListener('click', close);
-      var toProc=document.getElementById('kyc-to-proc'); if(toProc)toProc.addEventListener('click', function(){ close(); if(window.openProceso) window.openProceso('inquilino'); });
+      var toProc=document.getElementById('kyc-to-proc'); if(toProc)toProc.addEventListener('click', function(){ close(); window.location.href='/negociacion'; });
     }
   };
 })();
