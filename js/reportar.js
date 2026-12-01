@@ -51,7 +51,17 @@
       form.reset();
       catsEl.querySelectorAll('.rep-cat').forEach(function(c) { c.classList.remove('active'); });
       selectedCat = '';
-      alert('Reporte enviado (demo). Recibiras una notificacion cuando sea revisado.');
+
+      var msg = document.getElementById('rep-success');
+      if (!msg) {
+        msg = document.createElement('div');
+        msg.id = 'rep-success';
+        msg.style.cssText = 'padding:12px 16px;background:var(--success-bg,#e8f5e9);border:1px solid var(--success,#2e7d32);border-radius:8px;margin:12px 0;font-size:.875rem;color:var(--success,#2e7d32)';
+        form.parentNode.insertBefore(msg, form.nextSibling);
+      }
+      msg.textContent = 'Reporte enviado (demo). Recibiras una notificacion cuando sea revisado.';
+      msg.hidden = false;
+      setTimeout(function() { msg.hidden = true; }, 5000);
     });
   }
 

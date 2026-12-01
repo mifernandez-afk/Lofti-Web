@@ -82,15 +82,22 @@
       + '<span class="prf-field-label">Contraseña</span>'
       + '<span class="prf-field-value">••••••••</span>'
       + '</div>'
-      + '<button type="button" class="btn btn-ghost btn-sm">Cambiar</button>'
+      + '<button type="button" class="btn btn-ghost btn-sm" id="prf-change-pw">Cambiar</button>'
       + '</div>'
       + '<div class="prf-field">'
       + '<div class="prf-field-body">'
       + '<span class="prf-field-label">Verificación en dos pasos</span>'
       + '<span class="prf-field-value muted">No configurado</span>'
       + '</div>'
-      + '<button type="button" class="btn btn-ghost btn-sm">Activar</button>'
+      + '<button type="button" class="btn btn-ghost btn-sm" id="prf-2fa">Activar</button>'
       + '</div>';
+
+    document.getElementById('prf-change-pw').addEventListener('click', function() {
+      alert('Cambio de contraseña en desarrollo. Funcionalidad pendiente de integración.');
+    });
+    document.getElementById('prf-2fa').addEventListener('click', function() {
+      alert('Verificación en dos pasos en desarrollo. Funcionalidad pendiente de integración.');
+    });
   }
 
   function renderDanger() {
@@ -98,9 +105,18 @@
     if (!el) return;
     el.innerHTML = '<p class="muted" style="margin:0 0 12px">Estas acciones son permanentes y no se pueden deshacer.</p>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
-      + '<button type="button" class="btn btn-ghost btn-sm">Descargar mis datos</button>'
-      + '<button type="button" class="btn btn-sm" style="color:var(--danger);border-color:var(--danger)">Eliminar cuenta</button>'
+      + '<button type="button" class="btn btn-ghost btn-sm" id="prf-download-data">Descargar mis datos</button>'
+      + '<button type="button" class="btn btn-sm" id="prf-delete-account" style="color:var(--danger);border-color:var(--danger)">Eliminar cuenta</button>'
       + '</div>';
+
+    document.getElementById('prf-download-data').addEventListener('click', function() {
+      alert('Descarga de datos en desarrollo. Funcionalidad pendiente de integración.');
+    });
+    document.getElementById('prf-delete-account').addEventListener('click', function() {
+      if (confirm('¿Estás seguro de que quieres eliminar tu cuenta? Esta acción no se puede deshacer.')) {
+        alert('Eliminación de cuenta en desarrollo. Funcionalidad pendiente de integración.');
+      }
+    });
   }
 
   function setupEditing() {

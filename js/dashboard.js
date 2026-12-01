@@ -215,6 +215,13 @@
     }
 
     card.innerHTML = html;
+
+    var payBtn = document.getElementById('dash-pay-btn');
+    if (payBtn) {
+      payBtn.addEventListener('click', function() {
+        alert('Integración con Venti pendiente de configuración. Este botón es ilustrativo.');
+      });
+    }
   }
 
   function renderDocs() {
@@ -229,11 +236,22 @@
         + '<strong>' + d.name + '</strong>'
         + '<span class="muted">' + d.type + ' — ' + formatDate(d.date) + '</span>'
         + '</div>'
-        + '<button type="button" class="btn btn-ghost btn-sm">Descargar</button>'
+        + '<button type="button" class="btn btn-ghost btn-sm dash-doc-dl" data-doc="' + d.name + '">Descargar</button>'
         + '</div>';
     });
 
     card.innerHTML = html;
+
+    card.querySelectorAll('.dash-doc-dl').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var docName = this.dataset.doc;
+        if (docName === 'Contrato de arriendo') {
+          downloadContractPDF();
+        } else {
+          alert(docName + ' descargado (demo).');
+        }
+      });
+    });
   }
 
   function renderActivity() {
