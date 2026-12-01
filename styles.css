@@ -1003,20 +1003,48 @@ body { background: var(--page-white); }
   .map-results {
     border-left: none;
     border-top: 1px solid var(--line-soft);
-    max-height: 220px;
     order: 2;
+    overflow: visible;
   }
-  .map-stage { order: 1; min-height: 300px; }
+  .map-stage { order: 1; min-height: 240px; }
   .map-results__scroll {
     flex-direction: row;
     overflow-x: auto;
     overflow-y: hidden;
-    gap: 10px;
-    padding: 10px;
+    gap: 12px;
+    padding: 12px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    min-height: 240px;
   }
   .map-sidebar-card {
-    min-width: 260px;
+    min-width: 200px;
+    max-width: 240px;
     flex-shrink: 0;
+    grid-template-columns: 1fr;
+    grid-template-rows: 90px 1fr;
+    scroll-snap-align: start;
+    height: 216px;
+  }
+  .map-sidebar-card .sb-photo {
+    width: 100%;
+    height: 90px;
+    min-height: auto;
+  }
+  .map-sidebar-card .sb-body {
+    padding: 8px 10px 10px;
+    gap: 3px;
+  }
+  .map-sidebar-card .sb-title {
+    font-size: 13px;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .map-sidebar-card .sb-price {
+    font-size: 14px;
   }
 }
 
