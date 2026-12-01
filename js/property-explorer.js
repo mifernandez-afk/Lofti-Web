@@ -121,11 +121,27 @@
     }
   }
 
+  function isFav(id) {
+    try { var f = JSON.parse(localStorage.getItem('lofti-favs') || '[]'); return f.indexOf(id) !== -1; } catch(e) { return false; }
+  }
+  function toggleFav(id) {
+    try {
+      var f = JSON.parse(localStorage.getItem('lofti-favs') || '[]');
+      var idx = f.indexOf(id);
+      if (idx === -1) f.push(id); else f.splice(idx, 1);
+      localStorage.setItem('lofti-favs', JSON.stringify(f));
+    } catch(e) {}
+  }
+
   function cardHTML(d) {
     var demoBadge = d.demo ? '<span class="exp-badge exp-badge--demo">Demo</span>' : '';
+    var favCls = isFav(d.id) ? ' exp-fav--active' : '';
     return '<div class="exp-photo" style="background:' + TINT[d.comuna] + '">'
       + '<img class="exp-img" src="' + IMGS[(d.id - 1) % IMGS.length] + '" alt="' + esc(d.titulo) + '" loading="lazy">'
       + '<span class="exp-badge">Ejemplo</span>' + demoBadge
+      + '<button type="button" class="exp-fav' + favCls + '" data-fav="' + d.id + '" aria-label="Guardar propiedad">'
+      + '<svg width="20" height="20" viewBox="0 0 256 256"><path d="M240,98a57.63,57.63,0,0,1-17,41L128,236,33,139A58,58,0,0,1,114.8,57.2a57.5,57.5,0,0,1,13.2,12.6,57.76,57.76,0,0,1,96-20.74A57.56,57.56,0,0,1,240,98Z"/></svg>'
+      + '</button>'
       + '<span class="exp-tag">' + d.piezas + (d.piezas > 1 ? ' piezas' : ' pieza') + '</span>'
       + '</div>'
       + '<div class="exp-body"><h3>' + esc(d.titulo) + '</h3>'
@@ -424,7 +440,17 @@
         el.className = 'exp-card';
         el.innerHTML = cardHTML(d);
         el.__lofti = d;
-        el.addEventListener('click', function () { if (window.openProp) window.openProp(this.__lofti); });
+        el.addEventListener('click', function (ev) {
+          if (ev.target.closest('.exp-fav')) {
+            ev.stopPropagation();
+            var btn = ev.target.closest('.exp-fav');
+            var id = parseInt(btn.dataset.fav, 10);
+            toggleFav(id);
+            btn.classList.toggle('exp-fav--active');
+            return;
+          }
+          if (window.openProp) window.openProp(this.__lofti);
+        });
         grid.appendChild(el);
       });
     }

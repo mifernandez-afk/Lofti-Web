@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>(function(){try{if(/[?&]exit/.test(location.search)){localStorage.removeItem('lofti-role');location.replace('/puerta');return}if(!localStorage.getItem('lofti-role'))location.replace('/puerta')}catch(e){location.replace('/puerta')}})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" href="img/img_0.png">
+<title>Mensajes | Lofti</title>
+<meta name="description" content="Mensajes entre inquilino y propietario en Lofti.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com/leaflet@1.9.4/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com; connect-src 'self' http://localhost:3000; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap"></noscript>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a href="#main" class="skip-link">Ir al contenido</a>
+
+<div id="site-header"></div>
+<script src="js/site-nav.js?v=13" defer></script>
+
+<main id="main">
+  <div class="msg-layout shell">
+
+    <!-- Conversation list -->
+    <aside class="msg-sidebar" id="msg-sidebar">
+      <div class="msg-sidebar-header">
+        <h1 class="h3">Mensajes</h1>
+      </div>
+      <div class="msg-conv-list" id="msg-conv-list"></div>
+    </aside>
+
+    <!-- Chat area -->
+    <section class="msg-chat" id="msg-chat">
+      <div class="msg-chat-header" id="msg-chat-header">
+        <button type="button" class="msg-back btn btn-ghost btn-sm" id="msg-back">Volver</button>
+        <div class="msg-chat-info" id="msg-chat-info"></div>
+      </div>
+      <div class="msg-messages" id="msg-messages"></div>
+      <form class="msg-input-bar" id="msg-form">
+        <input type="text" class="msg-input" id="msg-input" placeholder="Escribe un mensaje..." autocomplete="off">
+        <button type="submit" class="btn btn-brand btn-sm">Enviar</button>
+      </form>
+    </section>
+
+    <!-- Empty state -->
+    <div class="msg-empty" id="msg-empty">
+      <p class="muted">Selecciona una conversacion para comenzar.</p>
+    </div>
+
+  </div>
+</main>
+
+<script src="js/mensajes.js" defer></script>
+</body>
+</html>

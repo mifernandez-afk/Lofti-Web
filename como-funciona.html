@@ -57,7 +57,7 @@
       <button class="v9-tab" role="tab" aria-selected="false" aria-controls="tab-publicar" id="btn-publicar" tabindex="-1">Quiero publicar</button>
     </div>
     <script>
-    (function(){
+    document.addEventListener('DOMContentLoaded',function(){
       var tabs=document.querySelectorAll('.v9-tabs [role="tab"]');
       var panels=[document.getElementById('tab-arrendar'),document.getElementById('tab-publicar')];
       function activate(t){
@@ -72,7 +72,7 @@
         if(e.key==='ArrowRight'){e.preventDefault();activate(tabs[(idx+1)%tabs.length]);}
         if(e.key==='ArrowLeft'){e.preventDefault();activate(tabs[(idx-1+tabs.length)%tabs.length]);}
       });
-    })();
+    });
     </script>
 
     <div class="v9-layout">

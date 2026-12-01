@@ -1,0 +1,231 @@
+(function() {
+  var role = localStorage.getItem('lofti-role') || 'inquilino';
+  var isOwner = role === 'propietario' || role === 'dueño';
+
+  var DEMO_USER = isOwner
+    ? { name: 'Carolina Muñoz', initials: 'CM', role: 'Propietaria' }
+    : { name: 'Martín Soto', initials: 'MS', role: 'Inquilino' };
+
+  var DEMO_PROPERTY = {
+    title: 'Depto 2D 1B, Santiago Centro',
+    address: 'Av. Libertador Bernardo O\'Higgins 1234, piso 8',
+    comuna: 'Santiago',
+    rent: 450000,
+    startDate: '2026-09-01',
+    endDate: '2027-08-31',
+    status: 'active'
+  };
+
+  var DEMO_PAYMENTS = [
+    { month: 'Diciembre 2026', amount: 460000, dueDate: '2026-12-05', status: 'pending' },
+    { month: 'Noviembre 2026', amount: 460000, dueDate: '2026-11-05', status: 'paid', paidDate: '2026-11-04' },
+    { month: 'Octubre 2026', amount: 460000, dueDate: '2026-10-05', status: 'paid', paidDate: '2026-10-05' },
+    { month: 'Septiembre 2026', amount: 450000, dueDate: '2026-09-05', status: 'paid', paidDate: '2026-09-03' }
+  ];
+
+  var DEMO_DOCS = [
+    { name: 'Contrato de arriendo', type: 'PDF', date: '2026-09-01', icon: 'i-contract' },
+    { name: 'Acta de entrega', type: 'PDF', date: '2026-09-01', icon: 'i-key' },
+    { name: 'Comprobante garantía', type: 'PDF', date: '2026-09-01', icon: 'i-shield' },
+    { name: 'Boleta noviembre', type: 'PDF', date: '2026-11-05', icon: 'i-pay' },
+    { name: 'Boleta octubre', type: 'PDF', date: '2026-10-05', icon: 'i-pay' }
+  ];
+
+  var DEMO_ACTIVITY = [
+    { text: 'Pago de noviembre recibido', date: '2026-11-04', type: 'ok' },
+    { text: 'Reajuste IPC aplicado: $450.000 a $460.000', date: '2026-10-15', type: 'warn' },
+    { text: 'Pago de octubre recibido', date: '2026-10-05', type: 'ok' },
+    { text: 'Contrato firmado por ambas partes', date: '2026-09-01', type: 'ok' },
+    { text: 'Verificación de identidad aprobada', date: '2026-08-28', type: 'ok' },
+    { text: 'Cuenta creada en Lofti', date: '2026-08-25', type: 'ok' }
+  ];
+
+  function fmt(n) { return '$' + n.toLocaleString('es-CL'); }
+
+  function icon(id, size) {
+    return '<svg class="i" width="' + (size || 20) + '" height="' + (size || 20) + '" aria-hidden="true"><use href="#' + id + '"/></svg>';
+  }
+
+  function renderGreeting() {
+    var av = document.getElementById('dash-avatar');
+    var nameEl = document.getElementById('dash-name');
+    var roleEl = document.getElementById('dash-role-label');
+    if (av) av.textContent = DEMO_USER.initials;
+    if (nameEl) nameEl.textContent = 'Hola, ' + DEMO_USER.name.split(' ')[0];
+    if (roleEl) roleEl.innerHTML = DEMO_USER.role + ' — ' + DEMO_PROPERTY.title
+      + ' &middot; <a href="perfil.html" style="color:var(--brand)">Editar perfil</a>';
+  }
+
+  function renderStats() {
+    var grid = document.getElementById('dash-stats');
+    if (!grid) return;
+    var pending = DEMO_PAYMENTS.filter(function(p) { return p.status === 'pending'; });
+    var nextPay = pending[0];
+
+    var stats = isOwner ? [
+      { label: 'Renta mensual', value: fmt(DEMO_PROPERTY.rent), icon: 'i-house', cls: '' },
+      { label: 'Proximo cobro', value: nextPay ? nextPay.dueDate.slice(5) : '—', icon: 'i-clock', cls: '' },
+      { label: 'Estado contrato', value: 'Vigente', icon: 'i-contract', cls: 'stat-ok' },
+      { label: 'Pagos recibidos', value: DEMO_PAYMENTS.filter(function(p){return p.status==='paid';}).length + '/' + DEMO_PAYMENTS.length, icon: 'i-pay', cls: 'stat-ok' }
+    ] : [
+      { label: 'Proximo pago', value: nextPay ? fmt(nextPay.amount) : '—', icon: 'i-pay', cls: 'stat-warn' },
+      { label: 'Vence', value: nextPay ? nextPay.dueDate.slice(5) : '—', icon: 'i-clock', cls: '' },
+      { label: 'Contrato', value: 'Vigente', icon: 'i-contract', cls: 'stat-ok' },
+      { label: 'Documentos', value: DEMO_DOCS.length, icon: 'i-doc', cls: '' }
+    ];
+
+    grid.innerHTML = stats.map(function(s) {
+      return '<div class="dash-stat ' + s.cls + '">'
+        + '<div class="ico">' + icon(s.icon) + '</div>'
+        + '<div><span class="dash-stat-value">' + s.value + '</span>'
+        + '<span class="dash-stat-label">' + s.label + '</span></div>'
+        + '</div>';
+    }).join('');
+  }
+
+  function renderContract() {
+    var card = document.getElementById('contract-card');
+    if (!card) return;
+    var p = DEMO_PROPERTY;
+    var months = monthsBetween(p.startDate, p.endDate);
+    var elapsed = monthsBetween(p.startDate, new Date().toISOString().slice(0, 10));
+    var pct = Math.min(100, Math.round((elapsed / months) * 100));
+
+    card.innerHTML = '<div class="card-h"><h2 class="h3">Contrato vigente</h2>'
+      + '<span class="state ok">' + icon('i-ok', 14) + ' Activo</span></div>'
+      + '<div class="dash-contract-grid">'
+      + contractRow('Propiedad', p.title)
+      + contractRow('Dirección', p.address)
+      + contractRow('Comuna', p.comuna)
+      + contractRow('Renta mensual', fmt(p.rent))
+      + contractRow('Inicio', formatDate(p.startDate))
+      + contractRow('Término', formatDate(p.endDate))
+      + contractRow('Duración', months + ' meses')
+      + '</div>'
+      + '<div class="dash-contract-progress">'
+      + '<div class="dash-contract-bar"><div class="dash-contract-fill" style="width:' + pct + '%"></div></div>'
+      + '<span class="muted" style="font-size:.8125rem">' + elapsed + ' de ' + months + ' meses transcurridos</span>'
+      + '</div>'
+      + '<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">'
+      + '<button type="button" class="btn btn-brand btn-sm">Ver contrato completo</button>'
+      + '<button type="button" class="btn btn-ghost btn-sm">Descargar PDF</button>'
+      + '</div>';
+  }
+
+  function contractRow(label, value) {
+    return '<div class="row"><span>' + label + '</span><strong>' + value + '</strong></div>';
+  }
+
+  function renderPayments() {
+    var card = document.getElementById('payments-card');
+    if (!card) return;
+    var html = '<div class="card-h"><h2 class="h3">Historial de pagos</h2></div>';
+
+    DEMO_PAYMENTS.forEach(function(p) {
+      var statusHtml = p.status === 'paid'
+        ? '<span class="state ok">' + icon('i-ok', 14) + ' Pagado</span>'
+        : '<span class="state warn">' + icon('i-warn', 14) + ' Pendiente</span>';
+
+      html += '<div class="dash-pay-row">'
+        + '<div class="ico">' + icon('i-pay') + '</div>'
+        + '<div class="dash-pay-info">'
+        + '<strong>' + p.month + '</strong>'
+        + '<span class="muted">' + (p.status === 'paid' ? 'Pagado el ' + formatDate(p.paidDate) : 'Vence el ' + formatDate(p.dueDate)) + '</span>'
+        + '</div>'
+        + '<div class="dash-pay-right">'
+        + '<span class="dash-pay-amount">' + fmt(p.amount) + '</span>'
+        + statusHtml
+        + '</div>'
+        + '</div>';
+    });
+
+    if (!isOwner) {
+      var pending = DEMO_PAYMENTS.filter(function(p){return p.status==='pending';});
+      if (pending.length) {
+        html += '<div style="margin-top:16px">'
+          + '<button type="button" class="btn btn-brand" id="dash-pay-btn">Pagar ' + pending[0].month + ' — ' + fmt(pending[0].amount) + '</button>'
+          + '<p class="muted" style="margin:8px 0 0;font-size:.8125rem">Integración con Venti pendiente de configuración. Botón ilustrativo.</p>'
+          + '</div>';
+      }
+    }
+
+    card.innerHTML = html;
+  }
+
+  function renderDocs() {
+    var card = document.getElementById('docs-card');
+    if (!card) return;
+    var html = '<div class="card-h"><h2 class="h3">Documentos</h2></div>';
+
+    DEMO_DOCS.forEach(function(d) {
+      html += '<div class="dash-doc-row">'
+        + '<div class="ico">' + icon(d.icon) + '</div>'
+        + '<div class="dash-doc-info">'
+        + '<strong>' + d.name + '</strong>'
+        + '<span class="muted">' + d.type + ' — ' + formatDate(d.date) + '</span>'
+        + '</div>'
+        + '<button type="button" class="btn btn-ghost btn-sm">Descargar</button>'
+        + '</div>';
+    });
+
+    card.innerHTML = html;
+  }
+
+  function renderActivity() {
+    var card = document.getElementById('activity-card');
+    if (!card) return;
+    var html = '<div class="card-h"><h2 class="h3">Actividad reciente</h2></div>'
+      + '<div class="dash-timeline">';
+
+    DEMO_ACTIVITY.forEach(function(a) {
+      var dotCls = a.type === 'ok' ? 'dash-dot-ok' : (a.type === 'warn' ? 'dash-dot-warn' : '');
+      html += '<div class="dash-tl-item">'
+        + '<div class="dash-dot ' + dotCls + '"></div>'
+        + '<div class="dash-tl-content">'
+        + '<span>' + a.text + '</span>'
+        + '<span class="muted" style="font-size:.8125rem">' + formatDate(a.date) + '</span>'
+        + '</div></div>';
+    });
+
+    html += '</div>';
+    card.innerHTML = html;
+  }
+
+  function setupTabs() {
+    var tabs = document.querySelectorAll('.dash-tab');
+    tabs.forEach(function(tab) {
+      tab.addEventListener('click', function() {
+        tabs.forEach(function(t) {
+          t.classList.remove('active');
+          t.setAttribute('aria-selected', 'false');
+        });
+        tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
+        var panels = document.querySelectorAll('.dash-panel');
+        panels.forEach(function(p) { p.hidden = true; });
+        var target = document.getElementById('panel-' + tab.dataset.tab);
+        if (target) target.hidden = false;
+      });
+    });
+  }
+
+  function monthsBetween(a, b) {
+    var da = new Date(a), db = new Date(b);
+    return (db.getFullYear() - da.getFullYear()) * 12 + (db.getMonth() - da.getMonth());
+  }
+
+  function formatDate(str) {
+    if (!str) return '—';
+    var parts = str.split('-');
+    var months = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+    return parseInt(parts[2], 10) + ' ' + months[parseInt(parts[1], 10) - 1] + ' ' + parts[0];
+  }
+
+  renderGreeting();
+  renderStats();
+  renderContract();
+  renderPayments();
+  renderDocs();
+  renderActivity();
+  setupTabs();
+})();

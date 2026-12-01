@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>(function(){try{if(/[?&]exit/.test(location.search)){localStorage.removeItem('lofti-role');location.replace('/puerta');return}if(!localStorage.getItem('lofti-role')){var p=new URLSearchParams(location.search),r=p.get('rol');if(r)try{sessionStorage.setItem('lofti-prerol',r)}catch(e){}location.replace('/puerta');return}}catch(e){location.replace('/puerta')}})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" href="img/img_0.png">
+<title>Crear cuenta | Lofti</title>
+<meta name="description" content="Crea tu cuenta en Lofti: verificación de identidad, perfil y contrato paso a paso.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com/leaflet@1.9.4/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com; connect-src 'self' http://localhost:3000; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap"></noscript>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a href="#main" class="skip-link">Ir al contenido</a>
+<div id="site-header"></div>
+<script src="js/site-nav.js?v=13" defer></script>
+
+<main id="main">
+
+  <!-- ─── Progress bar ─── -->
+  <div class="reg-progress shell">
+    <div class="reg-progress-bar" id="reg-bar" style="width:0%"></div>
+  </div>
+  <div class="reg-steps shell" id="reg-steps"></div>
+
+  <!-- ═══════════════ Step 0: Role selection ═══════════════ -->
+  <section class="reg-panel shell" id="step-0">
+    <span class="label">PASO 1 DE 7</span>
+    <h1 class="h1">¿Qué te trae a Lofti?</h1>
+    <p>Selecciona tu perfil para personalizar tu experiencia. Podrás cambiar esto después.</p>
+    <span class="kyc-demo">Demostración</span>
+
+    <div class="reg-role-cards">
+      <button type="button" class="reg-role-card" id="role-inquilino" aria-pressed="false">
+        <svg width="48" height="48" viewBox="0 0 256 256" fill="none"><path d="M218.83,103.77l-80-75.48a1.14,1.14,0,0,1-.11-.11,16,16,0,0,0-21.53,0l-.11.11L37.17,103.77A16,16,0,0,0,32,115.55V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V160h32v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V115.55A16,16,0,0,0,218.83,103.77ZM208,208H160V160a16,16,0,0,0-16-16H112a16,16,0,0,0-16,16v48H48V115.55l.11-.1L128,40l79.9,75.43.11.1Z" fill="currentColor"/></svg>
+        <h2>Busco dónde vivir</h2>
+        <p>Quiero arrendar una propiedad como inquilino.</p>
+      </button>
+
+      <button type="button" class="reg-role-card" id="role-dueno" aria-pressed="false">
+        <svg width="48" height="48" viewBox="0 0 256 256" fill="none"><path d="M248,208H232V96a16,16,0,0,0-16-16H168V32a16,16,0,0,0-16-16H40A16,16,0,0,0,24,32V208H8a8,8,0,0,0,0,16H248a8,8,0,0,0,0-16ZM168,96h48V208H168Zm-16,112H104V160h48Zm-64,0H40V32H152V208H104Zm32-80a8,8,0,0,1-8,8H80a8,8,0,0,1,0-16h48A8,8,0,0,1,120,128Zm0-32a8,8,0,0,1-8,8H80a8,8,0,0,1,0-16h48A8,8,0,0,1,120,96ZM120,64a8,8,0,0,1-8,8H80a8,8,0,0,1,0-16h48A8,8,0,0,1,120,64Zm80,96a8,8,0,0,1-8,8H184a8,8,0,0,1,0-16h8A8,8,0,0,1,200,160Zm0-32a8,8,0,0,1-8,8H184a8,8,0,0,1,0-16h8A8,8,0,0,1,200,128Z" fill="currentColor"/></svg>
+        <h2>Quiero publicar mi propiedad</h2>
+        <p>Soy dueño y quiero arrendar mi propiedad.</p>
+      </button>
+    </div>
+  </section>
+
+  <!-- ═══════════════ Step 1: Account creation ═══════════════ -->
+  <section class="reg-panel shell" id="step-1" hidden>
+    <span class="label">PASO 2 DE 7</span>
+    <h2 class="h2">Crear tu cuenta</h2>
+    <p>Estos datos se usarán para identificarte en la plataforma. En esta demostración no se envía ningún dato real.</p>
+    <span class="kyc-demo">Demostración</span>
+
+    <div class="reg-fields">
+      <div class="reg-field">
+        <label>Nombre completo</label>
+        <div class="reg-input-demo">María González Pérez</div>
+      </div>
+      <div class="reg-field">
+        <label>Correo electrónico</label>
+        <div class="reg-input-demo">maria@ejemplo.cl</div>
+      </div>
+      <div class="reg-field">
+        <label>Teléfono</label>
+        <div class="reg-input-demo">+56 9 1234 5678</div>
+      </div>
+      <div class="reg-field">
+        <label>Contraseña</label>
+        <div class="reg-input-demo">••••••••••</div>
+      </div>
+      <div class="reg-field">
+        <label>Confirmar contraseña</label>
+        <div class="reg-input-demo">••••••••••</div>
+      </div>
+    </div>
+
+    <div class="reg-info-box">
+      <strong>Protección de datos</strong>
+      <p>Tus datos personales se manejan según nuestra política de privacidad y la Ley 19.628 sobre protección de datos personales. No compartimos tu información con terceros sin tu consentimiento.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════ Step 2: Identity verification (KYC) ═══════════════ -->
+  <section class="reg-panel shell" id="step-2" hidden>
+    <span class="label">PASO 3 DE 7</span>
+    <h2 class="h2">Verificación de identidad</h2>
+    <p>Verificamos la identidad de todos los usuarios para proteger a inquilinos y propietarios. Este paso es obligatorio.</p>
+    <span class="kyc-demo">Demostración</span>
+
+    <div class="reg-fields">
+      <div class="reg-field">
+        <label>RUT</label>
+        <div class="reg-input-demo">12.345.678-9</div>
+      </div>
+      <div class="reg-field">
+        <label>Tipo de documento</label>
+        <div class="reg-input-demo">Cédula de identidad chilena</div>
+      </div>
+    </div>
+
+    <div class="reg-upload-group">
+      <div class="reg-upload-area">
+        <svg width="40" height="40" viewBox="0 0 256 256" fill="none"><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Z" fill="currentColor"/></svg>
+        <strong>Foto del documento (frente)</strong>
+        <p>Cédula de identidad o pasaporte, lado frontal</p>
+        <span class="reg-upload-btn">Subir imagen</span>
+      </div>
+      <div class="reg-upload-area">
+        <svg width="40" height="40" viewBox="0 0 256 256" fill="none"><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Z" fill="currentColor"/></svg>
+        <strong>Foto del documento (reverso)</strong>
+        <p>Cédula de identidad o pasaporte, lado posterior</p>
+        <span class="reg-upload-btn">Subir imagen</span>
+      </div>
+      <div class="reg-upload-area">
+        <svg width="40" height="40" viewBox="0 0 256 256" fill="none"><path d="M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.65-3.56L100.28,48h55.43l13.64,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z" fill="currentColor"/></svg>
+        <strong>Selfie de verificación</strong>
+        <p>Foto de tu rostro para comparar con tu documento</p>
+        <span class="reg-upload-btn">Tomar foto</span>
+      </div>
+    </div>
+
+    <div class="reg-info-box">
+      <strong>¿Por qué pedimos esto?</strong>
+      <p>Verificar la identidad de ambas partes reduce el riesgo de fraude y genera confianza. Los documentos se procesan de forma segura y no se comparten con otros usuarios.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════ Step 3A: Income verification (Tenant) ═══════════════ -->
+  <section class="reg-panel shell" id="step-3-inquilino" hidden>
+    <span class="label">PASO 4 DE 7 · INQUILINO</span>
+    <h2 class="h2">Verificación de solvencia</h2>
+    <p>Para postular a una propiedad, necesitamos verificar tu capacidad de pago. Esto protege a ambas partes.</p>
+    <span class="kyc-demo">Demostración</span>
+
+    <div class="reg-fields">
+      <div class="reg-field">
+        <label>Situación laboral</label>
+        <div class="reg-input-demo">Empleado/a con contrato indefinido</div>
+      </div>
+      <div class="reg-field">
+        <label>Antigüedad laboral</label>
+        <div class="reg-input-demo">2 años y 3 meses</div>
+      </div>
+      <div class="reg-field">
+        <label>Renta líquida mensual aproximada</label>
+        <div class="reg-input-demo">$1.200.000</div>
+      </div>
+    </div>
+
+    <div class="reg-upload-group">
+      <div class="reg-upload-area">
+        <svg width="40" height="40" viewBox="0 0 256 256" fill="none"><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Z" fill="currentColor"/></svg>
+        <strong>Últimas 3 liquidaciones de sueldo</strong>
+        <p>PDF o imagen de liquidaciones recientes</p>
+        <span class="reg-upload-btn">Subir documentos</span>
+      </div>
+      <div class="reg-upload-area">
+        <svg width="40" height="40" viewBox="0 0 256 256" fill="none"><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Z" fill="currentColor"/></svg>
+        <strong>Certificado de cotizaciones AFC (opcional)</strong>
+        <p>Demuestra estabilidad laboral y ahorro</p>
+        <span class="reg-upload-btn">Subir documento</span>
+      </div>
+    </div>
+
+    <div class="reg-info-box">
+      <strong>Regla general</strong>
+      <p>Se recomienda que el arriendo no supere el 30% de tu renta líquida mensual. Lofti te mostrará propiedades dentro de tu rango.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════ Step 3B: Property data (Owner) ═══════════════ -->
+  <section class="reg-panel shell" id="step-3-dueno" hidden>
+    <span class="label">PASO 4 DE 7 · PROPIETARIO</span>
+    <h2 class="h2">Datos de tu propiedad</h2>
+    <p>Registra la información de la propiedad que quieres arrendar. Podrás agregar más propiedades después.</p>
+    <span class="kyc-demo">Demostración</span>
+
+    <div class="reg-fields">
+      <div class="reg-field">
+        <label>Dirección</label>
+        <div class="reg-input-demo">Av. Providencia 1234, Depto 501, Providencia</div>
+      </div>
+      <div class="reg-field">
+        <label>Tipo de propiedad</label>
+        <div class="reg-input-demo">Departamento</div>
+      </div>
+      <div class="reg-field">
+        <label>Superficie útil</label>
+        <div class="reg-input-demo">65 m²</div>
+      </div>
+      <div class="reg-field-row">
+        <div class="reg-field">
+          <label>Dormitorios</label>
+          <div class="reg-input-demo">2</div>
+        </div>
+        <div class="reg-field">
+          <label>Baños</label>
+          <div class="reg-input-demo">1</div>
+        </div>
+      </div>
+      <div class="reg-field">
+        <label>Estacionamiento</label>
+        <div class="reg-input-demo">Sí, 1 estacionamiento incluido</div>
+      </div>
+      <div class="reg-field">
+        <label>Bodega</label>
+        <div class="reg-input-demo">No</div>
+      </div>
+    </div>
+
+    <div class="reg-upload-group">
+      <div class="reg-upload-area">
+        <svg width="40" height="40" viewBox="0 0 256 256" fill="none"><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Z" fill="currentColor"/></svg>
+        <strong>Certificado de dominio vigente</strong>
+        <p>Del Conservador de Bienes Raíces, con antigüedad menor a 30 días</p>
+        <span class="reg-upload-btn">Subir documento</span>
+      </div>
+      <div class="reg-upload-area">
+        <svg width="40" height="40" viewBox="0 0 256 256" fill="none"><path d="M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.65-3.56L100.28,48h55.43l13.64,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z" fill="currentColor"/></svg>
+        <strong>Fotos de la propiedad</strong>
+        <p>Mínimo 5 fotos: living, cocina, baños, dormitorios, vista exterior</p>
+        <span class="reg-upload-btn">Subir fotos</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ Step 4A: Rental preferences (Tenant) ═══════════════ -->
+  <section class="reg-panel shell" id="step-4-inquilino" hidden>
+    <span class="label">PASO 5 DE 7 · INQUILINO</span>
+    <h2 class="h2">Preferencias de arriendo</h2>
+    <p>Cuéntanos qué buscas para mostrarte propiedades que se ajusten a tu presupuesto y necesidades.</p>
+    <span class="kyc-demo">Demostración</span>
+
+    <div class="reg-fields">
+      <div class="reg-field">
+        <label>Presupuesto mensual máximo</label>
+        <div class="reg-input-demo">$450.000</div>
+      </div>
+      <div class="reg-field">
+        <label>Comunas de interés</label>
+        <div class="reg-input-demo">Providencia, Ñuñoa, Santiago Centro</div>
+      </div>
+      <div class="reg-field">
+        <label>Fecha deseada de inicio</label>
+        <div class="reg-input-demo">1 de marzo de 2027</div>
+      </div>
+      <div class="reg-field-row">
+        <div class="reg-field">
+          <label>Dormitorios mínimos</label>
+          <div class="reg-input-demo">2</div>
+        </div>
+        <div class="reg-field">
+          <label>Personas que vivirán</label>
+          <div class="reg-input-demo">2</div>
+        </div>
+      </div>
+      <div class="reg-field">
+        <label>¿Tienes mascotas?</label>
+        <div class="reg-input-demo">Sí, un gato</div>
+      </div>
+      <div class="reg-field">
+        <label>Requisitos adicionales</label>
+        <div class="reg-input-demo">Estacionamiento, buena conexión de transporte público</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ Step 4B: Rental conditions (Owner) ═══════════════ -->
+  <section class="reg-panel shell" id="step-4-dueno" hidden>
+    <span class="label">PASO 5 DE 7 · PROPIETARIO</span>
+    <h2 class="h2">Condiciones de arriendo</h2>
+    <p>Define los términos bajo los cuales deseas arrendar tu propiedad. Estos se incluirán en el contrato.</p>
+    <span class="kyc-demo">Demostración</span>
+
+    <div class="reg-fields">
+      <div class="reg-field">
+        <label>Precio mensual de arriendo</label>
+        <div class="reg-input-demo">$450.000</div>
+      </div>
+      <div class="reg-field">
+        <label>Gastos comunes estimados</label>
+        <div class="reg-input-demo">$85.000 (incluye agua y gas)</div>
+      </div>
+      <div class="reg-field">
+        <label>Garantía requerida</label>
+        <div class="reg-input-demo">1 mes de arriendo</div>
+      </div>
+      <div class="reg-field">
+        <label>Plazo mínimo del contrato</label>
+        <div class="reg-input-demo">12 meses</div>
+      </div>
+      <div class="reg-field">
+        <label>Fecha de disponibilidad</label>
+        <div class="reg-input-demo">1 de marzo de 2027</div>
+      </div>
+      <div class="reg-field">
+        <label>¿Acepta mascotas?</label>
+        <div class="reg-input-demo">Sí, con restricciones de peso</div>
+      </div>
+      <div class="reg-field">
+        <label>Requisitos para postulantes</label>
+        <div class="reg-input-demo">Renta mínima 3x el arriendo, contrato de trabajo vigente</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ Step 5: Profile summary ═══════════════ -->
+  <section class="reg-panel shell" id="step-5" hidden>
+    <span class="label">PASO 6 DE 7</span>
+    <h2 class="h2">Resumen de tu perfil</h2>
+    <p>Revisa que toda la información esté correcta antes de continuar al contrato.</p>
+    <span class="kyc-demo">Demostración</span>
+
+    <div class="reg-summary" id="reg-summary">
+      <!-- Filled by JS based on role -->
+    </div>
+
+    <div class="reg-verification-status">
+      <div class="reg-check-item reg-check-done">
+        <svg width="20" height="20" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm45.66-109.66a8,8,0,0,1,0,11.32l-40,40a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L128,140.69l34.34-34.35A8,8,0,0,1,173.66,106.34Z" fill="currentColor"/></svg>
+        <span>Cuenta creada</span>
+      </div>
+      <div class="reg-check-item reg-check-done">
+        <svg width="20" height="20" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm45.66-109.66a8,8,0,0,1,0,11.32l-40,40a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L128,140.69l34.34-34.35A8,8,0,0,1,173.66,106.34Z" fill="currentColor"/></svg>
+        <span>Identidad verificada</span>
+      </div>
+      <div class="reg-check-item reg-check-done" id="check-step3">
+        <svg width="20" height="20" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm45.66-109.66a8,8,0,0,1,0,11.32l-40,40a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L128,140.69l34.34-34.35A8,8,0,0,1,173.66,106.34Z" fill="currentColor"/></svg>
+        <span id="check-step3-label">Solvencia verificada</span>
+      </div>
+      <div class="reg-check-item reg-check-done" id="check-step4">
+        <svg width="20" height="20" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm45.66-109.66a8,8,0,0,1,0,11.32l-40,40a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L128,140.69l34.34-34.35A8,8,0,0,1,173.66,106.34Z" fill="currentColor"/></svg>
+        <span id="check-step4-label">Preferencias guardadas</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ Step 6: Contract review / negotiation ═══════════════ -->
+  <section class="reg-panel shell" id="step-6" hidden>
+    <span class="label">PASO 7 DE 7</span>
+    <h2 class="h2">Contrato de arriendo</h2>
+    <p>Revisa los términos del contrato modelo. Ambas partes deben estar de acuerdo antes de firmar.</p>
+    <span class="kyc-demo">Demostración</span>
+
+    <div class="reg-contract-disclaimer">
+      <strong>Aviso legal:</strong> Este es un modelo referencial basado en legislación chilena vigente (Ley 18.101, Código Civil, Ley 19.628, Ley 19.799). No constituye asesoría legal. Se recomienda revisión por un abogado antes de firmar.
+    </div>
+
+    <div class="reg-contract-legend">
+      <span class="reg-legend-item"><span class="reg-tag reg-tag-auto">Automático</span> Datos del registro</span>
+      <span class="reg-legend-item"><span class="reg-tag reg-tag-negociable">Negociable</span> Modificable</span>
+      <span class="reg-legend-item"><span class="reg-tag reg-tag-opcional">Opcional</span> Activar o no</span>
+      <span class="reg-legend-item"><span class="reg-tag reg-tag-obligatorio">Obligatorio</span> No modificable</span>
+    </div>
+
+    <div class="reg-deal-progress" id="deal-progress" hidden>
+      <div class="reg-deal-bar"><div class="reg-deal-fill" id="deal-fill" style="width:0%"></div></div>
+      <span class="reg-deal-text" id="deal-text"></span>
+    </div>
+
+    <div class="reg-contract" id="contract-content">
+    </div>
+    <!-- Negotiation modal (shared) -->
+    <div class="reg-negotiate-modal" id="negotiate-modal" hidden>
+      <div class="reg-negotiate-content">
+        <h4 id="negotiate-title">Proponer cambio</h4>
+        <p>Escribe tu propuesta. La otra parte recibirá una notificación para revisar y responder.</p>
+        <textarea id="negotiate-text" rows="3" placeholder="Ej: Propongo que el día de pago sea el 10 de cada mes en vez del 5."></textarea>
+        <div class="reg-negotiate-actions">
+          <button type="button" class="btn btn-brand" id="negotiate-send">Enviar propuesta</button>
+          <button type="button" class="btn btn-ghost-nav" id="negotiate-cancel">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contract actions -->
+    <div class="reg-contract-actions" id="contract-actions">
+      <button type="button" class="btn btn-brand" id="contract-accept">Aceptar contrato (demo)</button>
+      <button type="button" class="btn btn-ghost-nav" id="contract-download">Descargar borrador PDF</button>
+    </div>
+  </section>
+
+  <!-- ═══════════════ Step 7: Completion ═══════════════ -->
+  <section class="reg-panel shell" id="step-7" hidden>
+    <div class="reg-completion">
+      <svg width="64" height="64" viewBox="0 0 256 256" fill="none"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm45.66-109.66a8,8,0,0,1,0,11.32l-40,40a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L128,140.69l34.34-34.35A8,8,0,0,1,173.66,106.34Z" fill="var(--oliva)"/></svg>
+      <h2 class="h2">Proceso completado</h2>
+      <p>Tu cuenta está verificada y el contrato ha sido revisado. En la versión real, ambas partes firmarían digitalmente y se activaría el arriendo.</p>
+      <span class="kyc-demo">Demostración</span>
+
+      <div class="reg-completion-summary">
+        <div class="reg-completion-item">
+          <strong>Cuenta</strong>
+          <span>Verificada</span>
+        </div>
+        <div class="reg-completion-item">
+          <strong>Identidad</strong>
+          <span>Verificada</span>
+        </div>
+        <div class="reg-completion-item" id="completion-role-item">
+          <strong>Perfil</strong>
+          <span id="completion-role">Inquilino</span>
+        </div>
+        <div class="reg-completion-item">
+          <strong>Contrato</strong>
+          <span>Revisado y aceptado</span>
+        </div>
+      </div>
+
+      <div class="reg-next-steps">
+        <h3>Próximos pasos</h3>
+        <div id="next-steps-content"></div>
+      </div>
+
+      <div class="reg-completion-actions">
+        <a href="vivienda.html" class="btn btn-brand">Explorar propiedades</a>
+        <a href="companeros.html" class="btn btn-outline-brand">Buscar compañero de arriendo</a>
+        <button type="button" class="btn btn-ghost-nav" id="restart-flow">Volver al inicio</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ Navigation bar ═══════════════ -->
+  <div class="reg-nav shell" id="reg-nav">
+    <button type="button" class="btn btn-ghost-nav" id="reg-back">Volver</button>
+    <button type="button" class="btn btn-brand" id="reg-next">Continuar</button>
+  </div>
+
+</main>
+
+<footer>
+  <div class="shell">
+    <div class="fgrid">
+      <div>
+        <a class="brand" href="index.html" aria-label="Lofti, volver arriba"><img class="logo" src="img/principal.png" alt="Lofti" width="74" height="30"></a>
+        <p class="mission">Encontrar hogar debería ser más fácil. Vivir juntos también.</p>
+      </div>
+      <div><h3 class="label">Navegación</h3><ul><li><a href="como-funciona.html">Qué es Lofti</a></li><li><a href="como-funciona.html#como-funciona">Cómo funciona</a></li><li><a href="companeros.html">Arrendar juntos</a></li><li><a href="precios.html">Precios</a></li><li><a href="preguntas.html">Preguntas</a></li></ul></div>
+      <div><h3 class="label">Legal</h3><ul><li>Términos y condiciones <span class="soon">Próximamente</span></li><li>Política de privacidad <span class="soon">Próximamente</span></li><li>Política de pagos y garantía <span class="soon">Próximamente</span></li></ul></div>
+      <div><h3 class="label">Contacto</h3><ul><li>soporte@lofti.cl</li><li>WhatsApp +56 9 XXXX XXXX</li><li><a href="https://instagram.com/lofti.cl">Instagram @lofti.cl</a></li></ul></div>
+    </div>
+  </div>
+  <img class="skyline" src="img/hero-city.webp" alt="Santiago de Chile, skyline con cordillera de los Andes" loading="lazy" width="2000" height="667">
+  <div class="legal shell"><span>© 2026 Lofti</span><span>Santiago de Chile</span></div>
+</footer>
+
+<script defer>
+(function(){
+  var role = '';
+  var currentStep = 0;
+  var totalSteps = 7;
+
+  var negotiations = {};
+  var NEGOTIABLE_CLAUSES = ['duracion','renovacion','renta','pagos','reajuste','garantia','mascotas','termino'];
+  var COUNTER_PROPOSALS = {
+    duracion: { text: 'Propongo 18 meses para mayor estabilidad.', value: '18 meses' },
+    renovacion: { text: 'Prefiero aviso de 60 días en vez de 30.', value: '60 días de aviso' },
+    renta: { text: 'Ofrezco $430.000 mensuales considerando el mercado.', value: '$430.000' },
+    pagos: { text: 'Propongo incluir internet en gastos comunes (+$15.000).', value: '$100.000 (incluye internet)' },
+    reajuste: { text: 'Prefiero reajuste anual (cada 12 meses).', value: 'Cada 12 meses' },
+    garantia: { text: 'Propongo medio mes de garantía ($225.000).', value: '$225.000 (medio mes)' },
+    mascotas: { text: 'Acepto mascotas bajo 10 kg con vacunación al día.', value: 'Bajo 10 kg con vacunas' },
+    termino: { text: 'Solicito 90 días de aviso previo sin multa.', value: '90 días, sin multa' }
+  };
+  function initNegotiations(){
+    NEGOTIABLE_CLAUSES.forEach(function(c){ negotiations[c] = { state:'default', myProposal:'', round:0 }; });
+  }
+  initNegotiations();
+
+  var STEP_LABELS = [
+    'Perfil',
+    'Cuenta',
+    'Identidad',
+    'Verificación',
+    'Preferencias',
+    'Resumen',
+    'Contrato'
+  ];
+
+  var bar = document.getElementById('reg-bar');
+  var stepsEl = document.getElementById('reg-steps');
+  var navEl = document.getElementById('reg-nav');
+  var backBtn = document.getElementById('reg-back');
+  var nextBtn = document.getElementById('reg-next');
+
+  function getAllPanels(){
+    return [
+      document.getElementById('step-0'),
+      document.getElementById('step-1'),
+      document.getElementById('step-2'),
+      getStep3(),
+      getStep4(),
+      document.getElementById('step-5'),
+      document.getElementById('step-6'),
+      document.getElementById('step-7')
+    ];
+  }
+
+  function getStep3(){
+    return role === 'dueno'
+      ? document.getElementById('step-3-dueno')
+      : document.getElementById('step-3-inquilino');
+  }
+
+  function getStep4(){
+    return role === 'dueno'
+      ? document.getElementById('step-4-dueno')
+      : document.getElementById('step-4-inquilino');
+  }
+
+  function hideAllPanels(){
+    var ids = ['step-0','step-1','step-2','step-3-inquilino','step-3-dueno',
+               'step-4-inquilino','step-4-dueno','step-5','step-6','step-7'];
+    ids.forEach(function(id){ document.getElementById(id).hidden = true; });
+  }
+
+  function showStep(n){
+    currentStep = n;
+    hideAllPanels();
+    var panels = getAllPanels();
+    if(panels[n]) panels[n].hidden = false;
+
+    var pct = Math.round((n / totalSteps) * 100);
+    bar.style.width = pct + '%';
+
+    stepsEl.innerHTML = STEP_LABELS.map(function(label, i){
+      var cls = i < n ? 'reg-step-dot done' : (i === n ? 'reg-step-dot active' : 'reg-step-dot');
+      return '<div class="' + cls + '"><span class="reg-step-num">' + (i+1) + '</span><span class="reg-step-label">' + label + '</span></div>';
+    }).join('');
+
+    if(n === 0){
+      navEl.hidden = true;
+    } else if(n >= totalSteps + 1){
+      navEl.hidden = true;
+    } else {
+      navEl.hidden = false;
+      backBtn.hidden = n <= 0;
+      if(n === totalSteps){
+        nextBtn.hidden = true;
+      } else {
+        nextBtn.hidden = false;
+        nextBtn.textContent = 'Continuar';
+      }
+    }
+
+    if(n === 5) renderSummary();
+    if(n === 6) showContract();
+    if(n === 7){
+      navEl.hidden = true;
+      renderCompletion();
+    }
+
+    window.scrollTo(0,0);
+  }
+
+  /* Role selection */
+  var roleInquilino = document.getElementById('role-inquilino');
+  var roleDueno = document.getElementById('role-dueno');
+
+  roleInquilino.addEventListener('click', function(){
+    role = 'inquilino';
+    roleInquilino.setAttribute('aria-pressed','true');
+    roleDueno.setAttribute('aria-pressed','false');
+    roleInquilino.classList.add('selected');
+    roleDueno.classList.remove('selected');
+    showStep(1);
+  });
+
+  roleDueno.addEventListener('click', function(){
+    role = 'dueno';
+    roleDueno.setAttribute('aria-pressed','true');
+    roleInquilino.setAttribute('aria-pressed','false');
+    roleDueno.classList.add('selected');
+    roleInquilino.classList.remove('selected');
+    showStep(1);
+  });
+
+  /* Navigation */
+  backBtn.addEventListener('click', function(){
+    if(currentStep > 0) showStep(currentStep - 1);
+  });
+
+  nextBtn.addEventListener('click', function(){
+    if(currentStep < totalSteps + 1) showStep(currentStep + 1);
+  });
+
+  /* Summary */
+  function renderSummary(){
+    var el = document.getElementById('reg-summary');
+    var step3Label = document.getElementById('check-step3-label');
+    var step4Label = document.getElementById('check-step4-label');
+
+    if(role === 'inquilino'){
+      step3Label.textContent = 'Solvencia verificada';
+      step4Label.textContent = 'Preferencias guardadas';
+      el.innerHTML =
+        '<div class="reg-summary-section">'
+        + '<h3>Datos personales</h3>'
+        + '<dl><dt>Nombre</dt><dd>María González Pérez</dd>'
+        + '<dt>RUT</dt><dd>12.345.678-9</dd>'
+        + '<dt>Correo</dt><dd>maria@ejemplo.cl</dd>'
+        + '<dt>Teléfono</dt><dd>+56 9 1234 5678</dd></dl>'
+        + '</div>'
+        + '<div class="reg-summary-section">'
+        + '<h3>Verificación de solvencia</h3>'
+        + '<dl><dt>Situación laboral</dt><dd>Empleado/a con contrato indefinido</dd>'
+        + '<dt>Renta líquida</dt><dd>$1.200.000</dd>'
+        + '<dt>Documentos</dt><dd>3 liquidaciones subidas</dd></dl>'
+        + '</div>'
+        + '<div class="reg-summary-section">'
+        + '<h3>Preferencias de arriendo</h3>'
+        + '<dl><dt>Presupuesto</dt><dd>Hasta $450.000/mes</dd>'
+        + '<dt>Comunas</dt><dd>Providencia, Ñuñoa, Santiago Centro</dd>'
+        + '<dt>Fecha inicio</dt><dd>1 de marzo de 2027</dd>'
+        + '<dt>Dormitorios</dt><dd>Mínimo 2</dd>'
+        + '<dt>Mascotas</dt><dd>Sí, un gato</dd></dl>'
+        + '</div>';
+    } else {
+      step3Label.textContent = 'Propiedad registrada';
+      step4Label.textContent = 'Condiciones definidas';
+      el.innerHTML =
+        '<div class="reg-summary-section">'
+        + '<h3>Datos personales</h3>'
+        + '<dl><dt>Nombre</dt><dd>Carlos Muñoz Silva</dd>'
+        + '<dt>RUT</dt><dd>12.345.678-9</dd>'
+        + '<dt>Correo</dt><dd>carlos@ejemplo.cl</dd>'
+        + '<dt>Teléfono</dt><dd>+56 9 8765 4321</dd></dl>'
+        + '</div>'
+        + '<div class="reg-summary-section">'
+        + '<h3>Propiedad</h3>'
+        + '<dl><dt>Dirección</dt><dd>Av. Providencia 1234, Depto 501</dd>'
+        + '<dt>Tipo</dt><dd>Departamento, 65 m²</dd>'
+        + '<dt>Dormitorios / Baños</dt><dd>2 / 1</dd>'
+        + '<dt>Estacionamiento</dt><dd>Sí, 1 incluido</dd>'
+        + '<dt>Documentos</dt><dd>Certificado de dominio vigente</dd></dl>'
+        + '</div>'
+        + '<div class="reg-summary-section">'
+        + '<h3>Condiciones de arriendo</h3>'
+        + '<dl><dt>Precio</dt><dd>$450.000/mes</dd>'
+        + '<dt>Gastos comunes</dt><dd>$85.000 estimados</dd>'
+        + '<dt>Garantía</dt><dd>1 mes de arriendo</dd>'
+        + '<dt>Plazo mínimo</dt><dd>12 meses</dd>'
+        + '<dt>Disponible desde</dt><dd>1 de marzo de 2027</dd>'
+        + '<dt>Mascotas</dt><dd>Sí, con restricciones</dd></dl>'
+        + '</div>';
+    }
+  }
+
+  /* Contract — render full model per official PDF */
+  function renderContract(){
+    var c = document.getElementById('contract-content');
+    var btn = role === 'dueno' ? 'Modificar términos' : 'Proponer cambio';
+    var arrendador = role === 'dueno'
+      ? '<span class="reg-data-auto">Carlos Muñoz Silva, RUT 12.345.678-9</span>'
+      : '<span class="reg-data-auto">[Verificado por Lofti]</span>';
+    var arrendatario = role === 'inquilino'
+      ? '<span class="reg-data-auto">María González Pérez, RUT 12.345.678-9</span>'
+      : '<span class="reg-data-auto">[Verificado por Lofti]</span>';
+
+    function t(type,label){ return '<span class="reg-tag reg-tag-'+type+'">'+label+'</span>'; }
+    function neg(clause){ return '<div class="reg-neg-actions" id="neg-actions-'+clause+'"><button type="button" class="reg-negotiate-btn" data-clause="'+clause+'">'+btn+'</button></div><div class="reg-neg-status" id="neg-status-'+clause+'"></div>'; }
+    function ad(v){ return '<span class="reg-data-auto">'+v+'</span>'; }
+    function ed(v){ return '<span class="reg-data-edit">'+v+'</span>'; }
+
+    var h = '';
+
+    /* TÍTULO I — Del Inmueble */
+    h += '<details class="reg-titulo" open><summary>Título I — Del Inmueble</summary>';
+    h += '<div class="reg-clause"><div class="reg-clause-header"><span class="reg-clause-num">1</span><h4>Identificación del inmueble</h4>'+t('auto','Automático')+'</div>';
+    h += '<div class="reg-clause-body"><dl class="reg-clause-dl">';
+    h += '<dt>Dirección</dt><dd>'+ad('Av. Providencia 1234, Depto 501')+'</dd>';
+    h += '<dt>Comuna</dt><dd>'+ad('Providencia')+'</dd>';
+    h += '<dt>Región</dt><dd>'+ad('Metropolitana')+'</dd>';
+    h += '<dt>Superficie útil</dt><dd>'+ad('65 m²')+'</dd>';
+    h += '<dt>Dormitorios / Baños</dt><dd>'+ad('2 / 1')+'</dd>';
+    h += '<dt>Rol de avalúo</dt><dd>'+ad('1234-5678')+'</dd>';
+    h += '</dl></div></div>';
+
+    h += '<div class="reg-clause reg-clause-optional"><div class="reg-clause-header"><span class="reg-clause-num">1<small>bis</small></span><h4>Estacionamiento y/o bodega</h4>'+t('opcional','Opcional')+'</div>';
+    h += '<div class="reg-clause-body"><dl class="reg-clause-dl">';
+    h += '<dt>Estacionamiento</dt><dd>'+ad('N° 25, subterráneo nivel -1')+'</dd>';
+    h += '<dt>Bodega</dt><dd>'+ad('No incluida')+'</dd>';
+    h += '</dl></div></div>';
+
+    h += '<div class="reg-clause"><div class="reg-clause-header"><span class="reg-clause-num">2</span><h4>Destinación del inmueble</h4>'+t('obligatorio','Obligatorio')+'</div>';
+    h += '<div class="reg-clause-body"><p>Uso exclusivamente habitacional del arrendatario y su grupo familiar. Prohibido destinar a actividades comerciales, industriales o profesionales sin autorización escrita.</p></div></div>';
+    h += '</details>';
+
+    /* TÍTULO II — Del Plazo */
+    h += '<details class="reg-titulo" open><summary>Título II — Del Plazo</summary>';
+
+    h += '<div class="reg-clause reg-clause-negotiable"><div class="reg-clause-header"><span class="reg-clause-num">3</span><h4>Duración del contrato</h4>'+t('negociable','Negociable')+'</div>';
+    h += '<div class="reg-clause-body"><dl class="reg-clause-dl">';
+    h += '<dt>Duración</dt><dd>'+ed('12 meses')+'</dd>';
+    h += '<dt>Inicio</dt><dd>'+ad('1 de marzo de 2027')+'</dd>';
+    h += '<dt>Término</dt><dd>'+ad('28 de febrero de 2028')+'</dd>';
+    h += '</dl>'+neg('duracion')+'</div></div>';
+
+    h += '<div class="reg-clause reg-clause-negotiable"><div class="reg-clause-header"><span class="reg-clause-num">4</span><h4>Renovación automática</h4>'+t('negociable','Negociable')+'</div>';
+    h += '<div class="reg-clause-body"><p>Renovación automática por períodos iguales, salvo aviso con al menos '+ed('30 días')+' de anticipación.</p>'+neg('renovacion')+'</div></div>';
+
+    h += '<div class="reg-clause"><div class="reg-clause-header"><span class="reg-clause-num">5</span><h4>Restitución del inmueble</h4>'+t('obligatorio','Obligatorio')+'</div>';
+    h += '<div class="reg-clause-body"><p>Restitución en el mismo estado recibido, salvo deterioro natural por uso. Inventario final comparativo con acta de entrega inicial.</p></div></div>';
+    h += '</details>';
+
+    /* TÍTULO III — De la Renta y Pagos */
+    h += '<details class="reg-titulo" open><summary>Título III — De la Renta y Pagos</summary>';
+
+    h += '<div class="reg-clause reg-clause-negotiable"><div class="reg-clause-header"><span class="reg-clause-num">6</span><h4>Renta mensual</h4>'+t('negociable','Negociable')+'</div>';
+    h += '<div class="reg-clause-body"><dl class="reg-clause-dl"><dt>Monto</dt><dd>'+ed('$450.000 mensuales')+'</dd></dl>'+neg('renta')+'</div></div>';
+
+    h += '<div class="reg-clause reg-clause-negotiable"><div class="reg-clause-header"><span class="reg-clause-num">7</span><h4>Otros pagos</h4>'+t('negociable','Negociable')+'</div>';
+    h += '<div class="reg-clause-body"><dl class="reg-clause-dl">';
+    h += '<dt>Gastos comunes</dt><dd>'+ed('$85.000 estimados')+' (pueden variar)</dd>';
+    h += '<dt>Servicios básicos</dt><dd>Luz, agua, gas, internet: de cargo del arrendatario</dd>';
+    h += '</dl>'+neg('pagos')+'</div></div>';
+
+    h += '<div class="reg-clause"><div class="reg-clause-header"><span class="reg-clause-num">8</span><h4>Forma de pago</h4>'+t('obligatorio','Obligatorio')+'</div>';
+    h += '<div class="reg-clause-body"><p>Pagos exclusivamente vía plataforma Lofti (procesador Venti).</p>';
+    h += '<dl class="reg-clause-dl"><dt>Comisión débito</dt><dd>1,30% + IVA</dd>';
+    h += '<dt>Comisión crédito</dt><dd>1,60% + IVA</dd>';
+    h += '<dt>Día de pago</dt><dd>Dentro de los primeros '+ed('5 días')+' de cada mes</dd></dl></div></div>';
+
+    h += '<div class="reg-clause reg-clause-negotiable"><div class="reg-clause-header"><span class="reg-clause-num">9</span><h4>Reajustabilidad</h4>'+t('negociable','Negociable')+'</div>';
+    h += '<div class="reg-clause-body"><p>Reajuste según IPC cada '+ed('6 meses')+', aplicable al período inmediatamente anterior.</p>'+neg('reajuste')+'</div></div>';
+
+    h += '<div class="reg-clause"><div class="reg-clause-header"><span class="reg-clause-num">10</span><h4>Mora en el pago</h4>'+t('obligatorio','Obligatorio')+'</div>';
+    h += '<div class="reg-clause-body"><p>Interés máximo convencional vigente. Dos períodos impagos facultan al arrendador a solicitar terminación (art. 1977 C.C.).</p></div></div>';
+    h += '</details>';
+
+    /* TÍTULO IV — De la Garantía */
+    h += '<details class="reg-titulo" open><summary>Título IV — De la Garantía</summary>';
+    h += '<div class="reg-clause reg-clause-negotiable"><div class="reg-clause-header"><span class="reg-clause-num">11</span><h4>Garantía de arriendo</h4>'+t('negociable','Negociable')+'</div>';
+    h += '<div class="reg-clause-body"><dl class="reg-clause-dl">';
+    h += '<dt>Monto</dt><dd>'+ed('$450.000 (1 mes de renta)')+'</dd>';
+    h += '<dt>Devolución</dt><dd>Dentro de 30 días tras término, descontados daños según acta</dd>';
+    h += '<dt>Custodia</dt><dd>Retenida por el arrendador (Anexo B)</dd>';
+    h += '</dl>'+neg('garantia')+'</div></div>';
+    h += '</details>';
+
+    /* TÍTULO V — De las Obligaciones */
+    h += '<details class="reg-titulo"><summary>Título V — Obligaciones de las Partes</summary>';
+
+    h += '<div class="reg-clause"><div class="reg-clause-header"><span class="reg-clause-num">12</span><h4>Obligaciones del arrendador</h4>'+t('obligatorio','Obligatorio')+'</div>';
+    h += '<div class="reg-clause-body"><ul>';
+    h += '<li>Entregar el inmueble en condiciones habitables y conforme a lo ofrecido</li>';
+    h += '<li>Realizar reparaciones mayores y de estructura</li>';
+    h += '<li>Mantener seguros vigentes del inmueble</li>';
+    h += '<li>Respetar la privacidad del arrendatario</li>';
+    h += '<li>Emitir comprobante de pago mensual</li>';
+    h += '<li>Permitir adaptaciones de accesibilidad (Ley 20.422)</li>';
+    h += '</ul></div></div>';
+
+    h += '<div class="reg-clause"><div class="reg-clause-header"><span class="reg-clause-num">13</span><h4>Obligaciones del arrendatario</h4>'+t('obligatorio','Obligatorio')+'</div>';
+    h += '<div class="reg-clause-body"><ul>';
+    h += '<li>Pagar renta y gastos comunes puntualmente</li>';
+    h += '<li>Conservar el inmueble y realizar reparaciones locativas</li>';
+    h += '<li>No modificar sin autorización escrita del arrendador</li>';
+    h += '<li>No subarrendar sin consentimiento escrito</li>';
+    h += '<li>Restituir el inmueble según acta de entrega</li>';
+    h += '<li>Comunicar daños dentro de 48 horas</li>';
+    h += '<li>Permitir visitas con aviso previo de 24 horas</li>';
+    h += '</ul></div></div>';
+    h += '</details>';
+
+    /* TÍTULO VI bis — Mascotas */
+    h += '<details class="reg-titulo"><summary>Título VI — Mascotas (Opcional)</summary>';
+    h += '<div class="reg-clause reg-clause-optional reg-clause-negotiable"><div class="reg-clause-header"><span class="reg-clause-num">14</span><h4>Tenencia de mascotas</h4>'+t('opcional','Opcional')+t('negociable','Negociable')+'</div>';
+    h += '<div class="reg-clause-body">';
+    h += '<p><strong>Opción A — Se permite:</strong> Sujeto a condiciones de higiene, vacunación vigente y responsabilidad por daños.</p>';
+    h += '<p><strong>Opción B — No se permite:</strong> Prohibida la tenencia de mascotas.</p>';
+    h += '<p>Selección actual: '+ed('Opción A — Se permite')+'</p>';
+    h += neg('mascotas')+'</div></div>';
+    h += '</details>';
+
+    /* TÍTULO VII — Firma Electrónica */
+    h += '<details class="reg-titulo"><summary>Título VII — Firma Electrónica</summary>';
+
+    h += '<div class="reg-clause"><div class="reg-clause-header"><span class="reg-clause-num">15</span><h4>Modalidad de suscripción</h4>'+t('obligatorio','Obligatorio')+'</div>';
+    h += '<div class="reg-clause-body"><p>Suscripción mediante firma electrónica vía Lofti, conforme a Ley 19.799.</p></div></div>';
+
+    h += '<div class="reg-clause reg-clause-optional"><div class="reg-clause-header"><span class="reg-clause-num">16</span><h4>Suscripción mixta</h4>'+t('opcional','Opcional')+'</div>';
+    h += '<div class="reg-clause-body"><p>Las partes podrán optar por suscripción mixta: firma electrónica complementada con firma manuscrita, si ambas lo solicitan.</p></div></div>';
+
+    h += '<div class="reg-clause"><div class="reg-clause-header"><span class="reg-clause-num">17</span><h4>Valor probatorio</h4>'+t('obligatorio','Obligatorio')+'</div>';
+    h += '<div class="reg-clause-body"><p>Pleno valor probatorio conforme al art. 3° de la Ley 19.799.</p></div></div>';
+
+    h += '<div class="reg-clause"><div class="reg-clause-header"><span class="reg-clause-num">18</span><h4>Firma electrónica avanzada y simple</h4>'+t('obligatorio','Obligatorio')+'</div>';
+    h += '<div class="reg-clause-body"><p>Se aceptan ambas modalidades. FEA otorga presunción de autoría; FES es válida salvo impugnación fundada.</p></div></div>';
+    h += '</details>';
+
+    /* TÍTULO VIII — Protección de Datos */
+    h += '<details class="reg-titulo"><summary>Título VIII — Protección de Datos Personales</summary>';
+    h += '<div class="reg-clause"><div class="reg-clause-header"><span class="reg-clause-num">19</span><h4>Protección de datos entre las partes</h4>'+t('obligatorio','Obligatorio')+'</div>';
+    h += '<div class="reg-clause-body"><p>Tratamiento conforme a Ley 19.628 y Ley 21.719. Datos exclusivamente para fines del contrato. Lofti actúa como encargado de tratamiento; no comparte datos sin consentimiento expreso.</p></div></div>';
+    h += '</details>';
+
+    /* TÍTULO IX — Terminación */
+    h += '<details class="reg-titulo"><summary>Título IX — De la Terminación</summary>';
+
+    h += '<div class="reg-clause"><div class="reg-clause-header"><span class="reg-clause-num">20</span><h4>Causales de terminación</h4>'+t('obligatorio','Obligatorio')+'</div>';
+    h += '<div class="reg-clause-body"><ul>';
+    h += '<li>Cumplimiento del plazo sin renovación</li>';
+    h += '<li>Mutuo acuerdo de las partes</li>';
+    h += '<li>Incumplimiento grave de obligaciones contractuales</li>';
+    h += '<li>No pago de dos o más períodos de renta (art. 1977 C.C.)</li>';
+    h += '</ul></div></div>';
+
+    h += '<div class="reg-clause reg-clause-negotiable"><div class="reg-clause-header"><span class="reg-clause-num">21</span><h4>Terminación anticipada del arrendatario</h4>'+t('negociable','Negociable')+'</div>';
+    h += '<div class="reg-clause-body"><p>Aviso escrito con al menos '+ed('60 días')+' de anticipación. Multa equivalente a '+ed('1 mes de renta')+'.</p>'+neg('termino')+'</div></div>';
+
+    h += '<div class="reg-clause"><div class="reg-clause-header"><span class="reg-clause-num">22</span><h4>Procedimiento de terminación</h4>'+t('obligatorio','Obligatorio')+'</div>';
+    h += '<div class="reg-clause-body"><p>Inventario final con fotografías, comparativo con acta de entrega inicial. Acta de restitución firmada dentro de 5 días hábiles.</p></div></div>';
+    h += '</details>';
+
+    /* TÍTULO X — Resolución de Conflictos */
+    h += '<details class="reg-titulo"><summary>Título X — Resolución de Conflictos</summary>';
+
+    h += '<div class="reg-clause"><div class="reg-clause-header"><span class="reg-clause-num">23</span><h4>Resolución de conflictos</h4>'+t('obligatorio','Obligatorio')+'</div>';
+    h += '<div class="reg-clause-body"><ol class="reg-conflict-steps">';
+    h += '<li><strong>Negociación directa</strong> entre las partes (10 días hábiles)</li>';
+    h += '<li><strong>Mediación</strong> ante mediador de común acuerdo</li>';
+    h += '<li><strong>Tribunales</strong> — Juzgado de Letras en lo Civil del domicilio del inmueble</li>';
+    h += '</ol></div></div>';
+
+    h += '<div class="reg-clause"><div class="reg-clause-header"><span class="reg-clause-num">23<small>bis</small></span><h4>Separación de foros</h4>'+t('obligatorio','Obligatorio')+'</div>';
+    h += '<div class="reg-clause-body"><p>Controversias de la plataforma Lofti se resuelven según TyC de la plataforma, independientemente del contrato de arriendo.</p></div></div>';
+    h += '</details>';
+
+    /* TÍTULO XI — Disposiciones Generales */
+    h += '<details class="reg-titulo"><summary>Título XI — Disposiciones Generales</summary>';
+
+    h += '<div class="reg-clause"><div class="reg-clause-header"><span class="reg-clause-num">24</span><h4>Plataforma de intermediación</h4>'+t('obligatorio','Obligatorio')+'</div>';
+    h += '<div class="reg-clause-body"><p>Lofti es plataforma de intermediación tecnológica. No es parte del contrato ni asume responsabilidad por obligaciones entre arrendador y arrendatario.</p></div></div>';
+
+    h += '<div class="reg-clause"><div class="reg-clause-header"><span class="reg-clause-num">25</span><h4>Notificaciones</h4>'+t('obligatorio','Obligatorio')+'</div>';
+    h += '<div class="reg-clause-body"><p>Vía plataforma Lofti o correo electrónico registrado. Notificaciones judiciales al domicilio del inmueble o domicilio registrado.</p></div></div>';
+
+    h += '<div class="reg-clause"><div class="reg-clause-header"><span class="reg-clause-num">26</span><h4>Modificaciones</h4>'+t('obligatorio','Obligatorio')+'</div>';
+    h += '<div class="reg-clause-body"><p>Toda modificación debe constar por escrito y ser firmada por ambas partes mediante la plataforma.</p></div></div>';
+
+    h += '<div class="reg-clause"><div class="reg-clause-header"><span class="reg-clause-num">27</span><h4>Ejemplares</h4>'+t('obligatorio','Obligatorio')+'</div>';
+    h += '<div class="reg-clause-body"><p>Contrato en formato digital, un ejemplar disponible para cada parte en la plataforma Lofti.</p></div></div>';
+
+    h += '<div class="reg-clause"><div class="reg-clause-header"><span class="reg-clause-num">28</span><h4>Integridad del contrato</h4>'+t('obligatorio','Obligatorio')+'</div>';
+    h += '<div class="reg-clause-body"><p>Este contrato y sus anexos constituyen el acuerdo íntegro entre las partes, reemplazando cualquier acuerdo previo sobre la misma materia.</p></div></div>';
+    h += '</details>';
+
+    /* Firmas */
+    h += '<div class="reg-contract-parties">';
+    h += '<div class="reg-party"><h4>Arrendador/a</h4><p>'+arrendador+'</p></div>';
+    h += '<div class="reg-party"><h4>Arrendatario/a</h4><p>'+arrendatario+'</p></div>';
+    h += '</div>';
+
+    c.innerHTML = h;
+  }
+
+  function updateClauseStatus(clause){
+    var s = negotiations[clause];
+    var statusEl = document.getElementById('neg-status-'+clause);
+    var actionsEl = document.getElementById('neg-actions-'+clause);
+    if(!statusEl || !actionsEl) return;
+    var btnLabel = role === 'dueno' ? 'Modificar términos' : 'Proponer cambio';
+    if(s.state === 'proposed'){
+      actionsEl.innerHTML = '';
+      statusEl.innerHTML = '<div class="reg-neg-proposed"><span class="reg-neg-spinner"></span> Propuesta enviada. Esperando respuesta...</div>';
+    } else if(s.state === 'counter'){
+      var cp = COUNTER_PROPOSALS[clause] || {};
+      var other = role === 'inquilino' ? 'El propietario' : 'El inquilino';
+      actionsEl.innerHTML = '';
+      statusEl.innerHTML = '<div class="reg-neg-counter">'
+        + '<p class="reg-neg-counter-label"><strong>'+other+' responde:</strong></p>'
+        + '<p class="reg-neg-counter-text">“'+(cp.text || '')+'”</p>'
+        + '<div class="reg-neg-counter-actions">'
+        + '<button type="button" class="btn btn-brand" data-accept-clause="'+clause+'">Aceptar propuesta</button>'
+        + '<button type="button" class="reg-negotiate-btn" data-clause="'+clause+'">Contra-proponer</button>'
+        + '</div></div>';
+    } else if(s.state === 'agreed'){
+      actionsEl.innerHTML = '';
+      statusEl.innerHTML = '<div class="reg-neg-agreed"><svg width="18" height="18" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z" fill="currentColor"/></svg> Acordado: <span class="reg-neg-agreed-value">'+(s.agreedValue || '')+'</span></div>';
+    } else {
+      actionsEl.innerHTML = '<button type="button" class="reg-negotiate-btn" data-clause="'+clause+'">'+btnLabel+'</button>';
+      statusEl.innerHTML = '';
+    }
+    updateDealProgress();
+  }
+
+  function updateDealProgress(){
+    var total = NEGOTIABLE_CLAUSES.length;
+    var agreed = 0;
+    var pending = 0;
+    NEGOTIABLE_CLAUSES.forEach(function(c){
+      if(negotiations[c].state === 'agreed') agreed++;
+      if(negotiations[c].state === 'proposed' || negotiations[c].state === 'counter') pending++;
+    });
+    var progressEl = document.getElementById('deal-progress');
+    var fillEl = document.getElementById('deal-fill');
+    var textEl = document.getElementById('deal-text');
+    if(!progressEl) return;
+    if(agreed === 0 && pending === 0){
+      progressEl.hidden = true;
+    } else {
+      progressEl.hidden = false;
+      fillEl.style.width = Math.round((agreed/total)*100) + '%';
+      if(agreed === total){
+        textEl.textContent = 'Todas las cláusulas negociables acordadas';
+        textEl.className = 'reg-deal-text reg-deal-ready';
+      } else {
+        textEl.textContent = agreed + ' de ' + total + ' cláusulas negociables acordadas' + (pending > 0 ? ' · ' + pending + ' en negociación' : '');
+        textEl.className = 'reg-deal-text';
+      }
+    }
+    var acceptBtn = document.getElementById('contract-accept');
+    if(pending > 0){
+      acceptBtn.disabled = true;
+      acceptBtn.textContent = 'Negociaciones pendientes...';
+    } else {
+      acceptBtn.disabled = false;
+      acceptBtn.textContent = agreed > 0 ? 'Firmar contrato (demo)' : 'Aceptar contrato (demo)';
+    }
+  }
+
+  function showContract(){
+    initNegotiations();
+    renderContract();
+    document.getElementById('contract-actions').hidden = false;
+    updateDealProgress();
+  }
+
+  /* Negotiation modal */
+  var modal = document.getElementById('negotiate-modal');
+  var modalTitle = document.getElementById('negotiate-title');
+  var modalText = document.getElementById('negotiate-text');
+
+  document.addEventListener('click', function(e){
+    var acceptBtn = e.target.closest('[data-accept-clause]');
+    if(acceptBtn){
+      var ac = acceptBtn.dataset.acceptClause;
+      negotiations[ac].state = 'agreed';
+      negotiations[ac].agreedValue = COUNTER_PROPOSALS[ac] ? COUNTER_PROPOSALS[ac].value : 'Acordado';
+      updateClauseStatus(ac);
+      return;
+    }
+    var btn = e.target.closest('.reg-negotiate-btn');
+    if(!btn) return;
+    var clause = btn.dataset.clause;
+    var titles = { duracion:'Duración del contrato', renovacion:'Renovación automática', renta:'Renta mensual', pagos:'Otros pagos', reajuste:'Reajustabilidad', garantia:'Garantía de arriendo', mascotas:'Tenencia de mascotas', termino:'Terminación anticipada' };
+    var prefix = negotiations[clause] && negotiations[clause].state === 'counter' ? 'Contra-propuesta: ' : 'Proponer cambio: ';
+    modalTitle.textContent = prefix + (titles[clause] || clause);
+    modalText.value = '';
+    modal.dataset.clause = clause;
+    modal.hidden = false;
+  });
+
+  document.getElementById('negotiate-cancel').addEventListener('click', function(){
+    modal.hidden = true;
+  });
+
+  document.getElementById('negotiate-send').addEventListener('click', function(){
+    var clause = modal.dataset.clause;
+    if(!clause) { modal.hidden = true; return; }
+    negotiations[clause].myProposal = modalText.value;
+    negotiations[clause].round = (negotiations[clause].round || 0) + 1;
+    negotiations[clause].state = 'proposed';
+    modal.hidden = true;
+    updateClauseStatus(clause);
+    setTimeout(function(){
+      if(negotiations[clause].state !== 'proposed') return;
+      if(negotiations[clause].round >= 2){
+        negotiations[clause].state = 'agreed';
+        negotiations[clause].agreedValue = 'Según tu propuesta';
+        updateClauseStatus(clause);
+      } else {
+        negotiations[clause].state = 'counter';
+        updateClauseStatus(clause);
+      }
+    }, 2000);
+  });
+
+  /* Contract accept */
+  document.getElementById('contract-accept').addEventListener('click', function(){
+    showStep(7);
+  });
+
+  document.getElementById('contract-download').addEventListener('click', function(){
+    alert('En la versión real se generaría un PDF del borrador del contrato para descarga.');
+  });
+
+  /* Completion */
+  function renderCompletion(){
+    var roleSpan = document.getElementById('completion-role');
+    var nextSteps = document.getElementById('next-steps-content');
+    roleSpan.textContent = role === 'dueno' ? 'Propietario' : 'Inquilino';
+
+    if(role === 'inquilino'){
+      nextSteps.innerHTML =
+        '<ol class="reg-next-list">'
+        + '<li><strong>Explorar propiedades</strong> &mdash; Busca viviendas que se ajusten a tu presupuesto y preferencias.</li>'
+        + '<li><strong>Postular</strong> &mdash; Envía tu postulación. El propietario verá tu perfil verificado.</li>'
+        + '<li><strong>Firma digital</strong> &mdash; Si ambas partes aceptan, firman el contrato en línea.</li>'
+        + '<li><strong>Acta de entrega</strong> &mdash; Registra el estado del inmueble con fotos al momento de la entrega.</li>'
+        + '<li><strong>Mudanza</strong> &mdash; Listo. Bienvenido/a a tu nuevo hogar.</li>'
+        + '</ol>';
+    } else {
+      nextSteps.innerHTML =
+        '<ol class="reg-next-list">'
+        + '<li><strong>Publicar propiedad</strong> &mdash; Tu propiedad aparecerá en el buscador con toda la información verificada.</li>'
+        + '<li><strong>Recibir postulaciones</strong> &mdash; Verás perfiles verificados de inquilinos interesados.</li>'
+        + '<li><strong>Seleccionar inquilino</strong> &mdash; Elige al postulante que mejor se ajuste.</li>'
+        + '<li><strong>Firma digital</strong> &mdash; Ambas partes firman el contrato en línea.</li>'
+        + '<li><strong>Acta de entrega</strong> &mdash; Registra el estado del inmueble con fotos antes de entregar.</li>'
+        + '<li><strong>Cobro automatizado</strong> &mdash; Recibe la renta mensual de forma segura.</li>'
+        + '</ol>';
+    }
+  }
+
+  /* Restart */
+  document.getElementById('restart-flow').addEventListener('click', function(){
+    role = '';
+    showStep(0);
+  });
+
+  /* URL param or sessionStorage: auto-select role */
+  var params = new URLSearchParams(window.location.search);
+  var preRole = params.get('rol');
+  if(!preRole) try{ preRole = sessionStorage.getItem('lofti-prerol'); sessionStorage.removeItem('lofti-prerol'); }catch(e){}
+  if(preRole === 'inquilino' || preRole === 'dueno'){
+    role = preRole;
+    showStep(1);
+  } else {
+    showStep(0);
+  }
+})();
+</script>
+</body>
+</html>

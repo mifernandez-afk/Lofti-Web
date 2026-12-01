@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>(function(){try{if(/[?&]exit/.test(location.search)){localStorage.removeItem('lofti-role');location.replace('/puerta');return}if(!localStorage.getItem('lofti-role'))location.replace('/puerta')}catch(e){location.replace('/puerta')}})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" href="img/img_0.png">
+<title>Mi perfil | Lofti</title>
+<meta name="description" content="Edita tus datos personales, foto y preferencias en Lofti.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com/leaflet@1.9.4/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com; connect-src 'self' http://localhost:3000; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap"></noscript>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a href="#main" class="skip-link">Ir al contenido</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-user" viewBox="0 0 256 256"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 256 256"><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM203.43,64,128,133.15,52.57,64ZM216,192H40V74.19l82.59,75.71a8,8,0,0,0,10.82,0L216,74.19V192Z"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 256 256"><path d="M222.37,158.46l-47.11-21.11-.13-.06a16,16,0,0,0-15.17,1.4,8.12,8.12,0,0,0-.75.56L134.87,160c-15.42-7.49-31.34-23.29-38.83-38.51l20.78-24.71c.2-.25.39-.5.57-.77a16,16,0,0,0,1.32-15.06l0-.12L97.54,33.64a16,16,0,0,0-16.62-9.52A56.26,56.26,0,0,0,32,80c0,79.4,64.6,144,144,144a56.26,56.26,0,0,0,55.88-48.92A16,16,0,0,0,222.37,158.46ZM176,208A128.14,128.14,0,0,1,48,80,40.2,40.2,0,0,1,82.87,40a.61.61,0,0,0,0,.12l21,47L83.2,111.86a6.13,6.13,0,0,0-.57.77,16,16,0,0,0-1,15.7c9.06,18.53,27.73,37.06,46.46,46.11a16,16,0,0,0,15.17-1.4,8.12,8.12,0,0,0,.75-.56L168.89,152l47,21.05h0s.08,0,.11,0A40.21,40.21,0,0,1,176,208Z"/></symbol>
+    <symbol id="i-id" viewBox="0 0 256 256"><path d="M200,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V40A16,16,0,0,0,200,24Zm0,192H56V40H200ZM120,144a8,8,0,0,1-8,8H80a8,8,0,0,1,0-16h32A8,8,0,0,1,120,144Zm64,0a8,8,0,0,1-8,8H144a8,8,0,0,1,0-16h32A8,8,0,0,1,184,144Zm-64,32a8,8,0,0,1-8,8H80a8,8,0,0,1,0-16h32A8,8,0,0,1,120,176Zm64,0a8,8,0,0,1-8,8H144a8,8,0,0,1,0-16h32A8,8,0,0,1,184,176ZM160,72v32a8,8,0,0,1-8,8H104a8,8,0,0,1-8-8V72a8,8,0,0,1,8-8h48A8,8,0,0,1,160,72Zm-16,8H112v16h32Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 256 256"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Zm-68-56a12,12,0,1,1-12-12A12,12,0,0,1,140,152Z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 256 256"><path d="M168,224a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224Zm53.85-32A15.8,15.8,0,0,1,208,200H48a16,16,0,0,1-13.8-24.06C39.75,166.38,48,139.34,48,112a80,80,0,1,1,160,0c0,27.36,8.28,54.38,13.81,63.94A15.89,15.89,0,0,1,221.85,192ZM208,184c-7.73-13.27-16-43.95-16-72a64,64,0,1,0-128,0c0,28.05-8.27,58.73-16,72Z"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 256 256"><path d="M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.66-3.56L100.28,48h55.43l13.63,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 256 256"><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 256 256"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></symbol>
+  </defs>
+</svg>
+
+<div id="site-header"></div>
+<script src="js/site-nav.js?v=13" defer></script>
+
+<main id="main">
+
+  <!-- ─── Profile header ─── -->
+  <section class="prf-header band">
+    <div class="shell">
+      <div class="prf-hero">
+        <div class="prf-avatar-wrap">
+          <div class="av av-xl" id="prf-avatar">—</div>
+          <button type="button" class="prf-avatar-btn" id="prf-avatar-btn" aria-label="Cambiar foto">
+            <svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-camera"/></svg>
+          </button>
+        </div>
+        <div>
+          <h1 class="h2" id="prf-name">Mi perfil</h1>
+          <p class="muted" id="prf-role-label"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Profile sections ─── -->
+  <div class="prf-sections shell">
+
+    <!-- Datos personales -->
+    <div class="card prf-card" id="prf-personal">
+      <div class="card-h">
+        <h2 class="h3"><svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-user"/></svg> Datos personales</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="prf-edit-personal">Editar</button>
+      </div>
+      <div class="prf-fields" id="prf-fields-personal"></div>
+    </div>
+
+    <!-- Contacto -->
+    <div class="card prf-card" id="prf-contact">
+      <div class="card-h">
+        <h2 class="h3"><svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-mail"/></svg> Contacto</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="prf-edit-contact">Editar</button>
+      </div>
+      <div class="prf-fields" id="prf-fields-contact"></div>
+    </div>
+
+    <!-- Preferencias -->
+    <div class="card prf-card" id="prf-prefs">
+      <div class="card-h">
+        <h2 class="h3"><svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-bell"/></svg> Preferencias</h2>
+      </div>
+      <div class="prf-fields" id="prf-fields-prefs"></div>
+    </div>
+
+    <!-- Seguridad -->
+    <div class="card prf-card" id="prf-security">
+      <div class="card-h">
+        <h2 class="h3"><svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-lock"/></svg> Seguridad</h2>
+      </div>
+      <div class="prf-fields" id="prf-fields-security"></div>
+    </div>
+
+    <!-- Zona peligrosa -->
+    <div class="card prf-card prf-danger" id="prf-danger">
+      <div class="card-h">
+        <h2 class="h3"><svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-trash"/></svg> Zona de cuenta</h2>
+      </div>
+      <div class="prf-fields" id="prf-fields-danger"></div>
+    </div>
+
+  </div>
+
+  <div style="height:80px"></div>
+</main>
+
+<script src="js/perfil.js" defer></script>
+</body>
+</html>
