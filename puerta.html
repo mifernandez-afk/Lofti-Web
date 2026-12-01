@@ -202,10 +202,30 @@ h1{
   var badge = document.getElementById('badge-area');
   var wrap = document.getElementById('gate-input');
   var inp = document.getElementById('code-input');
-  var codes = {INQUILINO:'propietario', ARRIENDO:'arrendatario'};
+  var codes = {INQUILINO:'propietario', ARRIENDO:'arrendatario', ARRENDATARIO:'inquilino', PROPIETARIO:'propietario', DUENO:'propietario'};
+
+  var existingRole = null;
+  var changeBtn = null;
+  try { existingRole = localStorage.getItem('lofti-role'); } catch(err) {}
+  if (existingRole) {
+    var roleLabel = existingRole === 'propietario' ? 'propietario' : 'inquilino';
+    badge.innerHTML = '<span class="dot"></span> Accediendo como ' + roleLabel;
+    var changeBtn = document.createElement('button');
+    changeBtn.textContent = 'Cambiar rol';
+    changeBtn.style.cssText = 'display:block;margin:12px auto 0;background:none;border:1px solid #e5e0da;border-radius:100px;padding:8px 20px;font:500 .8125rem/1 "Geist",system-ui,sans-serif;color:#6B1518;cursor:pointer';
+    changeBtn.addEventListener('click', function() {
+      try { localStorage.removeItem('lofti-role'); } catch(err) {}
+      badge.style.display = 'none';
+      changeBtn.remove();
+      wrap.style.display = 'block';
+      inp.focus();
+    });
+    badge.parentNode.insertBefore(changeBtn, wrap);
+  }
 
   btn.addEventListener('click', function(){
     badge.style.display = 'none';
+    if (changeBtn && changeBtn.parentNode) changeBtn.remove();
     wrap.style.display = 'block';
     inp.focus();
   });

@@ -77,9 +77,12 @@
     mnav.appendChild(el('p', { className: 'mnav-group' }, [g.title]));
     g.items.forEach(function(it) { mnav.appendChild(el('a', { href: it.href }, [it.label])); });
   });
+  mnav.appendChild(el('p', { className: 'mnav-group' }, ['Mi cuenta']));
+  mnav.appendChild(el('a', { href: 'dashboard.html' }, ['Mi arriendo']));
+  mnav.appendChild(el('a', { href: 'negociacion.html' }, ['Negociaciones']));
+  mnav.appendChild(el('a', { href: 'mensajes.html' }, ['Mensajes']));
+  mnav.appendChild(el('a', { href: 'guardados.html' }, ['Guardados']));
   var mnavCta = el('div', { className: 'mnav-cta' }, [
-    el('a', { className: 'btn btn-ghost', href: 'guardados.html', 'data-track': 'menu_guardados' }, ['Guardados']),
-    el('a', { className: 'btn btn-ghost', href: 'dashboard.html', 'data-track': 'menu_dashboard' }, ['Mi arriendo']),
     el('a', { className: 'btn btn-outline-brand', href: 'preguntas.html#ingresar', 'data-track': 'menu_ingresar' }, ['Ingresar'])
   ]);
   mnav.appendChild(mnavCta);

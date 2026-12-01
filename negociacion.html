@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>(function(){try{if(/[?&]exit/.test(location.search)){localStorage.removeItem('lofti-role');location.replace('/puerta');return}if(!localStorage.getItem('lofti-role'))location.replace('/puerta')}catch(e){location.replace('/puerta')}})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" href="img/img_0.png">
+<title>Negociacion | Lofti</title>
+<meta name="description" content="Negocia las condiciones del arriendo con propuestas y contrapropuestas en Lofti.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com/leaflet@1.9.4/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com; connect-src 'self' http://localhost:3000; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap"></noscript>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a href="#main" class="skip-link">Ir al contenido</a>
+
+<div id="site-header"></div>
+<script src="js/site-nav.js?v=13" defer></script>
+
+<main id="main">
+  <div class="neg-layout shell">
+
+    <!-- Conversation sidebar -->
+    <aside class="neg-sidebar" id="neg-sidebar">
+      <div class="neg-sidebar-header">
+        <h1 class="h3">Negociaciones</h1>
+      </div>
+      <div class="neg-conv-list" id="neg-conv-list"></div>
+    </aside>
+
+    <!-- Negotiation area -->
+    <section class="neg-main" id="neg-main">
+      <div class="neg-main-header" id="neg-main-header">
+        <button type="button" class="neg-back btn btn-ghost btn-sm" id="neg-back">Volver</button>
+        <div class="neg-main-info" id="neg-main-info"></div>
+      </div>
+
+      <!-- Step bar -->
+      <div class="neg-stepbar-wrap">
+        <ol class="neg-steps" id="neg-steps"></ol>
+      </div>
+
+      <!-- Role toggle -->
+      <div class="neg-role-wrap">
+        <div class="neg-role" id="neg-role"></div>
+      </div>
+
+      <!-- Scrollable content: chat + negotiation flow -->
+      <div class="neg-content" id="neg-content">
+        <!-- Chat messages -->
+        <div class="neg-chat" id="neg-chat"></div>
+        <!-- Negotiation body (proposals, contract, firma, pago) -->
+        <div class="neg-body" id="neg-body"></div>
+      </div>
+
+      <!-- Chat input -->
+      <form class="neg-input-bar" id="neg-form">
+        <input type="text" class="msg-input" id="neg-input" placeholder="Escribe un mensaje..." autocomplete="off">
+        <button type="submit" class="btn btn-brand btn-sm">Enviar</button>
+      </form>
+    </section>
+
+    <!-- Empty state -->
+    <div class="neg-empty" id="neg-empty">
+      <p class="muted">Selecciona una negociacion para ver el detalle.</p>
+    </div>
+
+  </div>
+</main>
+
+<script src="js/negociacion.js" defer></script>
+</body>
+</html>
