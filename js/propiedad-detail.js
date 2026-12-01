@@ -1,0 +1,76 @@
+(function() {
+  var IMGS = ['img/ejemplo__requisitos_de_una_pie.webp', 'img/card.webp', 'img/ejemplo_de_publicaci_n.webp', 'img/img_15.webp'];
+  var TIPO_LABEL = { depto: 'Departamento', casa: 'Casa', pieza: 'Pieza' };
+  var TINT = {
+    'Las Condes': '#e8f5e9', 'Providencia': '#fce4ec',
+    'Ñuñoa': '#fff3e0', 'Santiago': '#fbe9e7', 'Macul': '#e8f5e9'
+  };
+  var fmt = function(n) { return '$' + Math.round(n).toLocaleString('es-CL'); };
+  var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+
+  var container = document.getElementById('prop-detail');
+  if (!container) return;
+
+  var raw;
+  try { raw = JSON.parse(localStorage.getItem('lofti-prop-detail')); } catch(e) {}
+  if (!raw) {
+    container.innerHTML = '<div style="text-align:center;padding:60px 0">'
+      + '<h2 style="font:500 1.5rem/1.3 var(--display);color:var(--ink);margin:0 0 12px">Propiedad no encontrada</h2>'
+      + '<p style="color:var(--muted);margin:0 0 20px">Selecciona una propiedad desde el explorador.</p>'
+      + '<a class="btn btn-brand" href="vivienda.html">Ver propiedades</a></div>';
+    return;
+  }
+
+  var d = raw;
+  var img = IMGS[(d.id - 1) % IMGS.length];
+  var tint = TINT[d.comuna] || '#f5f0eb';
+  var tipoText = TIPO_LABEL[d.tipo] || d.tipo || '';
+
+  container.innerHTML =
+    '<a href="vivienda.html" class="prop-back">&larr; Volver a propiedades</a>'
+    + '<div class="prop-page-grid">'
+      + '<div class="prop-page-photo" style="background:' + tint + '">'
+        + '<img src="' + img + '" alt="' + esc(d.titulo) + '">'
+        + '<span class="prop-page-badge">Ejemplo</span>'
+      + '</div>'
+      + '<div class="prop-page-info">'
+        + '<h1 class="prop-page-title">' + esc(d.titulo) + '</h1>'
+        + '<p class="prop-page-meta">'
+          + (tipoText ? esc(tipoText) + ' · ' : '')
+          + esc(d.comuna) + ' · ' + esc(d.m2) + ' m² · ' + esc(d.bano)
+          + ' · ' + d.piezas + (d.piezas > 1 ? ' piezas' : ' pieza')
+        + '</p>'
+        + '<div class="prop-page-price">'
+          + '<span class="prop-page-price-main">' + fmt(d.precio) + '</span>'
+          + '<span class="prop-page-price-per"> /mes</span>'
+        + '</div>'
+        + '<p class="prop-page-total">Total con Lofti: ' + fmt(d.precio + 10000) + '/mes (incluye comision Lofti)</p>'
+        + '<div class="prop-page-divider"></div>'
+        + '<div class="prop-page-details">'
+          + '<div class="prop-page-detail-item"><span class="prop-page-detail-label">Tipo</span><span class="prop-page-detail-value">' + esc(tipoText) + '</span></div>'
+          + '<div class="prop-page-detail-item"><span class="prop-page-detail-label">Comuna</span><span class="prop-page-detail-value">' + esc(d.comuna) + '</span></div>'
+          + '<div class="prop-page-detail-item"><span class="prop-page-detail-label">Superficie</span><span class="prop-page-detail-value">' + d.m2 + ' m²</span></div>'
+          + '<div class="prop-page-detail-item"><span class="prop-page-detail-label">Dormitorios</span><span class="prop-page-detail-value">' + d.piezas + '</span></div>'
+          + '<div class="prop-page-detail-item"><span class="prop-page-detail-label">Baños</span><span class="prop-page-detail-value">' + esc(d.bano) + '</span></div>'
+          + '<div class="prop-page-detail-item"><span class="prop-page-detail-label">Garantía</span><span class="prop-page-detail-value">' + fmt(d.precio) + ' (1 mes)</span></div>'
+        + '</div>'
+        + '<div class="prop-page-divider"></div>'
+        + (d.desc ? '<div class="prop-page-desc"><h3>Descripción</h3><p>' + esc(d.desc) + '</p></div>' : '')
+        + '<p class="prop-page-note">Puedes mirar la propiedad sin registrarte. Para agendar una visita o hablar con el dueño, será necesario verificar tu identidad (en desarrollo).</p>'
+        + '<div class="prop-page-actions">'
+          + '<button type="button" class="btn btn-brand" id="prop-page-contact">Contactar al dueño</button>'
+          + '<button type="button" class="btn btn-ghost" id="prop-page-visit">Agendar visita</button>'
+        + '</div>'
+        + '<p class="prop-page-visit-done" id="prop-page-visit-done" hidden>Listo (ejemplo): te contactaríamos para coordinar la visita.</p>'
+      + '</div>'
+    + '</div>';
+
+  document.getElementById('prop-page-visit').addEventListener('click', function() {
+    document.getElementById('prop-page-visit-done').hidden = false;
+  });
+  document.getElementById('prop-page-contact').addEventListener('click', function() {
+    if (window.openKYC) window.openKYC(d);
+  });
+
+  document.title = esc(d.titulo) + ' | Lofti';
+})();

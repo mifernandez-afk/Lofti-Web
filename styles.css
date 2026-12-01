@@ -1962,6 +1962,37 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .inv-member-info { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .inv-member--pending { opacity: .5; }
 
+/* ═══════════════ Propiedad detalle (pagina completa) ═══════════════ */
+.prop-back { display: inline-flex; align-items: center; gap: 6px; font: 500 .875rem/1 var(--sans); color: var(--muted); text-decoration: none; margin-bottom: 20px; transition: color .15s; }
+.prop-back:hover { color: var(--brand); }
+.prop-page-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 48px); align-items: start; padding-bottom: 48px; }
+.prop-page-photo { border-radius: 12px; overflow: hidden; aspect-ratio: 4/3; display: flex; align-items: center; justify-content: center; position: relative; }
+.prop-page-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.prop-page-badge { position: absolute; top: 12px; left: 12px; background: var(--paper); color: var(--muted); font: 500 .75rem/1 var(--sans); padding: 4px 10px; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+.prop-page-title { font: 500 clamp(1.5rem, 2.5vw, 2rem)/1.2 var(--display); color: var(--ink); margin: 0 0 8px; letter-spacing: -.01em; }
+.prop-page-meta { font: 400 .9375rem/1.5 var(--sans); color: var(--muted); margin: 0 0 16px; }
+.prop-page-price { display: flex; align-items: baseline; gap: 4px; margin-bottom: 4px; }
+.prop-page-price-main { font: 600 1.75rem/1 var(--sans); color: var(--ink); letter-spacing: -.02em; }
+.prop-page-price-per { font: 400 .9375rem/1 var(--sans); color: var(--muted); }
+.prop-page-total { font: 400 .8125rem/1.5 var(--sans); color: var(--muted); margin: 0 0 16px; }
+.prop-page-divider { height: 1px; background: var(--line); margin: 16px 0; }
+.prop-page-details { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; }
+.prop-page-detail-item { display: flex; flex-direction: column; gap: 2px; }
+.prop-page-detail-label { font: 400 .75rem/1.3 var(--sans); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.prop-page-detail-value { font: 500 .9375rem/1.3 var(--sans); color: var(--ink); }
+.prop-page-desc h3 { font: 500 1rem/1.3 var(--sans); color: var(--ink); margin: 0 0 6px; }
+.prop-page-desc p { font: 400 .9375rem/1.6 var(--sans); color: var(--ink-2); margin: 0 0 16px; }
+.prop-page-note { font: 400 .8125rem/1.5 var(--sans); color: var(--muted); margin: 0 0 20px; padding: 12px 14px; background: var(--surface); border-radius: 8px; }
+.prop-page-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.prop-page-actions .btn { min-height: 44px; padding: 0 24px; font-size: .9375rem; }
+.prop-page-visit-done { font: 500 .875rem/1.5 var(--sans); color: #3F6B2A; margin: 12px 0 0; }
+.prop-detail-page { padding-top: clamp(24px, 3vw, 40px); }
+@media (max-width: 768px) {
+  .prop-page-grid { grid-template-columns: 1fr; }
+  .prop-page-photo { aspect-ratio: 16/10; }
+  .prop-page-details { grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+}
+
 /* ═══════════════ Publicar propiedad ═══════════════ */
 .pub-layout { max-width: 720px; margin: 0 auto; }
 .pub-form { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }

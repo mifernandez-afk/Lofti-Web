@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>(function(){try{if(/[?&]exit/.test(location.search)){localStorage.removeItem('lofti-role');location.replace('/puerta');return}if(!localStorage.getItem('lofti-role'))location.replace('/puerta')}catch(e){location.replace('/puerta')}})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" href="img/img_0.png">
+<title>Propiedad | Lofti</title>
+<meta name="description" content="Detalle de propiedad en arriendo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap"></noscript>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a href="#main" class="skip-link">Ir al contenido</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-key" viewBox="0 0 256 256"><path d="M216.57,39.43A80,80,0,0,0,83.91,120.78L28.69,176A15.86,15.86,0,0,0,24,187.31V216a16,16,0,0,0,16,16H72a8,8,0,0,0,8-8V208H96a8,8,0,0,0,8-8V184h16a8,8,0,0,0,5.66-2.34l9.56-9.57A79.73,79.73,0,0,0,160,176h.1A80,80,0,0,0,216.57,39.43ZM224,98.1c-1.09,34.09-29.75,61.86-63.89,61.9H160a63.7,63.7,0,0,1-23.65-4.51,8,8,0,0,0-8.84,1.68L116.69,168H96a8,8,0,0,0-8,8v16H72a8,8,0,0,0-8,8v16H40V187.31l58.83-58.82a8,8,0,0,0,1.68-8.84A63.72,63.72,0,0,1,96,95.92c0-34.14,27.81-62.8,61.9-63.89A64,64,0,0,1,224,98.1ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z"/></symbol>
+    <symbol id="i-house" viewBox="0 0 256 256"><path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/></symbol>
+  </defs>
+</svg>
+
+<div id="site-header"></div>
+
+<main id="main">
+  <div class="prop-detail-page shell" id="prop-detail">
+    <p style="color:var(--muted);padding:40px 0;text-align:center">Cargando propiedad...</p>
+  </div>
+</main>
+
+<footer>
+  <div class="shell">
+    <div class="fgrid">
+      <div>
+        <a class="brand" href="index.html" aria-label="Lofti, volver arriba"><img class="logo" src="img/principal.png" alt="Lofti" width="74" height="30"></a>
+        <p class="mission">Encontrar hogar debería ser más fácil. Vivir juntos también.</p>
+      </div>
+      <div><h3 class="label">Navegación</h3><ul><li><a href="como-funciona.html">Qué es Lofti</a></li><li><a href="como-funciona.html#como-funciona">Cómo funciona</a></li><li><a href="companeros.html">Compatibilidad</a></li><li><a href="companeros.html#amigos">Buscar con amigos</a></li><li><a href="como-funciona.html#dueños">Para dueños</a></li><li><a href="precios.html">Precios</a></li><li><a href="preguntas.html">Preguntas</a></li></ul></div>
+      <div><h3 class="label">Legal</h3><ul><li>Términos y condiciones <span class="soon">Próximamente</span></li><li>Política de privacidad <span class="soon">Próximamente</span></li><li>Política de pagos y garantía <span class="soon">Próximamente</span></li></ul></div>
+      <div><h3 class="label">Contacto</h3><ul><li>soporte@lofti.cl</li><li>WhatsApp +56 9 XXXX XXXX</li><li><a href="https://instagram.com/lofti.cl">Instagram @lofti.cl</a></li></ul></div>
+    </div>
+  </div>
+  <img class="skyline" src="img/hero-city.webp" alt="Santiago de Chile, skyline con cordillera de los Andes" loading="lazy" width="2000" height="667">
+  <div class="legal shell"><span>© 2026 Lofti</span><span>Santiago de Chile</span></div>
+</footer>
+
+<script src="js/analytics.js"></script>
+<script src="js/site-nav.js"></script>
+<script src="js/modal-trap.js"></script>
+<div class="kyc-ov" id="kyc-ov" hidden role="dialog" aria-modal="true" aria-labelledby="kyc-h">
+  <div class="kyc-modal" style="position:relative">
+    <button type="button" class="kyc-x" id="kyc-x" aria-label="Cerrar">&#x2715;</button>
+    <div class="kyc-head">
+      <span class="label">Verificación de identidad</span>
+      <span class="kyc-demo">Demostración · no ingreses datos reales</span>
+      <h3 id="kyc-h">Verifícate para hablar con el dueño</h3>
+      <p id="kyc-sub">Antes de abrir el chat, Lofti verificará tu identidad. El dueño también pasará por verificación. Funcionalidad en desarrollo.</p>
+    </div>
+    <div class="kyc-body" id="kyc-body"></div>
+  </div>
+</div>
+<script src="js/kyc-modal.js"></script>
+<script src="js/propiedad-detail.js"></script>
+</body>
+</html>
