@@ -64,7 +64,7 @@
   var navCta = el('div', { className: 'nav-cta' }, [
     el('a', { className: 'btn btn-ghost btn-sm', href: 'guardados.html', 'data-track': 'nav_guardados', style: 'margin-right:4px' }, ['Guardados']),
     el('a', { className: 'btn btn-ghost btn-sm', href: 'dashboard.html', 'data-track': 'nav_dashboard', style: 'margin-right:4px' }, ['Mi arriendo']),
-    el('a', { className: 'btn btn-outline-brand btn-sm', href: 'preguntas.html#ingresar', 'data-track': 'nav_ingresar' }, ['Ingresar'])
+    el('a', { className: 'btn btn-outline-brand btn-sm', href: 'registro.html', 'data-track': 'nav_ingresar' }, ['Ingresar'])
   ]);
 
   // Menu button
@@ -83,7 +83,7 @@
   mnav.appendChild(el('a', { href: 'mensajes.html' }, ['Mensajes']));
   mnav.appendChild(el('a', { href: 'guardados.html' }, ['Guardados']));
   var mnavCta = el('div', { className: 'mnav-cta' }, [
-    el('a', { className: 'btn btn-outline-brand', href: 'preguntas.html#ingresar', 'data-track': 'menu_ingresar' }, ['Ingresar'])
+    el('a', { className: 'btn btn-outline-brand', href: 'registro.html', 'data-track': 'menu_ingresar' }, ['Ingresar'])
   ]);
   mnav.appendChild(mnavCta);
 
