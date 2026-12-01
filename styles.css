@@ -288,7 +288,7 @@ section { padding: clamp(64px, 8vw, 104px) 0; }
 /* =========================================================
    16. Footer editorial
    ========================================================= */
-footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--line); background: var(--paper); }
+footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--line); background: var(--paper); overflow-x: hidden; }
 .fgrid { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 28px; }
 .fgrid .logo { height: 30px; }
 .mission { font: 400 clamp(1.4rem, 2.2vw, 1.75rem)/1.2 var(--display); letter-spacing: -.012em; max-width: 22ch; margin-top: 16px; }
@@ -299,7 +299,7 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
 .fgrid a { text-decoration: none; color: var(--ink-2); display: inline-flex; align-items: center; min-height: 40px; }
 .fgrid a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 /* Silueta de Santiago en lugar de la línea divisoria. En pantallas angostas se recorta a los costados y conserva el centro. */
-.skyline { display: block; width: 100%; height: auto; margin-top: 24px; max-height: 180px; object-fit: cover; object-position: center bottom; }
+.skyline { display: block; width: 100vw; height: auto; margin-top: 40px; max-height: 220px; object-fit: cover; object-position: center bottom; margin-left: calc(50% - 50vw); }
 .legal { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 0; padding-top: 14px; border-top: 1px solid #C8956A; font-size: .9rem; color: var(--muted); }
 @media (max-width: 860px) { .fgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fgrid > div:first-child { grid-column: 1 / -1; } }
 @media (max-width: 420px) { .fgrid { grid-template-columns: minmax(0, 1fr); } }
