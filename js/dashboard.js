@@ -106,6 +106,106 @@
     setTimeout(function() { w.print(); }, 300);
   }
 
+  function docPrintStyle() {
+    return 'body{font-family:"Geist",system-ui,sans-serif;max-width:700px;margin:40px auto;padding:0 24px;color:#1F1B19;line-height:1.7}'
+      + 'h4{color:#6B1518;text-align:center;font-size:1.125rem;margin:0 0 20px}'
+      + 'p{margin:0 0 10px;font-size:.9375rem}'
+      + 'mark{background:rgba(174,164,50,.25);padding:1px 4px;border-radius:3px}'
+      + 'img{height:28px;display:block;margin:0 auto 12px}'
+      + 'table{width:100%;border-collapse:collapse;margin:12px 0}'
+      + 'th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #E6DED4;font-size:.9375rem}'
+      + 'th{font-weight:600;color:#1F1B19}'
+      + '@media print{body{margin:20px}}';
+  }
+
+  function docHeader() {
+    return '<img src="img/principal.png" alt="Lofti" style="height:28px;display:block;margin:0 auto 12px">';
+  }
+
+  function docFooter() {
+    return '<p style="margin-top:24px;font-size:.8125rem;color:#5C5349;text-align:center"><em>Documento referencial generado por Lofti. No constituye asesoria legal.</em></p>';
+  }
+
+  function openDocWindow(title, bodyHTML) {
+    var w = window.open('', '_blank');
+    if (!w) return;
+    w.document.write('<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">'
+      + '<title>' + title + ' - Lofti</title>'
+      + '<style>' + docPrintStyle() + '</style></head><body>'
+      + bodyHTML
+      + '</body></html>');
+    w.document.close();
+    setTimeout(function() { w.print(); }, 300);
+  }
+
+  function downloadActaEntrega() {
+    var p = DEMO_PROPERTY;
+    var html = docHeader()
+      + '<h4>ACTA DE ENTREGA DE INMUEBLE</h4>'
+      + '<p>En Santiago de Chile, con fecha ' + formatDate(p.startDate) + ', se realiza la entrega del inmueble ubicado en ' + p.address + ', comuna de ' + p.comuna + '.</p>'
+      + '<p><b>ARRENDADOR:</b> Carolina Munoz Sepulveda, RUT 12.345.678-9</p>'
+      + '<p><b>ARRENDATARIO:</b> Martin Soto Vergara, RUT 98.765.432-1</p>'
+      + '<p><b>1. Estado general del inmueble:</b> Buen estado de conservacion. Pintura en buen estado. Pisos laminados sin daños visibles.</p>'
+      + '<p><b>2. Instalaciones:</b></p>'
+      + '<table><tr><th>Item</th><th>Estado</th></tr>'
+      + '<tr><td>Electricidad</td><td>Funcionando correctamente</td></tr>'
+      + '<tr><td>Agua caliente</td><td>Funcionando correctamente</td></tr>'
+      + '<tr><td>Gas</td><td>Funcionando correctamente</td></tr>'
+      + '<tr><td>Cerraduras</td><td>Buen estado, 2 juegos de llaves entregados</td></tr>'
+      + '<tr><td>Ventanas</td><td>Buen estado, cierres funcionando</td></tr></table>'
+      + '<p><b>3. Medidores al momento de entrega:</b></p>'
+      + '<table><tr><th>Servicio</th><th>Lectura</th></tr>'
+      + '<tr><td>Electricidad</td><td>12.450 kWh</td></tr>'
+      + '<tr><td>Agua</td><td>345 m³</td></tr>'
+      + '<tr><td>Gas</td><td>890 m³</td></tr></table>'
+      + '<p><b>4. Observaciones:</b> Ninguna observacion adicional. Ambas partes declaran conformidad con el estado del inmueble.</p>'
+      + '<p style="margin-top:24px"><b>Firma arrendador:</b> ____________________</p>'
+      + '<p><b>Firma arrendatario:</b> ____________________</p>'
+      + docFooter();
+    openDocWindow('Acta de Entrega', html);
+  }
+
+  function downloadComprobanteGarantia() {
+    var p = DEMO_PROPERTY;
+    var html = docHeader()
+      + '<h4>COMPROBANTE DE GARANTIA</h4>'
+      + '<p style="text-align:center;font-size:.875rem;color:#5C5349">N° 2026-0901-001</p>'
+      + '<p>Se deja constancia que con fecha ' + formatDate(p.startDate) + ', el arrendatario ha entregado al arrendador la suma de <mark>' + fmt(p.rent) + '</mark> (cuatrocientos cincuenta mil pesos) en concepto de garantia de arriendo.</p>'
+      + '<table><tr><th>Concepto</th><th>Detalle</th></tr>'
+      + '<tr><td>Inmueble</td><td>' + p.title + '</td></tr>'
+      + '<tr><td>Direccion</td><td>' + p.address + ', ' + p.comuna + '</td></tr>'
+      + '<tr><td>Monto garantia</td><td>' + fmt(p.rent) + '</td></tr>'
+      + '<tr><td>Equivalente a</td><td>1 mes de renta</td></tr>'
+      + '<tr><td>Forma de pago</td><td>Transferencia bancaria</td></tr>'
+      + '<tr><td>Fecha</td><td>' + formatDate(p.startDate) + '</td></tr></table>'
+      + '<p><b>Arrendador:</b> Carolina Munoz Sepulveda, RUT 12.345.678-9</p>'
+      + '<p><b>Arrendatario:</b> Martin Soto Vergara, RUT 98.765.432-1</p>'
+      + '<p>Este monto sera devuelto al termino del contrato, previa verificacion del estado del inmueble, dentro de los 30 dias siguientes a la restitucion.</p>'
+      + docFooter();
+    openDocWindow('Comprobante de Garantia', html);
+  }
+
+  function downloadBoleta(month, amount, paidDate, folio) {
+    var p = DEMO_PROPERTY;
+    var html = docHeader()
+      + '<h4>BOLETA DE ARRIENDO</h4>'
+      + '<p style="text-align:center;font-size:.875rem;color:#5C5349">Folio N° ' + folio + '</p>'
+      + '<table><tr><th>Campo</th><th>Detalle</th></tr>'
+      + '<tr><td>Periodo</td><td>' + month + '</td></tr>'
+      + '<tr><td>Inmueble</td><td>' + p.title + '</td></tr>'
+      + '<tr><td>Direccion</td><td>' + p.address + ', ' + p.comuna + '</td></tr>'
+      + '<tr><td>Arrendatario</td><td>Martin Soto Vergara</td></tr>'
+      + '<tr><td>Monto arriendo</td><td>' + fmt(amount) + '</td></tr>'
+      + '<tr><td>Comision Lofti</td><td>' + fmt(10000) + '</td></tr>'
+      + '<tr><td>Total pagado</td><td><mark>' + fmt(amount + 10000) + '</mark></td></tr>'
+      + '<tr><td>Fecha de pago</td><td>' + formatDate(paidDate) + '</td></tr>'
+      + '<tr><td>Estado</td><td style="color:#16a34a;font-weight:600">Pagado</td></tr></table>'
+      + '<p><b>Propietario:</b> Carolina Munoz Sepulveda</p>'
+      + '<p><b>Plataforma:</b> Lofti — Gestion de arriendos</p>'
+      + docFooter();
+    openDocWindow('Boleta ' + month, html);
+  }
+
   function renderGreeting() {
     var av = document.getElementById('dash-avatar');
     var nameEl = document.getElementById('dash-name');
@@ -247,8 +347,14 @@
         var docName = this.dataset.doc;
         if (docName === 'Contrato de arriendo') {
           downloadContractPDF();
-        } else {
-          alert(docName + ' descargado (demo).');
+        } else if (docName === 'Acta de entrega') {
+          downloadActaEntrega();
+        } else if (docName === 'Comprobante garantía') {
+          downloadComprobanteGarantia();
+        } else if (docName === 'Boleta noviembre') {
+          downloadBoleta('Noviembre 2026', 460000, '2026-11-04', '2026-1104-002');
+        } else if (docName === 'Boleta octubre') {
+          downloadBoleta('Octubre 2026', 460000, '2026-10-05', '2026-1005-001');
         }
       });
     });
@@ -308,7 +414,7 @@
     var grid = document.getElementById('dash-quick');
     if (!grid) return;
     var links = [
-      { href: 'mensajes.html', label: 'Mensajes', ic: 'i-doc' },
+      { href: 'mensajes.html', label: 'Chat', ic: 'i-doc' },
       { href: 'negociacion.html', label: 'Negociaciones', ic: 'i-contract' },
       { href: 'notificaciones.html', label: 'Notificaciones', ic: 'i-bell' },
       { href: 'historial-pagos.html', label: 'Historial pagos', ic: 'i-pay' },

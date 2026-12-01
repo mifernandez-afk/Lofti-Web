@@ -69,7 +69,7 @@
     document.getElementById('prop-page-visit-done').hidden = false;
   });
   document.getElementById('prop-page-contact').addEventListener('click', function() {
-    if (window.openKYC) window.openKYC(d);
+    window.location.href = 'registro.html';
   });
 
   document.title = esc(d.titulo) + ' | Lofti';

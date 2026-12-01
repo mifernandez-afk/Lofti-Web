@@ -260,7 +260,7 @@
 
       if (readOnly || t.locked) {
         inputHtml = '<span class="neg-term-input" style="border:none;background:none">' + fmtTermValue(t);
-        if (t.locked && !readOnly) inputHtml += ' <span style="font-size:.7rem;color:var(--muted)" title="No negociable">🔒</span>';
+        if (t.locked && !readOnly && isOwner) inputHtml += ' <span style="font-size:.7rem;color:var(--muted)" title="No negociable">🔒</span>';
         inputHtml += '</span>';
       } else if (t.type === 'money') {
         inputHtml = '<div class="neg-edit-row" style="flex:1"><span class="neg-currency">$</span>'
@@ -349,7 +349,7 @@
     bodyEl.innerHTML = '<div class="neg-step-info">'
       + '<p class="proc-note">' + (isOwner
         ? 'Define las condiciones del arriendo. Las marcadas con 🔒 no son negociables. Como dueno, puedes bloquear/desbloquear cada campo.'
-        : 'Revisa las condiciones propuestas. Los campos marcados <b style="color:var(--ink)">Negociable</b> se pueden editar directamente: cambia el valor para proponer tu contrapropuesta.') + '</p>'
+        : 'Revisa las condiciones propuestas.<br><span style="display:inline-flex;align-items:center;gap:4px;margin-top:6px"><span class="neg-term-badge neg-term-badge--open" style="display:inline-block">Negociable</span> = puedes editar y proponer cambios</span><br><span style="display:inline-flex;align-items:center;gap:4px;margin-top:4px"><span class="neg-term-badge neg-term-badge--locked" style="display:inline-block">Fijado</span> = condicion fija, no se puede modificar</span>') + '</p>'
       + '<div class="neg-terms-list" id="neg-terms">' + renderTermsEditor(false) + '</div>'
       + '<div id="neg-acuerdo-actions"></div>'
       + '<div class="neg-cancel-bar">'
