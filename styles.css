@@ -856,6 +856,7 @@ body { background: var(--page-white); }
   overflow: hidden;
   box-shadow: 0 2px 16px rgba(31,27,25,.06);
 }
+.properties-grid[hidden] { display: none; }
 .map-layout[hidden] { display: none; }
 
 .map-results {
