@@ -1,0 +1,98 @@
+(function() {
+  var form = document.getElementById('inv-form');
+  var step1 = document.getElementById('inv-step1');
+  var step2 = document.getElementById('inv-step2');
+  var step3 = document.getElementById('inv-step3');
+  var linkInput = document.getElementById('inv-link');
+  var copyBtn = document.getElementById('inv-copy');
+  var copiedMsg = document.getElementById('inv-copied');
+  var membersEl = document.getElementById('inv-members');
+
+  var groupData = null;
+
+  function generateCode() {
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+    var code = '';
+    for (var i = 0; i < 8; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+    return code;
+  }
+
+  if (form) {
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      var name = document.getElementById('inv-group-name').value.trim();
+      var budget = document.getElementById('inv-budget').value;
+      var comuna = document.getElementById('inv-comuna').value;
+      if (!name) return;
+
+      var code = generateCode();
+      groupData = { name: name, budget: budget, comuna: comuna, code: code };
+
+      var link = location.origin + '/companeros.html?grupo=' + code;
+      if (linkInput) linkInput.value = link;
+
+      step1.hidden = true;
+      step2.hidden = false;
+      step3.hidden = false;
+
+      renderMembers();
+    });
+  }
+
+  if (copyBtn && linkInput) {
+    copyBtn.addEventListener('click', function() {
+      linkInput.select();
+      try {
+        navigator.clipboard.writeText(linkInput.value);
+      } catch(e) {
+        document.execCommand('copy');
+      }
+      if (copiedMsg) {
+        copiedMsg.hidden = false;
+        setTimeout(function() { copiedMsg.hidden = true; }, 2000);
+      }
+    });
+  }
+
+  var shareWa = document.getElementById('inv-share-whatsapp');
+  if (shareWa) {
+    shareWa.addEventListener('click', function() {
+      if (!groupData) return;
+      var text = 'Unete a mi grupo "' + groupData.name + '" en Lofti para buscar depa juntos: ' + linkInput.value;
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+    });
+  }
+
+  var shareEmail = document.getElementById('inv-share-email');
+  if (shareEmail) {
+    shareEmail.addEventListener('click', function() {
+      if (!groupData) return;
+      var subject = 'Te invite a buscar depa en Lofti';
+      var body = 'Hola! Estoy buscando departamento en Lofti y quiero que busquemos juntos.\n\nUnete a mi grupo "' + groupData.name + '":\n' + linkInput.value;
+      window.open('mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body));
+    });
+  }
+
+  function renderMembers() {
+    if (!membersEl || !groupData) return;
+    var role = localStorage.getItem('lofti-role') || 'inquilino';
+    var isOwner = role === 'propietario' || role === 'dueño';
+    var myName = isOwner ? 'Carolina Muñoz' : 'Martín Soto';
+    var myInitials = isOwner ? 'CM' : 'MS';
+
+    membersEl.innerHTML = '<div class="inv-member">'
+      + '<div class="av">' + myInitials + '</div>'
+      + '<div class="inv-member-info">'
+      + '<strong>' + myName + '</strong>'
+      + '<span class="muted">Creador del grupo</span>'
+      + '</div>'
+      + '<span class="state ok"><svg class="i" width="14" height="14" aria-hidden="true"><use href="#i-ok"/></svg> Unido</span>'
+      + '</div>'
+      + '<div class="inv-member inv-member--pending">'
+      + '<div class="av" style="opacity:.4">?</div>'
+      + '<div class="inv-member-info">'
+      + '<span class="muted">Esperando que alguien se una...</span>'
+      + '</div>'
+      + '</div>';
+  }
+})();
