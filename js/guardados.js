@@ -64,7 +64,7 @@
         + '<p class="muted">' + prop.comuna + ' · ' + prop.m2 + ' m² · ' + prop.bano + '</p>'
         + '<div class="fav-card-price">' + fmt(prop.precio) + ' /mes</div>'
         + '<div class="fav-card-actions">'
-        + '<a href="vivienda.html" class="btn btn-brand btn-sm">Ver detalle</a>'
+        + '<button type="button" class="btn btn-brand btn-sm fav-detail" data-detail="' + prop.id + '">Ver detalle</button>'
         + '<button type="button" class="fav-remove" data-remove="' + prop.id + '">Quitar de guardados</button>'
         + '</div></div></div>';
     });
@@ -76,6 +76,14 @@
         var id = parseInt(this.dataset.remove, 10);
         removeFav(id);
         render();
+      });
+    });
+
+    container.querySelectorAll('.fav-detail').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var id = parseInt(this.dataset.detail, 10);
+        var prop = DEMO_PROPERTIES.find(function(p) { return p.id === id; });
+        if (prop && window.openProp) window.openProp(prop);
       });
     });
   }

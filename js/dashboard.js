@@ -286,8 +286,31 @@
     return parseInt(parts[2], 10) + ' ' + months[parseInt(parts[1], 10) - 1] + ' ' + parts[0];
   }
 
+  function renderQuickActions() {
+    var grid = document.getElementById('dash-quick');
+    if (!grid) return;
+    var links = [
+      { href: 'mensajes.html', label: 'Mensajes', ic: 'i-doc' },
+      { href: 'negociacion.html', label: 'Negociaciones', ic: 'i-contract' },
+      { href: 'notificaciones.html', label: 'Notificaciones', ic: 'i-bell' },
+      { href: 'historial-pagos.html', label: 'Historial pagos', ic: 'i-pay' },
+      { href: 'guardados.html', label: 'Guardados', ic: 'i-heart' },
+      { href: 'reviews.html', label: 'Valoraciones', ic: 'i-ok' },
+      { href: 'reportar.html', label: 'Reportar problema', ic: 'i-warn' }
+    ];
+    if (isOwner) {
+      links.push({ href: 'publicar.html', label: 'Publicar propiedad', ic: 'i-house' });
+    }
+    grid.innerHTML = links.map(function(l) {
+      return '<a href="' + l.href + '" class="dash-quick-link">'
+        + '<div class="ico">' + icon(l.ic) + '</div>'
+        + '<span>' + l.label + '</span></a>';
+    }).join('');
+  }
+
   renderGreeting();
   renderStats();
+  renderQuickActions();
   renderContract();
   renderPayments();
   renderDocs();
