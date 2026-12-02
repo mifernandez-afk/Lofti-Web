@@ -46,7 +46,7 @@
   var navLinks = el('div', { className: 'nav-links' });
 
   [
-    { href: 'vivienda.html', label: 'Viviendas' },
+    { href: 'vivienda.html', label: 'Buscar vivienda' },
     { href: 'companeros.html', label: 'Arrendar juntos' }
   ].forEach(function(lk) {
     var a = el('a', { href: lk.href }, [lk.label]);
@@ -64,8 +64,8 @@
   });
   var infoMenu = el('div', { className: 'nav-drop-menu' });
   [
-    { href: 'como-funciona.html', label: 'Paso a paso' },
-    { href: 'como-funciona.html#dueños', label: 'Para dueños' },
+    { href: 'como-funciona.html', label: 'Para arrendatarios' },
+    { href: 'como-funciona.html#dueños', label: 'Para propietarios' },
     { href: 'respaldo.html', label: 'Respaldo y seguridad' },
     { href: 'preguntas.html', label: 'Preguntas frecuentes' }
   ].forEach(function(it) {
@@ -85,14 +85,12 @@
   var navCta = el('div', { className: 'nav-cta' });
   var accountBtn, accountMenu;
 
-  if (hasRole) {
-    if (isOwner) {
-      navCta.appendChild(el('a', {
-        className: 'btn btn-ghost btn-sm',
-        href: 'publicar.html'
-      }, ['Publicar']));
-    }
+  navCta.appendChild(el('a', {
+    className: 'btn btn-brand btn-sm',
+    href: 'publicar.html'
+  }, ['Publicar propiedad']));
 
+  if (hasRole) {
     var accountDrop = el('div', { className: 'nav-drop nav-account' });
     var roleLabel = isOwner ? 'Propietaria' : 'Inquilino';
     accountBtn = el('button', {
