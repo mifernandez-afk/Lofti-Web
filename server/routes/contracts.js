@@ -1,0 +1,145 @@
+import { Router } from 'express';
+import prisma from '../lib/prisma.js';
+import { requireAuth } from '../middleware/auth.js';
+import { SignatureStatus } from '../lib/signature-adapter.js';
+
+const router = Router();
+
+// List contracts for current user
+router.get('/', requireAuth, async (req, res) => {
+  try {
+    const userId = req.session.userId;
+    const contracts = await prisma.contract.findMany({
+      where: { OR: [{ tenantId: userId }, { ownerId: userId }] },
+      include: {
+        negotiation: { select: { id: true, property: { select: { title: true, address: true, comuna: true } } } },
+        tenant: { select: { id: true, name: true } },
+        owner: { select: { id: true, name: true } }
+      },
+      orderBy: { updatedAt: 'desc' }
+    });
+    res.json(contracts);
+  } catch (err) {
+    console.error('List contracts error:', err);
+    res.status(500).json({ error: 'Error interno' });
+  }
+});
+
+// Get single contract
+router.get('/:id', requireAuth, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) return res.status(400).json({ error: 'ID inválido' });
+
+  try {
+    const contract = await prisma.contract.findUnique({
+      where: { id },
+      include: {
+        negotiation: { include: { property: true, proposals: { orderBy: { createdAt: 'desc' }, take: 1 } } },
+        tenant: { select: { id: true, name: true, email: true } },
+        owner: { select: { id: true, name: true, email: true } },
+        payments: { orderBy: { createdAt: 'desc' } }
+      }
+    });
+    if (!contract) return res.status(404).json({ error: 'Contrato no encontrado' });
+
+    const userId = req.session.userId;
+    if (contract.tenantId !== userId && contract.ownerId !== userId) {
+      return res.status(403).json({ error: 'No autorizado' });
+    }
+    res.json(contract);
+  } catch (err) {
+    console.error('Get contract error:', err);
+    res.status(500).json({ error: 'Error interno' });
+  }
+});
+
+// Create contract from agreed negotiation
+router.post('/', requireAuth, async (req, res) => {
+  const { negotiationId } = req.body;
+  if (!negotiationId) return res.status(400).json({ error: 'negotiationId requerido' });
+
+  try {
+    const neg = await prisma.negotiation.findUnique({
+      where: { id: Number(negotiationId) },
+      include: { proposals: { orderBy: { createdAt: 'desc' }, take: 1 } }
+    });
+    if (!neg) return res.status(404).json({ error: 'Negociación no encontrada' });
+    if (neg.status !== 'agreed') return res.status(400).json({ error: 'Negociación debe estar acordada' });
+
+    const userId = req.session.userId;
+    if (neg.tenantId !== userId && neg.ownerId !== userId) {
+      return res.status(403).json({ error: 'No autorizado' });
+    }
+
+    const existing = await prisma.contract.findFirst({
+      where: { negotiationId: neg.id, status: { notIn: ['terminated'] } }
+    });
+    if (existing) return res.status(400).json({ error: 'Ya existe un contrato para esta negociación' });
+
+    const terms = neg.proposals[0];
+    if (!terms) return res.status(400).json({ error: 'Sin propuesta acordada' });
+
+    const contract = await prisma.contract.create({
+      data: {
+        negotiationId: neg.id,
+        propertyId: neg.propertyId,
+        tenantId: neg.tenantId,
+        ownerId: neg.ownerId,
+        rentClp: terms.rentClp,
+        durationMonths: terms.durationMonths,
+        startDate: terms.startDate,
+        depositMonths: terms.depositMonths,
+        commonExpenses: terms.commonExpenses,
+        pets: terms.pets,
+        specialTerms: terms.specialTerms,
+        status: 'draft'
+      }
+    });
+    res.status(201).json(contract);
+  } catch (err) {
+    console.error('Create contract error:', err);
+    res.status(500).json({ error: 'Error interno' });
+  }
+});
+
+// Update contract (creates new version)
+router.put('/:id', requireAuth, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) return res.status(400).json({ error: 'ID inválido' });
+
+  try {
+    const contract = await prisma.contract.findUnique({ where: { id } });
+    if (!contract) return res.status(404).json({ error: 'Contrato no encontrado' });
+
+    const userId = req.session.userId;
+    if (contract.tenantId !== userId && contract.ownerId !== userId) {
+      return res.status(403).json({ error: 'No autorizado' });
+    }
+    if (contract.status === 'signed' || contract.status === 'active') {
+      return res.status(400).json({ error: 'Contrato firmado no puede ser modificado' });
+    }
+
+    const allowedFields = ['rentClp', 'durationMonths', 'startDate', 'depositMonths', 'commonExpenses', 'pets', 'specialTerms', 'status'];
+    const data = {};
+    for (const key of allowedFields) {
+      if (req.body[key] !== undefined) data[key] = req.body[key];
+    }
+    data.version = contract.version + 1;
+
+    const updated = await prisma.contract.update({ where: { id }, data });
+    res.json(updated);
+  } catch (err) {
+    console.error('Update contract error:', err);
+    res.status(500).json({ error: 'Error interno' });
+  }
+});
+
+// Signature status check
+router.get('/:id/signature-status', requireAuth, async (req, res) => {
+  res.json({
+    signatureProvider: SignatureStatus,
+    message: 'Firma electrónica pendiente de integración con proveedor certificado (Ley 19.799)'
+  });
+});
+
+export default router;

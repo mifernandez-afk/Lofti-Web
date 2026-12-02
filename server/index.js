@@ -7,6 +7,9 @@ import { dirname, join } from 'path';
 import config from './lib/config.js';
 import authRoutes from './routes/auth.js';
 import propertyRoutes from './routes/properties.js';
+import negotiationRoutes from './routes/negotiations.js';
+import contractRoutes from './routes/contracts.js';
+import paymentRoutes from './routes/payments.js';
 import applicationRoutes from './routes/applications.js';
 import visitRoutes from './routes/visits.js';
 import conversationRoutes from './routes/conversations.js';
@@ -43,7 +46,7 @@ app.use('/api/auth/login', authLimiter);
 app.use('/api/auth/register', authLimiter);
 
 // §17: Allowlist — only serve known public directories and HTML pages.
-const ALLOWED_PATH = /^\/($|index\.html$|puerta\.html$|como-funciona\.html$|companeros\.html$|dashboard\.html$|demo\.html$|guardados\.html$|historial-pagos\.html$|invitar\.html$|mensajes\.html$|negociacion\.html$|notificaciones\.html$|perfil\.html$|precios\.html$|preguntas\.html$|propiedad\.html$|publicar\.html$|registro\.html$|reportar\.html$|respaldo\.html$|reviews\.html$|subir-fotos\.html$|vivienda\.html$|terminos\.html$|privacidad\.html$|styles\.css$|css\/|js\/|img\/|iconos\/)/i;
+const ALLOWED_PATH = /^\/($|index\.html$|puerta\.html$|como-funciona\.html$|companeros\.html$|contratos\.html$|dashboard\.html$|demo\.html$|guardados\.html$|historial-pagos\.html$|invitar\.html$|mensajes\.html$|negociacion\.html$|notificaciones\.html$|perfil\.html$|precios\.html$|preguntas\.html$|propiedad\.html$|publicar\.html$|registro\.html$|reportar\.html$|respaldo\.html$|reviews\.html$|subir-fotos\.html$|vivienda\.html$|terminos\.html$|privacidad\.html$|styles\.css$|css\/|js\/|img\/|iconos\/)/i;
 app.use((req, res, next) => {
   if (req.path.startsWith('/api')) return next();
   if (!ALLOWED_PATH.test(req.path)) return res.status(404).end();
@@ -61,6 +64,9 @@ app.use('/api/applications', applicationRoutes);
 app.use('/api/visits', visitRoutes);
 app.use('/api/conversations', conversationRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/negotiations', negotiationRoutes);
+app.use('/api/contracts', contractRoutes);
+app.use('/api/payments', paymentRoutes);
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', time: new Date().toISOString(), env: config.env });
