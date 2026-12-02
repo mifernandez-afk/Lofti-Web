@@ -60,13 +60,21 @@ router.post('/', requireAuth, async (req, res) => {
   if (!applicationId || !rentClp || !durationMonths || !startDate) {
     return res.status(400).json({ error: 'Faltan campos obligatorios' });
   }
+  const appId = Number(applicationId);
+  if (!Number.isFinite(appId)) return res.status(400).json({ error: 'applicationId inválido' });
   if (!Number.isSafeInteger(rentClp) || rentClp <= 0) {
     return res.status(400).json({ error: 'Renta inválida' });
+  }
+  if (!Number.isFinite(Number(durationMonths)) || Number(durationMonths) < 1 || Number(durationMonths) > 60) {
+    return res.status(400).json({ error: 'Duración inválida (1-60 meses)' });
+  }
+  if (specialTerms !== undefined && specialTerms !== null && typeof specialTerms === 'string' && specialTerms.length > 5000) {
+    return res.status(400).json({ error: 'Términos especiales exceden largo máximo' });
   }
 
   try {
     const app = await prisma.application.findUnique({
-      where: { id: Number(applicationId) },
+      where: { id: appId },
       include: { property: { select: { id: true, ownerId: true } } }
     });
     if (!app) return res.status(404).json({ error: 'Postulación no encontrada' });
@@ -114,6 +122,9 @@ router.post('/:id/proposals', requireAuth, async (req, res) => {
   if (!rentClp || !durationMonths || !startDate) {
     return res.status(400).json({ error: 'Faltan campos obligatorios' });
   }
+  if (!Number.isSafeInteger(rentClp) || rentClp <= 0) return res.status(400).json({ error: 'Renta inválida' });
+  if (!Number.isFinite(Number(durationMonths)) || Number(durationMonths) < 1 || Number(durationMonths) > 60) return res.status(400).json({ error: 'Duración inválida' });
+  if (specialTerms && typeof specialTerms === 'string' && specialTerms.length > 5000) return res.status(400).json({ error: 'Términos exceden largo máximo' });
 
   try {
     const neg = await prisma.negotiation.findUnique({ where: { id: negId } });

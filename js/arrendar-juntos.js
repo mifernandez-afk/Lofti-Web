@@ -363,6 +363,17 @@
   }
   if(invTabEmail) invTabEmail.addEventListener('click', function(){ switchInviteTab(true); });
   if(invTabCode) invTabCode.addEventListener('click', function(){ switchInviteTab(false); });
+  [invTabEmail, invTabCode].forEach(function(tab){
+    if(!tab) return;
+    tab.addEventListener('keydown', function(e){
+      if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
+        e.preventDefault();
+        var isEmail = tab === invTabEmail;
+        switchInviteTab(!isEmail);
+        (isEmail ? invTabCode : invTabEmail).focus();
+      }
+    });
+  });
 
   // Email invite
   var inviteSend = document.getElementById('invite-send');

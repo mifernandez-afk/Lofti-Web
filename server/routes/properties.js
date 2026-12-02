@@ -77,9 +77,11 @@ router.get('/', async (req, res) => {
 });
 
 router.get('/:id', async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) return res.status(400).json({ error: 'ID inválido' });
   try {
     const property = await prisma.property.findUnique({
-      where: { id: Number(req.params.id) },
+      where: { id },
       include: { owner: { select: { name: true, verified: true } } }
     });
 
@@ -146,11 +148,16 @@ router.post('/', requireOwner, async (req, res) => {
 
 // §24: requirePropertyOwner middleware replaces inline ownership checks
 router.put('/:id', requireOwner, requirePropertyOwner, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) return res.status(400).json({ error: 'ID inválido' });
   try {
     const { title, address, comuna, type, price, rooms, bathrooms, area, description, available, lat, lng } = req.body;
+    if (title !== undefined && (typeof title !== 'string' || title.length > 200)) return res.status(400).json({ error: 'Título inválido' });
+    if (price !== undefined && (!Number.isFinite(Number(price)) || Number(price) <= 0)) return res.status(400).json({ error: 'Precio inválido' });
+    if (rooms !== undefined && (!Number.isFinite(Number(rooms)) || Number(rooms) < 0)) return res.status(400).json({ error: 'Habitaciones inválido' });
 
     const updated = await prisma.property.update({
-      where: { id: Number(req.params.id) },
+      where: { id },
       data: {
         ...(title && { title }),
         ...(address && { address }),
@@ -175,8 +182,10 @@ router.put('/:id', requireOwner, requirePropertyOwner, async (req, res) => {
 });
 
 router.delete('/:id', requireOwner, requirePropertyOwner, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) return res.status(400).json({ error: 'ID inválido' });
   try {
-    await prisma.property.delete({ where: { id: Number(req.params.id) } });
+    await prisma.property.delete({ where: { id } });
     res.json({ ok: true });
   } catch (err) {
     console.error('Delete property error:', err);

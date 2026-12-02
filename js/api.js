@@ -24,4 +24,12 @@
 
   window.fetch = loftiFetch;
   window.loftiApi = loftiFetch;
+
+  window.addEventListener('unhandledrejection', function(e) {
+    if (e.reason && e.reason.name === 'AbortError') return;
+    console.error('Unhandled rejection:', e.reason);
+    if (typeof loftiToast === 'function') {
+      loftiToast('Ocurrió un error inesperado.', 4000);
+    }
+  });
 })();

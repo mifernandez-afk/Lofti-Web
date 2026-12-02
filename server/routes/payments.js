@@ -10,13 +10,23 @@ router.get('/', requireAuth, async (req, res) => {
   try {
     const userId = req.session.userId;
     const { contractId, status, year, page = 1, pageSize = 20 } = req.query;
+    const safePage = Math.max(1, Number(page) || 1);
+    const safePageSize = Math.min(100, Math.max(1, Number(pageSize) || 20));
 
     const where = { contract: { OR: [{ tenantId: userId }, { ownerId: userId }] } };
-    if (contractId) where.contractId = Number(contractId);
+    if (contractId) {
+      const cid = Number(contractId);
+      if (!Number.isFinite(cid)) return res.status(400).json({ error: 'contractId inválido' });
+      where.contractId = cid;
+    }
     if (status) where.status = status;
-    if (year) where.periodYear = Number(year);
+    if (year) {
+      const y = Number(year);
+      if (!Number.isFinite(y)) return res.status(400).json({ error: 'Año inválido' });
+      where.periodYear = y;
+    }
 
-    const skip = (Number(page) - 1) * Number(pageSize);
+    const skip = (safePage - 1) * safePageSize;
     const [payments, total] = await Promise.all([
       prisma.payment.findMany({
         where,
@@ -30,7 +40,7 @@ router.get('/', requireAuth, async (req, res) => {
         },
         orderBy: [{ periodYear: 'desc' }, { periodMonth: 'desc' }],
         skip,
-        take: Number(pageSize)
+        take: safePageSize
       }),
       prisma.payment.count({ where })
     ]);
@@ -38,9 +48,9 @@ router.get('/', requireAuth, async (req, res) => {
     res.json({
       items: payments,
       total,
-      page: Number(page),
-      pageSize: Number(pageSize),
-      pages: Math.ceil(total / Number(pageSize))
+      page: safePage,
+      pageSize: safePageSize,
+      pages: Math.ceil(total / safePageSize)
     });
   } catch (err) {
     console.error('List payments error:', err);
@@ -89,6 +99,11 @@ router.post('/', requireAuth, async (req, res) => {
   if (!paymentMethod || (paymentMethod !== 'debit' && paymentMethod !== 'credit')) {
     return res.status(400).json({ error: 'Método de pago inválido (debit o credit)' });
   }
+  const pm = Number(periodMonth);
+  const py = Number(periodYear);
+  if (!Number.isFinite(pm) || pm < 1 || pm > 12) return res.status(400).json({ error: 'Mes inválido (1-12)' });
+  if (!Number.isFinite(py) || py < 2020 || py > 2100) return res.status(400).json({ error: 'Año inválido' });
+  if (typeof idempotencyKey !== 'string' || idempotencyKey.length > 128) return res.status(400).json({ error: 'idempotencyKey inválido' });
 
   try {
     // §89: Idempotency — check for existing payment with same key
