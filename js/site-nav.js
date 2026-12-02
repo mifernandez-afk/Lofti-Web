@@ -1,115 +1,260 @@
-(() => {
-  const NAV_LINKS = [
-    { href: 'vivienda.html', label: 'Viviendas' },
-    { href: 'como-funciona.html', label: 'Cómo funciona' },
-    { href: 'companeros.html', label: 'Arrendar juntos' },
-    { href: 'respaldo.html', label: 'Respaldo' },
-    { href: 'precios.html', label: 'Precios' },
-    { href: 'preguntas.html', label: 'Preguntas' }
-  ];
-
-  const MOBILE_GROUPS = [
-    { title: 'Explorar', items: [
-      { href: 'vivienda.html', label: 'Ver propiedades' },
-      { href: 'companeros.html', label: 'Arrendar juntos' },
-      { href: 'index.html#situaciones', label: 'Qué estás buscando' }
-    ]},
-    { title: 'Cómo funciona', items: [
-      { href: 'como-funciona.html', label: 'Paso a paso' },
-      { href: 'como-funciona.html#dueños', label: 'Para dueños' }
-    ]},
-    { title: 'Ayuda y confianza', items: [
-      { href: 'respaldo.html', label: 'Respaldo' },
-      { href: 'precios.html', label: 'Precios' },
-      { href: 'preguntas.html', label: 'Preguntas' }
-    ]}
-  ];
-
-  var current = location.pathname.split('/').pop() || 'index.html';
+(function() {
+  var role = '';
+  try { role = localStorage.getItem('lofti-role') || ''; } catch(e) {}
+  var isOwner = role === 'propietario' || role === 'dueño';
+  var hasRole = !!role;
+  var slug = location.pathname.split('/').pop() || 'index.html';
+  var current = slug.indexOf('.') === -1 ? slug + '.html' : slug;
   var container = document.getElementById('site-header');
   if (!container) return;
 
-  function el(tag, attrs, children) {
-    var node = document.createElement(tag);
-    if (attrs) Object.keys(attrs).forEach(function(k) {
-      if (k === 'className') node.className = attrs[k];
-      else if (k === 'textContent') node.textContent = attrs[k];
-      else if (k === 'ariaLabel') node.setAttribute('aria-label', attrs[k]);
-      else if (k === 'ariaCurrent') node.setAttribute('aria-current', attrs[k]);
-      else if (k === 'ariaExpanded') node.setAttribute('aria-expanded', attrs[k]);
-      else if (k === 'ariaControls') node.setAttribute('aria-controls', attrs[k]);
-      else node.setAttribute(k, attrs[k]);
-    });
-    if (children) children.forEach(function(c) {
-      if (typeof c === 'string') node.appendChild(document.createTextNode(c));
-      else if (c) node.appendChild(c);
-    });
-    return node;
+  var sd = document.createElement('div');
+  sd.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+  sd.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg">'
+    + '<symbol id="ni-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>'
+    + '<symbol id="ni-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>'
+    + '<symbol id="ni-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>'
+    + '<symbol id="ni-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>'
+    + '<symbol id="ni-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>'
+    + '<symbol id="ni-pub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="9" y1="13" x2="15" y2="13"/></symbol>'
+    + '<symbol id="ni-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></symbol>'
+    + '</svg>';
+  document.body.insertBefore(sd, document.body.firstChild);
+
+  function ic(id, s) {
+    return '<svg width="' + (s || 20) + '" height="' + (s || 20) + '" aria-hidden="true"><use href="#' + id + '"/></svg>';
   }
 
-  function navLink(href, label) {
-    var attrs = { href: href };
-    if (href === current || (current === 'index.html' && href === 'index.html')) {
-      attrs.ariaCurrent = 'page';
-      attrs.className = 'active';
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === 'className') n.className = attrs[k];
+      else if (k === 'innerHTML') n.innerHTML = attrs[k];
+      else n.setAttribute(k, attrs[k]);
     }
-    return el('a', attrs, [label]);
+    if (kids) kids.forEach(function(c) {
+      if (!c) return;
+      n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    });
+    return n;
   }
 
-  // Desktop nav links
-  var navLinksDiv = el('div', { className: 'nav-links' });
-  NAV_LINKS.forEach(function(lk) { navLinksDiv.appendChild(navLink(lk.href, lk.label)); });
+  var infoPages = ['como-funciona.html', 'respaldo.html', 'preguntas.html'];
+  var isInfoPage = infoPages.indexOf(current) !== -1;
 
-  // Desktop CTA
-  var navCta = el('div', { className: 'nav-cta' }, [
-    el('a', { className: 'btn btn-ghost btn-sm', href: 'guardados.html', 'data-track': 'nav_guardados', style: 'margin-right:4px' }, ['Guardados']),
-    el('a', { className: 'btn btn-ghost btn-sm', href: 'dashboard.html', 'data-track': 'nav_dashboard', style: 'margin-right:4px' }, ['Mi arriendo']),
-    el('a', { className: 'btn btn-outline-brand btn-sm', href: 'registro.html', 'data-track': 'nav_ingresar' }, ['Ingresar'])
-  ]);
+  // ── Desktop nav links ──
+  var navLinks = el('div', { className: 'nav-links' });
 
-  // Menu button
-  var menuBtn = el('button', { className: 'menu-btn', type: 'button', id: 'menu', ariaExpanded: 'false', ariaControls: 'mnav' }, ['Menú']);
-
-  // Mobile nav
-  var mnav = el('div', { className: 'mnav', id: 'mnav', 'data-open': 'false' });
-  mnav.appendChild(navLink('index.html', 'Inicio'));
-  MOBILE_GROUPS.forEach(function(g) {
-    mnav.appendChild(el('p', { className: 'mnav-group' }, [g.title]));
-    g.items.forEach(function(it) { mnav.appendChild(el('a', { href: it.href }, [it.label])); });
+  [
+    { href: 'vivienda.html', label: 'Viviendas' },
+    { href: 'companeros.html', label: 'Arrendar juntos' }
+  ].forEach(function(lk) {
+    var a = el('a', { href: lk.href }, [lk.label]);
+    if (lk.href === current) { a.className = 'active'; a.setAttribute('aria-current', 'page'); }
+    navLinks.appendChild(a);
   });
-  mnav.appendChild(el('p', { className: 'mnav-group' }, ['Mi cuenta']));
-  mnav.appendChild(el('a', { href: 'dashboard.html' }, ['Mi arriendo']));
-  mnav.appendChild(el('a', { href: 'negociacion.html' }, ['Negociaciones']));
-  mnav.appendChild(el('a', { href: 'mensajes.html' }, ['Mensajes']));
-  mnav.appendChild(el('a', { href: 'guardados.html' }, ['Guardados']));
-  var mnavCta = el('div', { className: 'mnav-cta' }, [
-    el('a', { className: 'btn btn-outline-brand', href: 'registro.html', 'data-track': 'menu_ingresar' }, ['Ingresar'])
-  ]);
-  mnav.appendChild(mnavCta);
 
-  // Logo
-  var logoImg = el('img', { className: 'logo', src: 'img/principal.png', alt: 'Lofti', width: '59', height: '24' });
-  var logoLink = el('a', { className: 'brand', href: 'index.html', ariaLabel: 'Lofti, inicio' }, [logoImg]);
+  // "Cómo funciona" dropdown
+  var infoDrop = el('div', { className: 'nav-drop' });
+  var infoBtn = el('button', {
+    type: 'button',
+    className: 'nav-drop-btn' + (isInfoPage ? ' active' : ''),
+    'aria-expanded': 'false',
+    innerHTML: 'Cómo funciona ' + ic('ni-down', 14)
+  });
+  var infoMenu = el('div', { className: 'nav-drop-menu' });
+  [
+    { href: 'como-funciona.html', label: 'Paso a paso' },
+    { href: 'como-funciona.html#dueños', label: 'Para dueños' },
+    { href: 'respaldo.html', label: 'Respaldo y seguridad' },
+    { href: 'preguntas.html', label: 'Preguntas frecuentes' }
+  ].forEach(function(it) {
+    var a = el('a', { href: it.href }, [it.label]);
+    if (it.href.split('#')[0] === current) a.className = 'active';
+    infoMenu.appendChild(a);
+  });
+  infoDrop.appendChild(infoBtn);
+  infoDrop.appendChild(infoMenu);
+  navLinks.appendChild(infoDrop);
 
-  // Build nav bar
-  var navBar = el('nav', { className: 'nav-bar', ariaLabel: 'Principal' }, [logoLink, navLinksDiv, navCta, menuBtn, mnav]);
+  var preciosLink = el('a', { href: 'precios.html' }, ['Precios']);
+  if (current === 'precios.html') { preciosLink.className = 'active'; preciosLink.setAttribute('aria-current', 'page'); }
+  navLinks.appendChild(preciosLink);
 
-  // Build header
-  var header = el('header', { className: 'nav' }, [navBar]);
-  container.appendChild(header);
+  // ── CTA area ──
+  var navCta = el('div', { className: 'nav-cta' });
+  var accountBtn, accountMenu;
 
-  // Menu toggle logic
+  if (hasRole) {
+    if (isOwner) {
+      navCta.appendChild(el('a', {
+        className: 'btn btn-ghost btn-sm',
+        href: 'publicar.html'
+      }, ['Publicar']));
+    }
+
+    var accountDrop = el('div', { className: 'nav-drop nav-account' });
+    var roleLabel = isOwner ? 'Propietaria' : 'Inquilino';
+    accountBtn = el('button', {
+      type: 'button',
+      className: 'nav-account-btn',
+      'aria-expanded': 'false',
+      innerHTML: '<span class="nav-av">' + ic('ni-user', 18) + '</span>'
+        + '<span class="nav-role-text">' + roleLabel + '</span>'
+        + ic('ni-down', 14)
+    });
+    accountMenu = el('div', { className: 'nav-drop-menu nav-account-menu' });
+    [
+      { href: 'dashboard.html', label: 'Mi arriendo' },
+      { href: 'mensajes.html', label: 'Chat' },
+      { href: 'negociacion.html', label: 'Negociaciones' },
+      { href: 'guardados.html', label: 'Guardados' },
+      { href: 'notificaciones.html', label: 'Notificaciones' },
+      { href: 'historial-pagos.html', label: 'Historial pagos' },
+      { href: 'perfil.html', label: 'Mi perfil' }
+    ].forEach(function(it) {
+      var a = el('a', { href: it.href }, [it.label]);
+      if (it.href === current) a.className = 'active';
+      accountMenu.appendChild(a);
+    });
+    accountMenu.appendChild(el('div', { className: 'nav-drop-sep' }));
+    accountMenu.appendChild(el('a', { href: '?exit', className: 'nav-exit-link' }, ['Cerrar sesión']));
+    accountDrop.appendChild(accountBtn);
+    accountDrop.appendChild(accountMenu);
+    navCta.appendChild(accountDrop);
+  } else {
+    navCta.appendChild(el('a', {
+      className: 'btn btn-outline-brand btn-sm',
+      href: 'registro.html'
+    }, ['Ingresar']));
+  }
+
+  // ── Menu button (mobile) ──
+  var menuBtn = el('button', {
+    className: 'menu-btn',
+    type: 'button',
+    id: 'menu',
+    'aria-expanded': 'false',
+    'aria-controls': 'mnav'
+  }, ['Menú']);
+
+  // ── Mobile menu ──
+  var mnav = el('div', { className: 'mnav', id: 'mnav', 'data-open': 'false' });
+  mnav.appendChild(el('p', { className: 'mnav-group' }, ['Explorar']));
+  mnav.appendChild(el('a', { href: 'vivienda.html' }, ['Viviendas']));
+  mnav.appendChild(el('a', { href: 'companeros.html' }, ['Arrendar juntos']));
+
+  mnav.appendChild(el('p', { className: 'mnav-group' }, ['Información']));
+  mnav.appendChild(el('a', { href: 'como-funciona.html' }, ['Cómo funciona']));
+  mnav.appendChild(el('a', { href: 'respaldo.html' }, ['Respaldo y seguridad']));
+  mnav.appendChild(el('a', { href: 'precios.html' }, ['Precios']));
+  mnav.appendChild(el('a', { href: 'preguntas.html' }, ['Preguntas frecuentes']));
+
+  if (hasRole) {
+    mnav.appendChild(el('p', { className: 'mnav-group' }, ['Mi cuenta']));
+    mnav.appendChild(el('a', { href: 'dashboard.html' }, ['Mi arriendo']));
+    mnav.appendChild(el('a', { href: 'negociacion.html' }, ['Negociaciones']));
+    mnav.appendChild(el('a', { href: 'historial-pagos.html' }, ['Historial pagos']));
+    mnav.appendChild(el('a', { href: 'notificaciones.html' }, ['Notificaciones']));
+    mnav.appendChild(el('a', { href: 'reviews.html' }, ['Valoraciones']));
+    if (isOwner) {
+      mnav.appendChild(el('a', { href: 'publicar.html' }, ['Publicar propiedad']));
+    }
+    var mnavCta = el('div', { className: 'mnav-cta' });
+    mnavCta.appendChild(el('a', { className: 'btn btn-ghost', href: '?exit' }, ['Cerrar sesión']));
+    mnav.appendChild(mnavCta);
+  } else {
+    var mnavCta2 = el('div', { className: 'mnav-cta' });
+    mnavCta2.appendChild(el('a', { className: 'btn btn-outline-brand', href: 'registro.html' }, ['Ingresar']));
+    mnav.appendChild(mnavCta2);
+  }
+
+  // ── Logo ──
+  var logo = el('a', { className: 'brand', href: 'index.html', 'aria-label': 'Lofti, inicio' });
+  logo.appendChild(el('img', { className: 'logo', src: 'img/principal.png', alt: 'Lofti', width: '59', height: '24' }));
+
+  // ── Build nav bar ──
+  var navBar = el('nav', { className: 'nav-bar', 'aria-label': 'Principal' }, [logo, navLinks, navCta, menuBtn, mnav]);
+  container.appendChild(el('header', { className: 'nav' }, [navBar]));
+
+  // ── Bottom nav (mobile, authenticated) ──
+  if (hasRole) {
+    var bottomItems = isOwner ? [
+      { href: 'dashboard.html', icon: 'ni-home', label: 'Inicio' },
+      { href: 'publicar.html', icon: 'ni-pub', label: 'Publicar' },
+      { href: 'vivienda.html', icon: 'ni-search', label: 'Viviendas' },
+      { href: 'mensajes.html', icon: 'ni-chat', label: 'Chat' },
+      { href: 'perfil.html', icon: 'ni-user', label: 'Cuenta' }
+    ] : [
+      { href: 'dashboard.html', icon: 'ni-home', label: 'Inicio' },
+      { href: 'vivienda.html', icon: 'ni-search', label: 'Buscar' },
+      { href: 'guardados.html', icon: 'ni-heart', label: 'Guardados' },
+      { href: 'mensajes.html', icon: 'ni-chat', label: 'Chat' },
+      { href: 'perfil.html', icon: 'ni-user', label: 'Cuenta' }
+    ];
+    var bnav = el('nav', { className: 'bottom-nav', 'aria-label': 'Navegación rápida' });
+    bottomItems.forEach(function(it) {
+      var attrs = {
+        href: it.href,
+        className: it.href === current ? 'bnav-item active' : 'bnav-item',
+        innerHTML: ic(it.icon, 22) + '<span>' + it.label + '</span>'
+      };
+      if (it.href === current) attrs['aria-current'] = 'page';
+      bnav.appendChild(el('a', attrs));
+    });
+    document.body.appendChild(bnav);
+  }
+
+  // ── Event handlers ──
   function setMenu(open) {
     mnav.dataset.open = String(open);
     menuBtn.setAttribute('aria-expanded', String(open));
   }
   menuBtn.addEventListener('click', function() { setMenu(mnav.dataset.open !== 'true'); });
   mnav.addEventListener('click', function(e) { if (e.target.closest('a')) setMenu(false); });
+
+  function closeAllDrops() {
+    container.querySelectorAll('.nav-drop-btn[aria-expanded="true"], .nav-account-btn[aria-expanded="true"]').forEach(function(b) {
+      b.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  function setupDrop(btn) {
+    var menu = btn.nextElementSibling;
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      var wasOpen = btn.getAttribute('aria-expanded') === 'true';
+      closeAllDrops();
+      if (!wasOpen) {
+        btn.setAttribute('aria-expanded', 'true');
+        var first = menu.querySelector('a');
+        if (first) setTimeout(function() { first.focus(); }, 50);
+      }
+    });
+    btn.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); btn.click(); }
+    });
+    menu.addEventListener('keydown', function(e) {
+      var items = Array.prototype.slice.call(menu.querySelectorAll('a'));
+      var idx = items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (idx < items.length - 1) items[idx + 1].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); if (idx > 0) items[idx - 1].focus(); else btn.focus(); }
+      else if (e.key === 'Tab') { closeAllDrops(); }
+    });
+  }
+
+  setupDrop(infoBtn);
+  if (accountBtn) setupDrop(accountBtn);
+
   document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape' && mnav.dataset.open === 'true') { setMenu(false); menuBtn.focus(); }
+    if (e.key === 'Escape') {
+      if (mnav.dataset.open === 'true') { setMenu(false); menuBtn.focus(); }
+      closeAllDrops();
+    }
   });
   document.addEventListener('pointerdown', function(e) {
     if (mnav.dataset.open === 'true' && !e.target.closest('#mnav, #menu')) setMenu(false);
+    if (!e.target.closest('.nav-drop')) closeAllDrops();
   });
   var wide = matchMedia('(min-width: 1101px)');
   if (wide.addEventListener) wide.addEventListener('change', function() { if (wide.matches) setMenu(false); });

@@ -1070,6 +1070,47 @@ body { background: var(--page-white); }
 
 .nav-links a.active, .nav-links a[aria-current="page"] { opacity: 1; color: var(--brand); }
 
+/* ── Nav dropdowns ── */
+.nav-drop { position: relative; display: flex; align-items: center; }
+.nav-drop-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--ink); background: none; border: none; font: 500 .9rem/1 var(--sans); padding: 0 10px; border-radius: 6px; cursor: pointer; opacity: .88; }
+.nav-drop-btn:hover { opacity: 1; background: rgba(31,27,25,.05); }
+.nav-drop-btn.active { opacity: 1; color: var(--brand); }
+.nav-drop-btn svg { flex-shrink: 0; transition: transform .15s ease; }
+.nav-drop-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.nav-drop-menu { display: none; position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); min-width: 210px; padding: 6px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: 0 12px 32px -8px rgba(31,27,25,.18); z-index: 40; }
+.nav-drop-btn[aria-expanded="true"] + .nav-drop-menu,
+.nav-account-btn[aria-expanded="true"] + .nav-drop-menu { display: grid; gap: 2px; animation: dropIn .15s ease; }
+@keyframes dropIn { from { opacity: 0; transform: translateX(-50%) translateY(-4px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+.nav-drop-menu a { display: block; padding: 10px 12px; border-radius: 6px; text-decoration: none; color: var(--ink); font: 500 .875rem/1.3 var(--sans); }
+.nav-drop-menu a:hover { background: rgba(31,27,25,.04); }
+.nav-drop-menu a.active { color: var(--brand); }
+.nav-drop-sep { height: 1px; background: var(--line); margin: 4px 6px; }
+.nav-exit-link { color: var(--muted) !important; }
+
+/* ── Account button ── */
+.nav-account-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 10px 4px 4px; background: none; border: 1px solid var(--line); border-radius: 24px; cursor: pointer; font: 500 .8125rem/1 var(--sans); color: var(--ink); transition: border-color .15s; }
+.nav-account-btn:hover { border-color: var(--brand); }
+.nav-account-btn svg { flex-shrink: 0; }
+.nav-av { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--surface); color: var(--brand); }
+.nav-role-text { max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-account-menu { left: auto !important; right: 0; transform: none !important; min-width: 190px; }
+.nav-account-btn[aria-expanded="true"] + .nav-account-menu { animation-name: dropInRight; }
+@keyframes dropInRight { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── Bottom nav (mobile) ── */
+.bottom-nav { display: none; }
+@media (max-width: 700px) {
+  .bottom-nav { display: flex; position: fixed; bottom: 0; left: 0; right: 0; background: var(--paper); border-top: 1px solid var(--line); padding: 4px 0 calc(4px + env(safe-area-inset-bottom, 0px)); z-index: 30; justify-content: space-around; }
+  .bnav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; text-decoration: none; color: var(--muted); font: 500 .625rem/1 var(--sans); min-width: 48px; transition: color .12s; }
+  .bnav-item.active { color: var(--brand); }
+  .bnav-item svg { flex-shrink: 0; }
+  body:has(.bottom-nav) { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ── Toast notifications ── */
+.lofti-toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(12px); background: var(--ink); color: #fff; font: 500 .875rem/1.4 var(--sans); padding: 12px 20px; border-radius: var(--r-lg); box-shadow: 0 8px 24px rgba(0,0,0,.18); z-index: 50; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; max-width: calc(100vw - 32px); text-align: center; }
+.lofti-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+
 /* V9 page header pattern: eyebrow + h1 + subtitle */
 .v9-header { padding: clamp(32px, 4vw, 48px) 0 clamp(20px, 3vw, 32px); }
 .v9-header .label { color: var(--brand); margin-bottom: 12px; }
@@ -1788,7 +1829,8 @@ body { background: var(--page-white); }
   .msg-layout { grid-template-columns: 1fr; }
   .msg-sidebar { border-right: none; }
   .msg-sidebar--hidden { display: none; }
-  .msg-chat { display: none; height: calc(100vh - 70px); }
+  .msg-layout { min-height: calc(100vh - 64px - 56px); height: calc(100vh - 64px - 56px); }
+  .msg-chat { display: none; height: calc(100vh - 70px - 56px); }
   .msg-chat--open { display: flex; }
   .msg-back { display: inline-flex; }
   .msg-empty { display: none; }

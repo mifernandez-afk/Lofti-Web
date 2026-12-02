@@ -93,10 +93,10 @@
       + '</div>';
 
     document.getElementById('prf-change-pw').addEventListener('click', function() {
-      alert('Cambio de contraseña en desarrollo. Funcionalidad pendiente de integración.');
+      loftiToast('Cambio de contraseña pendiente de integración.');
     });
     document.getElementById('prf-2fa').addEventListener('click', function() {
-      alert('Verificación en dos pasos en desarrollo. Funcionalidad pendiente de integración.');
+      loftiToast('Verificación en dos pasos pendiente de integración.');
     });
   }
 
@@ -110,11 +110,11 @@
       + '</div>';
 
     document.getElementById('prf-download-data').addEventListener('click', function() {
-      alert('Descarga de datos en desarrollo. Funcionalidad pendiente de integración.');
+      loftiToast('Descarga de datos pendiente de integración.');
     });
     document.getElementById('prf-delete-account').addEventListener('click', function() {
       if (confirm('¿Estás seguro de que quieres eliminar tu cuenta? Esta acción no se puede deshacer.')) {
-        alert('Eliminación de cuenta en desarrollo. Funcionalidad pendiente de integración.');
+        loftiToast('Eliminación de cuenta pendiente de integración.');
       }
     });
   }
@@ -169,7 +169,7 @@
     var avatarBtn = document.getElementById('prf-avatar-btn');
     if (avatarBtn) {
       avatarBtn.addEventListener('click', function() {
-        alert('Funcionalidad de subir foto pendiente de integración.');
+        loftiToast('Subir foto pendiente de integración.');
       });
     }
   }

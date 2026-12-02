@@ -136,7 +136,7 @@
   });
   if(saveBtn) saveBtn.addEventListener('click', function(){
     saveCurrentAnswers();
-    alert('Respuestas guardadas (demostración). En la versión real se guardarían en tu cuenta.');
+    loftiToast('Respuestas guardadas (demostración).');
   });
 
   function renderSurvey(){
@@ -307,7 +307,7 @@
 
   var resultsContact = document.getElementById('results-contact');
   if(resultsContact) resultsContact.addEventListener('click', function(){
-    alert('Solicitud de contacto enviada (demostración). La otra persona debe aceptar para compartir datos.');
+    loftiToast('Solicitud de contacto enviada (demostración).');
   });
 
   var resultsSearch = document.getElementById('results-search');

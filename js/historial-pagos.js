@@ -64,7 +64,7 @@
 
     body.querySelectorAll('.pay-receipt-btn').forEach(function(btn) {
       btn.addEventListener('click', function() {
-        alert('Recibo de ' + this.dataset.date + ' descargado (demo).');
+        loftiToast('Recibo de ' + this.dataset.date + ' descargado (demo).');
       });
     });
   }

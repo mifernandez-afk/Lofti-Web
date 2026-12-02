@@ -212,8 +212,13 @@
     var roleEl = document.getElementById('dash-role-label');
     if (av) av.textContent = DEMO_USER.initials;
     if (nameEl) nameEl.textContent = 'Hola, ' + DEMO_USER.name.split(' ')[0];
-    if (roleEl) roleEl.innerHTML = DEMO_USER.role + ' — ' + DEMO_PROPERTY.title
-      + ' &middot; <a href="perfil.html" style="color:var(--brand)">Editar perfil</a>';
+    var paid = DEMO_PAYMENTS.filter(function(p){return p.status==='paid';}).length;
+    var statusHint = isOwner
+      ? paid + ' de ' + DEMO_PAYMENTS.length + ' pagos recibidos este periodo'
+      : 'Contrato vigente hasta ' + formatDate(DEMO_PROPERTY.endDate);
+    if (roleEl) roleEl.innerHTML = DEMO_USER.role + ' &mdash; ' + DEMO_PROPERTY.title
+      + ' &middot; <a href="perfil.html" style="color:var(--brand)">Editar perfil</a>'
+      + '<br><span style="font-size:.8125rem;color:var(--muted)">' + statusHint + '</span>';
   }
 
   function renderStats() {
@@ -319,7 +324,7 @@
     var payBtn = document.getElementById('dash-pay-btn');
     if (payBtn) {
       payBtn.addEventListener('click', function() {
-        alert('Integración con Venti pendiente de configuración. Este botón es ilustrativo.');
+        loftiToast('Integración con Venti pendiente de configuración.');
       });
     }
   }
