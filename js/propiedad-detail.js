@@ -7,6 +7,7 @@
   };
   var fmt = function(n) { return '$' + Math.round(n).toLocaleString('es-CL'); };
   var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var _csrf = function() { var m = document.cookie.match(/(?:^|;\s*)lofti-csrf=([^;]*)/); return m ? decodeURIComponent(m[1]) : ''; };
 
   var DEMO_DATA = [
     { id: 1, titulo: 'Departamento luminoso en Providencia', comuna: 'Providencia', tipo: 'departamento', precio: 420000, piezas: 2, m2: 48, bano: '1 baño', demo: true },
@@ -167,7 +168,7 @@
           fetch('/api/applications', {
             method: 'POST',
             credentials: 'include',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'x-csrf-token': _csrf() },
             body: JSON.stringify({ propertyId: d.id })
           })
           .then(function(r) { return r.json().then(function(b) { return { ok: r.ok, status: r.status, body: b }; }); })
@@ -204,7 +205,7 @@
           fetch('/api/conversations', {
             method: 'POST',
             credentials: 'include',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'x-csrf-token': _csrf() },
             body: JSON.stringify({ propertyId: d.id, message: msg.trim() })
           })
           .then(function(r) { return r.json().then(function(b) { return { ok: r.ok, status: r.status, body: b }; }); })

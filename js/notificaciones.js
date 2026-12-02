@@ -5,6 +5,7 @@
   function esc(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
+  function _csrf() { var m = document.cookie.match(/(?:^|;\s*)lofti-csrf=([^;]*)/); return m ? decodeURIComponent(m[1]) : ''; }
 
   function formatDate(str) {
     if (!str) return '';
@@ -124,7 +125,8 @@
     try {
       var res = await fetch('/api/notifications/' + id + '/read', {
         method: 'PUT',
-        credentials: 'include'
+        credentials: 'include',
+        headers: { 'x-csrf-token': _csrf() }
       });
       if (res.ok) {
         var n = notifications.find(function(x) { return x.id === id; });
@@ -138,7 +140,8 @@
     try {
       var res = await fetch('/api/notifications/read-all', {
         method: 'PUT',
-        credentials: 'include'
+        credentials: 'include',
+        headers: { 'x-csrf-token': _csrf() }
       });
       if (res.ok) {
         notifications.forEach(function(n) { n.read = true; });

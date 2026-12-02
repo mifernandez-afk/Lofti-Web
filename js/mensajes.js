@@ -6,6 +6,7 @@
   function esc(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
+  function _csrf() { var m = document.cookie.match(/(?:^|;\s*)lofti-csrf=([^;]*)/); return m ? decodeURIComponent(m[1]) : ''; }
 
   function formatDate(d) {
     if (!d) return '';
@@ -148,7 +149,7 @@
         var res = await fetch('/api/conversations/' + activeConvId + '/messages', {
           method: 'POST',
           credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'x-csrf-token': _csrf() },
           body: JSON.stringify({ body: text })
         });
         if (!res.ok) {

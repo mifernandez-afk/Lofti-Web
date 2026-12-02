@@ -43,16 +43,20 @@
 
   function doLogout(e) {
     e.preventDefault();
-    fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(function(){});
-    try {
-      var keys = [];
-      for (var j = 0; j < localStorage.length; j++) {
-        if (localStorage.key(j).indexOf('lofti') === 0) keys.push(localStorage.key(j));
-      }
-      keys.forEach(function(k) { localStorage.removeItem(k); });
-    } catch(x) {}
-    try { sessionStorage.clear(); } catch(x) {}
-    location.replace('/puerta.html');
+    var tk = ''; var cm = document.cookie.match(/(?:^|;\s*)lofti-csrf=([^;]*)/);
+    if (cm) tk = decodeURIComponent(cm[1]);
+    fetch('/api/auth/logout', { method: 'POST', credentials: 'include', headers: { 'x-csrf-token': tk } })
+    .catch(function(){}).then(function() {
+      try {
+        var keys = [];
+        for (var j = 0; j < localStorage.length; j++) {
+          if (localStorage.key(j).indexOf('lofti') === 0) keys.push(localStorage.key(j));
+        }
+        keys.forEach(function(k) { localStorage.removeItem(k); });
+      } catch(x) {}
+      try { sessionStorage.clear(); } catch(x) {}
+      location.replace('/puerta.html');
+    });
   }
 
   var infoPages = ['como-funciona.html', 'respaldo.html', 'preguntas.html'];

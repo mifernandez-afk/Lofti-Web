@@ -19,7 +19,7 @@
   --brand-dark: #501012;
   --success-soft: #EAF2E5; --success-line: #CADBC0;
   --warning-soft: #FFF3CD; --warning-line: #FFE082; --warning-text: #856404;
-  --match-text: #6B6410;   --cobre: #C8956A;
+  --match-text: #6B6410;   --cobre: #C8956A;      --cobre-text: #8B5A2B;
   --done: #27ae60;
   --compat-ok: #4CAF50;    --compat-ok-text: #2E7D32;  --compat-ok-soft: #E8F5E9;
   --compat-warn: #FFC107;  --compat-warn-text: #F57F17; --compat-warn-soft: #FFF8E1;
@@ -74,6 +74,7 @@ a, button, summary, label, input, [role="radio"] { touch-action: manipulation; -
 .i { width: 1em; height: 1em; fill: currentColor; flex: none; display: inline-block; vertical-align: -.125em; }
 
 /* ---------- Tipografía editorial ---------- */
+/* .h1 = page-level heading, .h2 = section display (larger). Name/size inversion is known; rename to .display-lg/.display-md planned for Entrega 2. */
 .label { display: inline-flex; align-items: center; gap: 8px; font: 600 .74rem/1.3 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .h1 { font-family: var(--display); font-size: clamp(1.75rem, 3.5vw, 2.5rem); line-height: 1.02; letter-spacing: -0.025em; }
 .h2 { font-family: var(--display); font-size: clamp(2rem, 3.8vw, 3rem); line-height: 1.08; letter-spacing: -0.02em; }
@@ -498,7 +499,7 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
   #metodologia .logic-tag{display:inline-block;margin-bottom:8px;padding:3px 10px;border-radius:999px;background:var(--surface)}
   #metodologia .logic-card.lc-r .logic-tag{color:var(--brand)}
   #metodologia .logic-card.lc-s .logic-tag{color:var(--match-text);background:var(--match-soft)}
-  #metodologia .logic-card.lc-c .logic-tag{color:var(--cobre-text,#8B5A2B)}
+  #metodologia .logic-card.lc-c .logic-tag{color:var(--cobre-text)}
   #metodologia .logic-card h3{font:600 17px var(--sans);margin:2px 0 8px}
   #metodologia .logic-card p{font-size:14px;line-height:1.6}
   #metodologia .module-chips li{padding:9px 15px}
@@ -1495,8 +1496,8 @@ body { background: var(--page-white); }
 .reg-step-label { font: 400 .6875rem/1.2 var(--sans); color: var(--muted); text-align: center; }
 .reg-step-dot.active .reg-step-num { border-color: var(--brand); background: var(--brand); color: #fff; }
 .reg-step-dot.active .reg-step-label { color: var(--brand); font-weight: 500; }
-.reg-step-dot.done .reg-step-num { border-color: var(--oliva); background: var(--oliva); color: #fff; }
-.reg-step-dot.done .reg-step-label { color: var(--oliva); }
+.reg-step-dot.done .reg-step-num { border-color: var(--match); background: var(--match); color: #fff; }
+.reg-step-dot.done .reg-step-label { color: var(--match); }
 
 .reg-panel { padding-top: 40px; padding-bottom: 60px; }
 .reg-panel .label { margin-bottom: 8px; }
@@ -1515,7 +1516,7 @@ body { background: var(--page-white); }
 /* Demo input fields */
 .reg-fields { display: flex; flex-direction: column; gap: 16px; max-width: 640px; margin-top: 24px; }
 .reg-field label { display: block; font: 500 .8125rem/1.3 var(--sans); color: var(--ink); margin-bottom: 4px; }
-.reg-input-demo { background: var(--paper-warm, #FAF8F5); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 14px; font: 400 .9375rem/1.4 var(--sans); color: var(--ink-2); }
+.reg-input-demo { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 14px; font: 400 .9375rem/1.4 var(--sans); color: var(--ink-2); }
 .reg-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 
 /* Upload areas */
@@ -1527,7 +1528,7 @@ body { background: var(--page-white); }
 .reg-upload-btn { display: inline-block; padding: 6px 16px; border: 1px solid var(--brand); border-radius: var(--r); font: 500 .8125rem/1.3 var(--sans); color: var(--brand); cursor: pointer; margin-top: 4px; }
 
 /* Info boxes */
-.reg-info-box { max-width: 500px; margin-top: 24px; padding: 16px 20px; background: var(--celeste-bg, #F0F3FF); border-radius: var(--r); border-left: 3px solid var(--celeste, #CEDAFF); }
+.reg-info-box { max-width: 500px; margin-top: 24px; padding: 16px 20px; background: var(--home-soft); border-radius: var(--r); border-left: 3px solid var(--home); }
 .reg-info-box strong { display: block; font: 500 .875rem/1.3 var(--sans); margin-bottom: 4px; }
 .reg-info-box p { font: 400 .8125rem/1.5 var(--sans); color: var(--ink-2); margin: 0; }
 
@@ -1542,18 +1543,18 @@ body { background: var(--page-white); }
 /* Verification checklist */
 .reg-verification-status { margin-top: 24px; display: flex; flex-direction: column; gap: 8px; max-width: 400px; }
 .reg-check-item { display: flex; align-items: center; gap: 10px; font: 400 .9375rem/1.4 var(--sans); }
-.reg-check-done svg { color: var(--oliva); }
+.reg-check-done svg { color: var(--match); }
 .reg-check-item span { color: var(--ink); }
 
 /* Contract */
 .reg-contract-disclaimer { max-width: 900px; margin: 16px 0 24px; padding: 14px 18px; background: var(--warning-soft); border: 1px solid var(--warning-line); border-radius: var(--r); font: 400 .8125rem/1.5 var(--sans); color: #5D4E37; }
 .reg-contract { max-width: 900px; margin-bottom: 24px; }
-.reg-contract-title { font: 500 1.25rem/1.3 var(--serif); margin: 0 0 20px; color: var(--brand); }
+.reg-contract-title { font: 500 1.25rem/1.3 var(--display); margin: 0 0 20px; color: var(--brand); }
 .reg-clause { border: 1px solid var(--line); border-radius: var(--r-lg); margin-bottom: 12px; overflow: hidden; }
-.reg-clause-header { display: flex; align-items: center; gap: 8px; padding: 14px 20px; background: var(--paper-warm, #FAF8F5); flex-wrap: wrap; }
+.reg-clause-header { display: flex; align-items: center; gap: 8px; padding: 14px 20px; background: var(--surface); flex-wrap: wrap; }
 .reg-clause-num { width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: #fff; display: flex; align-items: center; justify-content: center; font: 600 .8125rem/1 var(--sans); flex-shrink: 0; }
 .reg-clause-header h4 { font: 500 .9375rem/1.3 var(--sans); margin: 0; flex: 1; }
-.reg-clause-tag { font: 500 .6875rem/1 var(--sans); color: var(--oliva); background: rgba(174,164,50,.12); padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
+.reg-clause-tag { font: 500 .6875rem/1 var(--sans); color: var(--match); background: rgba(174,164,50,.12); padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
 .reg-clause-body { padding: 16px 20px; }
 .reg-clause-body p { font: 400 .875rem/1.6 var(--sans); color: var(--ink-2); margin: 0 0 8px; }
 .reg-clause-body p:last-child { margin-bottom: 0; }
@@ -1563,7 +1564,7 @@ body { background: var(--page-white); }
 .reg-clause-dl dt { font: 500 .8125rem/1.5 var(--sans); color: var(--muted); }
 .reg-clause-dl dd { font: 400 .875rem/1.5 var(--sans); color: var(--ink); margin: 0; }
 .reg-clause.reg-clause-negotiable { border-color: rgba(174,164,50,.4); }
-.reg-negotiate-btn { font: 500 .8125rem/1 var(--sans); color: var(--oliva); background: none; border: 1px solid var(--oliva); border-radius: var(--r); padding: 6px 14px; cursor: pointer; }
+.reg-negotiate-btn { font: 500 .8125rem/1 var(--sans); color: var(--match); background: none; border: 1px solid var(--match); border-radius: var(--r); padding: 6px 14px; cursor: pointer; }
 .reg-negotiate-btn:hover { background: rgba(174,164,50,.08); }
 
 /* Negotiation modal */
@@ -1586,7 +1587,7 @@ body { background: var(--page-white); }
 .reg-completion-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin: 24px 0; text-align: center; }
 .reg-completion-item { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 14px 12px; }
 .reg-completion-item strong { display: block; font: 500 .75rem/1.3 var(--sans); color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .04em; }
-.reg-completion-item span { font: 500 .9375rem/1.3 var(--sans); color: var(--oliva); }
+.reg-completion-item span { font: 500 .9375rem/1.3 var(--sans); color: var(--match); }
 
 .reg-next-steps { text-align: left; margin: 24px 0; }
 .reg-next-steps h3 { font: 500 1rem/1.3 var(--sans); margin: 0 0 12px; }
@@ -1608,7 +1609,7 @@ body { background: var(--page-white); }
 .reg-tag-obligatorio { background: var(--success-soft); color: var(--success); }
 
 /* Contract legend */
-.reg-contract-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; padding: 12px 16px; background: var(--crema); border-radius: 8px; border: 1px solid var(--line-soft); }
+.reg-contract-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; padding: 12px 16px; background: var(--surface); border-radius: 8px; border: 1px solid var(--line-soft); }
 .reg-legend-item { display: flex; align-items: center; gap: 6px; font: 400 .85rem/1 var(--sans); color: var(--ink); }
 .reg-legend-item .reg-tag { margin-left: 0; }
 
@@ -1618,7 +1619,7 @@ body { background: var(--page-white); }
 
 /* Título (details/summary) */
 .reg-titulo { margin-bottom: 12px; border: 1px solid var(--line-soft); border-radius: 8px; overflow: hidden; }
-.reg-titulo > summary { padding: 12px 16px; font: 600 1.0625rem/1.3 var(--serif); cursor: pointer; background: var(--crema); list-style: none; display: flex; align-items: center; gap: 8px; }
+.reg-titulo > summary { padding: 12px 16px; font: 600 1.0625rem/1.3 var(--display); cursor: pointer; background: var(--surface); list-style: none; display: flex; align-items: center; gap: 8px; }
 .reg-titulo > summary::before { content: '▸'; font-size: .85em; transition: transform .15s; }
 .reg-titulo[open] > summary::before { transform: rotate(90deg); }
 .reg-titulo > summary::-webkit-details-marker { display: none; }
@@ -1629,7 +1630,7 @@ body { background: var(--page-white); }
 .reg-clause-optional { border-left: 3px solid #ff9800; }
 
 /* Contract parties */
-.reg-contract-parties { display: flex; gap: 24px; margin-top: 20px; padding: 16px 20px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--crema); }
+.reg-contract-parties { display: flex; gap: 24px; margin-top: 20px; padding: 16px 20px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--surface); }
 .reg-party { flex: 1; }
 .reg-party h4 { margin: 0 0 4px; font: 600 .875rem/1.2 var(--sans); color: var(--brand); }
 .reg-party p { margin: 0; font: 400 .9375rem/1.4 var(--sans); }
@@ -1855,7 +1856,7 @@ body { background: var(--page-white); }
 .neg-layout { display: grid; grid-template-columns: 340px 1fr; min-height: calc(100vh - 120px); gap: 0; margin-top: 0; position: relative; }
 .neg-sidebar { border-right: 1px solid var(--line); overflow-y: auto; background: var(--surface); }
 .neg-sidebar-header { padding: 20px 20px 14px; border-bottom: 2px solid var(--brand); }
-.neg-sidebar-header .h3 { margin: 0; font: 600 1.125rem/1.3 var(--serif); color: var(--ink); letter-spacing: -.01em; }
+.neg-sidebar-header .h3 { margin: 0; font: 600 1.125rem/1.3 var(--display); color: var(--ink); letter-spacing: -.01em; }
 
 .neg-conv-list { display: flex; flex-direction: column; }
 .neg-conv-item { display: flex; align-items: flex-start; gap: 12px; padding: 14px 20px; background: none; border: none; border-bottom: 1px solid rgba(0,0,0,.06); border-left: 3px solid transparent; cursor: pointer; text-align: left; width: 100%; font: inherit; transition: background .15s, border-color .15s; }
@@ -1920,13 +1921,13 @@ body { background: var(--page-white); }
 /* Proposals */
 .neg-proposal-list { display: flex; flex-direction: column; gap: 8px; }
 .neg-proposal { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
-.neg-proposal--counter { border-left: 3px solid var(--accent, #AEA432); }
+.neg-proposal--counter { border-left: 3px solid var(--match); }
 .neg-proposal--agreed { border-left: 3px solid var(--done); background: rgba(39,174,96,.05); }
 .neg-proposal-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .neg-proposal-from { font: 500 .875rem/1.3 var(--sans); color: var(--ink); }
 .neg-proposal-amount { font: 600 1.125rem/1 var(--mono); color: var(--brand); }
 
-.neg-edit-proposal { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-md, 8px); padding: 16px; }
+.neg-edit-proposal { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; }
 .neg-edit-row { display: flex; align-items: center; gap: 4px; }
 .neg-currency { font: 600 1rem/1 var(--mono); color: var(--muted); }
 .neg-amount-input { flex: 1; padding: 10px 12px; font: 500 1.0625rem/1.4 var(--mono); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; outline: none; transition: border-color .15s; }
@@ -1946,9 +1947,8 @@ body { background: var(--page-white); }
 .neg-term-lock { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: .75rem; transition: all .15s; flex-shrink: 0; }
 .neg-term-lock--active { background: var(--brand); color: #fff; border-color: var(--brand); }
 
-.neg-term-label-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 120px; }
-.neg-term-label-wrap .neg-term-label { min-width: auto; }
 .neg-term-label-wrap { display: flex; flex-direction: column; gap: 3px; min-width: 120px; }
+.neg-term-label-wrap .neg-term-label { min-width: auto; }
 .neg-term-badge { font: 600 .6875rem/1 var(--sans); padding: 3px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: .03em; width: fit-content; }
 .neg-term-badge--open { background: rgba(174,164,50,.18); color: var(--match-text); }
 .neg-term-badge--locked { background: rgba(0,0,0,.07); color: var(--muted); }
@@ -1965,7 +1965,7 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .neg-contract-preview p { margin: 0 0 12px; }
 .neg-contract-preview p b { color: var(--ink); }
 .neg-contract-preview mark { background: rgba(174,164,50,.2); padding: 2px 5px; border-radius: 3px; font-weight: 500; }
-.neg-contract-changed { background: rgba(174,164,50,.12); border-left: 3px solid var(--accent, #AEA432); padding: 8px 12px; border-radius: 0 6px 6px 0; margin: 8px 0; font: 500 .8125rem/1.5 var(--sans); }
+.neg-contract-changed { background: rgba(174,164,50,.12); border-left: 3px solid var(--match); padding: 8px 12px; border-radius: 0 6px 6px 0; margin: 8px 0; font: 500 .8125rem/1.5 var(--sans); }
 .neg-contract-locked { color: var(--muted); font-style: italic; }
 
 /* Notification badge for changes */
