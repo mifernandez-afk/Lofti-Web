@@ -17,7 +17,7 @@
   --line: #E6DED4;        --line-strong: #D5CABD;
   --success: #3F6B2A;     --warning: #A45A12;     --danger: #A3261E;
   --brand-dark: #501012;
-  --success-soft: var(--success-soft); --success-line: #CADBC0;
+  --success-soft: #EAF2E5; --success-line: #CADBC0;
   --warning-soft: #FFF3CD; --warning-line: #FFE082; --warning-text: #856404;
   --match-text: #6B6410;   --cobre: #C8956A;
   --done: #27ae60;
@@ -351,7 +351,7 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
   #objetivo .obj-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
   #objetivo .obj-card{border-radius:var(--r-lg);padding:24px;border:1px solid var(--line)}
   #objetivo .obj-problem{background:var(--brand-tint);border-color:var(--brand-soft)}
-  #objetivo .obj-solution{background:var(--success-soft);border-color:#CADBC0}
+  #objetivo .obj-solution{background:var(--success-soft);border-color:var(--success-line)}
   #objetivo .obj-problem .label{color:var(--brand)}
   #objetivo .obj-solution .label{color:var(--success)}
   #objetivo .obj-lead{font:400 15px/1.55 var(--sans);color:var(--ink-2);margin:10px 0 16px}
@@ -558,8 +558,8 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
   #preguntas .faq-help-ch b{color:var(--ink)}
   #preguntas .faq-help-h{font:400 14px var(--sans);color:var(--muted);margin:12px 0 0}
   #equipo .equipo-lead{font:400 17px/1.6 var(--sans);color:var(--ink-2);max-width:70ch;margin:0}
-  .kyc-head .kyc-demo{display:inline-block;margin-top:6px;font:600 11px var(--sans);letter-spacing:.04em;color:var(--warning);background:#FBEEDD;border-radius:999px;padding:3px 10px}
-  #pagos .pay-demo{display:inline-block;margin-bottom:12px;font:600 11px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--warning);background:#FBEEDD;border-radius:999px;padding:4px 10px}
+  .kyc-head .kyc-demo{display:inline-block;margin-top:6px;font:600 11px var(--sans);letter-spacing:.04em;color:var(--warning);background:var(--warning-soft);border-radius:999px;padding:3px 10px}
+  #pagos .pay-demo{display:inline-block;margin-bottom:12px;font:600 11px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--warning);background:var(--warning-soft);border-radius:999px;padding:4px 10px}
 
 
 #explorar .exp-map::before{display:none}
@@ -1282,15 +1282,15 @@ body { background: var(--page-white); }
 .aj-result-status { font: 600 .75rem/1 var(--mono); padding: 4px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
 .aj-result-card p { font: 400 .9375rem/1.5 var(--sans); color: var(--text-muted, #6d6865); margin: 0; }
 
-.aj-match .aj-result-status { background: #E8F5E9; color: #2E7D32; }
-.aj-talk .aj-result-status { background: #FFF8E1; color: #F57F17; }
-.aj-alert .aj-result-status { background: #FFEBEE; color: #C62828; }
-.aj-pending .aj-result-status { background: #F5F5F5; color: #757575; }
+.aj-match .aj-result-status { background: var(--compat-ok-soft); color: var(--compat-ok-text); }
+.aj-talk .aj-result-status { background: var(--compat-warn-soft); color: var(--compat-warn-text); }
+.aj-alert .aj-result-status { background: var(--compat-alert-soft); color: var(--compat-alert-text); }
+.aj-pending .aj-result-status { background: var(--compat-off-soft); color: var(--compat-off-text); }
 
-.aj-match { border-left: 3px solid #4CAF50; }
-.aj-talk { border-left: 3px solid #FFC107; }
-.aj-alert { border-left: 3px solid #E53935; }
-.aj-pending { border-left: 3px solid #BDBDBD; }
+.aj-match { border-left: 3px solid var(--compat-ok); }
+.aj-talk { border-left: 3px solid var(--compat-warn); }
+.aj-alert { border-left: 3px solid var(--compat-alert); }
+.aj-pending { border-left: 3px solid var(--compat-off); }
 
 .aj-results-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 
@@ -1306,10 +1306,10 @@ body { background: var(--page-white); }
 .aj-invite-status { margin-top: 24px; }
 .aj-member { display: flex; align-items: center; gap: 8px; padding: 10px 0; font: 400 .9375rem/1.4 var(--sans); color: var(--ink); }
 .aj-member-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-.aj-member-you { background: #4CAF50; }
-.aj-member-pending { background: #FFC107; }
-.aj-member-tag { font: 500 .75rem/1 var(--mono); padding: 3px 8px; border-radius: 12px; background: #E8F5E9; color: #2E7D32; }
-.aj-member-tag.pending { background: #FFF8E1; color: #F57F17; }
+.aj-member-you { background: var(--compat-ok); }
+.aj-member-pending { background: var(--compat-warn); }
+.aj-member-tag { font: 500 .75rem/1 var(--mono); padding: 3px 8px; border-radius: 12px; background: var(--compat-ok-soft); color: var(--compat-ok-text); }
+.aj-member-tag.pending { background: var(--compat-warn-soft); color: var(--compat-warn-text); }
 
 /* Joint search */
 .aj-joint { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line-soft); }
@@ -1334,7 +1334,7 @@ body { background: var(--page-white); }
 .aj-contract-dl { margin: 0 0 16px; }
 .aj-contract-dl dt { font: 500 .8125rem/1 var(--mono); color: var(--text-muted, #6d6865); margin-top: 10px; text-transform: uppercase; letter-spacing: .04em; }
 .aj-contract-dl dd { font: 400 .9375rem/1.4 var(--sans); color: var(--ink); margin: 2px 0 0; }
-.aj-contract-note { font: 400 .8125rem/1.5 var(--sans); color: var(--text-muted, #6d6865); margin: 16px 0; border-left: 3px solid #FFC107; padding-left: 12px; }
+.aj-contract-note { font: 400 .8125rem/1.5 var(--sans); color: var(--text-muted, #6d6865); margin: 16px 0; border-left: 3px solid var(--compat-warn); padding-left: 12px; }
 
 /* Cohabitation agreement */
 .aj-cohabitation { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line-soft); }
@@ -1470,18 +1470,18 @@ body { background: var(--page-white); }
 
 /* ── V17 demo banner + badge ── */
 .demo-banner {
-  background: #FFF3CD; color: #856404; border: 1px solid #FFEEBA;
+  background: var(--warning-soft); color: var(--warning-text); border: 1px solid var(--warning-line);
   border-radius: 8px; padding: 10px 16px; margin-bottom: 16px;
   font: 400 .875rem/1.5 var(--sans); text-align: center;
 }
 .exp-badge--demo {
-  background: #856404; color: #fff; font-size: .6875rem;
+  background: var(--warning-text); color: #fff; font-size: .6875rem;
   padding: 2px 8px; border-radius: 4px; position: absolute;
   top: 8px; right: 8px; z-index: 2;
 }
 .sb-demo {
-  font: 400 .6875rem/1 var(--sans); color: #856404;
-  background: #FFF3CD; padding: 1px 6px; border-radius: 3px;
+  font: 400 .6875rem/1 var(--sans); color: var(--warning-text);
+  background: var(--warning-soft); padding: 1px 6px; border-radius: 3px;
   vertical-align: middle;
 }
 
@@ -1546,7 +1546,7 @@ body { background: var(--page-white); }
 .reg-check-item span { color: var(--ink); }
 
 /* Contract */
-.reg-contract-disclaimer { max-width: 900px; margin: 16px 0 24px; padding: 14px 18px; background: #FFF8E1; border: 1px solid #FFE082; border-radius: var(--r); font: 400 .8125rem/1.5 var(--sans); color: #5D4E37; }
+.reg-contract-disclaimer { max-width: 900px; margin: 16px 0 24px; padding: 14px 18px; background: var(--warning-soft); border: 1px solid var(--warning-line); border-radius: var(--r); font: 400 .8125rem/1.5 var(--sans); color: #5D4E37; }
 .reg-contract { max-width: 900px; margin-bottom: 24px; }
 .reg-contract-title { font: 500 1.25rem/1.3 var(--serif); margin: 0 0 20px; color: var(--brand); }
 .reg-clause { border: 1px solid var(--line); border-radius: var(--r-lg); margin-bottom: 12px; overflow: hidden; }
@@ -1603,7 +1603,7 @@ body { background: var(--page-white); }
 /* Contract model tags */
 .reg-tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font: 600 .75rem/1.4 var(--sans); letter-spacing: .02em; vertical-align: middle; margin-left: 6px; white-space: nowrap; }
 .reg-tag-auto { background: #f8d7da; color: #6B1518; }
-.reg-tag-negociable { background: #fff3cd; color: #856404; }
+.reg-tag-negociable { background: var(--warning-soft); color: var(--warning-text); }
 .reg-tag-opcional { background: #ffe0b2; color: #e65100; }
 .reg-tag-obligatorio { background: #d4edda; color: #155724; }
 
@@ -1614,7 +1614,7 @@ body { background: var(--page-white); }
 
 /* Inline data highlights */
 .reg-data-auto { background: #f8d7da; padding: 1px 5px; border-radius: 3px; font-family: var(--mono); font-size: .9em; }
-.reg-data-edit { background: #fff3cd; padding: 1px 5px; border-radius: 3px; font-family: var(--mono); font-size: .9em; cursor: help; border-bottom: 1px dashed #856404; }
+.reg-data-edit { background: var(--warning-soft); padding: 1px 5px; border-radius: 3px; font-family: var(--mono); font-size: .9em; cursor: help; border-bottom: 1px dashed var(--warning-text); }
 
 /* Título (details/summary) */
 .reg-titulo { margin-bottom: 12px; border: 1px solid var(--line-soft); border-radius: 8px; overflow: hidden; }
@@ -1641,15 +1641,15 @@ body { background: var(--page-white); }
 /* Negotiation status */
 .reg-neg-actions { padding: 8px 20px 4px; }
 .reg-neg-status:empty { display: none; }
-.reg-neg-proposed { padding: 10px 20px; background: #FFF8E1; border-top: 1px dashed #FFE082; color: #5D4E37; display: flex; align-items: center; gap: 8px; font: 400 .875rem/1.5 var(--sans); }
-.reg-neg-spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #FFE082; border-top-color: #F9A825; border-radius: 50%; animation: neg-spin .8s linear infinite; flex-shrink: 0; }
+.reg-neg-proposed { padding: 10px 20px; background: var(--warning-soft); border-top: 1px dashed var(--warning-line); color: #5D4E37; display: flex; align-items: center; gap: 8px; font: 400 .875rem/1.5 var(--sans); }
+.reg-neg-spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--warning-line); border-top-color: #F9A825; border-radius: 50%; animation: neg-spin .8s linear infinite; flex-shrink: 0; }
 @keyframes neg-spin { to { transform: rotate(360deg); } }
 .reg-neg-counter { padding: 12px 20px; background: #E8F0FE; border-top: 1px solid #BBDEFB; }
 .reg-neg-counter-label { margin: 0 0 4px; font: 500 .8125rem/1.3 var(--sans); color: var(--ink); }
 .reg-neg-counter-text { margin: 0 0 10px; font: 400 .875rem/1.5 var(--sans); font-style: italic; color: var(--ink-2); }
 .reg-neg-counter-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.reg-neg-agreed { padding: 10px 20px; background: #E8F5E9; border-top: 1px solid #A5D6A7; color: #2E7D32; display: flex; align-items: center; gap: 8px; font: 500 .875rem/1.4 var(--sans); }
-.reg-neg-agreed svg { flex-shrink: 0; color: #2E7D32; }
+.reg-neg-agreed { padding: 10px 20px; background: var(--success-soft); border-top: 1px solid var(--success-line); color: var(--success); display: flex; align-items: center; gap: 8px; font: 500 .875rem/1.4 var(--sans); }
+.reg-neg-agreed svg { flex-shrink: 0; color: var(--success); }
 .reg-neg-agreed-value { font-family: var(--mono); font-size: .9em; background: rgba(46,125,50,.1); padding: 2px 8px; border-radius: 4px; }
 
 /* Deal progress */
@@ -2259,7 +2259,7 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .dash-modal-close { position: absolute; top: 12px; right: 16px; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #5C5349; line-height: 1; }
 
 /* ─── §58-§67: Dashboard adaptive states ─── */
-.dash-demo-banner { display: flex; align-items: center; gap: 8px; justify-content: center; padding: 10px 16px; background: #FEF3CD; border-bottom: 1px solid #E6DED4; color: #856404; font: 600 .8125rem/1.3 var(--sans); letter-spacing: .02em; }
+.dash-demo-banner { display: flex; align-items: center; gap: 8px; justify-content: center; padding: 10px 16px; background: var(--warning-soft); border-bottom: 1px solid #E6DED4; color: var(--warning-text); font: 600 .8125rem/1.3 var(--sans); letter-spacing: .02em; }
 .dash-demo-banner .i { color: #A45A12; flex-shrink: 0; }
 
 .dash-empty { text-align: center; padding: 48px 24px; }
@@ -2440,7 +2440,7 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .aj-budget-dl dt { font: 500 .8125rem/1 var(--mono); color: var(--muted); margin-top: 10px; text-transform: uppercase; letter-spacing: .04em; }
 .aj-budget-dl dd { font: 400 .9375rem/1.4 var(--sans); color: var(--ink); margin: 2px 0 0; }
 .aj-budget-highlight { font-weight: 600; color: var(--brand); font-size: 1.125rem; }
-.aj-budget-note { font: 400 .8125rem/1.5 var(--sans); color: var(--muted); margin-top: 16px; border-left: 3px solid #FFC107; padding-left: 12px; }
+.aj-budget-note { font: 400 .8125rem/1.5 var(--sans); color: var(--muted); margin-top: 16px; border-left: 3px solid var(--compat-warn); padding-left: 12px; }
 @media (max-width: 600px) {
   .aj-budget-member-row { flex-direction: column; align-items: stretch; }
   .aj-budget-member-row label { flex: none; }
@@ -2468,3 +2468,66 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .aj-replace-step-card p { font: 400 .875rem/1.5 var(--sans); color: var(--muted); margin: 0; flex: 1; }
 .aj-replace-status { margin-top: 24px; }
 @media (max-width: 700px) { .aj-replace-flow { grid-template-columns: 1fr; } }
+
+/* =========================================================
+   §79-§91: Contracts, Payments, Negotiation enhancements
+   ========================================================= */
+
+/* Demo banner */
+.neg-demo-banner { font: 600 .75rem/1 var(--mono); color: var(--warning); background: rgba(164,90,18,.08); border: 1px dashed var(--warning); border-radius: var(--r); padding: 6px 12px; text-align: center; margin: 0 0 12px; letter-spacing: .04em; }
+
+/* Firma notice (§83 NOT_CONFIGURED) */
+.neg-firma-notice { background: var(--brand-tint); border: 1px solid var(--brand-soft); border-radius: var(--r); padding: 12px 16px; margin: 0 0 16px; }
+.neg-firma-notice b { font: 600 .875rem/1.4 var(--sans); color: var(--brand); display: block; margin: 0 0 4px; }
+.neg-firma-notice p { font: 400 .8125rem/1.5 var(--sans); color: var(--ink-2); margin: 0; }
+
+/* Garantia disclaimer (§85) */
+.neg-garantia-nota { font: 400 .8125rem/1.5 var(--sans); color: var(--muted); display: block; margin-top: 4px; }
+.neg-garantia-box { background: var(--surface); border-radius: var(--r); padding: 12px 16px; margin: 12px 0; }
+.neg-garantia-box p { margin: 0 0 4px; font: 400 .875rem/1.5 var(--sans); }
+.neg-garantia-box p:last-child { margin: 0; }
+
+/* Sim box styling */
+.neg-sim-box { text-align: center; padding: 4px 0; }
+.neg-sim-box .btn { font-size: .8125rem; color: var(--muted); }
+
+/* ── Contracts page (contratos.html) ── */
+.ctr-cards { display: grid; gap: 12px; margin: 0 0 24px; }
+.ctr-card { display: block; width: 100%; text-align: left; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px 20px; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.ctr-card:hover { border-color: var(--brand-soft); box-shadow: 0 2px 8px rgba(107,21,24,.06); }
+.ctr-card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 8px; }
+.ctr-card-top strong { font: 500 1rem/1.3 var(--sans); color: var(--ink); }
+.ctr-card-info { display: flex; gap: 16px; font: 400 .875rem/1 var(--sans); color: var(--muted); }
+
+/* Contract status badges */
+.ctr-status { font: 500 .75rem/1 var(--sans); padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
+.ctr-status--draft { background: var(--surface); color: var(--muted); }
+.ctr-status--review { background: rgba(174,164,50,.12); color: #7A7320; }
+.ctr-status--pending { background: rgba(164,90,18,.1); color: var(--warning); }
+.ctr-status--signed { background: rgba(63,107,42,.1); color: var(--success); }
+.ctr-status--active { background: rgba(63,107,42,.15); color: var(--success); }
+.ctr-status--terminated { background: rgba(163,38,30,.08); color: var(--danger); }
+
+.ctr-detail-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 20px; flex-wrap: wrap; }
+.ctr-sig-section { margin-bottom: 24px; }
+
+/* Acta de entrega (§84) */
+.ctr-acta-section { margin-bottom: 24px; }
+.ctr-acta-preview { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; }
+.ctr-acta-table { width: 100%; border-collapse: collapse; font: 400 .875rem/1.5 var(--sans); }
+.ctr-acta-table th { font-weight: 500; color: var(--ink); text-align: left; padding: 8px 12px; border-bottom: 2px solid var(--line-strong); }
+.ctr-acta-table td { padding: 8px 12px; border-bottom: 1px solid var(--line); color: var(--ink-2); }
+.ctr-estado { font: 500 .75rem/1 var(--sans); padding: 2px 8px; border-radius: 4px; }
+.ctr-estado--bueno { background: rgba(63,107,42,.1); color: var(--success); }
+.ctr-estado--regular { background: rgba(164,90,18,.1); color: var(--warning); }
+.ctr-estado--malo { background: rgba(163,38,30,.08); color: var(--danger); }
+
+/* ── Payment status variants (§88) ── */
+.pay-status--procesando { background: rgba(164,90,18,.1); color: var(--warning); }
+.pay-status--fallido { background: rgba(163,38,30,.08); color: var(--danger); }
+.pay-status--reembolsado { background: rgba(174,164,50,.12); color: #7A7320; }
+.pay-demo-tag { font: 400 .6875rem/1 var(--sans); color: var(--muted); }
+
+/* Payment pagination */
+.pay-pagination { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 16px 0; }
+.pay-filters { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
