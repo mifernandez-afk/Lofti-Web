@@ -2612,6 +2612,22 @@ input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="
 }
 .empty-icon { opacity: .35; margin: 0 auto 12px; display: block; }
 
+/* ═══════════════ E10: Mobile touch-target minimum ═══════════════ */
+@media (max-width: 520px) {
+  .field-error { font-size: .875rem; }
+  .skeleton-row { padding: 10px 0; }
+}
+
+/* ═══════════════ E11: Dark-mode polish for E6-E9 additions ═══════════════ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .empty-state-icon { background: var(--line-strong); }
+  :root:not([data-theme="light"]) .empty-icon { opacity: .5; }
+  :root:not([data-theme="light"]) .skeleton { background: var(--line-strong); }
+}
+:root[data-theme="dark"] .empty-state-icon { background: var(--line-strong); }
+:root[data-theme="dark"] .empty-icon { opacity: .5; }
+:root[data-theme="dark"] .skeleton { background: var(--line-strong); }
+
 /* ═══════════════ E8: Print styles ═══════════════ */
 @media print {
   *, *::before, *::after { background: transparent !important; color: #000 !important; box-shadow: none !important; text-shadow: none !important; }

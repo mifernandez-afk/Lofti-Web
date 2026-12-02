@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /puerta
+Disallow: /dashboard
+Disallow: /perfil
+Disallow: /publicar
+Disallow: /subir-fotos
+Disallow: /reportar
+Disallow: /invitar
+Disallow: /negociacion
+Disallow: /registro
+
+Sitemap: https://www.loftichile.cl/sitemap.xml
