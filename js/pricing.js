@@ -28,4 +28,3 @@ function quoteMonthly(opts) {
   };
 }
 if (typeof window !== 'undefined') window.quoteMonthly = quoteMonthly;
-export { quoteMonthly };

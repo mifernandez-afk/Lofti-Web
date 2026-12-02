@@ -1,5 +1,4 @@
-import { quoteMonthly } from './pricing.js';
-/* Pricing calculator UI */
+/* Pricing calculator UI — quoteMonthly loaded from pricing.js */
 (function() {
   var fmt = function(n) { return '$' + Math.round(n).toLocaleString('es-CL'); };
   var input = document.getElementById('renta');

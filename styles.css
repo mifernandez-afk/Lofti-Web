@@ -426,7 +426,7 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
   /* KYC modal */
   .kyc-ov{position:fixed;inset:0;background:rgba(31,27,25,.5);z-index:400;display:flex;align-items:center;justify-content:center;padding:16px}
   .kyc-ov[hidden]{display:none}
-  .kyc-modal{background:var(--paper);border-radius:var(--r-lg);width:460px;max-width:100%;max-height:90vh;overflow:auto;box-shadow:0 24px 70px rgba(0,0,0,.3)}
+  .kyc-modal{position:relative;background:var(--paper);border-radius:var(--r-lg);width:460px;max-width:100%;max-height:90vh;overflow:auto;box-shadow:0 24px 70px rgba(0,0,0,.3)}
   .kyc-head{padding:22px 24px 16px;border-bottom:1px solid var(--line)}
   .kyc-head .label{color:var(--brand)}
   .kyc-head h3{font:600 19px var(--sans);color:var(--ink);margin:6px 0 4px}
@@ -2187,3 +2187,22 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .dash-dot-warn { background: var(--match); }
 .dash-tl-content { display: flex; flex-direction: column; gap: 2px; }
 .dash-tl-content span:first-child { font: 400 .9375rem/1.4 var(--sans); }
+
+/* ═══════════════ P5: Utilities ═══════════════ */
+.flush-top { padding-top: 0; }
+.spacer-lg { height: 80px; }
+
+/* ═══════════════ P5: Pricing calculator ═══════════════ */
+.pricing-detail { display: grid; gap: 12px; font-size: .9375rem; color: var(--muted); }
+.pricing-detail strong { color: var(--ink); }
+.pricing-note { font-size: .875rem; border-top: 1px dashed var(--line); padding-top: 12px; }
+.pricing-form { display: grid; gap: 16px; }
+.pricing-label { display: block; font: 500 .875rem/1.3 var(--sans); margin-bottom: 6px; }
+.pricing-input { width: 100%; padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; font: 400 1.125rem/1.3 var(--mono); background: var(--surface); }
+.pricing-err { color: var(--danger); font-size: .8125rem; min-height: 1.2em; margin-top: 4px; }
+.pricing-methods { border: none; padding: 0; margin: 0; display: flex; gap: 16px; }
+.pricing-method-label { display: flex; align-items: center; gap: 6px; font-size: .9375rem; cursor: pointer; }
+.pricing-results { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+.pricing-row { display: flex; justify-content: space-between; font-size: .9375rem; }
+.pricing-row--total { display: flex; justify-content: space-between; font-size: 1.0625rem; padding-top: 8px; border-top: 1px dashed var(--line); }
+.pricing-footnote { font-size: .8125rem; color: var(--muted); margin-top: 8px; }
