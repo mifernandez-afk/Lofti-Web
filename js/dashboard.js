@@ -694,9 +694,17 @@
       if (target) target.hidden = false;
     }
 
+    // Create extra panels for tenant without contract before visibility setup
+    if (!isOwner && state.mode !== 'demo' && state.contracts.length === 0) {
+      ensurePanel('busqueda');
+      ensurePanel('postulaciones');
+      renderSearchPanel();
+      renderApplicationsPanel();
+    }
+
     // Ensure correct panel visibility: first tab's panel visible
-    var panels = document.querySelectorAll('.dash-panel');
-    panels.forEach(function(p) { p.hidden = true; });
+    var allPanels = document.querySelectorAll('.dash-panel');
+    allPanels.forEach(function(p) { p.hidden = true; });
     if (tabs[0]) {
       var firstPanel = el('panel-' + tabs[0].dataset.tab);
       if (firstPanel) firstPanel.hidden = false;
@@ -714,14 +722,6 @@
         if (idx >= 0) { e.preventDefault(); activateTab(tabs[idx]); }
       });
     });
-
-    // Render extra panels for tenant without contract
-    if (!isOwner && state.mode !== 'demo' && state.contracts.length === 0) {
-      ensurePanel('busqueda');
-      ensurePanel('postulaciones');
-      renderSearchPanel();
-      renderApplicationsPanel();
-    }
   }
 
   function ensurePanel(name) {
