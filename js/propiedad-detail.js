@@ -1,6 +1,6 @@
 (function() {
   var IMGS = ['img/ejemplo__requisitos_de_una_pie.webp', 'img/card.webp', 'img/ejemplo_de_publicaci_n.webp', 'img/img_15.webp'];
-  var TIPO_LABEL = { depto: 'Departamento', casa: 'Casa', pieza: 'Pieza' };
+  var TIPO_LABEL = window.LOFTI_PROPERTY_TYPES || { departamento: 'Departamento', casa: 'Casa', habitacion: 'Pieza o habitación', estudio: 'Estudio' };
   var TINT = {
     'Las Condes': '#e8f5e9', 'Providencia': '#fce4ec',
     'Ñuñoa': '#fff3e0', 'Santiago': '#fbe9e7', 'Macul': '#e8f5e9'

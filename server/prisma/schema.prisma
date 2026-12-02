@@ -35,7 +35,7 @@ model Property {
   title       String
   address     String
   comuna      String
-  type        String   // "departamento" | "casa" | "pieza" | "estudio"
+  type        String   // "departamento" | "casa" | "habitacion" | "estudio"
   price       Int
   rooms       Int
   bathrooms   Int

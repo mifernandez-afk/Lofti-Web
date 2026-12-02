@@ -4,7 +4,7 @@
     { id: 2, titulo: 'Casa 3D 2B, Providencia', tipo: 'casa', comuna: 'Providencia', precio: 680000, piezas: 3, m2: 85, bano: '2 baños' },
     { id: 3, titulo: 'Estudio amoblado, Ñuñoa', tipo: 'estudio', comuna: 'Ñuñoa', precio: 350000, piezas: 1, m2: 28, bano: '1 baño' },
     { id: 4, titulo: 'Depto 1D 1B, Las Condes', tipo: 'departamento', comuna: 'Las Condes', precio: 520000, piezas: 1, m2: 38, bano: '1 baño' },
-    { id: 5, titulo: 'Pieza amoblada, Macul', tipo: 'pieza', comuna: 'Macul', precio: 220000, piezas: 1, m2: 14, bano: 'compartido' },
+    { id: 5, titulo: 'Habitación amoblada, Macul', tipo: 'habitacion', comuna: 'Macul', precio: 220000, piezas: 1, m2: 14, bano: 'compartido' },
     { id: 6, titulo: 'Depto 3D 2B, La Florida', tipo: 'departamento', comuna: 'La Florida', precio: 480000, piezas: 3, m2: 68, bano: '2 baños' }
   ];
 

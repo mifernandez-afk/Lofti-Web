@@ -6,7 +6,7 @@ import { requirePropertyOwner } from '../middleware/resource.js';
 const router = Router();
 const PAGE_SIZE = 12;
 
-const VALID_TYPES = ['departamento', 'casa', 'pieza', 'estudio'];
+const VALID_TYPES = ['departamento', 'casa', 'habitacion', 'estudio'];
 const VALID_COMUNAS = [
   'Santiago', 'Providencia', 'Las Condes', 'Ñuñoa', 'La Florida',
   'Macul', 'San Miguel', 'Maipú', 'Puente Alto', 'La Reina',

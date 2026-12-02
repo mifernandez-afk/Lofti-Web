@@ -18,8 +18,8 @@
     ? (window.location.port === '3000' ? '' : 'http://localhost:3000')
     : '';
   var DATA = [];
-  var TIPO_LABEL = { depto: 'Departamento', casa: 'Casa', pieza: 'Pieza' };
-  var COMUNAS = ['Providencia', 'Ñuñoa', 'Santiago', 'Las Condes', 'Macul'];
+  var TIPO_LABEL = window.LOFTI_PROPERTY_TYPES || { departamento: 'Departamento', casa: 'Casa', habitacion: 'Pieza o habitación', estudio: 'Estudio' };
+  var COMUNAS = window.LOFTI_EXPLORER_COMUNAS || ['Providencia', 'Ñuñoa', 'Santiago', 'Las Condes', 'La Florida', 'Macul'];
   var STORAGE_KEY = 'lofti.propertyView';
 
   var $ = function (id) { return document.getElementById(id); };
@@ -68,14 +68,14 @@
       render();
     }).catch(function () {
       DATA = [
-        { id: 1, titulo: 'Departamento luminoso en Providencia', comuna: 'Providencia', tipo: 'depto', precio: 420000, piezas: 2, m2: 48, bano: '1 baño', banos: 1, lat: -33.432, lng: -70.614, demo: true },
-        { id: 2, titulo: 'Departamento en Ñuñoa, cerca del metro', comuna: 'Ñuñoa', tipo: 'depto', precio: 380000, piezas: 2, m2: 52, bano: '1 baño', banos: 1, lat: -33.456, lng: -70.598, demo: true },
+        { id: 1, titulo: 'Departamento luminoso en Providencia', comuna: 'Providencia', tipo: 'departamento', precio: 420000, piezas: 2, m2: 48, bano: '1 baño', banos: 1, lat: -33.432, lng: -70.614, demo: true },
+        { id: 2, titulo: 'Departamento en Ñuñoa, cerca del metro', comuna: 'Ñuñoa', tipo: 'departamento', precio: 380000, piezas: 2, m2: 52, bano: '1 baño', banos: 1, lat: -33.456, lng: -70.598, demo: true },
         { id: 3, titulo: 'Casa familiar en Las Condes', comuna: 'Las Condes', tipo: 'casa', precio: 590000, piezas: 3, m2: 74, bano: '2 baños', banos: 2, lat: -33.414, lng: -70.575, demo: true },
-        { id: 4, titulo: 'Studio en Santiago Centro', comuna: 'Santiago', tipo: 'depto', precio: 270000, piezas: 1, m2: 34, bano: '1 baño', banos: 1, lat: -33.446, lng: -70.656, demo: true },
+        { id: 4, titulo: 'Estudio en Santiago Centro', comuna: 'Santiago', tipo: 'estudio', precio: 270000, piezas: 1, m2: 34, bano: '1 baño', banos: 1, lat: -33.446, lng: -70.656, demo: true },
         { id: 5, titulo: 'Casa con terraza en Macul', comuna: 'Macul', tipo: 'casa', precio: 450000, piezas: 3, m2: 68, bano: '2 baños', banos: 2, lat: -33.489, lng: -70.599, demo: true },
-        { id: 6, titulo: 'Pieza luminosa en Providencia', comuna: 'Providencia', tipo: 'pieza', precio: 330000, piezas: 1, m2: 16, bano: 'baño compartido', banos: 1, lat: -33.429, lng: -70.610, demo: true },
-        { id: 7, titulo: 'Pieza amplia en Ñuñoa', comuna: 'Ñuñoa', tipo: 'pieza', precio: 260000, piezas: 1, m2: 14, bano: 'baño privado', banos: 1, lat: -33.453, lng: -70.601, demo: true },
-        { id: 8, titulo: 'Departamento en Santiago, buen metro', comuna: 'Santiago', tipo: 'depto', precio: 340000, piezas: 2, m2: 50, bano: '1 baño', banos: 1, lat: -33.449, lng: -70.651, demo: true }
+        { id: 6, titulo: 'Habitación luminosa en Providencia', comuna: 'Providencia', tipo: 'habitacion', precio: 330000, piezas: 1, m2: 16, bano: 'baño compartido', banos: 1, lat: -33.429, lng: -70.610, demo: true },
+        { id: 7, titulo: 'Habitación amplia en Ñuñoa', comuna: 'Ñuñoa', tipo: 'habitacion', precio: 260000, piezas: 1, m2: 14, bano: 'baño privado', banos: 1, lat: -33.453, lng: -70.601, demo: true },
+        { id: 8, titulo: 'Departamento en Santiago, buen metro', comuna: 'Santiago', tipo: 'departamento', precio: 340000, piezas: 2, m2: 50, bano: '1 baño', banos: 1, lat: -33.449, lng: -70.651, demo: true }
       ];
       showDemoBanner();
       render();
