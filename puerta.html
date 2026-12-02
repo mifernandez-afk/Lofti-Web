@@ -151,6 +151,7 @@ h1{
   max-width:none;
   height:auto;
 }
+.puerta-change-btn{display:block;margin:12px auto 0;background:none;border:1px solid #e5e0da;border-radius:100px;padding:8px 20px;font:500 .8125rem/1 'Geist',system-ui,sans-serif;color:#6B1518;cursor:pointer}
 @media(max-width:600px){
   .logo-wrap img{height:50px}
   .content{padding:16px 20px 8px;flex:1;justify-content:center}
@@ -212,7 +213,7 @@ h1{
     badge.innerHTML = '<span class="dot"></span> Accediendo como ' + roleLabel;
     var changeBtn = document.createElement('button');
     changeBtn.textContent = 'Cambiar rol';
-    changeBtn.style.cssText = 'display:block;margin:12px auto 0;background:none;border:1px solid #e5e0da;border-radius:100px;padding:8px 20px;font:500 .8125rem/1 "Geist",system-ui,sans-serif;color:#6B1518;cursor:pointer';
+    changeBtn.className = 'puerta-change-btn';
     changeBtn.addEventListener('click', function() {
       try { localStorage.removeItem('lofti-role'); } catch(err) {}
       badge.style.display = 'none';

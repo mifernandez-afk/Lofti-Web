@@ -2206,3 +2206,33 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .pricing-row { display: flex; justify-content: space-between; font-size: .9375rem; }
 .pricing-row--total { display: flex; justify-content: space-between; font-size: 1.0625rem; padding-top: 8px; border-top: 1px dashed var(--line); }
 .pricing-footnote { font-size: .8125rem; color: var(--muted); margin-top: 8px; }
+
+/* ═══════════════ P6: Demo page consolidated styles ═══════════════ */
+.demo-heading { font: 500 1.25rem/1.3 var(--display); margin: 0; }
+.demo-heading-sm { font: 500 1.125rem/1.3 var(--display); margin: 0; }
+.demo-meta { font: 400 .875rem/1.4 var(--sans); color: var(--muted); margin: 4px 0 0; }
+.demo-price { font: 600 1.125rem/1.3 var(--sans); margin: 12px 0 0; }
+.demo-price small { font-weight: 400; color: var(--muted); }
+.demo-footnote { font: 400 .8125rem/1.4 var(--sans); color: var(--muted); }
+.demo-footnote-mt { font: 400 .8125rem/1.4 var(--sans); color: var(--muted); margin: 8px 0 0; }
+.demo-body-text { font: 400 .875rem/1.4 var(--sans); margin: 0; }
+.demo-body-text-mt { font: 400 .875rem/1.4 var(--sans); color: var(--muted); margin: 8px 0; }
+.demo-success-text { font: 500 .875rem/1.3 var(--sans); color: var(--success); }
+.demo-bold { font: 600 1rem/1.3 var(--sans); }
+.demo-small { font: 400 .75rem/1.3 var(--sans); color: var(--muted); }
+.demo-warning { font: 400 .8125rem/1.4 var(--sans); color: var(--warning); margin: 8px 0; }
+.demo-status { font: 500 .75rem/1 var(--mono); padding: 4px 8px; background: var(--home); border-radius: 4px; }
+.demo-name { font: 500 .9375rem/1.3 var(--sans); }
+.demo-block { margin: 12px 0; }
+.demo-center { text-align: center; padding: 24px 0; }
+.demo-check-icon { font-size: 2rem; margin-bottom: 8px; }
+.demo-btn-group { display: flex; gap: 12px; flex-wrap: wrap; }
+.demo-postulant { display: flex; justify-content: space-between; align-items: center; }
+.demo-inner-card { margin: 12px 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.demo-contract { margin: 12px 0; padding: 12px; background: var(--surface); border-radius: 8px; font: 400 .875rem/1.5 var(--sans); }
+.demo-question { font: 500 1rem/1.4 var(--sans); margin: 0 0 12px; }
+.demo-actions-wrap { margin-top: 16px; display: flex; gap: 12px; flex-wrap: wrap; }
+.demo-label + .demo-label { margin-top: 8px; }
+
+/* ═══════════════ P6: Puerta change-role button ═══════════════ */
+.puerta-change-btn { display: block; margin: 12px auto 0; background: none; border: 1px solid #e5e0da; border-radius: 100px; padding: 8px 20px; font: 500 .8125rem/1 'Geist', system-ui, sans-serif; color: #6B1518; cursor: pointer; }

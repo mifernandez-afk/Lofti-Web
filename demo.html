@@ -45,18 +45,18 @@
       </div>
 
       <div class="demo-role-pick" id="role-pick">
-        <p style="font:500 1rem/1.4 var(--sans);margin:0 0 12px">¿Desde qué perspectiva quieres empezar?</p>
-        <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <p class="demo-question">¿Desde qué perspectiva quieres empezar?</p>
+        <div class="demo-btn-group">
           <button type="button" class="btn btn-brand btn-lg" data-role="arrendatario" id="pick-arr">Soy arrendatario</button>
           <button type="button" class="btn btn-ghost btn-lg" data-role="propietario" id="pick-own">Soy propietario</button>
         </div>
       </div>
 
-      <div id="demo-body" style="display:none">
+      <div id="demo-body" hidden>
         <div class="v9-stepper" id="demo-stepper"></div>
         <div class="v9-card" id="demo-panel"></div>
-        <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap" id="demo-actions"></div>
-        <p class="demo-switch-role" id="switch-role" style="margin-top:24px"></p>
+        <div class="demo-actions-wrap" id="demo-actions"></div>
+        <p class="demo-switch-role" id="switch-role"></p>
       </div>
     </div>
   </section>
@@ -161,10 +161,10 @@
     var p = state.property;
     panel.innerHTML = '<div class="v9-card">'
       + '<span class="demo-badge">DEMO</span>'
-      + '<h3 style="font:500 1.25rem/1.3 var(--display);margin:0">' + esc(p.title) + '</h3>'
-      + '<p style="font:400 .875rem/1.4 var(--sans);color:var(--muted);margin:4px 0 0">' + esc(p.commune) + ' · ' + p.area + ' m² · ' + esc(p.description) + '</p>'
-      + '<p style="font:600 1.125rem/1.3 var(--sans);margin:12px 0 0">' + fmt(p.rent) + '<small style="font-weight:400;color:var(--muted)"> /mes</small></p>'
-      + '<p style="font:400 .8125rem/1.4 var(--sans);color:var(--muted);margin:8px 0 0">+ ' + fmt(10000) + ' cargo Lofti arrendatario = <b>' + fmt(p.rent + 10000) + '</b> total mensual</p>'
+      + '<h3 class="demo-heading">' + esc(p.title) + '</h3>'
+      + '<p class="demo-meta">' + esc(p.commune) + ' · ' + p.area + ' m² · ' + esc(p.description) + '</p>'
+      + '<p class="demo-price">' + fmt(p.rent) + '<small> /mes</small></p>'
+      + '<p class="demo-footnote-mt">+ ' + fmt(10000) + ' cargo Lofti arrendatario = <b>' + fmt(p.rent + 10000) + '</b> total mensual</p>'
       + '</div>';
     actions.innerHTML = '';
     actions.appendChild(nav('Postular a esta vivienda', function() { currentStep = 1; render(); }));
@@ -173,16 +173,16 @@
   function renderPostular() {
     panel.innerHTML = '<div class="v9-card">'
       + '<span class="demo-badge">DEMO</span>'
-      + '<h3 style="font:500 1.125rem/1.3 var(--display);margin:0">Datos para tu postulación</h3>'
-      + '<div style="margin:12px 0">'
+      + '<h3 class="demo-heading-sm">Datos para tu postulación</h3>'
+      + '<div class="demo-block">'
       + '<label class="demo-label">Nombre (demo)</label>'
       + '<input class="demo-input" value="Persona Demo A" readonly>'
-      + '<label class="demo-label" style="margin-top:8px">Fecha de entrada deseada</label>'
+      + '<label class="demo-label">Fecha de entrada deseada</label>'
       + '<input class="demo-input" value="' + esc(state.property.available) + '" readonly>'
-      + '<label class="demo-label" style="margin-top:8px">Mensaje al propietario</label>'
+      + '<label class="demo-label">Mensaje al propietario</label>'
       + '<textarea class="demo-input" rows="2" readonly>Hola, me interesa la pieza. Tengo referencias disponibles.</textarea>'
       + '</div>'
-      + '<p style="font:400 .8125rem/1.4 var(--sans);color:var(--muted)">En un arriendo real, aquí se adjuntarían documentos. Esta es una demostración.</p>'
+      + '<p class="demo-footnote">En un arriendo real, aquí se adjuntarían documentos. Esta es una demostración.</p>'
       + '</div>';
     actions.innerHTML = '';
     actions.appendChild(nav('Enviar postulación de ejemplo', function() {
@@ -190,10 +190,10 @@
       LOFTI_DEMO.save(state);
       panel.innerHTML = '<div class="v9-card">'
         + '<span class="demo-badge">DEMO</span>'
-        + '<div style="text-align:center;padding:24px 0">'
-        + '<div style="font-size:2rem;margin-bottom:8px">✓</div>'
-        + '<b style="font:600 1rem/1.3 var(--sans)">Tu postulación de demostración fue enviada</b>'
-        + '<p style="font:400 .875rem/1.4 var(--sans);color:var(--muted);margin:8px 0 0">Estado: En revisión</p>'
+        + '<div class="demo-center">'
+        + '<div class="demo-check-icon">✓</div>'
+        + '<b class="demo-bold">Tu postulación de demostración fue enviada</b>'
+        + '<p class="demo-footnote-mt">Estado: En revisión</p>'
         + '</div></div>';
       actions.innerHTML = '';
       actions.appendChild(nav('Continuar al acuerdo', function() { currentStep = 2; render(); }));
@@ -205,20 +205,20 @@
     var p = state.property;
     panel.innerHTML = '<div class="v9-card">'
       + '<span class="demo-badge">DEMO</span>'
-      + '<h3 style="font:500 1.125rem/1.3 var(--display);margin:0">Tu publicación de ejemplo</h3>'
-      + '<div style="margin:12px 0">'
+      + '<h3 class="demo-heading-sm">Tu publicación de ejemplo</h3>'
+      + '<div class="demo-block">'
       + '<label class="demo-label">Tipo</label>'
       + '<input class="demo-input" value="Pieza en vivienda compartida" readonly>'
-      + '<label class="demo-label" style="margin-top:8px">Título</label>'
+      + '<label class="demo-label">Título</label>'
       + '<input class="demo-input" value="' + esc(p.title) + '" readonly>'
-      + '<label class="demo-label" style="margin-top:8px">Comuna</label>'
+      + '<label class="demo-label">Comuna</label>'
       + '<input class="demo-input" value="' + esc(p.commune) + '" readonly>'
-      + '<label class="demo-label" style="margin-top:8px">Renta mensual</label>'
+      + '<label class="demo-label">Renta mensual</label>'
       + '<input class="demo-input" value="' + fmt(p.rent) + '" readonly>'
-      + '<label class="demo-label" style="margin-top:8px">Descripción</label>'
+      + '<label class="demo-label">Descripción</label>'
       + '<textarea class="demo-input" rows="2" readonly>' + esc(p.description) + '</textarea>'
       + '</div>'
-      + '<p style="font:400 .8125rem/1.4 var(--sans);color:var(--muted)">En un arriendo real, aquí se subirían fotos y detalles adicionales.</p>'
+      + '<p class="demo-footnote">En un arriendo real, aquí se subirían fotos y detalles adicionales.</p>'
       + '</div>';
     actions.innerHTML = '';
     actions.appendChild(nav('Publicar ejemplo (demo)', function() {
@@ -232,12 +232,12 @@
   function renderPostulantes() {
     panel.innerHTML = '<div class="v9-card">'
       + '<span class="demo-badge">DEMO</span>'
-      + '<h3 style="font:500 1.125rem/1.3 var(--display);margin:0">Postulaciones recibidas</h3>'
-      + '<div style="margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:8px">'
-      + '<div style="display:flex;justify-content:space-between;align-items:center">'
-      + '<div><b style="font:500 .9375rem/1.3 var(--sans)">Persona Demo A</b>'
-      + '<p style="font:400 .8125rem/1.4 var(--sans);color:var(--muted);margin:2px 0 0">Entrada: ' + esc(state.property.available) + '</p></div>'
-      + '<span style="font:500 .75rem/1 var(--mono);padding:4px 8px;background:var(--home);border-radius:4px">En revisión</span>'
+      + '<h3 class="demo-heading-sm">Postulaciones recibidas</h3>'
+      + '<div class="demo-inner-card">'
+      + '<div class="demo-postulant">'
+      + '<div><b class="demo-name">Persona Demo A</b>'
+      + '<p class="demo-meta">Entrada: ' + esc(state.property.available) + '</p></div>'
+      + '<span class="demo-status">En revisión</span>'
       + '</div>'
       + '</div>'
       + '</div>';
@@ -251,7 +251,7 @@
     actions.appendChild(navGhost('Rechazar (demo)', function() {
       state.application.status = 'app_rejected';
       LOFTI_DEMO.save(state);
-      panel.innerHTML = '<div class="v9-card"><span class="demo-badge">DEMO</span><p style="font:400 .875rem/1.4 var(--sans);margin:0">Postulación rechazada. En un arriendo real, el postulante recibiría una notificación.</p></div>';
+      panel.innerHTML = '<div class="v9-card"><span class="demo-badge">DEMO</span><p class="demo-body-text">Postulación rechazada. En un arriendo real, el postulante recibiría una notificación.</p></div>';
       actions.innerHTML = '';
       actions.appendChild(navGhost('Reiniciar demo', function() { resetDemo(); }));
     }));
@@ -261,14 +261,14 @@
     var a = state.agreement;
     panel.innerHTML = '<div class="v9-card">'
       + '<span class="demo-badge">DEMO</span>'
-      + '<h3 style="font:500 1.125rem/1.3 var(--display);margin:0">Condiciones del arriendo</h3>'
-      + '<div style="margin:12px 0">'
+      + '<h3 class="demo-heading-sm">Condiciones del arriendo</h3>'
+      + '<div class="demo-block">'
       + '<div class="demo-row"><span>Renta mensual</span><b>' + fmt(a.rent) + '</b></div>'
       + '<div class="demo-row"><span>Garantía (entre partes)</span><b>' + fmt(a.deposit) + '</b></div>'
       + '<div class="demo-row"><span>Inicio</span><b>' + esc(a.startDate) + '</b></div>'
       + '<div class="demo-row"><span>Duración</span><b>' + a.duration + ' meses</b></div>'
       + '</div>'
-      + '<p style="font:400 .8125rem/1.4 var(--sans);color:var(--muted)">La garantía se acuerda y paga directamente entre las partes. Lofti no la cobra ni retiene.</p>'
+      + '<p class="demo-footnote">La garantía se acuerda y paga directamente entre las partes. Lofti no la cobra ni retiene.</p>'
       + '</div>';
     actions.innerHTML = '';
     actions.appendChild(nav('Confirmar condiciones (demo)', function() {
@@ -289,20 +289,20 @@
 
     panel.innerHTML = '<div class="v9-card">'
       + '<span class="demo-badge">DEMO</span>'
-      + '<h3 style="font:500 1.125rem/1.3 var(--display);margin:0">Borrador del contrato</h3>'
-      + '<p style="font:400 .8125rem/1.4 var(--sans);color:var(--warning);margin:8px 0">Documento ilustrativo; requiere revisión legal antes de utilizarse en un arriendo real.</p>'
-      + '<div style="margin:12px 0;padding:12px;background:var(--surface);border-radius:8px;font:400 .875rem/1.5 var(--sans)">'
+      + '<h3 class="demo-heading-sm">Borrador del contrato</h3>'
+      + '<p class="demo-warning">Documento ilustrativo; requiere revisión legal antes de utilizarse en un arriendo real.</p>'
+      + '<div class="demo-contract">'
       + '<p><b>CONTRATO DE ARRIENDO DE EJEMPLO</b> (Revisión ' + a.revision + ')</p>'
       + '<p>Propiedad: ' + esc(state.property.title) + '</p>'
       + '<p>Renta: ' + fmt(a.rent) + '/mes · Inicio: ' + esc(a.startDate) + ' · Duración: ' + a.duration + ' meses</p>'
       + '<p>Garantía: ' + fmt(a.deposit) + ' (se acuerda y paga entre las partes)</p>'
       + '<p>Cargo Lofti: $10.000/mes arrendatario + $10.000/mes arrendador</p>'
       + '</div>'
-      + '<div style="display:flex;gap:12px;margin:12px 0">'
+      + '<div class="demo-btn-group demo-block">'
       + '<div class="demo-sign-card"><b>Arrendatario</b><span class="demo-sign-status ' + (tenantDone ? 'ok' : '') + '">' + (tenantDone ? '✓ Aceptado' : 'Pendiente') + '</span></div>'
       + '<div class="demo-sign-card"><b>Propietario</b><span class="demo-sign-status ' + (landlordDone ? 'ok' : '') + '">' + (landlordDone ? '✓ Aceptado' : 'Pendiente') + '</span></div>'
       + '</div>'
-      + (bothDone ? '<p style="font:500 .875rem/1.3 var(--sans);color:var(--success)">Ambas partes confirmaron el borrador (demostración). <b>SIN VALIDEZ DE FIRMA.</b></p>' : '')
+      + (bothDone ? '<p class="demo-success-text">Ambas partes confirmaron el borrador (demostración). <b>SIN VALIDEZ DE FIRMA.</b></p>' : '')
       + '</div>';
 
     actions.innerHTML = '';
@@ -342,35 +342,35 @@
 
     var desglose = '<div class="v9-card">'
       + '<span class="demo-badge">DEMO</span>'
-      + '<h3 style="font:500 1.125rem/1.3 var(--display);margin:0">Revisa el detalle antes de pagar</h3>'
-      + '<p style="font:400 .8125rem/1.4 var(--sans);color:var(--warning);margin:8px 0">Simulación: no se solicitarán datos de tarjeta ni se realizará un cobro.</p>';
+      + '<h3 class="demo-heading-sm">Revisa el detalle antes de pagar</h3>'
+      + '<p class="demo-warning">Simulación: no se solicitarán datos de tarjeta ni se realizará un cobro.</p>';
 
     if (isArr) {
-      desglose += '<div style="margin:12px 0">'
+      desglose += '<div class="demo-block">'
         + '<div class="demo-row"><span>Renta (primer mes)</span><b>' + fmt(rent) + '</b></div>'
         + '<div class="demo-row sub"><span>Cargo Lofti arrendatario</span><span>' + fmt(10000) + '</span></div>'
         + '<div class="demo-row total"><span>Total a pagar</span><b>' + fmt(rent + 10000) + '</b></div>'
         + '<div class="demo-row sub"><span>Garantía (entre partes, fuera de Lofti)</span><span>' + fmt(state.agreement.deposit) + '</span></div>'
         + '</div>';
     } else {
-      desglose += '<div style="margin:12px 0">'
+      desglose += '<div class="demo-block">'
         + '<div class="demo-row"><span>Renta</span><b>' + fmt(rent) + '</b></div>'
         + '<div class="demo-row sub"><span>Descuento Lofti propietario</span><span>-' + fmt(10000) + '</span></div>'
         + '<div class="demo-row sub"><span>Comisión Venti estimada (' + (method === 'debit' ? 'débito' : 'crédito') + ')</span><span>-' + fmt(venti) + '</span></div>'
         + '<div class="demo-row total"><span>Neto estimado al propietario</span><b>' + fmt(rent - 10000 - venti) + '</b></div>'
         + '</div>'
-        + '<p style="font:400 .75rem/1.3 var(--sans);color:var(--muted)">Estimación sujeta a contrato y base de cálculo confirmada con Venti.</p>';
+        + '<p class="demo-small">Estimación sujeta a contrato y base de cálculo confirmada con Venti.</p>';
     }
     desglose += '</div>';
 
     if (state.payment.simulatedReceiptId) {
       panel.innerHTML = '<div class="v9-card">'
         + '<span class="demo-badge">DEMO</span>'
-        + '<div style="text-align:center;padding:24px 0">'
-        + '<div style="font-size:2rem;margin-bottom:8px">✓</div>'
-        + '<b style="font:600 1rem/1.3 var(--sans)">Pago simulado aprobado</b>'
-        + '<p style="font:400 .875rem/1.4 var(--sans);color:var(--muted);margin:8px 0 0">ID: ' + esc(state.payment.simulatedReceiptId) + '</p>'
-        + '<p style="font:400 .8125rem/1.4 var(--sans);color:var(--warning);margin:8px 0 0">No acredita transferencia ni pago real.</p>'
+        + '<div class="demo-center">'
+        + '<div class="demo-check-icon">✓</div>'
+        + '<b class="demo-bold">Pago simulado aprobado</b>'
+        + '<p class="demo-footnote-mt">ID: ' + esc(state.payment.simulatedReceiptId) + '</p>'
+        + '<p class="demo-warning">No acredita transferencia ni pago real.</p>'
         + '</div></div>';
       actions.innerHTML = '';
       actions.appendChild(navGhost('Reiniciar demostración', function() { resetDemo(); }));
@@ -383,9 +383,9 @@
     var simBtn = nav('Simular pago (demo)', function() {
       panel.innerHTML = '<div class="v9-card">'
         + '<span class="demo-badge">DEMO</span>'
-        + '<h3 style="font:500 1.125rem/1.3 var(--display);margin:0">Simulador de pago — no es Venti</h3>'
-        + '<p style="font:400 .875rem/1.4 var(--sans);color:var(--muted);margin:8px 0">Selecciona el resultado de la simulación:</p>'
-        + '<div style="display:flex;gap:12px;flex-wrap:wrap;margin:16px 0" id="sim-opts"></div>'
+        + '<h3 class="demo-heading-sm">Simulador de pago — no es Venti</h3>'
+        + '<p class="demo-body-text-mt">Selecciona el resultado de la simulación:</p>'
+        + '<div class="demo-btn-group demo-block" id="sim-opts"></div>'
         + '</div>';
       var opts = document.getElementById('sim-opts');
 
@@ -402,7 +402,7 @@
         state.payment.status = 'payment_rejected';
         LOFTI_DEMO.save(state);
         panel.innerHTML = '<div class="v9-card"><span class="demo-badge">DEMO</span>'
-          + '<p style="font:400 .875rem/1.4 var(--sans);margin:0">No se completó el pago de demostración. Puedes reintentar.</p></div>';
+          + '<p class="demo-body-text">No se completó el pago de demostración. Puedes reintentar.</p></div>';
         actions.innerHTML = '';
         actions.appendChild(nav('Reintentar', function() { state.payment.status = 'payment_pending'; LOFTI_DEMO.save(state); render(); }));
       });
@@ -421,15 +421,15 @@
   function resetDemo() {
     state = LOFTI_DEMO.reset();
     currentStep = 0;
-    body.style.display = 'none';
-    document.getElementById('role-pick').style.display = '';
+    body.hidden = true;
+    document.getElementById('role-pick').hidden = false;
   }
 
   function startDemo(role) {
     state.role = role;
     LOFTI_DEMO.save(state);
-    document.getElementById('role-pick').style.display = 'none';
-    body.style.display = '';
+    document.getElementById('role-pick').hidden = true;
+    body.hidden = false;
     currentStep = 0;
     render();
   }
