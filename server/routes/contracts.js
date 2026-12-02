@@ -2,6 +2,7 @@ import { Router } from 'express';
 import prisma from '../lib/prisma.js';
 import { requireAuth } from '../middleware/auth.js';
 import { SignatureStatus } from '../lib/signature-adapter.js';
+import config from '../lib/config.js';
 
 const router = Router();
 
@@ -166,6 +167,14 @@ router.patch('/:id/status', requireAuth, async (req, res) => {
         error: 'Transición no permitida',
         current: contract.status,
         allowed: allowed
+      });
+    }
+
+    if (newStatus === 'pending_signature' && !config.features.ELECTRONIC_SIGNATURE_ENABLED) {
+      return res.status(400).json({
+        error: 'Firma electrónica no disponible',
+        signatureProvider: SignatureStatus,
+        message: 'Proveedor de firma electrónica pendiente de integración (Ley 19.799)'
       });
     }
 

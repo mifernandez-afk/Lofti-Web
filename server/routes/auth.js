@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import bcrypt from 'bcrypt';
 import prisma from '../lib/prisma.js';
 import { requireAuth, ROLE_MAP } from '../middleware/auth.js';
+import config from '../lib/config.js';
 
 const router = Router();
 const SALT_ROUNDS = 10;
@@ -50,7 +51,10 @@ router.post('/register', async (req, res) => {
       email: user.email,
       name: user.name,
       role: user.role,
-      verified: user.verified
+      verified: user.verified,
+      emailVerification: config.features.EMAIL_NOTIFICATIONS_ENABLED
+        ? 'sent'
+        : 'NOT_CONFIGURED'
     });
   } catch (err) {
     console.error('Register error:', err);

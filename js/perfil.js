@@ -128,7 +128,7 @@
         var el = document.getElementById('prf-fields-personal');
         if (!el) return;
         el.innerHTML = '<form class="prf-edit-form" id="form-personal">'
-          + '<div class="prf-input-group"><label for="inp-name">Nombre completo</label><input type="text" id="inp-name" value="' + DEMO_USER.name + '" class="prf-input"></div>'
+          + '<div class="prf-input-group"><label for="inp-name">Nombre completo</label><input type="text" id="inp-name" value="' + DEMO_USER.name + '" class="prf-input" required></div>'
           + '<div class="prf-input-group"><label for="inp-rut">RUT</label><input type="text" id="inp-rut" value="' + DEMO_USER.rut + '" class="prf-input" disabled></div>'
           + '<div style="display:flex;gap:8px;margin-top:8px">'
           + '<button type="submit" class="btn btn-brand btn-sm">Guardar</button>'
@@ -137,7 +137,16 @@
         document.getElementById('cancel-personal').addEventListener('click', function() { renderPersonal(); });
         document.getElementById('form-personal').addEventListener('submit', function(e) {
           e.preventDefault();
-          DEMO_USER.name = document.getElementById('inp-name').value;
+          var nameInput = document.getElementById('inp-name');
+          var name = nameInput.value.trim();
+          nameInput.classList.remove('prf-input--error');
+          if (!name) {
+            nameInput.classList.add('prf-input--error');
+            nameInput.focus();
+            if (typeof loftiToast === 'function') loftiToast('Nombre no puede estar vacío.', 3000);
+            return;
+          }
+          DEMO_USER.name = name;
           DEMO_USER.initials = DEMO_USER.name.split(' ').map(function(w){return w[0];}).join('').slice(0,2).toUpperCase();
           renderHeader();
           renderPersonal();
@@ -151,8 +160,8 @@
         var el = document.getElementById('prf-fields-contact');
         if (!el) return;
         el.innerHTML = '<form class="prf-edit-form" id="form-contact">'
-          + '<div class="prf-input-group"><label for="inp-email">Correo electrónico</label><input type="email" id="inp-email" value="' + DEMO_USER.email + '" class="prf-input"></div>'
-          + '<div class="prf-input-group"><label for="inp-phone">Teléfono</label><input type="tel" id="inp-phone" value="' + DEMO_USER.phone + '" class="prf-input"></div>'
+          + '<div class="prf-input-group"><label for="inp-email">Correo electrónico</label><input type="email" id="inp-email" value="' + DEMO_USER.email + '" class="prf-input" required></div>'
+          + '<div class="prf-input-group"><label for="inp-phone">Teléfono</label><input type="tel" id="inp-phone" value="' + DEMO_USER.phone + '" class="prf-input" required></div>'
           + '<div style="display:flex;gap:8px;margin-top:8px">'
           + '<button type="submit" class="btn btn-brand btn-sm">Guardar</button>'
           + '<button type="button" class="btn btn-ghost btn-sm" id="cancel-contact">Cancelar</button>'
@@ -160,8 +169,28 @@
         document.getElementById('cancel-contact').addEventListener('click', function() { renderContact(); });
         document.getElementById('form-contact').addEventListener('submit', function(e) {
           e.preventDefault();
-          DEMO_USER.email = document.getElementById('inp-email').value;
-          DEMO_USER.phone = document.getElementById('inp-phone').value;
+          var emailInput = document.getElementById('inp-email');
+          var phoneInput = document.getElementById('inp-phone');
+          var email = emailInput.value.trim();
+          var phone = phoneInput.value.trim();
+          emailInput.classList.remove('prf-input--error');
+          phoneInput.classList.remove('prf-input--error');
+          var valid = true;
+          if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            emailInput.classList.add('prf-input--error');
+            if (!valid) {} else emailInput.focus();
+            valid = false;
+          }
+          if (!phone) {
+            phoneInput.classList.add('prf-input--error');
+            valid = false;
+          }
+          if (!valid) {
+            if (typeof loftiToast === 'function') loftiToast('Revisa los campos marcados.', 3000);
+            return;
+          }
+          DEMO_USER.email = email;
+          DEMO_USER.phone = phone;
           renderContact();
           loftiToast('Datos de contacto guardados.');
         });

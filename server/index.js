@@ -16,6 +16,13 @@ import visitRoutes from './routes/visits.js';
 import conversationRoutes from './routes/conversations.js';
 import notificationRoutes from './routes/notifications.js';
 import uploadRoutes from './routes/uploads.js';
+import { VentiStatus } from './lib/venti-adapter.js';
+import { SignatureStatus } from './lib/signature-adapter.js';
+import { IdentityStatus } from './lib/identity-adapter.js';
+import { EmailStatus } from './lib/email-adapter.js';
+import { SmsStatus } from './lib/sms-adapter.js';
+import { StorageStatus } from './lib/storage-adapter.js';
+import { GeocodingStatus } from './lib/geocoding-adapter.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -77,6 +84,22 @@ app.use('/api/uploads', uploadRoutes);
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', time: new Date().toISOString(), env: config.env });
+});
+
+app.get('/api/providers', (_req, res) => {
+  res.json({
+    payments: { provider: 'Venti', status: VentiStatus },
+    signature: { provider: 'Pending', status: SignatureStatus },
+    identity: { provider: 'Pending', status: IdentityStatus },
+    email: { provider: 'Pending', status: EmailStatus },
+    sms: { provider: 'Pending', status: SmsStatus },
+    storage: { provider: 'Pending', status: StorageStatus },
+    geocoding: { provider: 'Pending', status: GeocodingStatus },
+  });
+});
+
+app.get('/api/features', (_req, res) => {
+  res.json(config.features);
 });
 
 app.listen(config.port, () => {

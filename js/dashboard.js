@@ -362,24 +362,32 @@
 
     var hasContracts = state.mode === 'demo' || state.contracts.length > 0;
 
+    function tabBtn(name, label, active) {
+      return '<button role="tab" class="dash-tab' + (active ? ' active' : '') + '" id="tab-' + name + '" aria-selected="' + (active ? 'true' : 'false') + '" aria-controls="panel-' + name + '" data-tab="' + name + '">' + label + '</button>';
+    }
+
     if (isOwner) {
-      // Owner tabs: Propiedades, Contrato, Pagos, Actividad
-      tablist.innerHTML = '<button role="tab" class="dash-tab active" aria-selected="true" data-tab="propiedades">Mis propiedades</button>'
-        + '<button role="tab" class="dash-tab" aria-selected="false" data-tab="contrato">Contratos</button>'
-        + '<button role="tab" class="dash-tab" aria-selected="false" data-tab="pagos">Pagos</button>'
-        + '<button role="tab" class="dash-tab" aria-selected="false" data-tab="actividad">Actividad</button>';
+      tablist.innerHTML = tabBtn('propiedades', 'Mis propiedades', true)
+        + tabBtn('contrato', 'Contratos', false)
+        + tabBtn('pagos', 'Pagos', false)
+        + tabBtn('actividad', 'Actividad', false);
     } else {
       if (hasContracts) {
-        tablist.innerHTML = '<button role="tab" class="dash-tab active" aria-selected="true" data-tab="contrato">Contrato</button>'
-          + '<button role="tab" class="dash-tab" aria-selected="false" data-tab="pagos">Pagos</button>'
-          + '<button role="tab" class="dash-tab" aria-selected="false" data-tab="documentos">Documentos</button>'
-          + '<button role="tab" class="dash-tab" aria-selected="false" data-tab="actividad">Actividad</button>';
+        tablist.innerHTML = tabBtn('contrato', 'Contrato', true)
+          + tabBtn('pagos', 'Pagos', false)
+          + tabBtn('documentos', 'Documentos', false)
+          + tabBtn('actividad', 'Actividad', false);
       } else {
-        tablist.innerHTML = '<button role="tab" class="dash-tab active" aria-selected="true" data-tab="busqueda">Mi búsqueda</button>'
-          + '<button role="tab" class="dash-tab" aria-selected="false" data-tab="postulaciones">Postulaciones</button>'
-          + '<button role="tab" class="dash-tab" aria-selected="false" data-tab="actividad">Actividad</button>';
+        tablist.innerHTML = tabBtn('busqueda', 'Mi búsqueda', true)
+          + tabBtn('postulaciones', 'Postulaciones', false)
+          + tabBtn('actividad', 'Actividad', false);
       }
     }
+
+    document.querySelectorAll('.dash-panel[role="tabpanel"]').forEach(function(p) {
+      var name = p.id.replace('panel-', '');
+      p.setAttribute('aria-labelledby', 'tab-' + name);
+    });
   }
 
   // ─── Contract panel ───

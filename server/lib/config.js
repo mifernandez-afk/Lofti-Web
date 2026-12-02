@@ -32,13 +32,16 @@ const config = {
     auth: { windowMs: 15 * 60 * 1000, max: 20 },
   },
 
-  // TODO pre-produccion: replace SQLite with PostgreSQL for staging/production.
-  // TODO pre-produccion: replace MemoryStore with connect-pg-simple or connect-redis.
-  //   Steps: npm install connect-pg-simple, provide DATABASE_URL for PG,
-  //   create session table (see connect-pg-simple docs), pass store to session().
-  // CSRF: implemented via double-submit cookie (middleware/csrf.js).
-  // TODO pre-produccion: implement password recovery with time-limited secure token.
-  // TODO pre-produccion: add email verification flow on registration.
+  // Feature flags — server-controlled, all false until provider is integrated
+  features: {
+    PAYMENTS_ENABLED: process.env.FEATURE_PAYMENTS === 'true',
+    IDENTITY_VERIFICATION_ENABLED: process.env.FEATURE_IDENTITY === 'true',
+    ELECTRONIC_SIGNATURE_ENABLED: process.env.FEATURE_SIGNATURE === 'true',
+    EMAIL_NOTIFICATIONS_ENABLED: process.env.FEATURE_EMAIL === 'true',
+    SMS_NOTIFICATIONS_ENABLED: process.env.FEATURE_SMS === 'true',
+    CLOUD_STORAGE_ENABLED: process.env.FEATURE_STORAGE === 'true',
+    GEOCODING_ENABLED: process.env.FEATURE_GEOCODING === 'true',
+  },
 };
 
 if ((config.isProd || config.isStaging) && !config.sessionSecret) {
