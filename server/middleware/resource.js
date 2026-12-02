@@ -58,14 +58,13 @@ export function requireConversationAccess(req, res, next) {
     where: { id: conversationId },
     select: {
       property: { select: { ownerId: true } },
-      messages: { select: { senderId: true }, take: 1, orderBy: { createdAt: 'asc' } }
+      messages: { where: { senderId: req.session.userId }, select: { id: true }, take: 1 }
     }
   })
     .then((conv) => {
       if (!conv) return res.status(404).json({ error: 'Conversación no encontrada' });
       const userId = req.session.userId;
-      const initiatorId = conv.messages[0]?.senderId;
-      if (conv.property.ownerId !== userId && initiatorId !== userId) {
+      if (conv.property.ownerId !== userId && conv.messages.length === 0) {
         return res.status(403).json({ error: 'No autorizado para esta conversación' });
       }
       next();

@@ -2,7 +2,7 @@ import { Router } from 'express';
 import crypto from 'crypto';
 import bcrypt from 'bcrypt';
 import prisma from '../lib/prisma.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuth, ROLE_MAP } from '../middleware/auth.js';
 
 const router = Router();
 const SALT_ROUNDS = 10;
@@ -23,7 +23,8 @@ router.post('/register', async (req, res) => {
     if (!EMAIL_RE.test(email)) {
       return res.status(400).json({ error: 'Email inválido' });
     }
-    if (!['arrendatario', 'dueño'].includes(role)) {
+    const canonicalRole = ROLE_MAP[role];
+    if (!canonicalRole) {
       return res.status(400).json({ error: 'Rol inválido' });
     }
     if (password.length < 8) {
@@ -37,11 +38,12 @@ router.post('/register', async (req, res) => {
 
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
     const user = await prisma.user.create({
-      data: { email, passwordHash, name, role }
+      data: { email, passwordHash, name, role: canonicalRole }
     });
 
     req.session.userId = user.id;
     req.session.role = user.role;
+    req.session.authAt = Date.now();
 
     res.status(201).json({
       id: user.id,
@@ -78,6 +80,7 @@ router.post('/login', async (req, res) => {
       if (err) return res.status(500).json({ error: 'Error interno' });
       req.session.userId = user.id;
       req.session.role = user.role;
+      req.session.authAt = Date.now();
       res.json({
         id: user.id,
         email: user.email,
@@ -148,10 +151,9 @@ router.post('/change-password', requireAuth, async (req, res) => {
     const passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
     await prisma.user.update({
       where: { id: user.id },
-      data: { passwordHash }
+      data: { passwordHash, passwordChangedAt: new Date() }
     });
 
-    // Invalidate current session, force re-login
     req.session.destroy(() => {});
     res.clearCookie('lofti.sid');
     res.json({ ok: true, message: 'Contraseña actualizada. Inicia sesión nuevamente.' });
@@ -174,8 +176,15 @@ router.post('/request-reset', async (req, res) => {
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user) return res.json(genericResponse);
 
+    // Sweep expired tokens to prevent unbounded growth
+    const now = Date.now();
+    for (const [k, v] of resetTokens) {
+      if (v.expires < now) resetTokens.delete(k);
+    }
+    if (resetTokens.size >= 1000) return res.json(genericResponse);
+
     const token = crypto.randomBytes(32).toString('hex');
-    resetTokens.set(token, { userId: user.id, expires: Date.now() + RESET_TOKEN_TTL });
+    resetTokens.set(token, { userId: user.id, expires: now + RESET_TOKEN_TTL });
 
     // TODO pre-produccion: send email with reset link containing token.
     // For now, token is logged in development only.
@@ -211,7 +220,7 @@ router.post('/reset-password', async (req, res) => {
     const passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
     await prisma.user.update({
       where: { id: entry.userId },
-      data: { passwordHash }
+      data: { passwordHash, passwordChangedAt: new Date() }
     });
 
     resetTokens.delete(token);
