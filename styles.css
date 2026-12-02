@@ -907,6 +907,11 @@ body { background: var(--page-white); }
   background: var(--page-white);
   transition: border-color .15s, box-shadow .15s;
   flex-shrink: 0;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  width: 100%;
 }
 .map-sidebar-card:hover,
 .map-sidebar-card.active {

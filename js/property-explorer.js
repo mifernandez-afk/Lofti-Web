@@ -275,9 +275,8 @@
     }
 
     visible.forEach(function (d) {
-      var el = document.createElement('div');
-      el.setAttribute('role', 'button');
-      el.setAttribute('tabindex', '0');
+      var el = document.createElement('button');
+      el.type = 'button';
       el.className = 'map-sidebar-card';
       el.setAttribute('data-id', d.id);
       if (state.active === d.id) el.classList.add('active');
