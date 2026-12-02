@@ -2236,3 +2236,28 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 
 /* ═══════════════ P6: Puerta change-role button ═══════════════ */
 .puerta-change-btn { display: block; margin: 12px auto 0; background: none; border: 1px solid #e5e0da; border-radius: 100px; padding: 8px 20px; font: 500 .8125rem/1 'Geist', system-ui, sans-serif; color: #6B1518; cursor: pointer; }
+
+/* ═══════════════ P7: Dashboard modal ═══════════════ */
+.dash-overlay { position: fixed; inset: 0; z-index: 9999; background: rgba(31,27,25,.5); display: flex; align-items: center; justify-content: center; padding: 24px; overflow: auto; }
+.dash-modal-box { background: #fff; border-radius: 12px; max-width: 760px; width: 100%; max-height: 90vh; overflow: auto; padding: 32px 28px; box-shadow: 0 12px 48px rgba(0,0,0,.18); position: relative; }
+.dash-modal-close { position: absolute; top: 12px; right: 16px; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #5C5349; line-height: 1; }
+
+/* ═══════════════ P7: Publicar preview ═══════════════ */
+.pub-preview-actions { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+.pub-success { text-align: center; padding: 40px 0; }
+.pub-success svg { color: var(--success); }
+.pub-success .h3 { margin: 12px 0 8px; }
+.pub-success .btn { margin-top: 16px; }
+.pub-preview-desc { margin-top: 12px; font-size: .9375rem; color: var(--ink-2); }
+.pub-preview-note { margin-top: 16px; font-size: .8125rem; }
+
+/* ═══════════════ P7: Utility classes ═══════════════ */
+.card-padded { padding: 28px; }
+.card-padded-sm { padding: 24px; }
+.section-heading { margin-bottom: 16px; }
+.mt-sm { margin-top: 8px; }
+.mb-sm { margin-bottom: 8px; }
+.mt-md { margin-top: 12px; }
+.mt-lg { margin-top: 16px; }
+.text-xs { font-size: .75rem; }
+.align-start { align-self: flex-start; }

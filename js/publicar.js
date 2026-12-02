@@ -44,18 +44,18 @@
     if (!document.getElementById(actionsId)) {
       var actions = document.createElement('div');
       actions.id = actionsId;
-      actions.style.cssText = 'margin-top:16px;display:flex;gap:8px;flex-wrap:wrap';
+      actions.className = 'pub-preview-actions';
       actions.innerHTML = '<button type="button" class="btn btn-brand btn-sm" id="pub-submit-demo">Publicar aviso (demo)</button>'
         + '<button type="button" class="btn btn-ghost btn-sm" id="pub-edit-back">Editar datos</button>'
         + '<a href="subir-fotos.html" class="btn btn-ghost btn-sm">Subir fotos</a>';
       preview.querySelector('.pub-preview-body').appendChild(actions);
 
       document.getElementById('pub-submit-demo').addEventListener('click', function() {
-        preview.innerHTML = '<div style="text-align:center;padding:40px 0">'
-          + '<svg width="48" height="48" viewBox="0 0 256 256" style="color:var(--success)"><use href="#i-ok"/></svg>'
-          + '<h2 class="h3" style="margin:12px 0 8px">Aviso enviado a revision</h2>'
+        preview.innerHTML = '<div class="pub-success">'
+          + '<svg width="48" height="48" viewBox="0 0 256 256"><use href="#i-ok"/></svg>'
+          + '<h2 class="h3">Aviso enviado a revision</h2>'
           + '<p class="muted">El equipo Lofti revisara tu propiedad antes de publicarla. Te notificaremos cuando este lista.</p>'
-          + '<a href="dashboard.html" class="btn btn-brand" style="margin-top:16px">Ir al panel</a>'
+          + '<a href="dashboard.html" class="btn btn-brand">Ir al panel</a>'
           + '</div>';
       });
 

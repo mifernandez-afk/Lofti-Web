@@ -73,10 +73,10 @@
     if (existing) { existing.remove(); return; }
     var ov = document.createElement('div');
     ov.id = 'dash-contract-overlay';
-    ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(31,27,25,.5);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto';
+    ov.className = 'dash-overlay';
     var box = document.createElement('div');
-    box.style.cssText = 'background:#fff;border-radius:12px;max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:32px 28px;box-shadow:0 12px 48px rgba(0,0,0,.18);position:relative';
-    box.innerHTML = '<button type="button" id="dash-contract-close" style="position:absolute;top:12px;right:16px;background:none;border:none;font-size:1.5rem;cursor:pointer;color:#5C5349;line-height:1">&times;</button>'
+    box.className = 'dash-modal-box';
+    box.innerHTML = '<button type="button" id="dash-contract-close" class="dash-modal-close">&times;</button>'
       + contractHTML();
     ov.appendChild(box);
     document.body.appendChild(ov);
