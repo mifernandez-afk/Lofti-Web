@@ -46,6 +46,16 @@
         <select class="prf-input select-auto" id="pay-filter-year">
           <option>2024</option>
           <option selected>2025</option>
+          <option>2026</option>
+        </select>
+        <label class="vh" for="pay-filter-status">Filtrar por estado</label>
+        <select class="prf-input select-auto" id="pay-filter-status">
+          <option value="">Todos</option>
+          <option value="completed">Pagado</option>
+          <option value="pending">Pendiente</option>
+          <option value="processing">Procesando</option>
+          <option value="failed">Fallido</option>
+          <option value="refunded">Reembolsado</option>
         </select>
       </div>
       <button type="button" class="btn btn-ghost btn-sm" id="pay-export">
@@ -68,6 +78,7 @@
         <tbody id="pay-body"></tbody>
       </table>
     </div>
+    <div class="pay-pagination" id="pay-pagination"></div>
   </div>
 
   <div class="spacer-lg"></div>
