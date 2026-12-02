@@ -56,6 +56,7 @@
     var p = DEMO_PROPERTY;
     return '<div style="max-width:700px;margin:0 auto;font-family:Geist,system-ui,sans-serif;color:#1F1B19;line-height:1.7">'
       + '<img src="img/principal.png" alt="Lofti" style="height:28px;display:block;margin:0 auto 12px">'
+      + '<div style="text-align:center;font-size:.75rem;font-weight:700;color:#A3261E;border:2px solid #A3261E;border-radius:6px;padding:6px 12px;margin:0 0 16px;letter-spacing:.03em">' + DEMO_WATERMARK + '</div>'
       + '<h4 style="color:#6B1518;text-align:center;font-size:1.125rem;margin:0 0 20px">CONTRATO DE ARRIENDO</h4>'
       + '<p>En Santiago de Chile, con fecha 1 de septiembre de 2026, entre:</p>'
       + '<p><b>ARRENDADOR:</b> Carolina Munoz Sepulveda, RUT 12.345.678-9, con domicilio en ' + p.address + ', comuna de ' + p.comuna + '.</p>'
@@ -70,7 +71,8 @@
       + '<p><b>SEPTIMO:</b> Los gastos comunes, electricidad, agua y gas seran de cargo del arrendatario.</p>'
       + '<p><b>OCTAVO:</b> La renta se reajustara anualmente segun la variacion del IPC.</p>'
       + '<p><b>NOVENO:</b> Cualquier controversia sera resuelta por los tribunales ordinarios de justicia de Santiago.</p>'
-      + '<p style="margin-top:24px;font-size:.8125rem;color:#5C5349;text-align:center"><em>Documento referencial generado por Lofti. No constituye asesoria legal.</em></p>'
+      + '<div style="text-align:center;font-size:.75rem;font-weight:700;color:#A3261E;border:2px solid #A3261E;border-radius:6px;padding:6px 12px;margin:24px 0 8px;letter-spacing:.03em">' + DEMO_WATERMARK + '</div>'
+      + '<p style="font-size:.8125rem;color:#5C5349;text-align:center"><em>Documento referencial generado por Lofti. No constituye asesoria legal. Nombres y RUT son ficticios.</em></p>'
       + '</div>';
   }
 
@@ -112,6 +114,8 @@
     setTimeout(function() { w.print(); }, 300);
   }
 
+  var DEMO_WATERMARK = 'DOCUMENTO DE EJEMPLO — SIN VALIDEZ CONTRACTUAL NI TRIBUTARIA';
+
   function docPrintStyle() {
     return 'body{font-family:"Geist",system-ui,sans-serif;max-width:700px;margin:40px auto;padding:0 24px;color:#1F1B19;line-height:1.7}'
       + 'h4{color:#6B1518;text-align:center;font-size:1.125rem;margin:0 0 20px}'
@@ -121,15 +125,18 @@
       + 'table{width:100%;border-collapse:collapse;margin:12px 0}'
       + 'th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #E6DED4;font-size:.9375rem}'
       + 'th{font-weight:600;color:#1F1B19}'
-      + '@media print{body{margin:20px}}';
+      + '.doc-watermark{text-align:center;font-size:.75rem;font-weight:700;color:#A3261E;border:2px solid #A3261E;border-radius:6px;padding:6px 12px;margin:0 0 16px;letter-spacing:.03em}'
+      + '@media print{body{margin:20px}.doc-watermark{-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
   }
 
   function docHeader() {
-    return '<img src="img/principal.png" alt="Lofti" style="height:28px;display:block;margin:0 auto 12px">';
+    return '<img src="img/principal.png" alt="Lofti" style="height:28px;display:block;margin:0 auto 12px">'
+      + '<div class="doc-watermark">' + DEMO_WATERMARK + '</div>';
   }
 
   function docFooter() {
-    return '<p style="margin-top:24px;font-size:.8125rem;color:#5C5349;text-align:center"><em>Documento referencial generado por Lofti. No constituye asesoria legal.</em></p>';
+    return '<div class="doc-watermark" style="margin-top:24px">' + DEMO_WATERMARK + '</div>'
+      + '<p style="margin-top:8px;font-size:.8125rem;color:#5C5349;text-align:center"><em>Documento referencial generado por Lofti. No constituye asesoria legal. Nombres y RUT son ficticios.</em></p>';
   }
 
   function openDocWindow(title, bodyHTML) {
