@@ -286,4 +286,35 @@
   });
   var wide = matchMedia('(min-width: 1101px)');
   if (wide.addEventListener) wide.addEventListener('change', function() { if (wide.matches) setMenu(false); });
+
+  // ── §29: Centralized footer ──
+  var footer = document.querySelector('footer');
+  if (footer) {
+    footer.innerHTML = '<div class="shell">'
+      + '<div class="fgrid">'
+      + '<div>'
+      + '<a class="brand" href="index.html" aria-label="Lofti, inicio"><img class="logo" src="img/principal.png" alt="Lofti" width="74" height="30"></a>'
+      + '<p class="mission">Encontrar hogar debería ser más fácil. Vivir juntos también.</p>'
+      + '</div>'
+      + '<div><h3 class="label">Plataforma</h3><ul>'
+      + '<li><a href="como-funciona.html">Cómo funciona</a></li>'
+      + '<li><a href="como-funciona.html#dueños">Para propietarios</a></li>'
+      + '<li><a href="companeros.html">Para arrendatarios</a></li>'
+      + '<li><a href="precios.html">Precios</a></li>'
+      + '<li><a href="preguntas.html">Preguntas frecuentes</a></li>'
+      + '</ul></div>'
+      + '<div><h3 class="label">Legal</h3><ul>'
+      + '<li><a href="terminos.html">Términos y condiciones</a></li>'
+      + '<li><a href="privacidad.html">Política de privacidad</a></li>'
+      + '<li>Pagos y garantía <span class="soon">Próximamente</span></li>'
+      + '</ul></div>'
+      + '<div><h3 class="label">Contacto</h3><ul>'
+      + '<li>soporte@lofti.cl</li>'
+      + '<li>WhatsApp +56 9 XXXX XXXX</li>'
+      + '<li><a href="https://instagram.com/lofti.cl">Instagram @lofti.cl</a></li>'
+      + '</ul></div>'
+      + '</div></div>'
+      + '<img class="skyline" src="img/hero-city.webp" alt="Santiago de Chile, skyline con cordillera de los Andes" loading="lazy" width="2000" height="667">'
+      + '<div class="legal shell"><span>© 2026 Lofti</span><span>Santiago de Chile</span></div>';
+  }
 })();
