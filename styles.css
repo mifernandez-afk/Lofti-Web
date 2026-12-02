@@ -1759,6 +1759,7 @@ body { background: var(--page-white); }
 .prf-input { width: 100%; padding: 10px 12px; font: 400 .9375rem/1.4 var(--sans); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); transition: border-color .15s; }
 .prf-input:focus { outline: none; border-color: var(--brand); }
 .prf-input:disabled { opacity: .5; cursor: not-allowed; }
+.prf-input--error { border-color: var(--danger, #c0392b); }
 
 .prf-danger { border-color: var(--danger, #c0392b); }
 
@@ -1821,7 +1822,7 @@ body { background: var(--page-white); }
 .msg-input { flex: 1; padding: 10px 14px; font: 400 .9375rem/1.4 var(--sans); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 24px; outline: none; transition: border-color .15s; }
 .msg-input:focus { border-color: var(--brand); }
 
-.msg-empty { display: flex; align-items: center; justify-content: center; }
+.msg-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; }
 
 @media (max-width: 700px) {
   .msg-layout { grid-template-columns: 1fr; }

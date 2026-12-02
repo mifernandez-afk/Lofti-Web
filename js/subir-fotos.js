@@ -33,16 +33,16 @@
   function handleFiles(files) {
     for (var i = 0; i < files.length; i++) {
       if (photos.length >= MAX_PHOTOS) {
-        alert('Maximo ' + MAX_PHOTOS + ' fotos permitidas.');
+        loftiToast('Maximo ' + MAX_PHOTOS + ' fotos permitidas.');
         break;
       }
       var file = files[i];
       if (!file.type.match(/^image\/(jpeg|png)$/)) {
-        alert(file.name + ': solo se permiten JPG o PNG.');
+        loftiToast(file.name + ': solo se permiten JPG o PNG.');
         continue;
       }
       if (file.size > MAX_SIZE) {
-        alert(file.name + ': excede el maximo de 5 MB.');
+        loftiToast(file.name + ': excede el maximo de 5 MB.');
         continue;
       }
       addPhoto(file);

@@ -41,8 +41,8 @@
     form.addEventListener('submit', function(e) {
       e.preventDefault();
       var desc = document.getElementById('rep-desc').value.trim();
-      if (!selectedCat) { alert('Selecciona tipo de problema.'); return; }
-      if (!desc) return;
+      if (!selectedCat) { loftiToast('Selecciona un tipo de problema.'); return; }
+      if (!desc) { loftiToast('Describe el problema antes de enviar.'); return; }
 
       var today = new Date().toISOString().split('T')[0];
       HISTORY.unshift({ date: today, category: selectedCat, desc: desc, urgency: selectedUrg, status: 'abierto' });
@@ -52,23 +52,14 @@
       catsEl.querySelectorAll('.rep-cat').forEach(function(c) { c.classList.remove('active'); });
       selectedCat = '';
 
-      var msg = document.getElementById('rep-success');
-      if (!msg) {
-        msg = document.createElement('div');
-        msg.id = 'rep-success';
-        msg.style.cssText = 'padding:12px 16px;background:var(--success-bg,#e8f5e9);border:1px solid var(--success,#2e7d32);border-radius:8px;margin:12px 0;font-size:.875rem;color:var(--success,#2e7d32)';
-        form.parentNode.insertBefore(msg, form.nextSibling);
-      }
-      msg.textContent = 'Reporte enviado (demo). Recibiras una notificacion cuando sea revisado.';
-      msg.hidden = false;
-      setTimeout(function() { msg.hidden = true; }, 5000);
+      loftiToast('Reporte enviado. Te notificaremos cuando sea revisado.');
     });
   }
 
   function renderHistory() {
     if (!historyList) return;
     if (HISTORY.length === 0) {
-      historyList.innerHTML = '<p class="muted" style="text-align:center;padding:24px">Sin reportes anteriores.</p>';
+      historyList.innerHTML = '<div class="empty-state"><div class="empty-state-icon"><svg width="32" height="32" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-wrench"/></svg></div><h3 class="h3">Sin reportes</h3><p>Cuando reportes un problema, aparecera aqui.</p></div>';
       return;
     }
     historyList.innerHTML = HISTORY.map(function(r) {

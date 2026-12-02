@@ -327,7 +327,7 @@
     var name = document.getElementById('invite-name').value.trim();
     var email = document.getElementById('invite-email').value.trim();
     if(!name || !email){
-      alert('Completa nombre y correo.');
+      loftiToast('Completa nombre y correo.');
       return;
     }
     document.querySelector('.aj-invite-form').hidden = true;

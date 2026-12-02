@@ -91,7 +91,7 @@
     form.addEventListener('submit', function(e) {
       e.preventDefault();
       var text = document.getElementById('rev-text').value.trim();
-      if (!selectedRating) { alert('Selecciona una puntuacion.'); return; }
+      if (!selectedRating) { loftiToast('Selecciona una puntuacion.'); return; }
       if (!text) return;
 
       var role = localStorage.getItem('lofti-role') || 'inquilino';

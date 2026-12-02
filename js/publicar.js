@@ -15,7 +15,19 @@
     var price = document.getElementById('pub-price').value;
     var desc = document.getElementById('pub-desc').value.trim();
 
-    if (!title || !type || !comuna || !address || !price) return;
+    var missing = [];
+    if (!title) missing.push(document.getElementById('pub-title'));
+    if (!type) missing.push(document.getElementById('pub-type'));
+    if (!comuna) missing.push(document.getElementById('pub-comuna'));
+    if (!address) missing.push(document.getElementById('pub-address'));
+    if (!price) missing.push(document.getElementById('pub-price'));
+    form.querySelectorAll('.prf-input--error').forEach(function(el) { el.classList.remove('prf-input--error'); });
+    if (missing.length) {
+      missing.forEach(function(el) { if (el) el.classList.add('prf-input--error'); });
+      loftiToast('Completa los campos obligatorios.');
+      if (missing[0]) missing[0].focus();
+      return;
+    }
 
     var fmt = parseInt(price, 10).toLocaleString('es-CL');
     document.getElementById('pub-preview-price').textContent = '$' + fmt + '/mes';
