@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>(function(){try{if(/[?&]exit/.test(location.search)){localStorage.removeItem('lofti-role');localStorage.removeItem('lofti-prop-detail');localStorage.removeItem('lofti.demo.v1');try{sessionStorage.clear()}catch(x){}try{fetch('/api/auth/logout',{method:'POST'})}catch(x){}location.replace('/puerta');return}if(!localStorage.getItem('lofti-role'))location.replace('/puerta')}catch(e){location.replace('/puerta')}})()</script>
+<script>(function(){try{if(/[?&]exit/.test(location.search)){localStorage.removeItem('lofti-role');localStorage.removeItem('lofti-prop-detail');localStorage.removeItem('lofti.demo.v1');try{sessionStorage.clear()}catch(x){}try{fetch('/api/auth/logout',{method:'POST'})}catch(x){}location.replace('/puerta');return}if(!localStorage.getItem('lofti-role')){try{sessionStorage.setItem('lofti-return',location.pathname+location.search+location.hash)}catch(x){}location.replace('/puerta')}}catch(e){location.replace('/puerta')}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/png" href="img/img_0.png">
 <title>Vivienda | Lofti</title>
@@ -96,13 +96,23 @@
 
       <div class="results-bar">
         <p id="exp-count" aria-live="polite"></p>
-        <div class="view-switch" role="group" aria-label="Ver viviendas como">
-          <button type="button" id="exp-v-list" aria-pressed="true">Lista</button>
-          <button type="button" id="exp-v-map" aria-pressed="false">Mapa</button>
+        <div class="results-bar-right">
+          <label class="vh" for="exp-sort">Ordenar por</label>
+          <select class="exp-sel" id="exp-sort" aria-label="Ordenar resultados">
+            <option value="reciente">Más recientes</option>
+            <option value="precio_asc">Precio: menor a mayor</option>
+            <option value="precio_desc">Precio: mayor a menor</option>
+            <option value="superficie_desc">Mayor superficie</option>
+          </select>
+          <div class="view-switch" role="group" aria-label="Ver viviendas como">
+            <button type="button" id="exp-v-list" aria-pressed="true">Lista</button>
+            <button type="button" id="exp-v-map" aria-pressed="false">Mapa</button>
+          </div>
         </div>
       </div>
 
       <section id="exp-list" class="properties-grid" aria-label="Resultados en lista"></section>
+      <nav id="exp-pagination" class="exp-pagination" aria-label="Paginación de resultados" hidden></nav>
 
       <section id="exp-map-wrap" class="map-layout" aria-label="Resultados en mapa" hidden>
         <aside class="map-results" aria-label="Viviendas visibles en el mapa">

@@ -2303,3 +2303,42 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .table-scroll { overflow-x: auto; }
 .respaldo-disclaimer { margin-top: 24px; font: 400 .8125rem/1.5 var(--sans); color: var(--muted); max-width: 60ch; }
 .pay-empty-cell { text-align: center; padding: 32px; color: var(--muted); }
+
+/* ═══════════════ §36+§38+§40+§41+§42: Explorer enhancements ═══════════════ */
+
+/* Results bar layout */
+.results-bar-right { display: flex; align-items: center; gap: 10px; }
+
+/* Skeleton loading cards */
+.exp-skeleton { pointer-events: none; }
+.exp-skeleton-photo { height: 148px; background: var(--line); border-radius: var(--r-lg) var(--r-lg) 0 0; animation: skeleton-pulse 1.2s ease-in-out infinite; }
+.exp-skeleton-body { padding: 14px 16px; }
+.exp-skeleton-line { height: 14px; background: var(--line); border-radius: 4px; margin-bottom: 10px; animation: skeleton-pulse 1.2s ease-in-out infinite; }
+.exp-skeleton-line--title { width: 75%; height: 16px; }
+.exp-skeleton-line--meta { width: 90%; }
+.exp-skeleton-line--price { width: 40%; height: 18px; }
+@keyframes skeleton-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+
+/* Empty + error states */
+.exp-empty-title { font: 500 1rem/1.4 var(--sans); color: var(--ink); margin: 0 0 4px; }
+.exp-empty-desc { font: 400 .875rem/1.5 var(--sans); color: var(--muted); margin: 0 0 12px; max-width: 36ch; }
+
+/* No-photo placeholder */
+.exp-no-photo { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 6px; color: var(--muted); }
+.exp-no-photo span { font: 400 .75rem/1 var(--sans); }
+
+/* Pagination */
+.exp-pagination { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 24px 0 8px; }
+.exp-pagination[hidden] { display: none; }
+.exp-page-btn { font: 500 .875rem/1 var(--sans); color: var(--brand); background: var(--paper); border: 1px solid var(--line-strong); border-radius: var(--r); padding: 10px 16px; cursor: pointer; transition: border-color .15s; }
+.exp-page-btn:hover { border-color: var(--brand); }
+.exp-page-info { font: 400 .875rem/1 var(--sans); color: var(--muted); }
+
+/* Fav button */
+.exp-fav { position: absolute; top: 10px; right: 10px; z-index: 2; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.85); border: none; border-radius: 50%; cursor: pointer; transition: background .15s; }
+.exp-fav svg { fill: none; stroke: var(--ink); stroke-width: 1.5; transition: fill .15s, stroke .15s; }
+.exp-fav:hover { background: #fff; }
+.exp-fav--active svg { fill: var(--danger); stroke: var(--danger); }
+
+/* Demo badge variant */
+.exp-badge--demo { background: rgba(174,164,50,.9); color: #fff; }

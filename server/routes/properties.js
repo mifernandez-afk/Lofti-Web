@@ -15,25 +15,42 @@ const VALID_COMUNAS = [
   'Huechuraba', 'Quilicura', 'Cerrillos', 'Lo Prado', 'Quinta Normal'
 ];
 
+const VALID_SORTS = {
+  precio_asc: { price: 'asc' },
+  precio_desc: { price: 'desc' },
+  reciente: { createdAt: 'desc' },
+  superficie_desc: { area: 'desc' }
+};
+
 router.get('/', async (req, res) => {
   try {
-    const { comuna, tipo, precioMax, piezas, page = '1' } = req.query;
+    const { comuna, tipo, precioMin, precioMax, piezas, banos, sort, page = '1', limit } = req.query;
     const where = { available: true };
 
     if (comuna) where.comuna = comuna;
     if (tipo) where.type = tipo;
-    if (precioMax && Number(precioMax) > 0) where.price = { lte: Number(precioMax) };
+    if (precioMin && Number(precioMin) > 0 && precioMax && Number(precioMax) > 0) {
+      where.price = { gte: Number(precioMin), lte: Number(precioMax) };
+    } else if (precioMin && Number(precioMin) > 0) {
+      where.price = { gte: Number(precioMin) };
+    } else if (precioMax && Number(precioMax) > 0) {
+      where.price = { lte: Number(precioMax) };
+    }
     if (piezas && Number(piezas) > 0) where.rooms = { gte: Number(piezas) };
+    if (banos && Number(banos) > 0) where.bathrooms = { gte: Number(banos) };
 
-    const skip = (Math.max(1, Number(page)) - 1) * PAGE_SIZE;
+    const orderBy = VALID_SORTS[sort] || { createdAt: 'desc' };
+    const pageNum = Math.max(1, Number(page) || 1);
+    const pageSize = Math.min(Math.max(1, Number(limit) || PAGE_SIZE), 50);
+    const skip = (pageNum - 1) * pageSize;
 
     const [properties, total] = await Promise.all([
       prisma.property.findMany({
         where,
         include: { owner: { select: { name: true, verified: true } } },
-        orderBy: { createdAt: 'desc' },
+        orderBy,
         skip,
-        take: PAGE_SIZE
+        take: pageSize
       }),
       prisma.property.count({ where })
     ]);
@@ -43,11 +60,15 @@ router.get('/', async (req, res) => {
       photos: (() => { try { return JSON.parse(p.photos); } catch { return []; } })()
     }));
 
+    const pages = Math.ceil(total / pageSize);
     res.json({
       items,
       total,
-      page: Number(page),
-      pages: Math.ceil(total / PAGE_SIZE)
+      page: pageNum,
+      pageSize,
+      pages,
+      nextPage: pageNum < pages ? pageNum + 1 : null,
+      prevPage: pageNum > 1 ? pageNum - 1 : null
     });
   } catch (err) {
     console.error('List properties error:', err);

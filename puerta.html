@@ -239,7 +239,9 @@ h1{
     var role = codes[val];
     if (role) {
       try { localStorage.setItem('lofti-role', role); } catch(err) {}
-      window.location.href = '/';
+      var ret = '/';
+      try { ret = sessionStorage.getItem('lofti-return') || '/'; sessionStorage.removeItem('lofti-return'); } catch(err) {}
+      window.location.href = ret;
     } else {
       inp.value = '';
       inp.classList.add('shake');
