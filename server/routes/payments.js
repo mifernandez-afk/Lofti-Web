@@ -2,6 +2,7 @@ import { Router } from 'express';
 import prisma from '../lib/prisma.js';
 import { requireAuth } from '../middleware/auth.js';
 import { VentiStatus, createPayment } from '../lib/venti-adapter.js';
+import { quoteMonthly } from '../lib/pricing.js';
 
 const router = Router();
 
@@ -106,23 +107,31 @@ router.post('/', requireAuth, async (req, res) => {
   if (typeof idempotencyKey !== 'string' || idempotencyKey.length > 128) return res.status(400).json({ error: 'idempotencyKey inválido' });
 
   try {
-    // §89: Idempotency — check for existing payment with same key
-    const existing = await prisma.payment.findUnique({ where: { idempotencyKey } });
-    if (existing) return res.json(existing);
+    // Step 1: Auth — already handled by requireAuth middleware
+    var userId = req.session.userId;
 
-    const contract = await prisma.contract.findUnique({ where: { id: Number(contractId) } });
+    // Step 2: Validate input (done above)
+
+    // Step 3: Identify — load contract and verify parties
+    var contract = await prisma.contract.findUnique({ where: { id: Number(contractId) } });
     if (!contract) return res.status(404).json({ error: 'Contrato no encontrado' });
 
-    const userId = req.session.userId;
+    // Step 4: Authorize — only tenant can initiate
     if (contract.tenantId !== userId) {
       return res.status(403).json({ error: 'Solo el arrendatario puede iniciar pagos' });
     }
-    if (contract.status !== 'active' && contract.status !== 'signed') {
+
+    // Step 5: Validate obligation — contract must be active
+    if (contract.status !== 'active') {
       return res.status(400).json({ error: 'Contrato debe estar activo para pagos' });
     }
 
-    // §89: Duplicate period check
-    const dupPeriod = await prisma.payment.findFirst({
+    // Step 6: Check idempotency
+    var existing = await prisma.payment.findUnique({ where: { idempotencyKey } });
+    if (existing) return res.json(existing);
+
+    // Duplicate period check
+    var dupPeriod = await prisma.payment.findFirst({
       where: {
         contractId: contract.id,
         periodMonth: Number(periodMonth),
@@ -134,12 +143,8 @@ router.post('/', requireAuth, async (req, res) => {
       return res.status(400).json({ error: 'Ya existe un pago para este periodo' });
     }
 
-    // §86: Use quoteMonthly logic for fee calculation
-    var rate = paymentMethod === 'debit' ? 0.013 : 0.016;
-    var ventiFeeClp = Math.round(contract.rentClp * rate * 1.19);
-    var tenantFeeClp = 10000;
-    var ownerFeeClp = 10000;
-    var totalClp = contract.rentClp + tenantFeeClp;
+    // Step 7: Create — use centralized quoteMonthly for fees
+    var quote = quoteMonthly({ rentClp: contract.rentClp, method: paymentMethod });
 
     var paymentData = {
       contractId: contract.id,
@@ -148,16 +153,16 @@ router.post('/', requireAuth, async (req, res) => {
       periodMonth: Number(periodMonth),
       periodYear: Number(periodYear),
       rentClp: contract.rentClp,
-      tenantFeeClp: tenantFeeClp,
-      ownerFeeClp: ownerFeeClp,
-      ventiFeeClp: ventiFeeClp,
-      totalClp: totalClp,
+      tenantFeeClp: 10000,
+      ownerFeeClp: 10000,
+      ventiFeeClp: quote.ventiFeeClp,
+      totalClp: quote.tenantTotalClp,
       paymentMethod: paymentMethod,
       idempotencyKey: idempotencyKey,
       status: 'pending'
     };
 
-    // §87: Venti NOT_CONFIGURED — payment created but stays pending
+    // Step 8: Process — Venti NOT_CONFIGURED means payment stays pending
     if (VentiStatus === 'NOT_CONFIGURED') {
       var payment = await prisma.payment.create({ data: paymentData });
       return res.status(201).json({
@@ -169,7 +174,7 @@ router.post('/', requireAuth, async (req, res) => {
 
     // When Venti is configured, gateway call would go here
     try {
-      createPayment({ amount: totalClp, method: paymentMethod });
+      createPayment({ amount: quote.tenantTotalClp, method: paymentMethod });
     } catch (e) {
       paymentData.status = 'pending';
       var payment = await prisma.payment.create({ data: paymentData });
@@ -180,6 +185,7 @@ router.post('/', requireAuth, async (req, res) => {
       });
     }
   } catch (err) {
+    // Step 9: Log
     console.error('Create payment error:', err);
     res.status(500).json({ error: 'Error interno' });
   }

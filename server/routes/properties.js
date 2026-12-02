@@ -76,6 +76,22 @@ router.get('/', async (req, res) => {
   }
 });
 
+// Owner's own properties — derived from session, not manipulable params
+router.get('/me', requireOwner, async (req, res) => {
+  try {
+    var properties = await prisma.property.findMany({
+      where: { ownerId: req.session.userId },
+      orderBy: { updatedAt: 'desc' }
+    });
+    res.json(properties.map(function(p) {
+      return { ...p, photos: (function() { try { return JSON.parse(p.photos); } catch(e) { return []; } })() };
+    }));
+  } catch (err) {
+    console.error('List own properties error:', err);
+    res.status(500).json({ error: 'Error interno' });
+  }
+});
+
 router.get('/:id', async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isFinite(id)) return res.status(400).json({ error: 'ID inválido' });

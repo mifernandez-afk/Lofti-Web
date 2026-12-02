@@ -92,7 +92,11 @@
     fetch('/api/negotiations', { credentials: 'same-origin' })
       .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
       .then(function(data) { callback(data, false); })
-      .catch(function(err) { console.warn('Negotiations API unavailable, using demo data:', err); callback(DEMO_CONVERSATIONS, true); });
+      .catch(function(err) {
+        console.error('Negotiations API error:', err);
+        if (typeof loftiToast === 'function') loftiToast('Error al cargar negociaciones. Verifica tu conexión.', 4000);
+        callback([], true);
+      });
   }
 
   // ── State ──

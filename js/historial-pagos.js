@@ -64,7 +64,11 @@
         });
         cb(items, false);
       })
-      .catch(function(err) { console.warn('Payments API unavailable, using demo data:', err); cb(DEMO_PAYMENTS, true); });
+      .catch(function(err) {
+        console.error('Payments API error:', err);
+        if (typeof loftiToast === 'function') loftiToast('Error al cargar pagos. Verifica tu conexión.', 4000);
+        cb([], true);
+      });
   }
 
   function getFiltered() {

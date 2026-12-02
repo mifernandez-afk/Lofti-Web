@@ -198,7 +198,7 @@ model Contract {
   tenantId        Int
   ownerId         Int
   version         Int      @default(1)
-  status          String   @default("draft") // "draft" | "review" | "pending_signature" | "signed" | "active" | "terminated"
+  status          String   @default("draft") // "draft" | "in_review" | "pending_acceptance" | "pending_signature" | "signed" | "active" | "terminated" | "cancelled"
   rentClp         Int
   durationMonths  Int
   startDate       String
@@ -216,6 +216,29 @@ model Contract {
   tenant      User        @relation("ContractTenant", fields: [tenantId], references: [id])
   owner       User        @relation("ContractOwner", fields: [ownerId], references: [id])
   payments    Payment[]
+  versions    ContractVersion[]
+}
+
+// ─── Contract Version History ───
+
+model ContractVersion {
+  id              Int      @id @default(autoincrement())
+  contractId      Int
+  version         Int
+  changedBy       Int
+  rentClp         Int
+  durationMonths  Int
+  startDate       String
+  depositMonths   Int
+  commonExpenses  String
+  pets            String
+  specialTerms    String?
+  status          String
+  createdAt       DateTime @default(now())
+
+  contract Contract @relation(fields: [contractId], references: [id])
+
+  @@unique([contractId, version])
 }
 
 // ─── Payments ───

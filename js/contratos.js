@@ -70,12 +70,14 @@
   };
 
   var STATUS_LABELS = {
-    draft: 'Borrador', review: 'En revision', pending_signature: 'Pendiente firma',
-    signed: 'Firmado', active: 'Activo', terminated: 'Terminado'
+    draft: 'Borrador', in_review: 'En revision', pending_acceptance: 'Pendiente aceptacion',
+    pending_signature: 'Pendiente firma', signed: 'Firmado', active: 'Activo',
+    terminated: 'Terminado', cancelled: 'Cancelado'
   };
   var STATUS_CLASS = {
-    draft: 'ctr-status--draft', review: 'ctr-status--review', pending_signature: 'ctr-status--pending',
-    signed: 'ctr-status--signed', active: 'ctr-status--active', terminated: 'ctr-status--terminated'
+    draft: 'ctr-status--draft', in_review: 'ctr-status--review', pending_acceptance: 'ctr-status--pending',
+    pending_signature: 'ctr-status--pending', signed: 'ctr-status--signed', active: 'ctr-status--active',
+    terminated: 'ctr-status--terminated', cancelled: 'ctr-status--terminated'
   };
 
   var fmt = docs ? docs.fmt : function(n) { return '$' + Math.round(n).toLocaleString('es-CL'); };
@@ -90,7 +92,11 @@
     fetch('/api/contracts', { credentials: 'same-origin' })
       .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
       .then(function(data) { cb(data, false); })
-      .catch(function(err) { console.warn('Contracts API unavailable, using demo data:', err); cb(DEMO_CONTRACTS, true); });
+      .catch(function(err) {
+        console.error('Contracts API error:', err);
+        if (typeof loftiToast === 'function') loftiToast('Error al cargar contratos. Verifica tu conexión.', 4000);
+        cb([], true);
+      });
   }
 
   function renderList() {
@@ -155,8 +161,8 @@
       + '</div>';
 
     // Contract status timeline
-    var TIMELINE_STAGES = ['draft', 'review', 'pending_signature', 'signed', 'active', 'terminated'];
-    var TIMELINE_LABELS = { draft: 'Borrador', review: 'Revision', pending_signature: 'Firma', signed: 'Firmado', active: 'Activo', terminated: 'Terminado' };
+    var TIMELINE_STAGES = ['draft', 'in_review', 'pending_acceptance', 'pending_signature', 'signed', 'active', 'terminated'];
+    var TIMELINE_LABELS = { draft: 'Borrador', in_review: 'Revision', pending_acceptance: 'Aceptacion', pending_signature: 'Firma', signed: 'Firmado', active: 'Activo', terminated: 'Terminado' };
     var stageIdx = TIMELINE_STAGES.indexOf(c.status);
     if (stageIdx < 0) stageIdx = 0;
 
@@ -221,12 +227,14 @@
 
     // Next steps based on status
     var nextSteps = {
-      draft: 'Enviar contrato a revision por ambas partes.',
-      review: 'Esperando que ambas partes revisen las condiciones.',
+      draft: 'Propietario puede enviar contrato a revision.',
+      in_review: 'Propietario revisa condiciones y envia a aceptacion del arrendatario.',
+      pending_acceptance: 'Arrendatario debe aceptar condiciones o solicitar cambios.',
       pending_signature: 'Contrato listo para firma. Ambas partes deben firmar.',
       signed: 'Contrato firmado. Coordinar entrega de llaves y primer pago.',
       active: 'Contrato vigente. Pagos se gestionan desde el dashboard.',
-      terminated: 'Contrato finalizado.'
+      terminated: 'Contrato finalizado.',
+      cancelled: 'Contrato cancelado.'
     };
     var stepMsg = nextSteps[c.status] || '';
     if (stepMsg) {
