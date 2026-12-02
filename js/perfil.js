@@ -141,6 +141,7 @@
           DEMO_USER.initials = DEMO_USER.name.split(' ').map(function(w){return w[0];}).join('').slice(0,2).toUpperCase();
           renderHeader();
           renderPersonal();
+          loftiToast('Datos personales guardados.');
         });
       });
     }
@@ -162,6 +163,7 @@
           DEMO_USER.email = document.getElementById('inp-email').value;
           DEMO_USER.phone = document.getElementById('inp-phone').value;
           renderContact();
+          loftiToast('Datos de contacto guardados.');
         });
       });
     }
