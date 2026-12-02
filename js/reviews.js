@@ -70,6 +70,13 @@
 
   function renderList() {
     if (!listEl) return;
+    if (REVIEWS.length === 0) {
+      listEl.innerHTML = '<div class="empty-state">'
+        + '<h2 class="h3">Sin evaluaciones</h2>'
+        + '<p>Las evaluaciones apareceran cuando completes un arriendo.</p>'
+        + '</div>';
+      return;
+    }
     listEl.innerHTML = REVIEWS.map(function(r) {
       var stars = '';
       for (var i = 1; i <= 5; i++) stars += starSVG(i <= r.rating);

@@ -73,10 +73,15 @@
 
     var list = filtered();
     if (list.length === 0) {
+      var emptyMsg = currentFilter === 'unread'
+        ? 'No tienes notificaciones sin leer.'
+        : currentFilter === 'all'
+          ? 'Te avisaremos sobre pagos, contratos y mas.'
+          : 'No hay notificaciones en esta categoria.';
       container.innerHTML = '<div class="empty-state">'
         + '<div class="empty-state-icon"><svg width="32" height="32" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-bell"/></svg></div>'
         + '<h2 class="h3">Sin notificaciones</h2>'
-        + '<p>' + (currentFilter === 'unread' ? 'No tienes notificaciones sin leer.' : 'No hay notificaciones en esta categoria.') + '</p>'
+        + '<p>' + emptyMsg + '</p>'
         + '</div>';
       return;
     }
@@ -171,12 +176,17 @@
   }
 
   async function loadNotifications() {
+    var container = document.getElementById('notif-list');
+    if (container && notifications.length === 0) {
+      container.innerHTML = '<div class="skeleton-row" aria-hidden="true"><div class="skeleton skeleton-circle"></div><div style="flex:1;display:flex;flex-direction:column;gap:8px"><div class="skeleton skeleton-line" style="width:60%"></div><div class="skeleton skeleton-line-short"></div></div></div>'
+        + '<div class="skeleton-row" aria-hidden="true"><div class="skeleton skeleton-circle"></div><div style="flex:1;display:flex;flex-direction:column;gap:8px"><div class="skeleton skeleton-line" style="width:80%"></div><div class="skeleton skeleton-line-short"></div></div></div>';
+    }
     try {
       var res = await fetch('/api/notifications', { credentials: 'include' });
-      if (!res.ok) return;
+      if (!res.ok) { render(); return; }
       notifications = await res.json();
       render();
-    } catch(e) {}
+    } catch(e) { render(); }
   }
 
   loadNotifications();

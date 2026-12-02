@@ -99,7 +99,11 @@
     var html = isDemo ? '<div class="doc-demo-mark">DATOS DE DEMOSTRACION</div>' : '';
 
     if (contracts.length === 0) {
-      html += '<div class="empty-state"><h2 class="h3">Sin contratos</h2><p>Los contratos se generan al llegar a un acuerdo en una negociacion.</p></div>';
+      html += '<div class="empty-state">'
+        + '<h2 class="h3">Sin contratos</h2>'
+        + '<p>Los contratos se generan al llegar a un acuerdo en una negociacion.</p>'
+        + '<a href="vivienda.html" class="btn btn-brand btn-sm">Buscar vivienda</a>'
+        + '</div>';
       listEl.innerHTML = html;
       return;
     }
@@ -285,6 +289,11 @@
     backBtn.addEventListener('click', function() {
       renderList();
     });
+  }
+
+  if (listEl) {
+    listEl.innerHTML = '<div class="skeleton-row" aria-hidden="true"><div class="skeleton skeleton-circle"></div><div style="flex:1;display:flex;flex-direction:column;gap:8px"><div class="skeleton skeleton-line" style="width:70%"></div><div class="skeleton skeleton-line-short"></div></div></div>'
+      + '<div class="skeleton-row" aria-hidden="true"><div class="skeleton skeleton-circle"></div><div style="flex:1;display:flex;flex-direction:column;gap:8px"><div class="skeleton skeleton-line" style="width:50%"></div><div class="skeleton skeleton-line-short"></div></div></div>';
   }
 
   fetchContracts(function(data, demo) {

@@ -28,13 +28,18 @@
   }
 
   async function loadConversations() {
+    var list = document.getElementById('msg-conv-list');
+    if (list && conversations.length === 0) {
+      list.innerHTML = '<div class="skeleton-row" aria-hidden="true"><div class="skeleton skeleton-circle"></div><div style="flex:1;display:flex;flex-direction:column;gap:8px"><div class="skeleton skeleton-line" style="width:70%"></div><div class="skeleton skeleton-line-short"></div></div></div>'
+        + '<div class="skeleton-row" aria-hidden="true"><div class="skeleton skeleton-circle"></div><div style="flex:1;display:flex;flex-direction:column;gap:8px"><div class="skeleton skeleton-line" style="width:50%"></div><div class="skeleton skeleton-line-short"></div></div></div>';
+    }
     try {
       var res = await fetch('/api/conversations', { credentials: 'include' });
-      if (res.status === 401) return;
-      if (!res.ok) return;
+      if (res.status === 401) { renderConvList(); return; }
+      if (!res.ok) { renderConvList(); return; }
       conversations = await res.json();
       renderConvList();
-    } catch(e) {}
+    } catch(e) { renderConvList(); }
   }
 
   function renderConvList() {
@@ -43,7 +48,9 @@
 
     if (conversations.length === 0) {
       list.innerHTML = '<div class="empty-state" style="padding:40px 16px">'
-        + '<p class="muted">Sin conversaciones aun.</p></div>';
+        + '<h2 class="h3">No tienes mensajes</h2>'
+        + '<p>Los mensajes con propietarios y arrendatarios apareceran aqui.</p>'
+        + '</div>';
       return;
     }
 

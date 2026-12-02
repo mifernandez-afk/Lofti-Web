@@ -38,6 +38,39 @@
     return parseInt(parts[2], 10) + ' ' + months[parseInt(parts[1], 10) - 1] + ' ' + parts[0];
   }
 
+  function showFieldError(input, msg) {
+    var id = input.id + '-error';
+    var span = document.getElementById(id);
+    if (!span) {
+      span = document.createElement('span');
+      span.id = id;
+      span.className = 'field-error';
+      span.setAttribute('role', 'alert');
+      input.parentNode.insertBefore(span, input.nextSibling);
+    }
+    span.textContent = msg;
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', id);
+    input.classList.add('prf-input--error');
+  }
+
+  function clearFieldError(input) {
+    var id = input.id + '-error';
+    var span = document.getElementById(id);
+    if (span) span.remove();
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
+    input.classList.remove('prf-input--error');
+  }
+
+  function validateOnBlur(input, check) {
+    input.addEventListener('blur', function() {
+      var msg = check(input.value.trim());
+      if (msg) showFieldError(input, msg);
+      else clearFieldError(input);
+    });
+  }
+
   function renderHeader() {
     var av = document.getElementById('prf-avatar');
     var nameEl = document.getElementById('prf-name');
@@ -135,15 +168,15 @@
           + '<button type="button" class="btn btn-ghost btn-sm" id="cancel-personal">Cancelar</button>'
           + '</div></form>';
         document.getElementById('cancel-personal').addEventListener('click', function() { renderPersonal(); });
+        validateOnBlur(document.getElementById('inp-name'), function(v) { return !v ? 'Nombre es obligatorio' : ''; });
         document.getElementById('form-personal').addEventListener('submit', function(e) {
           e.preventDefault();
           var nameInput = document.getElementById('inp-name');
           var name = nameInput.value.trim();
-          nameInput.classList.remove('prf-input--error');
+          clearFieldError(nameInput);
           if (!name) {
-            nameInput.classList.add('prf-input--error');
+            showFieldError(nameInput, 'Nombre es obligatorio');
             nameInput.focus();
-            if (typeof loftiToast === 'function') loftiToast('Nombre no puede estar vacío.', 3000);
             return;
           }
           DEMO_USER.name = name;
@@ -167,26 +200,32 @@
           + '<button type="button" class="btn btn-ghost btn-sm" id="cancel-contact">Cancelar</button>'
           + '</div></form>';
         document.getElementById('cancel-contact').addEventListener('click', function() { renderContact(); });
+        var eInp = document.getElementById('inp-email');
+        var pInp = document.getElementById('inp-phone');
+        validateOnBlur(eInp, function(v) { return !v ? 'Correo es obligatorio' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? 'Correo inválido' : ''; });
+        validateOnBlur(pInp, function(v) { return !v ? 'Teléfono es obligatorio' : v.replace(/\D/g,'').length < 9 ? 'Mínimo 9 dígitos' : ''; });
         document.getElementById('form-contact').addEventListener('submit', function(e) {
           e.preventDefault();
           var emailInput = document.getElementById('inp-email');
           var phoneInput = document.getElementById('inp-phone');
           var email = emailInput.value.trim();
           var phone = phoneInput.value.trim();
-          emailInput.classList.remove('prf-input--error');
-          phoneInput.classList.remove('prf-input--error');
+          clearFieldError(emailInput);
+          clearFieldError(phoneInput);
           var valid = true;
+          var first = null;
           if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            emailInput.classList.add('prf-input--error');
-            if (!valid) {} else emailInput.focus();
+            showFieldError(emailInput, !email ? 'Correo es obligatorio' : 'Correo inválido');
+            first = first || emailInput;
             valid = false;
           }
-          if (!phone) {
-            phoneInput.classList.add('prf-input--error');
+          if (!phone || phone.replace(/\D/g,'').length < 9) {
+            showFieldError(phoneInput, !phone ? 'Teléfono es obligatorio' : 'Mínimo 9 dígitos');
+            first = first || phoneInput;
             valid = false;
           }
           if (!valid) {
-            if (typeof loftiToast === 'function') loftiToast('Revisa los campos marcados.', 3000);
+            first.focus();
             return;
           }
           DEMO_USER.email = email;

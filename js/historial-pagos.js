@@ -102,7 +102,11 @@
     var paged = filtered.slice(start, start + pageSize);
 
     if (paged.length === 0) {
-      body.innerHTML = '<tr><td colspan="6" class="pay-empty-cell">Sin pagos registrados para este filtro.</td></tr>';
+      body.innerHTML = '<tr><td colspan="6" style="padding:40px 16px">'
+        + '<div class="empty-state">'
+        + '<h2 class="h3">Sin historial de pagos</h2>'
+        + '<p>Cuando realices pagos, apareceran aqui.</p>'
+        + '</div></td></tr>';
       if (paginationEl) paginationEl.innerHTML = '';
       return;
     }
@@ -184,6 +188,11 @@
       a.click();
       URL.revokeObjectURL(url);
     });
+  }
+
+  if (body) {
+    body.innerHTML = '<tr><td colspan="6"><div class="skeleton-row" aria-hidden="true"><div class="skeleton skeleton-circle"></div><div style="flex:1;display:flex;flex-direction:column;gap:8px"><div class="skeleton skeleton-line" style="width:70%"></div><div class="skeleton skeleton-line-short"></div></div></div>'
+      + '<div class="skeleton-row" aria-hidden="true"><div class="skeleton skeleton-circle"></div><div style="flex:1;display:flex;flex-direction:column;gap:8px"><div class="skeleton skeleton-line" style="width:50%"></div><div class="skeleton skeleton-line-short"></div></div></div></td></tr>';
   }
 
   fetchPayments(function(data, demo) {

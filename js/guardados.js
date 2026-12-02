@@ -41,9 +41,9 @@
       if (countEl) countEl.textContent = '';
       container.innerHTML = '<div class="empty-state">'
         + '<div class="empty-state-icon"><svg width="32" height="32" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-heart"/></svg></div>'
-        + '<h2 class="h3">Sin guardados todavia</h2>'
-        + '<p>Cuando veas una propiedad que te guste, toca el corazon para guardarla aqui.</p>'
-        + '<a href="vivienda.html" class="btn btn-brand">Explorar propiedades</a>'
+        + '<h2 class="h3">No tienes propiedades guardadas</h2>'
+        + '<p>Explora viviendas disponibles y guarda tus favoritas.</p>'
+        + '<a href="vivienda.html" class="btn btn-brand btn-sm">Explorar viviendas</a>'
         + '</div>';
       return;
     }

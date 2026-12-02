@@ -19,13 +19,46 @@
     return code;
   }
 
+  function showFieldError(input, msg) {
+    var id = input.id + '-error';
+    var span = document.getElementById(id);
+    if (!span) {
+      span = document.createElement('span');
+      span.id = id;
+      span.className = 'field-error';
+      span.setAttribute('role', 'alert');
+      input.parentNode.insertBefore(span, input.nextSibling);
+    }
+    span.textContent = msg;
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', id);
+  }
+
+  function clearFieldError(input) {
+    var id = input.id + '-error';
+    var span = document.getElementById(id);
+    if (span) span.remove();
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
+  }
+
+  var groupNameInput = document.getElementById('inv-group-name');
+  if (groupNameInput) {
+    groupNameInput.addEventListener('blur', function() {
+      if (!groupNameInput.value.trim()) showFieldError(groupNameInput, 'Nombre del grupo es obligatorio');
+      else clearFieldError(groupNameInput);
+    });
+  }
+
   if (form) {
     form.addEventListener('submit', function(e) {
       e.preventDefault();
-      var name = document.getElementById('inv-group-name').value.trim();
+      var nameEl = document.getElementById('inv-group-name');
+      var name = nameEl.value.trim();
       var budget = document.getElementById('inv-budget').value;
       var comuna = document.getElementById('inv-comuna').value;
-      if (!name) return;
+      clearFieldError(nameEl);
+      if (!name) { showFieldError(nameEl, 'Nombre del grupo es obligatorio'); nameEl.focus(); return; }
 
       var code = generateCode();
       groupData = { name: name, budget: budget, comuna: comuna, code: code };

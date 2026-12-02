@@ -2591,3 +2591,59 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
   --nav: #1A1816;         --nav-ink: #E8E2DA;
   --shadow: 0 1px 2px rgba(0,0,0,.3);
 }
+
+/* ═══════════════ E6: Field-level validation ═══════════════ */
+.field-error { display: block; color: var(--danger); font: 400 .8125rem/1.4 var(--sans); margin-top: 4px; }
+.field-error::before { content: '⚠ '; }
+input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+/* ═══════════════ E7: Skeleton loading ═══════════════ */
+.skeleton { background: var(--line); border-radius: var(--r); animation: shimmer 1.4s ease-in-out infinite; }
+.skeleton-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.skeleton-circle { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; }
+.skeleton-line { height: 14px; flex: 1; }
+.skeleton-line-short { height: 14px; width: 40%; }
+@keyframes shimmer {
+  0% { opacity: 1; }
+  50% { opacity: .4; }
+  100% { opacity: 1; }
+}
+.empty-icon { opacity: .35; margin: 0 auto 12px; display: block; }
+
+/* ═══════════════ E8: Print styles ═══════════════ */
+@media print {
+  *, *::before, *::after { background: transparent !important; color: #000 !important; box-shadow: none !important; text-shadow: none !important; }
+  body { font: 11pt/1.5 serif; margin: 0; padding: 0; }
+  a, a:visited { text-decoration: underline; }
+  a[href]::after { content: " (" attr(href) ")"; font-size: .85em; }
+  a[href^="#"]::after, a[href^="javascript"]::after { content: ""; }
+  img { max-width: 100% !important; page-break-inside: avoid; }
+  h1, h2, h3, h4 { page-break-after: avoid; }
+  p, li { orphans: 3; widows: 3; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+
+  #site-header, .site-nav, .nav-toggle, footer, .skip-link,
+  .kyc-ov, .toast, .btn, .dash-quick, .dash-tabs,
+  .back-link, .fab, .modal-trap { display: none !important; }
+
+  .shell { max-width: 100%; padding: 0; margin: 0; }
+  .card { border: 1px solid #ddd; padding: 16px; page-break-inside: avoid; }
+  .band { padding: 12px 0; }
+
+  .dash-panel { display: block !important; }
+  .dash-panel[hidden] { display: block !important; }
+
+  .prop-card { page-break-inside: avoid; border: 1px solid #ddd; margin-bottom: 12px; padding: 12px; }
+  .prop-card img { max-height: 120px; object-fit: cover; }
+
+  .prf-field { border-bottom: 1px solid #eee; padding: 6px 0; }
+  .prf-toggle-row { display: none; }
+
+  .contract-section, .neg-round { page-break-inside: avoid; border: 1px solid #ddd; padding: 12px; margin-bottom: 12px; }
+
+  .hist-row { border-bottom: 1px solid #eee; padding: 8px 0; }
+  .hist-badge { border: 1px solid currentColor; padding: 2px 6px; }
+}

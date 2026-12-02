@@ -171,6 +171,19 @@
   }
 
   // ─── Loading skeleton ───
+  function skeletonRows(n) {
+    var html = '';
+    for (var i = 0; i < n; i++) {
+      html += '<div class="skeleton-row" aria-hidden="true">'
+        + '<div class="skeleton skeleton-circle"></div>'
+        + '<div style="flex:1;display:flex;flex-direction:column;gap:8px">'
+        + '<div class="skeleton skeleton-line" style="width:' + (60 + i * 10) + '%"></div>'
+        + '<div class="skeleton skeleton-line-short"></div>'
+        + '</div></div>';
+    }
+    return html;
+  }
+
   function renderLoading() {
     var stats = el('dash-stats');
     if (stats) {
@@ -179,7 +192,7 @@
     var panels = ['contract-card', 'payments-card', 'docs-card', 'activity-card'];
     panels.forEach(function(id) {
       var card = el(id);
-      if (card) card.innerHTML = '<div class="skeleton-block"></div>';
+      if (card) card.innerHTML = skeletonRows(3);
     });
   }
 

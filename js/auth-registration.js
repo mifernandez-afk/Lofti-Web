@@ -45,10 +45,56 @@
     + '<p class="auth-err" id="auth-err" role="alert" hidden></p>';
   authBox.parentNode.insertBefore(emailForm, done);
 
+  function showFieldError(input, msg) {
+    var id = input.id + '-error';
+    var span = document.getElementById(id);
+    if (!span) {
+      span = document.createElement('span');
+      span.id = id;
+      span.className = 'field-error';
+      span.setAttribute('role', 'alert');
+      input.parentNode.insertBefore(span, input.nextSibling);
+    }
+    span.textContent = msg;
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', id);
+  }
+
+  function clearFieldError(input) {
+    var id = input.id + '-error';
+    var span = document.getElementById(id);
+    if (span) span.remove();
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
+  }
+
   var isLogin = window.location.hash === '#ingresar';
   var toggleBtn = emailForm.querySelector('#auth-toggle');
   var submitBtn = emailForm.querySelector('#auth-submit');
   var nameInput = emailForm.querySelector('#auth-name');
+  var emailInput = emailForm.querySelector('#auth-email');
+  var passInput = emailForm.querySelector('#auth-pass');
+
+  emailInput.addEventListener('blur', function() {
+    var v = emailInput.value.trim();
+    if (!v) showFieldError(emailInput, 'Correo es obligatorio');
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) showFieldError(emailInput, 'Correo inválido');
+    else clearFieldError(emailInput);
+  });
+
+  passInput.addEventListener('blur', function() {
+    var v = passInput.value;
+    if (!v) showFieldError(passInput, 'Contraseña es obligatoria');
+    else if (v.length < 8) showFieldError(passInput, 'Mínimo 8 caracteres');
+    else clearFieldError(passInput);
+  });
+
+  nameInput.addEventListener('blur', function() {
+    if (isLogin) return;
+    var v = nameInput.value.trim();
+    if (!v) showFieldError(nameInput, 'Nombre es obligatorio');
+    else clearFieldError(nameInput);
+  });
 
   function syncLoginUI() {
     submitBtn.textContent = isLogin ? 'Ingresar' : 'Crear cuenta';
@@ -62,6 +108,7 @@
 
   toggleBtn.addEventListener('click', function() {
     isLogin = !isLogin;
+    clearFieldError(emailInput); clearFieldError(passInput); clearFieldError(nameInput);
     syncLoginUI();
   });
 
@@ -72,9 +119,14 @@
     var errEl = emailForm.querySelector('#auth-err');
     var role = (roles.find(function(b) { return b.getAttribute('aria-checked') === 'true'; }) || roles[0] || {}).dataset && (roles.find(function(b) { return b.getAttribute('aria-checked') === 'true'; }) || roles[0]).dataset.value || 'arrendatario';
 
-    if (!email || !pass || (!isLogin && !name)) {
-      errEl.textContent = 'Completa todos los campos'; errEl.hidden = false; return;
-    }
+    clearFieldError(emailInput); clearFieldError(passInput); clearFieldError(nameInput);
+    var first = null;
+    if (!isLogin && !name) { showFieldError(nameInput, 'Nombre es obligatorio'); first = first || nameInput; }
+    if (!email) { showFieldError(emailInput, 'Correo es obligatorio'); first = first || emailInput; }
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showFieldError(emailInput, 'Correo inválido'); first = first || emailInput; }
+    if (!pass) { showFieldError(passInput, 'Contraseña es obligatoria'); first = first || passInput; }
+    else if (pass.length < 8) { showFieldError(passInput, 'Mínimo 8 caracteres'); first = first || passInput; }
+    if (first) { first.focus(); return; }
 
     submitBtn.disabled = true; submitBtn.textContent = isLogin ? 'Ingresando...' : 'Creando cuenta...';
     try {

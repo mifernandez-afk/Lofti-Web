@@ -3,6 +3,50 @@
   var preview = document.getElementById('pub-preview');
   if (!form || !preview) return;
 
+  function showFieldError(input, msg) {
+    var id = input.id + '-error';
+    var span = document.getElementById(id);
+    if (!span) {
+      span = document.createElement('span');
+      span.id = id;
+      span.className = 'field-error';
+      span.setAttribute('role', 'alert');
+      input.parentNode.insertBefore(span, input.nextSibling);
+    }
+    span.textContent = msg;
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', id);
+    input.classList.add('prf-input--error');
+  }
+
+  function clearFieldError(input) {
+    var id = input.id + '-error';
+    var span = document.getElementById(id);
+    if (span) span.remove();
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
+    input.classList.remove('prf-input--error');
+  }
+
+  var requiredFields = [
+    { id: 'pub-title', msg: 'Título es obligatorio' },
+    { id: 'pub-type', msg: 'Selecciona tipo de propiedad' },
+    { id: 'pub-comuna', msg: 'Selecciona una comuna' },
+    { id: 'pub-address', msg: 'Dirección es obligatoria' },
+    { id: 'pub-price', msg: 'Precio es obligatorio' }
+  ];
+
+  requiredFields.forEach(function(f) {
+    var el = document.getElementById(f.id);
+    if (el) {
+      el.addEventListener('blur', function() {
+        var val = el.value.trim();
+        if (!val) showFieldError(el, f.msg);
+        else clearFieldError(el);
+      });
+    }
+  });
+
   form.addEventListener('submit', function(e) {
     e.preventDefault();
     var title = document.getElementById('pub-title').value.trim();
@@ -15,17 +59,19 @@
     var price = document.getElementById('pub-price').value;
     var desc = document.getElementById('pub-desc').value.trim();
 
-    var missing = [];
-    if (!title) missing.push(document.getElementById('pub-title'));
-    if (!type) missing.push(document.getElementById('pub-type'));
-    if (!comuna) missing.push(document.getElementById('pub-comuna'));
-    if (!address) missing.push(document.getElementById('pub-address'));
-    if (!price) missing.push(document.getElementById('pub-price'));
-    form.querySelectorAll('.prf-input--error').forEach(function(el) { el.classList.remove('prf-input--error'); });
-    if (missing.length) {
-      missing.forEach(function(el) { if (el) el.classList.add('prf-input--error'); });
-      loftiToast('Completa los campos obligatorios.');
-      if (missing[0]) missing[0].focus();
+    requiredFields.forEach(function(f) { var el = document.getElementById(f.id); if (el) clearFieldError(el); });
+    var first = null;
+    var valid = true;
+    requiredFields.forEach(function(f) {
+      var el = document.getElementById(f.id);
+      if (el && !el.value.trim()) {
+        showFieldError(el, f.msg);
+        first = first || el;
+        valid = false;
+      }
+    });
+    if (!valid) {
+      first.focus();
       return;
     }
 

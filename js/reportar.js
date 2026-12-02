@@ -46,12 +46,44 @@
     selectUrg(urgencyEl.querySelector('[data-urg="media"]'));
   }
 
+  function showFieldError(input, msg) {
+    var id = input.id + '-error';
+    var span = document.getElementById(id);
+    if (!span) {
+      span = document.createElement('span');
+      span.id = id;
+      span.className = 'field-error';
+      span.setAttribute('role', 'alert');
+      input.parentNode.insertBefore(span, input.nextSibling);
+    }
+    span.textContent = msg;
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', id);
+  }
+
+  function clearFieldError(input) {
+    var id = input.id + '-error';
+    var span = document.getElementById(id);
+    if (span) span.remove();
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
+  }
+
+  var descInput = document.getElementById('rep-desc');
+  if (descInput) {
+    descInput.addEventListener('blur', function() {
+      if (!descInput.value.trim()) showFieldError(descInput, 'Describe el problema');
+      else clearFieldError(descInput);
+    });
+  }
+
   if (form) {
     form.addEventListener('submit', function(e) {
       e.preventDefault();
       var desc = document.getElementById('rep-desc').value.trim();
       if (!selectedCat) { loftiToast('Selecciona un tipo de problema.'); return; }
-      if (!desc) { loftiToast('Describe el problema antes de enviar.'); return; }
+      if (descInput) clearFieldError(descInput);
+      if (!desc) { showFieldError(descInput, 'Describe el problema'); descInput.focus(); return; }
 
       var today = new Date().toISOString().split('T')[0];
       HISTORY.unshift({ date: today, category: selectedCat, desc: desc, urgency: selectedUrg, status: 'abierto' });
