@@ -92,7 +92,7 @@
 
   if (hasRole) {
     var accountDrop = el('div', { className: 'nav-drop nav-account' });
-    var roleLabel = isOwner ? 'Propietaria' : 'Inquilino';
+    var roleLabel = isOwner ? 'Propietario' : 'Arrendatario';
     accountBtn = el('button', {
       type: 'button',
       className: 'nav-account-btn',
@@ -102,20 +102,30 @@
         + ic('ni-down', 14)
     });
     accountMenu = el('div', { className: 'nav-drop-menu nav-account-menu' });
-    [
-      { href: 'dashboard.html', label: 'Mi arriendo' },
+    var accountItems = isOwner ? [
+      { href: 'dashboard.html', label: 'Mi panel' },
+      { href: 'publicar.html', label: 'Mis propiedades' },
+      { href: 'negociacion.html', label: 'Postulantes' },
       { href: 'mensajes.html', label: 'Chat' },
-      { href: 'negociacion.html', label: 'Negociaciones' },
-      { href: 'guardados.html', label: 'Guardados' },
       { href: 'notificaciones.html', label: 'Notificaciones' },
       { href: 'historial-pagos.html', label: 'Historial pagos' },
       { href: 'perfil.html', label: 'Mi perfil' }
-    ].forEach(function(it) {
+    ] : [
+      { href: 'dashboard.html', label: 'Mi arriendo' },
+      { href: 'guardados.html', label: 'Guardados' },
+      { href: 'mensajes.html', label: 'Chat' },
+      { href: 'negociacion.html', label: 'Negociaciones' },
+      { href: 'notificaciones.html', label: 'Notificaciones' },
+      { href: 'historial-pagos.html', label: 'Historial pagos' },
+      { href: 'perfil.html', label: 'Mi perfil' }
+    ];
+    accountItems.forEach(function(it) {
       var a = el('a', { href: it.href }, [it.label]);
       if (it.href === current) a.className = 'active';
       accountMenu.appendChild(a);
     });
     accountMenu.appendChild(el('div', { className: 'nav-drop-sep' }));
+    accountMenu.appendChild(el('a', { href: 'puerta.html', className: 'nav-exit-link' }, ['Cambiar rol']));
     accountMenu.appendChild(el('a', { href: '?exit', className: 'nav-exit-link' }, ['Cerrar sesión']));
     accountDrop.appendChild(accountBtn);
     accountDrop.appendChild(accountMenu);
