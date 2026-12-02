@@ -173,10 +173,13 @@ h1{
     pointer-events:none;
   }
 }
+.skip-link{position:fixed;top:-100%;left:16px;z-index:999;padding:12px 16px;background:var(--brand);color:#fff;font:600 14px 'Geist',system-ui,sans-serif;text-decoration:none;border-radius:0 0 8px 8px}
+.skip-link:focus{top:0}
 </style>
 </head>
 <body>
-<div class="content">
+<a href="#main" class="skip-link">Ir al contenido</a>
+<main id="main" class="content">
   <div class="logo-wrap">
     <img src="img/principal.png" alt="Lofti" height="80">
     <button class="secret-o" id="secret-o" aria-hidden="true" tabindex="-1"></button>
@@ -195,7 +198,7 @@ h1{
     <label class="vh" for="code-input">Clave de acceso</label>
     <input type="text" id="code-input" autocomplete="off" spellcheck="false" maxlength="20">
   </div>
-</div>
+</main>
 <div class="skyline">
   <img src="img/hero-city.webp" alt="Santiago de Chile, skyline con cordillera de los Andes" width="2000" height="667">
 </div>
