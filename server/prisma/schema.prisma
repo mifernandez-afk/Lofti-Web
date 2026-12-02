@@ -24,6 +24,10 @@ model User {
   favorites     Favorite[]
   applications  Application[]  // as tenant
   visits        Visit[]        // as tenant
+  negotiationsAsTenant Negotiation[] @relation("NegTenant")
+  negotiationsAsOwner  Negotiation[] @relation("NegOwner")
+  contractsAsTenant    Contract[]    @relation("ContractTenant")
+  contractsAsOwner     Contract[]    @relation("ContractOwner")
   sentMessages  Message[]      @relation("SentMessages")
   notifications Notification[]
 }
@@ -51,10 +55,11 @@ model Property {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  favorites    Favorite[]
-  applications Application[]
-  visits       Visit[]
+  favorites     Favorite[]
+  applications  Application[]
+  visits        Visit[]
   conversations Conversation[]
+  negotiations  Negotiation[]
 }
 
 // ─── Favorites ───
@@ -84,6 +89,7 @@ model Application {
 
   tenant   User     @relation(fields: [tenantId], references: [id])
   property Property @relation(fields: [propertyId], references: [id])
+  negotiations Negotiation[]
 
   @@unique([tenantId, propertyId])
 }
@@ -142,4 +148,96 @@ model Notification {
   createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id])
+}
+
+// ─── Negotiations ───
+
+model Negotiation {
+  id            Int      @id @default(autoincrement())
+  applicationId Int
+  propertyId    Int
+  tenantId      Int
+  ownerId       Int
+  status        String   @default("active") // "active" | "agreed" | "rejected" | "cancelled"
+  round         Int      @default(1)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  application Application @relation(fields: [applicationId], references: [id])
+  property    Property    @relation(fields: [propertyId], references: [id])
+  tenant      User        @relation("NegTenant", fields: [tenantId], references: [id])
+  owner       User        @relation("NegOwner", fields: [ownerId], references: [id])
+  proposals   NegotiationProposal[]
+  contracts   Contract[]
+}
+
+model NegotiationProposal {
+  id              Int      @id @default(autoincrement())
+  negotiationId   Int
+  proposedBy      Int
+  rentClp         Int
+  durationMonths  Int
+  startDate       String
+  depositMonths   Int      @default(1)
+  commonExpenses  String   @default("inquilino") // "inquilino" | "propietario" | "compartido"
+  pets            String   @default("no_permitidas") // "permitidas" | "no_permitidas" | "consultar"
+  specialTerms    String?
+  status          String   @default("pending") // "pending" | "accepted" | "rejected" | "countered"
+  createdAt       DateTime @default(now())
+
+  negotiation Negotiation @relation(fields: [negotiationId], references: [id])
+}
+
+// ─── Contracts ───
+
+model Contract {
+  id              Int      @id @default(autoincrement())
+  negotiationId   Int
+  propertyId      Int
+  tenantId        Int
+  ownerId         Int
+  version         Int      @default(1)
+  status          String   @default("draft") // "draft" | "review" | "pending_signature" | "signed" | "active" | "terminated"
+  rentClp         Int
+  durationMonths  Int
+  startDate       String
+  depositMonths   Int      @default(1)
+  commonExpenses  String
+  pets            String
+  specialTerms    String?
+  tenantSigned    Boolean  @default(false)
+  ownerSigned     Boolean  @default(false)
+  signatureMethod String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  negotiation Negotiation @relation(fields: [negotiationId], references: [id])
+  tenant      User        @relation("ContractTenant", fields: [tenantId], references: [id])
+  owner       User        @relation("ContractOwner", fields: [ownerId], references: [id])
+  payments    Payment[]
+}
+
+// ─── Payments ───
+
+model Payment {
+  id             Int      @id @default(autoincrement())
+  contractId     Int
+  tenantId       Int
+  ownerId        Int
+  periodMonth    Int
+  periodYear     Int
+  rentClp        Int
+  tenantFeeClp   Int      @default(10000)
+  ownerFeeClp    Int      @default(10000)
+  ventiFeeClp    Int      @default(0)
+  totalClp       Int
+  paymentMethod  String?  // "debit" | "credit"
+  status         String   @default("pending") // "pending" | "processing" | "completed" | "failed" | "refunded"
+  idempotencyKey String   @unique
+  gatewayRef     String?
+  paidAt         DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  contract Contract @relation(fields: [contractId], references: [id])
 }
