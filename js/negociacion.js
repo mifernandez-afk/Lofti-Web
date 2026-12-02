@@ -225,10 +225,14 @@
     }).join('');
 
     stepsBar.querySelectorAll('[data-step]').forEach(function(li) {
-      li.addEventListener('click', function() {
-        currentStep = parseInt(this.dataset.step, 10);
+      function goStep() {
+        currentStep = parseInt(li.dataset.step, 10);
         renderSteps();
         renderBody();
+      }
+      li.addEventListener('click', goStep);
+      li.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goStep(); }
       });
     });
   }
