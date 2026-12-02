@@ -5,6 +5,8 @@
   var role; try { role = localStorage.getItem('lofti-role'); } catch(e) {} role = role || 'inquilino';
   var isOwner = role === 'propietario' || role === 'dueño';
 
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
   var DEMO_CONVERSATIONS = [
     {
       id: 1,
@@ -158,10 +160,10 @@
       var lastMsg = c.messages[c.messages.length - 1];
       var changeBadge = hasPendingChanges(c) ? ' <span class="neg-change-badge">' + pendingChangeCount(c) + ' cambio(s)</span>' : '';
       return '<button type="button" class="neg-conv-item' + active + '" data-id="' + c.id + '">'
-        + '<div class="av">' + c.otherInitials + '</div>'
+        + '<div class="av">' + esc(c.otherInitials) + '</div>'
         + '<div class="neg-conv-info">'
         + '<div class="neg-conv-top">'
-        + '<strong>' + c.otherName + '</strong>'
+        + '<strong>' + esc(c.otherName) + '</strong>'
         + '<span class="neg-conv-status ' + statusClass + ' ' + stateClass + '">' + statusLabel + changeBadge + '</span>'
         + '</div>'
         + '<div class="neg-conv-prop">' + c.property + '</div>'
@@ -185,9 +187,9 @@
     mainArea.style.display = 'flex';
     emptyState.style.display = 'none';
 
-    mainInfo.innerHTML = '<div class="av av--sm">' + conv.otherInitials + '</div>'
-      + '<div><strong class="neg-info-name">' + conv.otherName + '</strong>'
-      + '<span class="neg-info-detail">' + conv.otherRole + ' · ' + conv.property + '</span></div>';
+    mainInfo.innerHTML = '<div class="av av--sm">' + esc(conv.otherInitials) + '</div>'
+      + '<div><strong class="neg-info-name">' + esc(conv.otherName) + '</strong>'
+      + '<span class="neg-info-detail">' + esc(conv.otherRole) + ' · ' + esc(conv.property) + '</span></div>';
 
     renderRoleBar();
     renderSteps();
@@ -241,8 +243,8 @@
     if (!activeConv) return;
     chatEl.innerHTML = activeConv.messages.map(function(m) {
       return '<div class="bubble ' + m.from + '">'
-        + '<span class="bubble-text">' + m.text + '</span>'
-        + '<span class="bubble-time">' + m.time + '</span>'
+        + '<span class="bubble-text">' + esc(m.text) + '</span>'
+        + '<span class="bubble-time">' + esc(m.time) + '</span>'
         + '</div>';
     }).join('');
     chatEl.scrollTop = chatEl.scrollHeight;

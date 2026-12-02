@@ -5,6 +5,8 @@
   var role; try { role = localStorage.getItem('lofti-role'); } catch(e) {} role = role || 'inquilino';
   var isOwner = role === 'propietario' || role === 'dueño';
 
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
   var DEMO_CONTRACTS = [
     {
       id: 1, version: 2, status: 'active',
@@ -116,11 +118,11 @@
       var created = c.createdAt ? new Date(c.createdAt).toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
       html += '<button type="button" class="ctr-card" data-idx="' + i + '">'
         + '<div class="ctr-card-top">'
-        + '<strong>' + c.property + '</strong>'
-        + '<span class="ctr-status ' + cls + '">' + label + '</span>'
+        + '<strong>' + esc(c.property) + '</strong>'
+        + '<span class="ctr-status ' + cls + '">' + esc(label) + '</span>'
         + '</div>'
         + '<div class="ctr-card-info">'
-        + '<span>' + c.otherName + '</span>'
+        + '<span>' + esc(c.otherName) + '</span>'
         + '<span>v' + c.version + ' · ' + c.durationMonths + ' meses</span>'
         + '<span>' + fmt(c.rent) + '/mes</span>'
         + '</div>'
@@ -148,8 +150,8 @@
 
     var html = isDemo ? '<div class="doc-demo-mark">DATOS DE DEMOSTRACION</div>' : '';
     html += '<div class="ctr-detail-header">'
-      + '<h2 class="h3">' + c.property + '</h2>'
-      + '<span class="ctr-status ' + cls + '">' + label + ' · v' + c.version + '</span>'
+      + '<h2 class="h3">' + esc(c.property) + '</h2>'
+      + '<span class="ctr-status ' + cls + '">' + esc(label) + ' · v' + c.version + '</span>'
       + '</div>';
 
     // Contract status timeline
@@ -176,8 +178,8 @@
 
     // Party info
     html += '<div class="ctr-parties">'
-      + '<div class="sign-card"><b>Propietario</b><span class="st">' + c.ownerName + '</span><span class="muted" style="font-size:12px">RUT ' + c.ownerRut + '</span></div>'
-      + '<div class="sign-card"><b>Arrendatario</b><span class="st">' + c.tenantName + '</span><span class="muted" style="font-size:12px">RUT ' + c.tenantRut + '</span></div>'
+      + '<div class="sign-card"><b>Propietario</b><span class="st">' + esc(c.ownerName) + '</span><span class="muted" style="font-size:12px">RUT ' + esc(c.ownerRut) + '</span></div>'
+      + '<div class="sign-card"><b>Arrendatario</b><span class="st">' + esc(c.tenantName) + '</span><span class="muted" style="font-size:12px">RUT ' + esc(c.tenantRut) + '</span></div>'
       + '</div>';
 
     // Clause count

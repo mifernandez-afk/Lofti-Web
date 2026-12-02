@@ -2,6 +2,8 @@
   'use strict';
 
   // ── Demo data ──
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
   var DEMO_PAYMENTS = [
     { date: '2025-12-01', concept: 'Arriendo diciembre', method: '', amount: 420000, status: 'pending', loftiFee: 10000 },
     { date: '2025-11-01', concept: 'Arriendo noviembre', method: 'Tarjeta debito', amount: 420000, status: 'completed', loftiFee: 10000 },
@@ -119,8 +121,8 @@
       var total = p.totalClp || (p.amount + (p.loftiFee || 0));
       return '<tr>'
         + '<td>' + formatDate(p.date) + '</td>'
-        + '<td>' + p.concept + demoLabel + '</td>'
-        + '<td>' + (p.method || '—') + '</td>'
+        + '<td>' + esc(p.concept) + demoLabel + '</td>'
+        + '<td>' + (p.method ? esc(p.method) : '—') + '</td>'
         + '<td class="pay-amount">' + fmt(total) + '</td>'
         + '<td><span class="pay-status ' + statusCls + '">' + statusLabel + '</span></td>'
         + '<td>' + (p.status === 'completed' ? '<button type="button" class="pay-receipt-btn" data-date="' + p.date + '">Recibo</button>' : '') + '</td>'

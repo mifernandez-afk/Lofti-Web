@@ -23,9 +23,12 @@
 
   function renderFormStars() {
     if (!formStarsEl) return;
+    formStarsEl.setAttribute('role', 'radiogroup');
+    formStarsEl.setAttribute('aria-label', 'Puntuacion de 1 a 5 estrellas');
     var html = '';
     for (var i = 1; i <= 5; i++) {
-      html += '<span data-star="' + i + '" style="cursor:pointer">' + starSVG(i <= selectedRating) + '</span>';
+      var checked = i === selectedRating;
+      html += '<span data-star="' + i + '" role="radio" aria-checked="' + checked + '" aria-label="' + i + ' estrella' + (i > 1 ? 's' : '') + '" tabindex="' + (checked || (selectedRating === 0 && i === 1) ? '0' : '-1') + '" style="cursor:pointer">' + starSVG(i <= selectedRating) + '</span>';
     }
     formStarsEl.innerHTML = html;
 
@@ -33,6 +36,29 @@
       el.addEventListener('click', function() {
         selectedRating = parseInt(this.dataset.star, 10);
         renderFormStars();
+      });
+      el.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectedRating = parseInt(this.dataset.star, 10);
+          renderFormStars();
+        }
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          var next = Math.min(5, parseInt(this.dataset.star, 10) + 1);
+          selectedRating = next;
+          renderFormStars();
+          var el = formStarsEl.querySelector('[data-star="' + next + '"]');
+          if (el) el.focus();
+        }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          var prev = Math.max(1, parseInt(this.dataset.star, 10) - 1);
+          selectedRating = prev;
+          renderFormStars();
+          var el = formStarsEl.querySelector('[data-star="' + prev + '"]');
+          if (el) el.focus();
+        }
       });
     });
   }

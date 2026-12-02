@@ -28,7 +28,7 @@
     try { localStorage.setItem('lofti-favs', JSON.stringify(favs)); } catch(e) {}
   }
 
-  function fmt(n) { return '$' + n.toLocaleString('es-CL'); }
+  function fmt(n) { return '$' + Math.round(n).toLocaleString('es-CL'); }
 
   function render() {
     var container = document.getElementById('fav-list');
