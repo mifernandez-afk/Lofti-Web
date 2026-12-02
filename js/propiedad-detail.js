@@ -58,10 +58,11 @@
         + (d.desc ? '<div class="prop-page-desc"><h3>Descripción</h3><p>' + esc(d.desc) + '</p></div>' : '')
         + '<p class="prop-page-note">Puedes mirar la propiedad sin registrarte. Para agendar una visita o hablar con el dueño, será necesario verificar tu identidad (en desarrollo).</p>'
         + '<div class="prop-page-actions">'
-          + '<button type="button" class="btn btn-brand" id="prop-page-contact">Contactar al dueño</button>'
+          + '<button type="button" class="btn btn-brand" id="prop-page-apply">Postular</button>'
+          + '<button type="button" class="btn btn-ghost" id="prop-page-contact">Contactar al dueño</button>'
           + '<button type="button" class="btn btn-ghost" id="prop-page-visit">Agendar visita</button>'
         + '</div>'
-        + '<p class="prop-page-visit-done" id="prop-page-visit-done" hidden>Listo (ejemplo): te contactaríamos para coordinar la visita.</p>'
+        + '<p class="prop-page-status" id="prop-page-status" hidden></p>'
       + '</div>'
     + '</div>';
 
@@ -85,15 +86,78 @@
     }
   }
 
-  document.getElementById('prop-page-visit').addEventListener('click', function() {
-    requireAuth(function() {
-      document.getElementById('prop-page-visit-done').hidden = false;
-      if (typeof loftiToast === 'function') loftiToast('Visita agendada (ejemplo). En producción se coordinará con el dueño.');
+  // §75: Apply to property via API
+  var applyBtn = document.getElementById('prop-page-apply');
+  if (applyBtn) {
+    applyBtn.addEventListener('click', function() {
+      requireAuth(function() {
+        if (!d.id) {
+          if (typeof loftiToast === 'function') loftiToast('Propiedad sin ID.');
+          return;
+        }
+        applyBtn.disabled = true;
+        fetch('/api/applications', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ propertyId: d.id })
+        })
+        .then(function(r) { return r.json().then(function(b) { return { ok: r.ok, status: r.status, body: b }; }); })
+        .then(function(res) {
+          if (res.ok) {
+            if (typeof loftiToast === 'function') loftiToast('Postulación enviada.');
+            var st = document.getElementById('prop-page-status');
+            if (st) { st.hidden = false; st.textContent = 'Postulación enviada. Estado: pendiente.'; }
+          } else if (res.status === 409) {
+            if (typeof loftiToast === 'function') loftiToast('Ya postulaste a esta propiedad.');
+          } else {
+            if (typeof loftiToast === 'function') loftiToast(res.body.error || 'Error al postular.');
+          }
+          applyBtn.disabled = false;
+        })
+        .catch(function() {
+          if (typeof loftiToast === 'function') loftiToast('Error de conexión.');
+          applyBtn.disabled = false;
+        });
+      });
     });
-  });
+  }
+
+  // §77: Contact owner — start conversation via API
   document.getElementById('prop-page-contact').addEventListener('click', function() {
     requireAuth(function() {
-      if (typeof loftiToast === 'function') loftiToast('Mensaje enviado al dueño (ejemplo). Funcionalidad de mensajería en desarrollo.');
+      if (!d.id) {
+        if (typeof loftiToast === 'function') loftiToast('Propiedad sin ID.');
+        return;
+      }
+      var msg = prompt('Escribe un mensaje al dueño:');
+      if (!msg || !msg.trim()) return;
+      fetch('/api/conversations', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ propertyId: d.id, message: msg.trim() })
+      })
+      .then(function(r) { return r.json().then(function(b) { return { ok: r.ok, status: r.status, body: b }; }); })
+      .then(function(res) {
+        if (res.ok) {
+          if (typeof loftiToast === 'function') loftiToast('Mensaje enviado. Ve a Mensajes para continuar.');
+        } else if (res.status === 409) {
+          if (typeof loftiToast === 'function') loftiToast('Ya tienes una conversación. Ve a Mensajes.');
+        } else {
+          if (typeof loftiToast === 'function') loftiToast(res.body.error || 'Error al enviar.');
+        }
+      })
+      .catch(function() {
+        if (typeof loftiToast === 'function') loftiToast('Error de conexión.');
+      });
+    });
+  });
+
+  // Visit button (placeholder until application accepted)
+  document.getElementById('prop-page-visit').addEventListener('click', function() {
+    requireAuth(function() {
+      if (typeof loftiToast === 'function') loftiToast('Las visitas se coordinan después de que tu postulación sea aceptada.');
     });
   });
 
