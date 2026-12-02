@@ -198,56 +198,85 @@
       tenantName: c.tenantName, tenantRut: c.tenantRut, tenantSigned: c.tenantSigned
     };
 
+    var depMonths = typeof c.depositMonths === 'number' ? c.depositMonths : 1;
+
     switch (type) {
       case 'contract':
         docs.openViewer('Contrato de Arriendo', c.version, docs.contractHTML(contractData, isDemo));
         break;
 
       case 'delivery':
-        var deliveryData = Object.assign({}, DEMO_DELIVERY, {
-          date: c.startDate, address: c.address || c.property, comuna: c.comuna || '',
-          ownerName: c.ownerName, ownerRut: c.ownerRut, ownerSigned: c.ownerSigned,
-          tenantName: c.tenantName, tenantRut: c.tenantRut, tenantSigned: c.tenantSigned
-        });
-        docs.openViewer('Acta de Entrega', 1, docs.deliveryActHTML(deliveryData, isDemo));
+        if (isDemo) {
+          var deliveryData = Object.assign({}, DEMO_DELIVERY, {
+            date: c.startDate, address: c.address || c.property, comuna: c.comuna || '',
+            ownerName: c.ownerName, ownerRut: c.ownerRut,
+            tenantName: c.tenantName, tenantRut: c.tenantRut,
+            ownerSigned: false, tenantSigned: false
+          });
+          docs.openViewer('Acta de Entrega', 1, docs.deliveryActHTML(deliveryData, true));
+        } else if (c.delivery) {
+          docs.openViewer('Acta de Entrega', 1, docs.deliveryActHTML(c.delivery, false));
+        } else {
+          docs.openViewer('Acta de Entrega', 1, docs.pendingDocHTML('Acta de Entrega', 'No se ha registrado acta de entrega para este contrato.'));
+        }
         break;
 
       case 'photos':
-        var photoData = Object.assign({}, DEMO_PHOTOS, {
-          date: c.startDate, address: c.address || c.property
-        });
-        docs.openViewer('Inventario Fotografico', 1, docs.photoInventoryHTML(photoData, isDemo));
+        if (isDemo) {
+          var photoData = Object.assign({}, DEMO_PHOTOS, {
+            date: c.startDate, address: c.address || c.property
+          });
+          docs.openViewer('Inventario Fotografico', 1, docs.photoInventoryHTML(photoData, true));
+        } else if (c.photos) {
+          docs.openViewer('Inventario Fotografico', 1, docs.photoInventoryHTML(c.photos, false));
+        } else {
+          docs.openViewer('Inventario Fotografico', 1, docs.pendingDocHTML('Inventario Fotografico', 'No se ha registrado inventario fotografico para este contrato.'));
+        }
         break;
 
       case 'guarantee':
-        docs.openViewer('Registro de Garantia', 1, docs.guaranteeRegistryHTML({
-          folio: '2027-0101-001',
-          date: c.startDate, amount: c.rent * (c.depositMonths || 1),
-          months: c.depositMonths || 1, paymentMethod: 'Transferencia bancaria',
-          property: c.property, address: c.address || c.property,
-          ownerName: c.ownerName, ownerRut: c.ownerRut,
-          tenantName: c.tenantName, tenantRut: c.tenantRut
-        }, isDemo));
+        if (isDemo) {
+          docs.openViewer('Registro de Garantia', 1, docs.guaranteeRegistryHTML({
+            date: c.startDate, amount: c.rent * depMonths,
+            months: depMonths,
+            property: c.property, address: c.address || c.property,
+            ownerName: c.ownerName, ownerRut: c.ownerRut,
+            tenantName: c.tenantName, tenantRut: c.tenantRut
+          }, true));
+        } else if (c.guarantee) {
+          docs.openViewer('Registro de Garantia', 1, docs.guaranteeRegistryHTML(c.guarantee, false));
+        } else {
+          docs.openViewer('Registro de Garantia', 1, docs.pendingDocHTML('Registro de Garantia', 'No se ha registrado informacion de garantia para este contrato.'));
+        }
         break;
 
       case 'receipt':
-        docs.openViewer('Comprobante de Pago', 1, docs.paymentReceiptHTML({
-          folio: '2027-0101-PAG-001',
-          period: 'Enero 2027', property: c.property, address: c.address || c.property,
-          tenantName: c.tenantName, rent: c.rent, loftiFee: 10000,
-          paidDate: c.startDate, ownerName: c.ownerName, status: 'Pagado'
-        }, isDemo));
+        if (isDemo) {
+          docs.openViewer('Comprobante de Pago', 1, docs.paymentReceiptHTML({
+            period: 'Ejemplo', property: c.property, address: c.address || c.property,
+            tenantName: c.tenantName, rent: c.rent, loftiFee: 10000,
+            ownerName: c.ownerName
+          }, true));
+        } else if (c.lastPayment) {
+          docs.openViewer('Comprobante de Pago', 1, docs.paymentReceiptHTML(c.lastPayment, false));
+        } else {
+          docs.openViewer('Comprobante de Pago', 1, docs.pendingDocHTML('Comprobante de Pago', 'No hay pagos registrados para este contrato.'));
+        }
         break;
 
       case 'settlement':
-        docs.openViewer('Liquidacion Propietario', 1, docs.landlordSettlementHTML({
-          folio: '2027-0101-LIQ-001',
-          period: 'Enero 2027', property: c.property,
-          ownerName: c.ownerName, ownerRut: c.ownerRut,
-          rent: c.rent, loftiFeeOwner: 10000,
-          ventiFee: Math.round(c.rent * 0.013 * 1.19),
-          date: c.startDate
-        }, isDemo));
+        if (isDemo) {
+          docs.openViewer('Liquidacion Propietario', 1, docs.landlordSettlementHTML({
+            period: 'Ejemplo', property: c.property,
+            ownerName: c.ownerName, ownerRut: c.ownerRut,
+            rent: c.rent, loftiFeeOwner: 10000,
+            ventiFee: Math.round(c.rent * 0.013 * 1.19)
+          }, true));
+        } else if (c.lastSettlement) {
+          docs.openViewer('Liquidacion Propietario', 1, docs.landlordSettlementHTML(c.lastSettlement, false));
+        } else {
+          docs.openViewer('Liquidacion Propietario', 1, docs.pendingDocHTML('Liquidacion del Propietario', 'No hay liquidaciones registradas para este contrato.'));
+        }
         break;
     }
   }

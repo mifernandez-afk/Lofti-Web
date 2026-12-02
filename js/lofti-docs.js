@@ -3,6 +3,7 @@
 
   var fmt = function(n) { return '$' + Math.round(n).toLocaleString('es-CL'); };
   var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var depositVal = function(v) { return typeof v === 'number' ? v : 1; };
 
   var MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 
@@ -15,13 +16,14 @@
   function today() { return formatDate(new Date()); }
 
   // ── Document header HTML ──
-  function docHeader(title, subtitle, version) {
+  function docHeader(title, subtitle, version, docDate) {
+    var dateStr = docDate ? formatDate(docDate) : today();
     return '<div class="doc-header">'
       + '<img src="img/principal.png" alt="Lofti" class="doc-header-logo">'
       + '<h1 class="doc-header-title">' + esc(title) + '</h1>'
       + (subtitle ? '<p class="doc-header-subtitle">' + esc(subtitle) + '</p>' : '')
       + '</div>'
-      + (version ? '<div class="doc-version-info"><span>Version ' + esc(String(version)) + '</span><span>Fecha: ' + today() + '</span></div>' : '');
+      + (version ? '<div class="doc-version-info"><span>Version ' + esc(String(version)) + '</span><span>Fecha: ' + dateStr + '</span></div>' : '');
   }
 
   // ── Document footer HTML ──
@@ -33,8 +35,9 @@
   }
 
   // ── Demo watermark ──
-  function demoBanner() {
-    return '<div class="doc-demo-mark">DOCUMENTO DE DEMOSTRACION — Datos ficticios</div>';
+  function demoBanner(docType) {
+    var suffix = docType ? ' (' + esc(docType) + ')' : '';
+    return '<div class="doc-demo-mark">DOCUMENTO DE EJEMPLO' + suffix + ' — SIN VALIDEZ CONTRACTUAL NI TRIBUTARIA</div>';
   }
 
   // ── Condition summary (key-value grid) ──
@@ -154,9 +157,19 @@
       + '<link rel="preconnect" href="https://fonts.googleapis.com">'
       + '<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">'
       + '<link rel="stylesheet" href="css/lofti-docs.css">'
-      + '<style>.doc-viewer,.doc-viewer-inner,.doc-viewer-body{all:unset;display:block}'
+      + '<style>:root{'
+      + '--brand:#6B1518;--brand-soft:#F2CBCC;--brand-tint:#F8EDEC;'
+      + '--match:#AEA432;--home:#CEDAFF;--surface:#F6F1EA;--paper:#FFFFFF;'
+      + '--ink:#1F1B19;--ink-2:#3D3632;--muted:#6B625A;'
+      + '--line:#E6DED4;--line-strong:#D5CABD;'
+      + '--success:#3F6B2A;--warning:#A45A12;--danger:#A3261E;'
+      + '--display:Newsreader,Georgia,serif;--sans:Geist,system-ui,sans-serif;--mono:"Geist Mono",monospace;'
+      + '--r-sm:6px;--r:8px;--r-lg:12px;--fade-t:.2s'
+      + '}'
+      + '.doc-viewer,.doc-viewer-inner,.doc-viewer-body{all:unset;display:block}'
       + '.doc-print-wrap{max-width:700px;margin:20mm auto;padding:0 15mm}'
-      + '@media print{.doc-print-wrap{margin:0;padding:20mm 15mm 20mm 20mm}}</style>'
+      + '@page{size:A4;margin:20mm 15mm 20mm 20mm}'
+      + '@media print{.doc-print-wrap{margin:0;padding:0}}</style>'
       + '</head><body><div class="doc-print-wrap">' + body.innerHTML + '</div></body></html>');
     w.document.close();
     w.onload = function() { w.print(); };
@@ -167,34 +180,44 @@
   // Contract
   function contractHTML(data, isDemo) {
     var html = '';
-    if (isDemo) html += demoBanner();
+    if (isDemo) html += demoBanner('contrato');
+    var depM = depositVal(data.depositMonths);
+    var depAmt = (data.rent || 0) * depM;
+
     html += docHeader(
       'CONTRATO DE ARRIENDO HABITACIONAL',
       'Generado a traves de Lofti · Modelo referencial',
-      data.version || 1
+      data.version || 1,
+      data.createdAt || data.startDate
     );
 
     html += conditionSummary([
-      ['Inmueble', '<mark>' + esc(data.property || '') + '</mark>'],
-      ['Renta mensual', '<mark>' + fmt(data.rent || 0) + '</mark>'],
-      ['Plazo', '<mark>' + (data.durationMonths || 12) + ' meses</mark>'],
-      ['Inicio', '<mark>' + (data.startDate ? formatDate(data.startDate) : 'Por definir') + '</mark>'],
-      ['Garantia', '<mark>' + (data.depositMonths || 1) + ' mes(es) (' + fmt((data.rent || 0) * (data.depositMonths || 1)) + ')</mark>'],
-      ['Gastos comunes', '<mark>' + esc(data.commonExpenses || 'Inquilino') + '</mark>'],
-      ['Mascotas', '<mark>' + esc(data.pets || 'No permitidas') + '</mark>']
+      ['Inmueble', '<strong>' + esc(data.property || '') + '</strong>'],
+      ['Renta mensual', '<strong>' + fmt(data.rent || 0) + '</strong>'],
+      ['Plazo', '<strong>' + (data.durationMonths || 12) + ' meses</strong>'],
+      ['Inicio', '<strong>' + (data.startDate ? formatDate(data.startDate) : 'Por definir') + '</strong>'],
+      ['Garantia', '<strong>' + depM + ' mes(es)' + (depM > 0 ? ' (' + fmt(depAmt) + ')' : '') + '</strong>'],
+      ['Gastos comunes', '<strong>' + esc(data.commonExpenses || 'Inquilino') + '</strong>'],
+      ['Mascotas', '<strong>' + esc(data.pets || 'No permitidas') + '</strong>']
     ]);
 
     html += '<h2>Clausulas</h2>';
 
     var clauses = [
-      ['PRIMERO: Inmueble', 'El arrendador entrega en arriendo el inmueble ubicado en <mark>' + esc(data.property || '') + '</mark>, para uso exclusivamente habitacional.'],
-      ['SEGUNDO: Renta', 'La renta de arrendamiento se fija en <mark>' + fmt(data.rent || 0) + '</mark> mensuales, pagadera por mes anticipado dentro de los primeros 5 dias habiles de cada mes.'],
-      ['TERCERO: Plazo', 'El presente contrato tendra una duracion de <mark>' + (data.durationMonths || 12) + ' meses</mark>, contados a partir del <mark>' + (data.startDate ? formatDate(data.startDate) : '___') + '</mark>.'],
-      ['CUARTO: Garantia', 'El arrendatario entrega al arrendador la suma de <mark>' + fmt((data.rent || 0) * (data.depositMonths || 1)) + '</mark>, equivalente a ' + (data.depositMonths || 1) + ' mes(es) de renta, en concepto de garantia.'],
-      ['QUINTO: Gastos comunes', 'Los gastos comunes seran de cargo del <mark>' + esc(data.commonExpenses || 'inquilino') + '</mark>.'],
-      ['SEXTO: Mascotas', 'Respecto a mascotas en el inmueble: <mark>' + esc(data.pets || 'No permitidas') + '</mark>.'],
+      ['PRIMERO: Inmueble', 'El arrendador entrega en arriendo el inmueble ubicado en <strong>' + esc(data.property || '') + '</strong>, para uso exclusivamente habitacional.'],
+      ['SEGUNDO: Renta', 'La renta de arrendamiento se fija en <strong>' + fmt(data.rent || 0) + '</strong> mensuales, pagadera por mes anticipado dentro de los primeros 5 dias habiles de cada mes.'],
+      ['TERCERO: Plazo', 'El presente contrato tendra una duracion de <strong>' + (data.durationMonths || 12) + ' meses</strong>, contados a partir del <strong>' + (data.startDate ? formatDate(data.startDate) : '___') + '</strong>.'],
+      ['CUARTO: Garantia', depM > 0
+        ? 'El arrendatario entrega al arrendador la suma de <strong>' + fmt(depAmt) + '</strong>, equivalente a ' + depM + ' mes(es) de renta, en concepto de garantia.'
+        : 'Las partes acuerdan que no se requiere garantia para el presente contrato.'],
+      ['QUINTO: Gastos comunes', 'Los gastos comunes seran de cargo del <strong>' + esc(data.commonExpenses || 'inquilino') + '</strong>.'],
+      ['SEXTO: Mascotas', 'Respecto a mascotas en el inmueble: <strong>' + esc(data.pets || 'No permitidas') + '</strong>.'],
       ['SEPTIMO: Firma electronica', 'Las partes acuerdan que la firma del presente contrato se realizara mediante firma electronica simple, conforme a la Ley 19.799. Proveedor pendiente de integracion.']
     ];
+
+    if (data.specialTerms) {
+      clauses.push(['OCTAVO: Condiciones especiales', esc(data.specialTerms)]);
+    }
 
     for (var i = 0; i < clauses.length; i++) {
       html += '<div class="doc-clause doc-no-break">'
@@ -214,10 +237,20 @@
     return html;
   }
 
+  // Pending document placeholder
+  function pendingDocHTML(title, reason) {
+    return docHeader(title, '', null)
+      + '<div style="text-align:center;padding:40px 20px;color:var(--muted,#5C5349)">'
+      + '<p style="font-size:1.125rem;font-weight:500;margin:0 0 8px">Documento pendiente</p>'
+      + '<p style="margin:0">' + esc(reason || 'Sin registro disponible para este documento.') + '</p>'
+      + '</div>'
+      + docFooter(false);
+  }
+
   // Delivery act
   function deliveryActHTML(data, isDemo) {
     var html = '';
-    if (isDemo) html += demoBanner();
+    if (isDemo) html += demoBanner('acta de entrega');
     html += docHeader('ACTA DE ENTREGA DE INMUEBLE', 'Registro del estado al momento de entrega', data.version || 1);
 
     html += '<p>En Santiago de Chile, con fecha <mark>' + formatDate(data.date || new Date()) + '</mark>, '
@@ -260,7 +293,7 @@
   // Photo inventory
   function photoInventoryHTML(data, isDemo) {
     var html = '';
-    if (isDemo) html += demoBanner();
+    if (isDemo) html += demoBanner('inventario fotografico');
     html += docHeader('INVENTARIO FOTOGRAFICO', 'Registro visual del estado del inmueble', 1);
 
     html += '<p>Inmueble: <mark>' + esc(data.address || '') + '</mark> · Fecha: <mark>' + formatDate(data.date || new Date()) + '</mark></p>';
@@ -289,28 +322,34 @@
   // Guarantee registry
   function guaranteeRegistryHTML(data, isDemo) {
     var html = '';
-    if (isDemo) html += demoBanner();
-    html += docHeader('REGISTRO DE GARANTIA', 'Constancia de entrega de garantia de arriendo', 1);
+    if (isDemo) html += demoBanner('registro de garantia');
+    html += docHeader('REGISTRO DE GARANTIA', 'Constancia de garantia de arriendo', 1, data.date);
 
     if (data.folio) {
       html += '<p style="text-align:center"><span style="font-family:var(--mono);color:var(--muted)">N° ' + esc(data.folio) + '</span></p>';
     }
 
-    html += '<p>Se deja constancia que con fecha <mark>' + formatDate(data.date || new Date()) + '</mark>, '
-      + 'el arrendatario ha entregado al arrendador la suma de <mark>' + fmt(data.amount || 0) + '</mark> '
+    var depMonths = depositVal(data.months);
+    var hasEvidence = data.delivered === true;
+    var deliveryVerb = hasEvidence ? 'ha entregado' : 'se compromete a entregar';
+
+    html += '<p>Se deja constancia que el arrendatario ' + deliveryVerb + ' al arrendador la suma de <strong>' + fmt(data.amount || 0) + '</strong> '
       + 'en concepto de garantia de arriendo.</p>';
 
-    html += conditionSummary([
+    var pairs = [
       ['Inmueble', esc(data.property || '')],
       ['Direccion', esc(data.address || '')],
       ['Monto garantia', fmt(data.amount || 0)],
-      ['Equivalente a', (data.months || 1) + ' mes(es) de renta'],
+      ['Equivalente a', depMonths + ' mes(es) de renta'],
       ['Forma de pago', esc(data.paymentMethod || 'Por definir')],
-      ['Fecha', formatDate(data.date || new Date())]
-    ]);
+      ['Estado', hasEvidence ? 'Entrega registrada' : 'Pendiente de confirmacion']
+    ];
+    if (data.date) pairs.push(['Fecha acordada', formatDate(data.date)]);
 
-    html += '<p>Este monto sera devuelto al termino del contrato, previa verificacion del estado del inmueble, dentro de los 30 dias siguientes a la restitucion.</p>';
-    html += '<p><em>La garantia es un acuerdo directo entre propietario y arrendatario. Lofti no recauda, retiene ni administra garantias.</em></p>';
+    html += conditionSummary(pairs);
+
+    html += '<p>El monto de garantia sera devuelto al termino del contrato, previa verificacion del estado del inmueble, en el plazo que las partes acuerden o segun lo establecido en el contrato.</p>';
+    html += '<p><em>La garantia es un acuerdo directo entre propietario y arrendatario. Lofti no recauda, retiene ni administra fondos de garantia.</em></p>';
 
     html += signaturesHTML(
       { name: data.ownerName || '', rut: data.ownerRut || '' },
@@ -324,30 +363,36 @@
   // Payment receipt (tenant)
   function paymentReceiptHTML(data, isDemo) {
     var html = '';
-    if (isDemo) html += demoBanner();
-    html += docHeader('COMPROBANTE DE PAGO', 'Recibo de pago de arriendo', 1);
+    if (isDemo) html += demoBanner('comprobante de pago');
+    html += docHeader('COMPROBANTE DE PAGO', 'Recibo de pago de arriendo', 1, data.paidDate);
 
     if (data.folio) {
       html += '<p style="text-align:center"><span style="font-family:var(--mono);color:var(--muted)">Folio N° ' + esc(data.folio) + '</span></p>';
     }
 
-    html += conditionSummary([
+    var pairs = [
       ['Periodo', esc(data.period || '')],
       ['Inmueble', esc(data.property || '')],
-      ['Direccion', esc(data.address || '')],
-      ['Arrendatario', esc(data.tenantName || '')],
-      ['Fecha de pago', formatDate(data.paidDate || new Date())]
-    ]);
+      ['Arrendatario', esc(data.tenantName || '')]
+    ];
+    if (data.address) pairs.push(['Direccion', esc(data.address)]);
+    if (data.paidDate) pairs.push(['Fecha de pago', formatDate(data.paidDate)]);
+    if (data.transactionRef) pairs.push(['Referencia', '<span style="font-family:var(--mono)">' + esc(data.transactionRef) + '</span>']);
+
+    html += conditionSummary(pairs);
 
     html += '<h2>Desglose economico</h2>';
+    var loftiFee = typeof data.loftiFee === 'number' ? data.loftiFee : 10000;
     html += breakdownHTML([
       { label: 'Arriendo mensual', amount: data.rent || 0 },
-      { label: 'Cargo Lofti (arrendatario)', amount: data.loftiFee || 10000 },
-      { label: 'Total pagado', amount: (data.rent || 0) + (data.loftiFee || 10000), total: true }
+      { label: 'Cargo Lofti (arrendatario)', amount: loftiFee },
+      { label: 'Total pagado', amount: (data.rent || 0) + loftiFee, total: true }
     ]);
 
-    html += '<p><b>Propietario:</b> ' + esc(data.ownerName || '') + '</p>';
-    html += '<p><b>Estado:</b> <span style="color:var(--success);font-weight:600">' + esc(data.status || 'Pagado') + '</span></p>';
+    if (data.ownerName) html += '<p><b>Propietario:</b> ' + esc(data.ownerName) + '</p>';
+
+    var statusColor = data.status === 'Pagado' ? 'var(--success)' : 'var(--warning)';
+    html += '<p><b>Estado:</b> <span style="color:' + statusColor + ';font-weight:600">' + esc(data.status || 'Sin confirmar') + '</span></p>';
 
     html += docFooter(isDemo);
     return html;
@@ -356,27 +401,31 @@
   // Landlord settlement
   function landlordSettlementHTML(data, isDemo) {
     var html = '';
-    if (isDemo) html += demoBanner();
-    html += docHeader('LIQUIDACION DEL PROPIETARIO', 'Detalle de transferencia al propietario', 1);
+    if (isDemo) html += demoBanner('liquidacion');
+    html += docHeader('LIQUIDACION DEL PROPIETARIO', 'Detalle de liquidacion al propietario', 1, data.date);
 
     if (data.folio) {
       html += '<p style="text-align:center"><span style="font-family:var(--mono);color:var(--muted)">N° ' + esc(data.folio) + '</span></p>';
     }
 
-    html += conditionSummary([
+    var pairs = [
       ['Periodo', esc(data.period || '')],
       ['Inmueble', esc(data.property || '')],
-      ['Propietario', esc(data.ownerName || '')],
-      ['RUT', esc(data.ownerRut || '')],
-      ['Fecha liquidacion', formatDate(data.date || new Date())]
-    ]);
+      ['Propietario', esc(data.ownerName || '')]
+    ];
+    if (data.ownerRut) pairs.push(['RUT', esc(data.ownerRut)]);
+    if (data.date) pairs.push(['Fecha liquidacion', formatDate(data.date)]);
+    var isTransferred = data.settlementStatus === 'transferred';
+    pairs.push(['Estado', isTransferred ? 'Transferido' : 'Pendiente de liquidacion']);
+
+    html += conditionSummary(pairs);
 
     html += '<h2>Desglose economico</h2>';
 
     var ventiDebit = data.ventiDebitFee || 0;
     var ventiCredit = data.ventiCreditFee || 0;
     var ventiFee = data.ventiFee || ventiDebit || ventiCredit;
-    var loftiFee = data.loftiFeeOwner || 10000;
+    var loftiFee = typeof data.loftiFeeOwner === 'number' ? data.loftiFeeOwner : 10000;
     var netAmount = (data.rent || 0) - loftiFee - ventiFee;
 
     var rows = [
@@ -386,7 +435,8 @@
     if (ventiFee > 0) {
       rows.push({ label: 'Comision Venti (gateway de pago)', amount: -ventiFee });
     }
-    rows.push({ label: 'Monto transferido al propietario', amount: netAmount, total: true });
+    var totalLabel = isTransferred ? 'Monto transferido al propietario' : 'Monto neto estimado';
+    rows.push({ label: totalLabel, amount: netAmount, total: true });
 
     html += breakdownHTML(rows);
 

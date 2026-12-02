@@ -317,11 +317,12 @@
 
 /* ---------- Print styles ---------- */
 @media print {
+  @page { size: A4; margin: 20mm 15mm 20mm 20mm; }
   body { margin: 0; padding: 0; }
   .doc-viewer { position: static; background: none; padding: 0; opacity: 1; visibility: visible; }
   .doc-viewer-inner { box-shadow: none; border-radius: 0; max-width: none; }
   .doc-viewer-toolbar { display: none; }
-  .doc-viewer-body { padding: 20mm 15mm 20mm 20mm; }
+  .doc-viewer-body { padding: 0; }
 
   .doc-page { font-size: 10pt; line-height: 1.6; }
   .doc-page h2 { font-size: 11pt; }
@@ -338,7 +339,7 @@
   .doc-page-break { break-before: page; }
   .doc-no-break { break-inside: avoid; }
   .doc-signatures { break-inside: avoid; }
-  .doc-photo-grid { break-inside: avoid; }
+  .doc-photo-item { break-inside: avoid; }
 
   /* Hide screen-only elements */
   .doc-viewer-close, .doc-viewer-actions { display: none; }

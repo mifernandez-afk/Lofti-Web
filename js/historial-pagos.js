@@ -130,14 +130,19 @@
         if (docs) {
           var p = payments.find(function(x) { return x.date === date && x.status === 'completed'; });
           if (p) {
-            docs.openViewer('Comprobante de Pago', 1, docs.paymentReceiptHTML({
-              folio: date.replace(/-/g, '') + '-PAG',
-              period: p.concept, property: 'Propiedad demo',
-              address: '', tenantName: 'Arrendatario demo',
-              rent: p.amount, loftiFee: p.loftiFee || 10000,
-              paidDate: date, ownerName: 'Propietario demo',
-              status: 'Pagado'
-            }, isDemo));
+            var receiptData = {
+              folio: p.idempotencyKey || (date.replace(/-/g, '') + '-PAG'),
+              period: p.concept,
+              property: p.property || '',
+              tenantName: p.tenantName || '',
+              rent: p.amount,
+              loftiFee: p.loftiFee || 10000,
+              paidDate: date,
+              ownerName: p.ownerName || '',
+              status: 'Pagado',
+              transactionRef: p.transactionRef || ''
+            };
+            docs.openViewer('Comprobante de Pago', 1, docs.paymentReceiptHTML(receiptData, isDemo));
             return;
           }
         }
