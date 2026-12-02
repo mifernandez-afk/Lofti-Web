@@ -36,7 +36,7 @@ const config = {
   // TODO pre-produccion: replace MemoryStore with connect-pg-simple or connect-redis.
   //   Steps: npm install connect-pg-simple, provide DATABASE_URL for PG,
   //   create session table (see connect-pg-simple docs), pass store to session().
-  // TODO pre-produccion: add CSRF protection (double-submit cookie pattern).
+  // CSRF: implemented via double-submit cookie (middleware/csrf.js).
   // TODO pre-produccion: implement password recovery with time-limited secure token.
   // TODO pre-produccion: add email verification flow on registration.
 };

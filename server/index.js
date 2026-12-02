@@ -5,6 +5,7 @@ import rateLimit from 'express-rate-limit';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import config from './lib/config.js';
+import { csrfToken, csrfProtection } from './middleware/csrf.js';
 import authRoutes from './routes/auth.js';
 import propertyRoutes from './routes/properties.js';
 import negotiationRoutes from './routes/negotiations.js';
@@ -14,6 +15,7 @@ import applicationRoutes from './routes/applications.js';
 import visitRoutes from './routes/visits.js';
 import conversationRoutes from './routes/conversations.js';
 import notificationRoutes from './routes/notifications.js';
+import uploadRoutes from './routes/uploads.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -36,6 +38,9 @@ app.use(session({
     maxAge: config.session.maxAge
   }
 }));
+
+app.use(csrfToken);
+app.use('/api', csrfProtection);
 
 const authLimiter = rateLimit({
   windowMs: config.rateLimit.auth.windowMs,
@@ -68,6 +73,7 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/negotiations', negotiationRoutes);
 app.use('/api/contracts', contractRoutes);
 app.use('/api/payments', paymentRoutes);
+app.use('/api/uploads', uploadRoutes);
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', time: new Date().toISOString(), env: config.env });

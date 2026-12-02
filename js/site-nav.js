@@ -41,6 +41,20 @@
     return n;
   }
 
+  function doLogout(e) {
+    e.preventDefault();
+    fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(function(){});
+    try {
+      var keys = [];
+      for (var j = 0; j < localStorage.length; j++) {
+        if (localStorage.key(j).indexOf('lofti') === 0) keys.push(localStorage.key(j));
+      }
+      keys.forEach(function(k) { localStorage.removeItem(k); });
+    } catch(x) {}
+    try { sessionStorage.clear(); } catch(x) {}
+    location.replace('/puerta.html');
+  }
+
   var infoPages = ['como-funciona.html', 'respaldo.html', 'preguntas.html'];
   var isInfoPage = infoPages.indexOf(current) !== -1;
 
@@ -128,7 +142,9 @@
     });
     accountMenu.appendChild(el('div', { className: 'nav-drop-sep' }));
     accountMenu.appendChild(el('a', { href: 'puerta.html', className: 'nav-exit-link' }, ['Cambiar rol']));
-    accountMenu.appendChild(el('a', { href: '?exit', className: 'nav-exit-link' }, ['Cerrar sesión']));
+    var logoutDesktop = el('a', { href: '#', className: 'nav-exit-link' }, ['Cerrar sesión']);
+    logoutDesktop.addEventListener('click', doLogout);
+    accountMenu.appendChild(logoutDesktop);
     accountDrop.appendChild(accountBtn);
     accountDrop.appendChild(accountMenu);
     navCta.appendChild(accountDrop);
@@ -179,7 +195,9 @@
     mnav.appendChild(el('a', { href: 'perfil.html' }, ['Mi perfil']));
     var mnavCta = el('div', { className: 'mnav-cta' });
     mnavCta.appendChild(el('a', { className: 'btn btn-ghost', href: 'puerta.html' }, ['Cambiar rol']));
-    mnavCta.appendChild(el('a', { className: 'btn btn-ghost', href: '?exit' }, ['Cerrar sesión']));
+    var logoutMobile = el('a', { className: 'btn btn-ghost', href: '#' }, ['Cerrar sesión']);
+    logoutMobile.addEventListener('click', doLogout);
+    mnavCta.appendChild(logoutMobile);
     mnav.appendChild(mnavCta);
   } else {
     var mnavCta2 = el('div', { className: 'mnav-cta' });

@@ -5,6 +5,28 @@
     : '') + '/api/auth';
   var authBox = document.getElementById('auth-buttons'), done = document.getElementById('done');
   if (!authBox) return;
+  Array.prototype.slice.call(authBox.querySelectorAll('.auth-btn')).forEach(function(btn) {
+    if (btn.dataset.provider && btn.dataset.provider !== 'email') {
+      btn.style.opacity = '0.55';
+      btn.style.cursor = 'default';
+      var soon = document.createElement('span');
+      soon.className = 'soon';
+      soon.style.cssText = 'margin-left:8px;font-size:11px';
+      soon.textContent = 'Próximamente';
+      btn.appendChild(soon);
+    }
+  });
+
+  function safeReturnUrl() {
+    var params = new URLSearchParams(window.location.search);
+    var url = params.get('return') || '';
+    if (!url) { try { url = sessionStorage.getItem('lofti-return') || ''; } catch(e) {} }
+    if (!url) return 'dashboard.html';
+    if (url.indexOf('//') !== -1 || url.indexOf(':') !== -1) return 'dashboard.html';
+    if (url.charAt(0) === '/') url = url.substring(1);
+    if (!url || url === 'registro.html' || url === 'puerta.html' || url === 'puerta') return 'dashboard.html';
+    return url;
+  }
   var roles = Array.prototype.slice.call(document.querySelectorAll('.role-select [role="radio"]'));
   var roleLabel = { arrendatario: 'alguien que busca dónde vivir', 'dueño': 'alguien que quiere arrendar su propiedad' };
   var providerLabel = { google: 'Google', apple: 'Apple', email: 'correo electrónico' };
@@ -64,9 +86,11 @@
       var data = await r.json();
       if (!r.ok) { errEl.textContent = data.error || 'Error'; errEl.hidden = false; return; }
       track('signup', { role: data.role, provider: 'email' });
-      emailForm.hidden = true; authBox.hidden = true; done.hidden = false; done.setAttribute('tabindex', '-1');
-      done.textContent = '¡Bienvenido, ' + data.name + '! Cuenta creada como ' + (roleLabel[data.role] || data.role) + '.';
-      done.focus({ preventScroll: true });
+      var frontRole = data.role === 'arrendatario' ? 'inquilino' : (data.role === 'dueño' ? 'propietario' : data.role);
+      try { localStorage.setItem('lofti-role', frontRole); } catch(e) {}
+      try { sessionStorage.removeItem('lofti-return'); } catch(e) {}
+      if (typeof loftiToast === 'function') loftiToast('¡Bienvenido, ' + data.name + '!', 3000);
+      window.location.href = safeReturnUrl();
     } catch (e) {
       errEl.textContent = 'No se pudo conectar al servidor. ¿Está corriendo en localhost:3000?'; errEl.hidden = false;
     } finally {
@@ -83,10 +107,8 @@
       emailForm.querySelector('#auth-email').focus();
       return;
     }
-    var role = (roles.find(function(b) { return b.getAttribute('aria-checked') === 'true'; }) || roles[0] || {}).dataset && (roles.find(function(b) { return b.getAttribute('aria-checked') === 'true'; }) || roles[0]).dataset.value || 'arrendatario';
-    track('signup', { role: role, provider: provider });
-    authBox.hidden = true; done.hidden = false; done.setAttribute('tabindex', '-1');
-    done.textContent = 'Listo — en la app real iniciarías sesión con ' + (providerLabel[provider] || provider) + ' como ' + (roleLabel[role] || role) + '. Esta es una versión de prueba.';
-    done.focus({ preventScroll: true });
+    if (typeof loftiToast === 'function') {
+      loftiToast('Inicio con ' + (providerLabel[provider] || provider) + ' disponible próximamente.', 4000);
+    }
   });
 })();

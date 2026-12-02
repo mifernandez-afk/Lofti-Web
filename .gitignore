@@ -7,6 +7,9 @@ Thumbs.db
 .claude/
 .vercel
 
+# Uploaded files (dev only — production uses object storage)
+server/uploads/
+
 # Environment files (keep .env.example)
 .env
 *.env
