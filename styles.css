@@ -2702,7 +2702,6 @@ input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="
 .error-page-main { min-height: 80vh; display: flex; align-items: center; justify-content: center; }
 .error-code { font-size: 4rem; margin: 0 0 8px; opacity: .2; }
 .mb-md { margin-bottom: 28px; }
-.mb-sm { margin-bottom: 12px; }
 .legal-disclaimer { margin-top: 24px; font-size: .8125rem; }
 
 /* ═══════════════ E23-E26: Responsive polish for newer sections ═══════════════ */
