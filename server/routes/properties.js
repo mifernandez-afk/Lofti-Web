@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import prisma from '../lib/prisma.js';
-import { requireAuth, requireOwner } from '../middleware/auth.js';
+import { requireOwner } from '../middleware/auth.js';
+import { requirePropertyOwner } from '../middleware/resource.js';
 
 const router = Router();
 const PAGE_SIZE = 12;
@@ -122,16 +123,13 @@ router.post('/', requireOwner, async (req, res) => {
   }
 });
 
-router.put('/:id', requireOwner, async (req, res) => {
+// §24: requirePropertyOwner middleware replaces inline ownership checks
+router.put('/:id', requireOwner, requirePropertyOwner, async (req, res) => {
   try {
-    const property = await prisma.property.findUnique({ where: { id: Number(req.params.id) } });
-    if (!property) return res.status(404).json({ error: 'No encontrada' });
-    if (property.ownerId !== req.session.userId) return res.status(403).json({ error: 'No autorizado' });
-
     const { title, address, comuna, type, price, rooms, bathrooms, area, description, available, lat, lng } = req.body;
 
     const updated = await prisma.property.update({
-      where: { id: property.id },
+      where: { id: Number(req.params.id) },
       data: {
         ...(title && { title }),
         ...(address && { address }),
@@ -155,13 +153,9 @@ router.put('/:id', requireOwner, async (req, res) => {
   }
 });
 
-router.delete('/:id', requireOwner, async (req, res) => {
+router.delete('/:id', requireOwner, requirePropertyOwner, async (req, res) => {
   try {
-    const property = await prisma.property.findUnique({ where: { id: Number(req.params.id) } });
-    if (!property) return res.status(404).json({ error: 'No encontrada' });
-    if (property.ownerId !== req.session.userId) return res.status(403).json({ error: 'No autorizado' });
-
-    await prisma.property.delete({ where: { id: property.id } });
+    await prisma.property.delete({ where: { id: Number(req.params.id) } });
     res.json({ ok: true });
   } catch (err) {
     console.error('Delete property error:', err);
