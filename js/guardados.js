@@ -39,11 +39,11 @@
 
     if (favIds.length === 0) {
       if (countEl) countEl.textContent = '';
-      container.innerHTML = '<div class="fav-empty">'
-        + '<div class="fav-empty-icon"><svg width="48" height="48" viewBox="0 0 256 256" style="opacity:.3"><use href="#i-heart"/></svg></div>'
+      container.innerHTML = '<div class="empty-state">'
+        + '<div class="empty-state-icon"><svg width="32" height="32" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-heart"/></svg></div>'
         + '<h2 class="h3">Sin guardados todavia</h2>'
-        + '<p class="muted">Cuando veas una propiedad que te guste, toca el corazon para guardarla aqui.</p>'
-        + '<a href="vivienda.html" class="btn btn-brand" style="margin-top:16px">Explorar propiedades</a>'
+        + '<p>Cuando veas una propiedad que te guste, toca el corazon para guardarla aqui.</p>'
+        + '<a href="vivienda.html" class="btn btn-brand">Explorar propiedades</a>'
         + '</div>';
       return;
     }

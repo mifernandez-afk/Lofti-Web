@@ -433,7 +433,12 @@
     if (grid && state.view === 'list') {
       grid.innerHTML = '';
       if (list.length === 0) {
-        grid.innerHTML = '<p class="exp-empty">Sin resultados. Prueba con otra comuna, más piezas o un precio mayor.</p>';
+        grid.innerHTML = '<div class="exp-empty">'
+          + '<div class="exp-empty-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>'
+          + '<p style="font:500 1rem/1.4 var(--sans);color:var(--ink);margin:0 0 4px">Sin resultados</p>'
+          + '<p class="muted" style="font-size:.875rem;margin:0 0 12px">Prueba con otra comuna, mas piezas o un precio mayor.</p>'
+          + '<button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById(\'exp-clear-filters\').click()">Limpiar filtros</button>'
+          + '</div>';
       }
       list.forEach(function (d) {
         var el = document.createElement('button');
