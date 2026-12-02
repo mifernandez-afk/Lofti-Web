@@ -205,13 +205,13 @@ h1{
   var badge = document.getElementById('badge-area');
   var wrap = document.getElementById('gate-input');
   var inp = document.getElementById('code-input');
-  var codes = {INQUILINO:'propietario', ARRIENDO:'arrendatario', ARRENDATARIO:'inquilino', PROPIETARIO:'propietario', DUENO:'propietario'};
+  var codes = {INQUILINO:'inquilino', ARRENDATARIO:'propietario'};
 
   var existingRole = null;
   var changeBtn = null;
   try { existingRole = localStorage.getItem('lofti-role'); } catch(err) {}
   if (existingRole) {
-    var roleLabel = existingRole === 'propietario' ? 'propietario' : 'inquilino';
+    var roleLabel = existingRole === 'propietario' ? 'arrendatario' : 'inquilino';
     badge.innerHTML = '<span class="dot"></span> Accediendo como ' + roleLabel;
     var changeBtn = document.createElement('button');
     changeBtn.textContent = 'Cambiar rol';
@@ -235,7 +235,7 @@ h1{
 
   inp.addEventListener('keydown', function(e){
     if (e.key !== 'Enter') return;
-    var val = inp.value.trim().toUpperCase();
+    var val = inp.value.trim();
     var role = codes[val];
     if (role) {
       try { localStorage.setItem('lofti-role', role); } catch(err) {}
