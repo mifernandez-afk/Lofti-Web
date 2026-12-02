@@ -160,9 +160,9 @@
     mainArea.style.display = 'flex';
     emptyState.style.display = 'none';
 
-    mainInfo.innerHTML = '<div class="av" style="width:36px;height:36px;font-size:.75rem">' + conv.otherInitials + '</div>'
-      + '<div><strong style="font-size:.9375rem">' + conv.otherName + '</strong>'
-      + '<span style="display:block;font-size:.8125rem;color:var(--muted)">' + conv.otherRole + ' · ' + conv.property + '</span></div>';
+    mainInfo.innerHTML = '<div class="av av--sm">' + conv.otherInitials + '</div>'
+      + '<div><strong class="neg-info-name">' + conv.otherName + '</strong>'
+      + '<span class="neg-info-detail">' + conv.otherRole + ' · ' + conv.property + '</span></div>';
 
     renderRoleBar();
     renderSteps();
@@ -231,7 +231,7 @@
   function renderStepChat() {
     bodyEl.innerHTML = '<div class="neg-step-info">'
       + '<p class="proc-note">Conversa con ' + activeConv.otherName + ' sobre la propiedad. Cuando esten listos, propongan las condiciones del arriendo.</p>'
-      + '<button type="button" class="btn btn-brand" id="neg-to-acuerdo" style="width:100%">Proponer condiciones del arriendo</button>'
+      + '<button type="button" class="btn btn-brand btn-full" id="neg-to-acuerdo">Proponer condiciones del arriendo</button>'
       + '</div>';
     document.getElementById('neg-to-acuerdo').addEventListener('click', function() {
       currentStep = 1;
@@ -247,7 +247,7 @@
     var html = '';
 
     if (hasPendingChanges(activeConv)) {
-      html += '<div class="neg-change-badge" style="margin-bottom:8px;padding:8px 12px;border-radius:8px;display:flex;align-items:center;gap:6px;width:fit-content">'
+      html += '<div class="neg-change-badge neg-changes-banner">'
         + '<b>' + pendingChangeCount(activeConv) + ' cambio(s) pendiente(s) de aceptar</b></div>';
     }
 
@@ -259,11 +259,11 @@
       var inputHtml = '';
 
       if (readOnly || t.locked) {
-        inputHtml = '<span class="neg-term-input" style="border:none;background:none">' + fmtTermValue(t);
-        if (t.locked && !readOnly && isOwner) inputHtml += ' <span style="font-size:.7rem;color:var(--muted)" title="No negociable">🔒</span>';
+        inputHtml = '<span class="neg-term-input neg-term-input--readonly">' + fmtTermValue(t);
+        if (t.locked && !readOnly && isOwner) inputHtml += ' <span class="neg-lock-hint" title="No negociable">🔒</span>';
         inputHtml += '</span>';
       } else if (t.type === 'money') {
-        inputHtml = '<div class="neg-edit-row" style="flex:1"><span class="neg-currency">$</span>'
+        inputHtml = '<div class="neg-edit-row neg-edit-row--fill"><span class="neg-currency">$</span>'
           + '<input type="text" class="neg-term-input neg-amount-input" data-key="' + key + '" value="' + Math.round(t.value).toLocaleString('es-CL') + '"></div>';
       } else if (t.type === 'select') {
         inputHtml = '<select class="neg-term-input" data-key="' + key + '">';
@@ -349,7 +349,7 @@
     bodyEl.innerHTML = '<div class="neg-step-info">'
       + '<p class="proc-note">' + (isOwner
         ? 'Define las condiciones del arriendo. Las marcadas con 🔒 no son negociables. Como dueno, puedes bloquear/desbloquear cada campo.'
-        : 'Revisa las condiciones propuestas.<br><span style="display:inline-flex;align-items:center;gap:4px;margin-top:6px"><span class="neg-term-badge neg-term-badge--open" style="display:inline-block">Negociable</span> = puedes editar y proponer cambios</span><br><span style="display:inline-flex;align-items:center;gap:4px;margin-top:4px"><span class="neg-term-badge neg-term-badge--locked" style="display:inline-block">Fijado</span> = condicion fija, no se puede modificar</span>') + '</p>'
+        : 'Revisa las condiciones propuestas.<br><span class="neg-legend-row"><span class="neg-term-badge neg-term-badge--open">Negociable</span> = puedes editar y proponer cambios</span><br><span class="neg-legend-row"><span class="neg-term-badge neg-term-badge--locked">Fijado</span> = condicion fija, no se puede modificar</span>') + '</p>'
       + '<div class="neg-terms-list" id="neg-terms">' + renderTermsEditor(false) + '</div>'
       + '<div id="neg-acuerdo-actions"></div>'
       + '<div class="neg-cancel-bar">'
@@ -363,8 +363,8 @@
 
     if (activeConv.status === 'negociando') {
       if (isOwner) {
-        actsEl.innerHTML = '<button type="button" class="btn btn-brand" id="neg-send-terms" style="width:100%">Enviar condiciones al inquilino</button>'
-          + '<div class="neg-sim-box" style="margin-top:8px">'
+        actsEl.innerHTML = '<button type="button" class="btn btn-brand btn-full" id="neg-send-terms">Enviar condiciones al inquilino</button>'
+          + '<div class="neg-sim-box mt-sm">'
           + '<button type="button" class="btn btn-ghost btn-sm" id="neg-sim-accept">Simular: inquilino acepta</button>'
           + '</div>';
         document.getElementById('neg-send-terms').addEventListener('click', function() {
@@ -402,7 +402,7 @@
           + (changesMade ? 'Enviar contraoferta (' + changesCount + ' cambio' + (changesCount > 1 ? 's' : '') + ')' : 'Edita un campo para contraoferta')
           + '</button>'
           + '</div>'
-          + (!changesMade ? '<p class="proc-note" style="margin-top:4px;font-size:.8125rem">Modifica los campos marcados <b style="color:var(--ink)">Negociable</b> arriba para enviar una contrapropuesta.</p>' : '');
+          + (!changesMade ? '<p class="proc-note neg-hint">Modifica los campos marcados <b>Negociable</b> arriba para enviar una contrapropuesta.</p>' : '');
         document.getElementById('neg-accept-terms').addEventListener('click', function() {
           var keys = Object.keys(activeConv.terms);
           for (var i = 0; i < keys.length; i++) {
@@ -443,12 +443,12 @@
         }
       }
     } else {
-      actsEl.innerHTML = '<div class="neg-proposal neg-proposal--agreed" style="margin-top:8px">'
+      actsEl.innerHTML = '<div class="neg-proposal neg-proposal--agreed mt-sm">'
         + '<div class="neg-proposal-header">'
         + '<span class="neg-proposal-from">Acuerdo alcanzado</span>'
         + '<span class="neg-proposal-amount">' + fmt(activeConv.offer) + '/mes</span>'
         + '</div></div>'
-        + '<button type="button" class="btn btn-brand" id="neg-to-contrato" style="width:100%;margin-top:8px">Ver contrato</button>';
+        + '<button type="button" class="btn btn-brand btn-full mt-sm" id="neg-to-contrato">Ver contrato</button>';
       var tc = document.getElementById('neg-to-contrato');
       if (tc) tc.addEventListener('click', function() { currentStep = 2; renderSteps(); renderBody(); });
     }
@@ -477,27 +477,27 @@
       + (isSigned
         ? '<div class="neg-locked-notice"><b>🔒 Contrato firmado</b><p>Este contrato fue firmado por ambas partes y no puede ser modificado.</p></div>'
         : '<p class="proc-note">Revisa las condiciones del contrato. ' + (canEdit ? 'Puedes editar los campos negociables antes de firmar. Los cambios quedan destacados hasta que ambas partes acepten.' : '') + '</p>')
-      + '<div class="neg-contract-preview" style="border:2px solid var(--line);padding:28px 24px;position:relative">'
-      + '<div style="text-align:center;margin-bottom:16px;padding-bottom:16px;border-bottom:2px solid var(--brand)">'
-      + '<img src="img/principal.png" alt="Lofti" style="height:32px;margin-bottom:8px">'
-      + '<h4 style="font:600 1.125rem/1.3 var(--sans);color:var(--brand);margin:0;letter-spacing:.02em">CONTRATO DE ARRIENDO HABITACIONAL</h4>'
-      + '<p style="font:400 .75rem/1.3 var(--sans);color:var(--muted);margin:4px 0 0">Generado a traves de Lofti · Modelo referencial</p>'
+      + '<div class="neg-contract-preview neg-contract-box">'
+      + '<div class="neg-contract-head">'
+      + '<img src="img/principal.png" alt="Lofti" class="neg-contract-logo">'
+      + '<h4 class="neg-contract-title">CONTRATO DE ARRIENDO HABITACIONAL</h4>'
+      + '<p class="neg-contract-subtitle">Generado a traves de Lofti · Modelo referencial</p>'
       + '</div>'
       + '<p><b>PRIMERO: Inmueble.</b> Se da en arriendo el inmueble ubicado en <mark>' + activeConv.property + '</mark>, para uso exclusivamente habitacional.</p>'
-      + '<p' + (t.renta && t.renta.changed ? ' class="neg-contract-changed"' : '') + '><b>SEGUNDO: Renta.</b> La renta mensual de arriendo sera de <mark>' + rentaFmt + '</mark>, pagadera por mes anticipado dentro de los primeros 5 dias habiles de cada mes.' + (t.renta && t.renta.locked ? ' <span style="font-size:.7rem;color:var(--muted)">🔒 No negociable</span>' : '') + (t.renta && t.renta.changed ? ' <span class="neg-change-badge">Modificado</span>' : '') + '</p>'
+      + '<p' + (t.renta && t.renta.changed ? ' class="neg-contract-changed"' : '') + '><b>SEGUNDO: Renta.</b> La renta mensual de arriendo sera de <mark>' + rentaFmt + '</mark>, pagadera por mes anticipado dentro de los primeros 5 dias habiles de cada mes.' + (t.renta && t.renta.locked ? ' <span class="neg-lock-hint">🔒 No negociable</span>' : '') + (t.renta && t.renta.changed ? ' <span class="neg-change-badge">Modificado</span>' : '') + '</p>'
       + '<p' + (t.plazo && t.plazo.changed ? ' class="neg-contract-changed"' : '') + '><b>TERCERO: Plazo.</b> El plazo del arriendo sera de <mark>' + plazo + ' meses</mark>, contados desde el <mark>' + inicio + '</mark>, renovable automaticamente por periodos iguales.' + (t.plazo && t.plazo.changed ? ' <span class="neg-change-badge">Modificado</span>' : '') + '</p>'
       + '<p' + (t.garantia && t.garantia.changed ? ' class="neg-contract-changed"' : '') + '><b>CUARTO: Garantia.</b> El arrendatario entregara una garantia equivalente a <mark>' + garantia + ' mes(es) de renta (' + fmt(t.renta ? t.renta.value * garantia : activeConv.offer * garantia) + ')</mark>.' + (t.garantia && t.garantia.changed ? ' <span class="neg-change-badge">Modificado</span>' : '') + '</p>'
       + '<p><b>QUINTO: IVA.</b> La renta de arriendo de inmueble con destino habitacional no esta afecta a IVA, siempre que el arrendador sea persona natural y el inmueble se destine exclusivamente a habitacion.</p>'
       + '<p' + (t.gastos && t.gastos.changed ? ' class="neg-contract-changed"' : '') + '><b>SEXTO: Gastos comunes.</b> Los gastos comunes ordinarios seran de cargo del <mark>' + gastos + '</mark>.' + (t.gastos && t.gastos.changed ? ' <span class="neg-change-badge">Modificado</span>' : '') + '</p>'
-      + '<p' + (t.mascotas && t.mascotas.changed ? ' class="neg-contract-changed"' : '') + '><b>SEPTIMO: Mascotas.</b> <mark>' + mascotas + '</mark>.' + (t.mascotas && t.mascotas.locked ? ' <span style="font-size:.7rem;color:var(--muted)">🔒 No negociable</span>' : '') + (t.mascotas && t.mascotas.changed ? ' <span class="neg-change-badge">Modificado</span>' : '') + '</p>'
+      + '<p' + (t.mascotas && t.mascotas.changed ? ' class="neg-contract-changed"' : '') + '><b>SEPTIMO: Mascotas.</b> <mark>' + mascotas + '</mark>.' + (t.mascotas && t.mascotas.locked ? ' <span class="neg-lock-hint">🔒 No negociable</span>' : '') + (t.mascotas && t.mascotas.changed ? ' <span class="neg-change-badge">Modificado</span>' : '') + '</p>'
       + '<p><b>OCTAVO: Firma.</b> Firma electronica simple (Ley 19.799). Proveedor de firma pendiente de integracion.</p>'
-      + '<div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line);text-align:center">'
-      + '<p style="font:400 .6875rem/1.4 var(--sans);color:var(--muted)">Este es un modelo referencial generado por Lofti. No constituye asesoria legal.</p>'
+      + '<div class="neg-contract-footer">'
+      + '<p class="neg-contract-disclaimer">Este es un modelo referencial generado por Lofti. No constituye asesoria legal.</p>'
       + '</div>'
       + '</div>'
-      + '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn btn-ghost btn-sm" id="neg-download-contract">Descargar contrato (PDF)</button></div>'
-      + (canEdit ? '<div class="neg-terms-list" id="neg-terms" style="margin-top:12px"><p style="font:600 .875rem/1.4 var(--sans);margin:0 0 8px">Editar condiciones:</p>' + renderTermsEditor(false) + '</div>' : '')
-      + '<div id="neg-contrato-actions" style="margin-top:12px"></div>'
+      + '<div class="neg-btn-row"><button type="button" class="btn btn-ghost btn-sm" id="neg-download-contract">Descargar contrato (PDF)</button></div>'
+      + (canEdit ? '<div class="neg-terms-list mt-md" id="neg-terms"><p class="neg-edit-heading">Editar condiciones:</p>' + renderTermsEditor(false) + '</div>' : '')
+      + '<div class="mt-md" id="neg-contrato-actions"></div>'
       + '<div class="neg-cancel-bar">'
       + '<button type="button" class="btn btn-ghost btn-sm" id="neg-back-acuerdo">' + (isSigned ? 'Volver a resumen' : 'Volver a negociacion') + '</button>'
       + '</div>'
@@ -511,9 +511,9 @@
     var actsEl = document.getElementById('neg-contrato-actions');
 
     if (hasPendingChanges(activeConv) && canEdit) {
-      actsEl.innerHTML = '<div class="neg-change-badge" style="padding:10px 14px;border-radius:8px;width:100%;box-sizing:border-box">'
+      actsEl.innerHTML = '<div class="neg-change-badge neg-changes-notice">'
         + '<b>Hay cambios pendientes de aceptacion. Ambas partes deben aceptar antes de firmar.</b></div>'
-        + '<div class="neg-edit-actions" style="margin-top:8px">'
+        + '<div class="neg-edit-actions mt-sm">'
         + '<button type="button" class="btn btn-brand btn-sm" id="neg-accept-changes">Aceptar cambios</button>'
         + '<button type="button" class="btn btn-ghost btn-sm" id="neg-sim-other-accept">Simular: otra parte acepta</button>'
         + '</div>';
@@ -536,7 +536,7 @@
         renderConvList();
       });
     } else if (!isSigned) {
-      actsEl.innerHTML = '<button type="button" class="btn btn-brand" id="neg-to-firma" style="width:100%">Revisar y firmar</button>';
+      actsEl.innerHTML = '<button type="button" class="btn btn-brand btn-full" id="neg-to-firma">Revisar y firmar</button>';
       document.getElementById('neg-to-firma').addEventListener('click', function() {
         currentStep = 3;
         activeConv.step = 3;
@@ -589,7 +589,7 @@
     if (hasPendingChanges(activeConv)) {
       bodyEl.innerHTML = '<div class="neg-step-info">'
         + '<div class="neg-locked-notice"><b>⚠ Cambios pendientes</b><p>Hay cambios en las condiciones que ambas partes deben aceptar antes de poder firmar.</p></div>'
-        + '<button type="button" class="btn btn-brand" id="neg-review-changes" style="width:100%;margin-top:12px">Revisar cambios en contrato</button>'
+        + '<button type="button" class="btn btn-brand btn-full mt-md" id="neg-review-changes">Revisar cambios en contrato</button>'
         + '<div class="neg-cancel-bar"><button type="button" class="btn btn-ghost btn-sm" id="neg-back-from-firma">Volver</button></div>'
         + '</div>';
       document.getElementById('neg-review-changes').addEventListener('click', function() { currentStep = 2; renderSteps(); renderBody(); });
@@ -605,7 +605,7 @@
     function paintFirma() {
       bodyEl.innerHTML = '<div class="neg-step-info">'
         + '<p class="proc-note">Ambas partes firman con firma simple. Una vez firmado, el contrato NO puede ser modificado.</p>'
-        + '<div class="neg-locked-notice" style="margin:4px 0"><b>⚠ Importante</b><p>Al firmar, todas las condiciones quedan definitivas. Revisa el contrato antes de firmar.</p></div>'
+        + '<div class="neg-locked-notice"><b>⚠ Importante</b><p>Al firmar, todas las condiciones quedan definitivas. Revisa el contrato antes de firmar.</p></div>'
         + '<div class="sign-row">'
         + '<div class="sign-card' + (signMe ? ' signed' : '') + '"><b>' + youLabel + '</b><span class="st">' + (signMe ? '✓ Firmado' : 'Pendiente') + '</span></div>'
         + '<div class="sign-card' + (signOther ? ' signed' : '') + '"><b>' + otherLabel + '</b><span class="st">' + (signOther ? '✓ Firmado' : 'Pendiente') + '</span></div>'
@@ -617,13 +617,13 @@
 
       var acts = document.getElementById('neg-firma-actions');
       if (!signMe) {
-        acts.innerHTML = '<button type="button" class="btn btn-brand" id="neg-sign" style="width:100%">Firmar con firma simple</button>';
+        acts.innerHTML = '<button type="button" class="btn btn-brand btn-full" id="neg-sign">Firmar con firma simple</button>';
         document.getElementById('neg-sign').addEventListener('click', function() { signMe = true; paintFirma(); });
         var backReview = document.getElementById('neg-back-review');
         if (backReview) backReview.addEventListener('click', function() { currentStep = 2; renderSteps(); renderBody(); });
       } else if (!signOther) {
-        acts.innerHTML = '<p class="proc-note" style="margin:0">Esperando firma de ' + otherLabel + '...</p>'
-          + '<button type="button" class="btn btn-ghost" id="neg-sim-sign" style="width:100%;margin-top:8px">Simular firma (demo)</button>';
+        acts.innerHTML = '<p class="proc-note">Esperando firma de ' + otherLabel + '...</p>'
+          + '<button type="button" class="btn btn-ghost btn-full mt-sm" id="neg-sim-sign">Simular firma (demo)</button>';
         document.getElementById('neg-sim-sign').addEventListener('click', function() { signOther = true; paintFirma(); });
       } else {
         activeConv.bothSigned = true;
@@ -633,9 +633,9 @@
           activeConv.terms[keys[i]].locked = true;
           activeConv.terms[keys[i]].changed = false;
         }
-        acts.innerHTML = '<div class="proc-done"><div class="big">✓</div><b style="font:600 16px var(--sans);color:var(--ink)">Contrato firmado y activo</b>'
-          + '<p class="proc-note" style="margin-top:6px">El contrato ya no puede ser modificado.</p></div>'
-          + '<button type="button" class="btn btn-brand" id="neg-to-pago" style="width:100%;margin-top:8px">Ir al primer pago</button>';
+        acts.innerHTML = '<div class="proc-done"><div class="big">✓</div><b class="neg-done-title">Contrato firmado y activo</b>'
+          + '<p class="proc-note mt-sm">El contrato ya no puede ser modificado.</p></div>'
+          + '<button type="button" class="btn btn-brand btn-full mt-sm" id="neg-to-pago">Ir al primer pago</button>';
         document.getElementById('neg-to-pago').addEventListener('click', function() {
           currentStep = 4;
           activeConv.step = 4;
@@ -661,7 +661,7 @@
         + '<div class="pay2-row sub"><span>Garantia (un mes)</span><span>' + fmt(amt) + '</span></div>'
         + '<div class="pay2-row total"><span>Total a pagar</span><b>' + fmt(amt + cargo + amt) + '</b></div>'
         + '</div>'
-        + '<button type="button" class="btn btn-brand" id="neg-pay" style="width:100%">Pagar con Venti</button>'
+        + '<button type="button" class="btn btn-brand btn-full" id="neg-pay">Pagar con Venti</button>'
         + '<div class="neg-cancel-bar"><button type="button" class="btn btn-ghost btn-sm" id="neg-view-contract">Ver contrato firmado</button></div>'
         + '</div>';
       document.getElementById('neg-pay').addEventListener('click', function() {
@@ -669,8 +669,8 @@
         this.disabled = true;
         setTimeout(function() {
           bodyEl.innerHTML = '<div class="neg-step-info"><div class="proc-done"><div class="big">✓</div>'
-            + '<b style="font:600 17px var(--sans);color:var(--ink)">Proceso completo</b>'
-            + '<p style="font:400 14px/1.5 var(--sans);color:var(--muted);margin:10px 0 0">Pago simulado. Integracion con Venti pendiente de configuracion.</p>'
+            + '<b class="neg-done-title">Proceso completo</b>'
+            + '<p class="neg-done-note">Pago simulado. Integracion con Venti pendiente de configuracion.</p>'
             + '</div></div>';
         }, 1200);
       });
@@ -684,7 +684,7 @@
         + '<div class="pay2-row sub"><span>Cargo Lofti ($10.000)</span><span>-' + fmt(cargo) + '</span></div>'
         + '<div class="pay2-row total"><span>Abono a tu cuenta</span><b>' + fmt(amt - cargo) + '</b></div>'
         + '</div>'
-        + '<button type="button" class="btn btn-brand" id="neg-sim-pay" style="width:100%">Simular recepcion del pago</button>'
+        + '<button type="button" class="btn btn-brand btn-full" id="neg-sim-pay">Simular recepcion del pago</button>'
         + '<div class="neg-cancel-bar"><button type="button" class="btn btn-ghost btn-sm" id="neg-view-contract2">Ver contrato firmado</button></div>'
         + '</div>';
       document.getElementById('neg-sim-pay').addEventListener('click', function() {
@@ -692,8 +692,8 @@
         this.disabled = true;
         setTimeout(function() {
           bodyEl.innerHTML = '<div class="neg-step-info"><div class="proc-done"><div class="big">✓</div>'
-            + '<b style="font:600 17px var(--sans);color:var(--ink)">Proceso completo</b>'
-            + '<p style="font:400 14px/1.5 var(--sans);color:var(--muted);margin:10px 0 0">Integracion con Venti pendiente de configuracion. Demo.</p>'
+            + '<b class="neg-done-title">Proceso completo</b>'
+            + '<p class="neg-done-note">Integracion con Venti pendiente de configuracion. Demo.</p>'
             + '</div></div>';
         }, 900);
       });
