@@ -1,0 +1,57 @@
+// Environment configuration — single source of truth for all server settings.
+// Valid environments: development, test, staging, production.
+// Demo data exists only in browser JS and never enters the server pipeline.
+
+const VALID_ENVS = ['development', 'test', 'staging', 'production'];
+
+const NODE_ENV = process.env.NODE_ENV || 'development';
+if (!VALID_ENVS.includes(NODE_ENV)) {
+  console.error(`Invalid NODE_ENV "${NODE_ENV}". Must be one of: ${VALID_ENVS.join(', ')}`);
+  process.exit(1);
+}
+
+const config = {
+  env: NODE_ENV,
+  isProd: NODE_ENV === 'production',
+  isTest: NODE_ENV === 'test',
+  isStaging: NODE_ENV === 'staging',
+  isDev: NODE_ENV === 'development',
+
+  port: Number(process.env.PORT) || 3000,
+
+  sessionSecret: process.env.SESSION_SECRET || null,
+
+  corsOrigins: (process.env.CORS_ORIGINS || 'http://localhost:8081,http://localhost:3000,http://127.0.0.1:8081').split(','),
+
+  session: {
+    name: 'lofti.sid',
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  },
+
+  rateLimit: {
+    auth: { windowMs: 15 * 60 * 1000, max: 20 },
+  },
+
+  // TODO pre-produccion: replace SQLite with PostgreSQL for staging/production.
+  // TODO pre-produccion: replace MemoryStore with connect-pg-simple or connect-redis.
+  //   Steps: npm install connect-pg-simple, provide DATABASE_URL for PG,
+  //   create session table (see connect-pg-simple docs), pass store to session().
+  // TODO pre-produccion: add CSRF protection (double-submit cookie pattern).
+  // TODO pre-produccion: implement password recovery with time-limited secure token.
+  // TODO pre-produccion: add email verification flow on registration.
+};
+
+if ((config.isProd || config.isStaging) && !config.sessionSecret) {
+  console.error('SESSION_SECRET required in production/staging. Set it in .env');
+  process.exit(1);
+}
+
+if (config.isDev && !config.sessionSecret) {
+  config.sessionSecret = 'lofti-dev-secret-not-for-production';
+}
+
+if (config.isTest && !config.sessionSecret) {
+  config.sessionSecret = 'lofti-test-secret';
+}
+
+export default config;
