@@ -12,8 +12,10 @@
 
   function generateCode() {
     var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+    var arr = new Uint8Array(8);
+    crypto.getRandomValues(arr);
     var code = '';
-    for (var i = 0; i < 8; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+    for (var i = 0; i < 8; i++) code += chars.charAt(arr[i] % chars.length);
     return code;
   }
 

@@ -2297,3 +2297,4 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .select-auto { width: auto; }
 .table-scroll { overflow-x: auto; }
 .respaldo-disclaimer { margin-top: 24px; font: 400 .8125rem/1.5 var(--sans); color: var(--muted); max-width: 60ch; }
+.pay-empty-cell { text-align: center; padding: 32px; color: var(--muted); }

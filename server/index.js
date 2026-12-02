@@ -26,8 +26,11 @@ app.use(cors({
   credentials: true
 }));
 
-// TODO: MemoryStore pierde sesiones al reiniciar y no escala a multiples procesos.
-// Antes de produccion, reemplazar por connect-pg-simple, connect-redis u otro store persistente.
+// TODO pre-produccion:
+// - MemoryStore pierde sesiones al reiniciar y no escala. Reemplazar por connect-pg-simple o connect-redis.
+// - Agregar proteccion CSRF (csurf o double-submit cookie) en formularios con estado.
+// - Implementar flujo de recuperacion de contrasena con token temporal seguro.
+// - Configurar helmet para headers de seguridad (ya configurados en vercel.json para static deploy).
 app.use(session({
   secret: SESSION_SECRET,
   resave: false,

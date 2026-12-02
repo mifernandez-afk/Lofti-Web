@@ -45,7 +45,7 @@
 
     if (!body) return;
     if (filtered.length === 0) {
-      body.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--muted)">Sin pagos registrados este ano.</td></tr>';
+      body.innerHTML = '<tr><td colspan="6" class="pay-empty-cell">Sin pagos registrados este ano.</td></tr>';
       return;
     }
 
