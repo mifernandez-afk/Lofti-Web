@@ -42,19 +42,22 @@ router.post('/register', async (req, res) => {
       data: { email, passwordHash, name, role: canonicalRole }
     });
 
-    req.session.userId = user.id;
-    req.session.role = user.role;
-    req.session.authAt = Date.now();
+    req.session.regenerate((err) => {
+      if (err) return res.status(500).json({ error: 'Error interno' });
+      req.session.userId = user.id;
+      req.session.role = user.role;
+      req.session.authAt = Date.now();
 
-    res.status(201).json({
-      id: user.id,
-      email: user.email,
-      name: user.name,
-      role: user.role,
-      verified: user.verified,
-      emailVerification: config.features.EMAIL_NOTIFICATIONS_ENABLED
-        ? 'sent'
-        : 'NOT_CONFIGURED'
+      res.status(201).json({
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        verified: user.verified,
+        emailVerification: config.features.EMAIL_NOTIFICATIONS_ENABLED
+          ? 'sent'
+          : 'NOT_CONFIGURED'
+      });
     });
   } catch (err) {
     console.error('Register error:', err);
@@ -104,7 +107,7 @@ router.post('/logout', (req, res) => {
     if (err) {
       return res.status(500).json({ error: 'Error al cerrar sesión' });
     }
-    res.clearCookie('lofti.sid');
+    res.clearCookie(config.session.name);
     res.json({ ok: true });
   });
 });
@@ -159,7 +162,7 @@ router.post('/change-password', requireAuth, async (req, res) => {
     });
 
     req.session.destroy(() => {});
-    res.clearCookie('lofti.sid');
+    res.clearCookie(config.session.name);
     res.json({ ok: true, message: 'Contraseña actualizada. Inicia sesión nuevamente.' });
   } catch (err) {
     console.error('Change password error:', err);
