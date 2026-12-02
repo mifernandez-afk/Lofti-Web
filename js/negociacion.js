@@ -2,7 +2,7 @@
   'use strict';
 
   // ── Demo data (§79) — separated from logic ──
-  var role = localStorage.getItem('lofti-role') || 'inquilino';
+  var role; try { role = localStorage.getItem('lofti-role'); } catch(e) {} role = role || 'inquilino';
   var isOwner = role === 'propietario' || role === 'dueño';
 
   var DEMO_CONVERSATIONS = [
@@ -208,11 +208,11 @@
     roleBox.innerHTML = '<button type="button" aria-pressed="' + (!isOwner) + '">Ver como inquilino</button>'
       + '<button type="button" aria-pressed="' + (isOwner) + '">Ver como dueno</button>';
     roleBox.children[0].addEventListener('click', function() {
-      localStorage.setItem('lofti-role', 'inquilino');
+      try { localStorage.setItem('lofti-role', 'inquilino'); } catch(e) {}
       location.reload();
     });
     roleBox.children[1].addEventListener('click', function() {
-      localStorage.setItem('lofti-role', 'propietario');
+      try { localStorage.setItem('lofti-role', 'propietario'); } catch(e) {}
       location.reload();
     });
   }

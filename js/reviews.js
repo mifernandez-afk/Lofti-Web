@@ -101,7 +101,7 @@
       if (!selectedRating) { loftiToast('Selecciona una puntuacion.'); return; }
       if (!text) { loftiToast('Escribe un comentario antes de enviar.'); return; }
 
-      var role = localStorage.getItem('lofti-role') || 'inquilino';
+      var role; try { role = localStorage.getItem('lofti-role'); } catch(e) {} role = role || 'inquilino';
       var isOwner = role === 'propietario' || role === 'dueño';
       var name = isOwner ? 'Carolina M.' : 'Martin S.';
       var initials = isOwner ? 'CM' : 'MS';

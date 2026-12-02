@@ -110,7 +110,7 @@
 
   function renderMembers() {
     if (!membersEl || !groupData) return;
-    var role = localStorage.getItem('lofti-role') || 'inquilino';
+    var role; try { role = localStorage.getItem('lofti-role'); } catch(e) {} role = role || 'inquilino';
     var isOwner = role === 'propietario' || role === 'dueño';
     var myName = isOwner ? 'Carolina Muñoz' : 'Martín Soto';
     var myInitials = isOwner ? 'CM' : 'MS';

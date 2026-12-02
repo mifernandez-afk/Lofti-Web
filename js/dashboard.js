@@ -8,7 +8,7 @@
   var DEMO_BADGE = 'DEMOSTRACIÓN — Datos ficticios';
 
   // ─── Role detection ───
-  var role = localStorage.getItem('lofti-role') || 'inquilino';
+  var role; try { role = localStorage.getItem('lofti-role'); } catch(e) {} role = role || 'inquilino';
   var isOwner = role === 'propietario' || role === 'dueño';
 
   // ─── State ───
@@ -156,7 +156,7 @@
       var hasUser = state.user && state.user.id;
       if (!hasUser) {
         // API unavailable — check if demo was explicitly enabled
-        var demoFlag = localStorage.getItem('lofti.demo.v1');
+        var demoFlag; try { demoFlag = localStorage.getItem('lofti.demo.v1'); } catch(e) {}
         if (demoFlag === 'active') {
           state.mode = 'demo';
         } else {

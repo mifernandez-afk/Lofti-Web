@@ -2,7 +2,7 @@
   'use strict';
 
   var docs = window.loftiDocs;
-  var role = localStorage.getItem('lofti-role') || 'inquilino';
+  var role; try { role = localStorage.getItem('lofti-role'); } catch(e) {} role = role || 'inquilino';
   var isOwner = role === 'propietario' || role === 'dueño';
 
   var DEMO_CONTRACTS = [
