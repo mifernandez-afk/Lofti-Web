@@ -7,6 +7,8 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// ─── Users ───
+
 model User {
   id            Int        @id @default(autoincrement())
   email         String     @unique
@@ -17,15 +19,23 @@ model User {
   verified      Boolean    @default(false)
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
+
   properties    Property[]
+  favorites     Favorite[]
+  applications  Application[]  // as tenant
+  visits        Visit[]        // as tenant
+  sentMessages  Message[]      @relation("SentMessages")
+  notifications Notification[]
 }
+
+// ─── Properties ───
 
 model Property {
   id          Int      @id @default(autoincrement())
   title       String
   address     String
   comuna      String
-  type        String   // "depto" | "casa" | "pieza"
+  type        String   // "departamento" | "casa" | "pieza" | "estudio"
   price       Int
   rooms       Int
   bathrooms   Int
@@ -35,8 +45,101 @@ model Property {
   lat         Float?
   lng         Float?
   available   Boolean  @default(true)
+  status      String   @default("active") // "draft" | "active" | "paused" | "rented"
   ownerId     Int
   owner       User     @relation(fields: [ownerId], references: [id])
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  favorites    Favorite[]
+  applications Application[]
+  visits       Visit[]
+  conversations Conversation[]
+}
+
+// ─── Favorites ───
+
+model Favorite {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  propertyId Int
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id])
+  property Property @relation(fields: [propertyId], references: [id])
+
+  @@unique([userId, propertyId])
+}
+
+// ─── Applications (postulaciones) ───
+
+model Application {
+  id         Int      @id @default(autoincrement())
+  tenantId   Int
+  propertyId Int
+  status     String   @default("pending") // "pending" | "accepted" | "rejected" | "withdrawn"
+  message    String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  tenant   User     @relation(fields: [tenantId], references: [id])
+  property Property @relation(fields: [propertyId], references: [id])
+
+  @@unique([tenantId, propertyId])
+}
+
+// ─── Visits ───
+
+model Visit {
+  id         Int      @id @default(autoincrement())
+  tenantId   Int
+  propertyId Int
+  status     String   @default("requested") // "requested" | "confirmed" | "completed" | "cancelled"
+  date       DateTime?
+  notes      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  tenant   User     @relation(fields: [tenantId], references: [id])
+  property Property @relation(fields: [propertyId], references: [id])
+}
+
+// ─── Conversations & Messages ───
+
+model Conversation {
+  id         Int      @id @default(autoincrement())
+  propertyId Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  property Property  @relation(fields: [propertyId], references: [id])
+  messages Message[]
+
+  // Participants tracked through messages — a conversation is between
+  // the property owner and the tenant who initiated it.
+}
+
+model Message {
+  id             Int      @id @default(autoincrement())
+  conversationId Int
+  senderId       Int
+  body           String
+  createdAt      DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id])
+  sender       User         @relation("SentMessages", fields: [senderId], references: [id])
+}
+
+// ─── Notifications ───
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  type      String   // "application" | "visit" | "message" | "payment" | "system"
+  title     String
+  body      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
 }
