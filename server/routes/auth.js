@@ -1,10 +1,17 @@
 import { Router } from 'express';
+import crypto from 'crypto';
 import bcrypt from 'bcrypt';
 import prisma from '../lib/prisma.js';
+import { requireAuth } from '../middleware/auth.js';
 
 const router = Router();
 const SALT_ROUNDS = 10;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// In-memory token store for password reset.
+// TODO pre-produccion: move to DB table (PasswordResetToken) or Redis with TTL.
+const resetTokens = new Map();
+const RESET_TOKEN_TTL = 60 * 60 * 1000; // 1 hour
 
 router.post('/register', async (req, res) => {
   try {
@@ -103,7 +110,7 @@ router.get('/me', async (req, res) => {
   try {
     const user = await prisma.user.findUnique({
       where: { id: req.session.userId },
-      select: { id: true, email: true, name: true, role: true, verified: true, createdAt: true }
+      select: { id: true, email: true, name: true, role: true, verified: true, phone: true, createdAt: true }
     });
 
     if (!user) {
@@ -114,6 +121,103 @@ router.get('/me', async (req, res) => {
     res.json(user);
   } catch (err) {
     console.error('Me error:', err);
+    res.status(500).json({ error: 'Error interno' });
+  }
+});
+
+// §20: Password change (authenticated)
+router.post('/change-password', requireAuth, async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ error: 'Contraseña actual y nueva requeridas' });
+    }
+    if (newPassword.length < 8) {
+      return res.status(400).json({ error: 'Nueva contraseña debe tener al menos 8 caracteres' });
+    }
+
+    const user = await prisma.user.findUnique({ where: { id: req.session.userId } });
+    if (!user) return res.status(401).json({ error: 'No autenticado' });
+
+    const valid = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!valid) {
+      return res.status(401).json({ error: 'Contraseña actual incorrecta' });
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash }
+    });
+
+    // Invalidate current session, force re-login
+    req.session.destroy(() => {});
+    res.clearCookie('lofti.sid');
+    res.json({ ok: true, message: 'Contraseña actualizada. Inicia sesión nuevamente.' });
+  } catch (err) {
+    console.error('Change password error:', err);
+    res.status(500).json({ error: 'Error interno' });
+  }
+});
+
+// §20: Password reset request — generates token, returns it in response.
+// TODO pre-produccion: send token via email instead of returning it.
+router.post('/request-reset', async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) return res.status(400).json({ error: 'Email requerido' });
+
+    // Always return same response to prevent email enumeration
+    const genericResponse = { ok: true, message: 'Si el email existe, recibirás instrucciones para restablecer tu contraseña.' };
+
+    const user = await prisma.user.findUnique({ where: { email } });
+    if (!user) return res.json(genericResponse);
+
+    const token = crypto.randomBytes(32).toString('hex');
+    resetTokens.set(token, { userId: user.id, expires: Date.now() + RESET_TOKEN_TTL });
+
+    // TODO pre-produccion: send email with reset link containing token.
+    // For now, token is logged in development only.
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(`Password reset token for ${email}: ${token}`);
+    }
+
+    res.json(genericResponse);
+  } catch (err) {
+    console.error('Request reset error:', err);
+    res.status(500).json({ error: 'Error interno' });
+  }
+});
+
+// §20: Password reset with token
+router.post('/reset-password', async (req, res) => {
+  try {
+    const { token, newPassword } = req.body;
+
+    if (!token || !newPassword) {
+      return res.status(400).json({ error: 'Token y nueva contraseña requeridos' });
+    }
+    if (newPassword.length < 8) {
+      return res.status(400).json({ error: 'Contraseña debe tener al menos 8 caracteres' });
+    }
+
+    const entry = resetTokens.get(token);
+    if (!entry || entry.expires < Date.now()) {
+      resetTokens.delete(token);
+      return res.status(400).json({ error: 'Token inválido o expirado' });
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+    await prisma.user.update({
+      where: { id: entry.userId },
+      data: { passwordHash }
+    });
+
+    resetTokens.delete(token);
+    res.json({ ok: true, message: 'Contraseña restablecida. Inicia sesión con tu nueva contraseña.' });
+  } catch (err) {
+    console.error('Reset password error:', err);
     res.status(500).json({ error: 'Error interno' });
   }
 });
