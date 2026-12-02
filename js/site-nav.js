@@ -88,7 +88,7 @@
     { href: 'preguntas.html', label: 'Preguntas frecuentes' }
   ].forEach(function(it) {
     var a = el('a', { href: it.href }, [it.label]);
-    if (it.href.split('#')[0] === current) a.className = 'active';
+    if (it.href.split('#')[0] === current) { a.className = 'active'; a.setAttribute('aria-current', 'page'); }
     infoMenu.appendChild(a);
   });
   infoDrop.appendChild(infoBtn);
@@ -139,7 +139,7 @@
     ];
     accountItems.forEach(function(it) {
       var a = el('a', { href: it.href }, [it.label]);
-      if (it.href === current) a.className = 'active';
+      if (it.href === current) { a.className = 'active'; a.setAttribute('aria-current', 'page'); }
       accountMenu.appendChild(a);
     });
     accountMenu.appendChild(el('div', { className: 'nav-drop-sep' }));
@@ -168,33 +168,38 @@
 
   // ── Mobile menu ──
   var mnav = el('div', { className: 'mnav', id: 'mnav', 'data-open': 'false' });
+  function mnavLink(href, label) {
+    var attrs = { href: href };
+    if (href === current) attrs['aria-current'] = 'page';
+    return el('a', attrs, [label]);
+  }
   mnav.appendChild(el('p', { className: 'mnav-group' }, ['Explorar']));
-  mnav.appendChild(el('a', { href: 'vivienda.html' }, ['Buscar vivienda']));
-  mnav.appendChild(el('a', { href: 'companeros.html' }, ['Arrendar juntos']));
-  mnav.appendChild(el('a', { href: 'publicar.html' }, ['Publicar propiedad']));
+  mnav.appendChild(mnavLink('vivienda.html', 'Buscar vivienda'));
+  mnav.appendChild(mnavLink('companeros.html', 'Arrendar juntos'));
+  mnav.appendChild(mnavLink('publicar.html', 'Publicar propiedad'));
 
   mnav.appendChild(el('p', { className: 'mnav-group' }, ['Información']));
-  mnav.appendChild(el('a', { href: 'como-funciona.html' }, ['Cómo funciona']));
-  mnav.appendChild(el('a', { href: 'respaldo.html' }, ['Respaldo y seguridad']));
-  mnav.appendChild(el('a', { href: 'precios.html' }, ['Precios']));
-  mnav.appendChild(el('a', { href: 'preguntas.html' }, ['Preguntas frecuentes']));
+  mnav.appendChild(mnavLink('como-funciona.html', 'Cómo funciona'));
+  mnav.appendChild(mnavLink('respaldo.html', 'Respaldo y seguridad'));
+  mnav.appendChild(mnavLink('precios.html', 'Precios'));
+  mnav.appendChild(mnavLink('preguntas.html', 'Preguntas frecuentes'));
 
   if (hasRole) {
     mnav.appendChild(el('p', { className: 'mnav-group' }, ['Mi cuenta']));
     if (isOwner) {
-      mnav.appendChild(el('a', { href: 'dashboard.html' }, ['Mi panel']));
-      mnav.appendChild(el('a', { href: 'publicar.html' }, ['Mis propiedades']));
-      mnav.appendChild(el('a', { href: 'negociacion.html' }, ['Postulantes']));
+      mnav.appendChild(mnavLink('dashboard.html', 'Mi panel'));
+      mnav.appendChild(mnavLink('publicar.html', 'Mis propiedades'));
+      mnav.appendChild(mnavLink('negociacion.html', 'Postulantes'));
     } else {
-      mnav.appendChild(el('a', { href: 'dashboard.html' }, ['Mi arriendo']));
-      mnav.appendChild(el('a', { href: 'guardados.html' }, ['Guardados']));
-      mnav.appendChild(el('a', { href: 'negociacion.html' }, ['Negociaciones']));
+      mnav.appendChild(mnavLink('dashboard.html', 'Mi arriendo'));
+      mnav.appendChild(mnavLink('guardados.html', 'Guardados'));
+      mnav.appendChild(mnavLink('negociacion.html', 'Negociaciones'));
     }
-    mnav.appendChild(el('a', { href: 'mensajes.html' }, ['Chat']));
-    mnav.appendChild(el('a', { href: 'historial-pagos.html' }, ['Historial pagos']));
-    mnav.appendChild(el('a', { href: 'notificaciones.html' }, ['Notificaciones']));
-    mnav.appendChild(el('a', { href: 'reviews.html' }, ['Valoraciones']));
-    mnav.appendChild(el('a', { href: 'perfil.html' }, ['Mi perfil']));
+    mnav.appendChild(mnavLink('mensajes.html', 'Chat'));
+    mnav.appendChild(mnavLink('historial-pagos.html', 'Historial pagos'));
+    mnav.appendChild(mnavLink('notificaciones.html', 'Notificaciones'));
+    mnav.appendChild(mnavLink('reviews.html', 'Valoraciones'));
+    mnav.appendChild(mnavLink('perfil.html', 'Mi perfil'));
     var mnavCta = el('div', { className: 'mnav-cta' });
     mnavCta.appendChild(el('a', { className: 'btn btn-ghost', href: 'puerta.html' }, ['Cambiar rol']));
     var logoutMobile = el('a', { className: 'btn btn-ghost', href: '#' }, ['Cerrar sesión']);

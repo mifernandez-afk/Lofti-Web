@@ -37,7 +37,7 @@
         <a href="dashboard.html" class="prop-back mb-sm">&larr; Volver al panel</a>
         <h1 class="h3">Mensajes</h1>
       </div>
-      <div class="msg-conv-list" id="msg-conv-list"></div>
+      <div class="msg-conv-list" id="msg-conv-list" aria-live="polite"></div>
     </aside>
 
     <!-- Chat area -->
@@ -46,7 +46,7 @@
         <button type="button" class="msg-back btn btn-ghost btn-sm" id="msg-back">Volver</button>
         <div class="msg-chat-info" id="msg-chat-info"></div>
       </div>
-      <div class="msg-messages" id="msg-messages"></div>
+      <div class="msg-messages" id="msg-messages" aria-live="polite"></div>
       <form class="msg-input-bar" id="msg-form">
         <label class="vh" for="msg-input">Mensaje</label>
         <input type="text" class="msg-input" id="msg-input" placeholder="Escribe un mensaje..." autocomplete="off">

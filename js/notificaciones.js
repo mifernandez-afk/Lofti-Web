@@ -163,8 +163,9 @@
       var btn = e.target.closest('.notif-filter');
       if (!btn) return;
       currentFilter = btn.dataset.filter;
-      filters.querySelectorAll('.notif-filter').forEach(function(b) { b.classList.remove('active'); });
+      filters.querySelectorAll('.notif-filter').forEach(function(b) { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
       btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
       render();
     });
   }

@@ -63,7 +63,7 @@
 
   <!-- ─── Quick stats ─── -->
   <section class="dash-stats shell" aria-label="Resumen">
-    <div class="dash-stat-grid" id="dash-stats"></div>
+    <div class="dash-stat-grid" id="dash-stats" aria-live="polite"></div>
   </section>
 
   <!-- ─── Quick actions ─── -->
@@ -76,19 +76,19 @@
 
   <!-- ─── Tab panels (JS creates/shows per role) ─── -->
   <div class="dash-panels shell">
-    <div class="dash-panel" id="panel-propiedades" role="tabpanel" hidden>
+    <div class="dash-panel" id="panel-propiedades" role="tabpanel" aria-labelledby="tab-propiedades" hidden>
       <div class="card" id="properties-card"></div>
     </div>
-    <div class="dash-panel" id="panel-contrato" role="tabpanel" hidden>
+    <div class="dash-panel" id="panel-contrato" role="tabpanel" aria-labelledby="tab-contrato" hidden>
       <div class="card" id="contract-card"></div>
     </div>
-    <div class="dash-panel" id="panel-pagos" role="tabpanel" hidden>
+    <div class="dash-panel" id="panel-pagos" role="tabpanel" aria-labelledby="tab-pagos" hidden>
       <div class="card" id="payments-card"></div>
     </div>
-    <div class="dash-panel" id="panel-documentos" role="tabpanel" hidden>
+    <div class="dash-panel" id="panel-documentos" role="tabpanel" aria-labelledby="tab-documentos" hidden>
       <div class="card" id="docs-card"></div>
     </div>
-    <div class="dash-panel" id="panel-actividad" role="tabpanel" hidden>
+    <div class="dash-panel" id="panel-actividad" role="tabpanel" aria-labelledby="tab-actividad" hidden>
       <div class="card" id="activity-card"></div>
     </div>
   </div>

@@ -56,13 +56,13 @@
 
   <div class="shell">
     <div class="notif-filters" id="notif-filters">
-      <button type="button" class="notif-filter active" data-filter="all">Todas</button>
-      <button type="button" class="notif-filter" data-filter="unread">Sin leer</button>
-      <button type="button" class="notif-filter" data-filter="pagos">Pagos</button>
-      <button type="button" class="notif-filter" data-filter="contrato">Contrato</button>
-      <button type="button" class="notif-filter" data-filter="mensajes">Mensajes</button>
+      <button type="button" class="notif-filter active" data-filter="all" aria-pressed="true">Todas</button>
+      <button type="button" class="notif-filter" data-filter="unread" aria-pressed="false">Sin leer</button>
+      <button type="button" class="notif-filter" data-filter="pagos" aria-pressed="false">Pagos</button>
+      <button type="button" class="notif-filter" data-filter="contrato" aria-pressed="false">Contrato</button>
+      <button type="button" class="notif-filter" data-filter="mensajes" aria-pressed="false">Mensajes</button>
     </div>
-    <div class="notif-list" id="notif-list"></div>
+    <div class="notif-list" id="notif-list" aria-live="polite"></div>
   </div>
 
   <div class="spacer-lg"></div>

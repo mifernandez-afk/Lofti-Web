@@ -113,6 +113,7 @@
       var c = contracts[i];
       var label = STATUS_LABELS[c.status] || c.status;
       var cls = STATUS_CLASS[c.status] || '';
+      var created = c.createdAt ? new Date(c.createdAt).toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
       html += '<button type="button" class="ctr-card" data-idx="' + i + '">'
         + '<div class="ctr-card-top">'
         + '<strong>' + c.property + '</strong>'
@@ -120,9 +121,10 @@
         + '</div>'
         + '<div class="ctr-card-info">'
         + '<span>' + c.otherName + '</span>'
-        + '<span>v' + c.version + '</span>'
+        + '<span>v' + c.version + ' · ' + c.durationMonths + ' meses</span>'
         + '<span>' + fmt(c.rent) + '/mes</span>'
         + '</div>'
+        + (created ? '<div class="ctr-card-info muted" style="font-size:.75rem">Creado ' + created + '</div>' : '')
         + '</button>';
     }
     html += '</div>';
@@ -148,6 +150,40 @@
     html += '<div class="ctr-detail-header">'
       + '<h2 class="h3">' + c.property + '</h2>'
       + '<span class="ctr-status ' + cls + '">' + label + ' · v' + c.version + '</span>'
+      + '</div>';
+
+    // Contract status timeline
+    var TIMELINE_STAGES = ['draft', 'review', 'pending_signature', 'signed', 'active', 'terminated'];
+    var TIMELINE_LABELS = { draft: 'Borrador', review: 'Revision', pending_signature: 'Firma', signed: 'Firmado', active: 'Activo', terminated: 'Terminado' };
+    var stageIdx = TIMELINE_STAGES.indexOf(c.status);
+    if (stageIdx < 0) stageIdx = 0;
+
+    html += '<div class="ctr-timeline">';
+    for (var s = 0; s < TIMELINE_STAGES.length; s++) {
+      var done = s <= stageIdx;
+      var current = s === stageIdx;
+      var dotColor = done ? 'var(--brand)' : 'var(--line)';
+      var lineColor = s < stageIdx ? 'var(--brand)' : 'var(--line)';
+      if (s > 0) {
+        html += '<div class="ctr-timeline-line" style="background:' + lineColor + '"></div>';
+      }
+      html += '<div class="ctr-timeline-stage">'
+        + '<div class="ctr-timeline-dot" style="width:' + (current ? '12' : '8') + 'px;height:' + (current ? '12' : '8') + 'px;background:' + dotColor + (current ? ';box-shadow:0 0 0 3px var(--brand-soft)' : '') + '"></div>'
+        + '<span class="ctr-timeline-label" style="color:' + (done ? 'var(--ink)' : 'var(--muted)') + '">' + TIMELINE_LABELS[TIMELINE_STAGES[s]] + '</span>'
+        + '</div>';
+    }
+    html += '</div>';
+
+    // Party info
+    html += '<div class="ctr-parties">'
+      + '<div class="sign-card"><b>Propietario</b><span class="st">' + c.ownerName + '</span><span class="muted" style="font-size:12px">RUT ' + c.ownerRut + '</span></div>'
+      + '<div class="sign-card"><b>Arrendatario</b><span class="st">' + c.tenantName + '</span><span class="muted" style="font-size:12px">RUT ' + c.tenantRut + '</span></div>'
+      + '</div>';
+
+    // Clause count
+    html += '<div class="ctr-clause-bar">'
+      + '<span class="label">Clausulas</span>'
+      + '<span>8 clausulas en contrato v' + c.version + '</span>'
       + '</div>';
 
     // Document actions
@@ -180,6 +216,23 @@
         + '</div>';
     }
     html += '</div>';
+
+    // Next steps based on status
+    var nextSteps = {
+      draft: 'Enviar contrato a revision por ambas partes.',
+      review: 'Esperando que ambas partes revisen las condiciones.',
+      pending_signature: 'Contrato listo para firma. Ambas partes deben firmar.',
+      signed: 'Contrato firmado. Coordinar entrega de llaves y primer pago.',
+      active: 'Contrato vigente. Pagos se gestionan desde el dashboard.',
+      terminated: 'Contrato finalizado.'
+    };
+    var stepMsg = nextSteps[c.status] || '';
+    if (stepMsg) {
+      html += '<div class="ctr-next-step">'
+        + '<span class="label">Proximo paso</span>'
+        + '<span>' + stepMsg + '</span>'
+        + '</div>';
+    }
 
     detailEl.innerHTML = html;
 

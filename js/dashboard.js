@@ -309,18 +309,39 @@
     }).join('');
   }
 
+  function dueDateCls(dueDate) {
+    if (!dueDate) return '';
+    var now = new Date(); now.setHours(0,0,0,0);
+    var due = new Date(dueDate + 'T00:00:00');
+    var diff = (due - now) / 86400000;
+    if (diff < 0) return 'stat-danger';
+    if (diff <= 5) return 'stat-warn';
+    return '';
+  }
+
+  function progressBar(paid, total) {
+    var pct = total > 0 ? Math.round((paid / total) * 100) : 0;
+    return '<div class="dash-progress"><div class="dash-progress-fill" style="width:' + pct + '%"></div></div>';
+  }
+
+  function statusDot(color) {
+    return '<span class="status-dot" style="background:var(--' + color + ')"></span>';
+  }
+
   function renderDemoStats(grid) {
     var pending = DEMO.payments.filter(function(p) { return p.status === 'pending'; });
+    var paid = DEMO.payments.filter(function(p) { return p.status === 'paid'; }).length;
     var nextPay = pending[0];
+    var dueCls = nextPay ? dueDateCls(nextPay.dueDate) : '';
     var stats = isOwner ? [
       { label: 'Renta mensual', value: fmt(DEMO.property.rent), icon: 'i-house', cls: '' },
-      { label: 'Próximo cobro', value: nextPay ? nextPay.dueDate.slice(5) : '—', icon: 'i-clock', cls: '' },
-      { label: 'Estado contrato', value: 'Vigente', icon: 'i-contract', cls: 'stat-ok' },
-      { label: 'Pagos recibidos', value: DEMO.payments.filter(function(p) { return p.status === 'paid'; }).length + '/' + DEMO.payments.length, icon: 'i-pay', cls: 'stat-ok' }
+      { label: 'Próximo cobro', value: nextPay ? nextPay.dueDate.slice(5) : '—', icon: 'i-clock', cls: dueCls },
+      { label: 'Estado contrato', value: statusDot('success') + 'Vigente', icon: 'i-contract', cls: 'stat-ok' },
+      { label: 'Pagos recibidos', value: paid + '/' + DEMO.payments.length, icon: 'i-pay', cls: 'stat-ok', extra: progressBar(paid, DEMO.payments.length) }
     ] : [
-      { label: 'Próximo pago', value: nextPay ? fmt(tenantTotal(nextPay)) : '—', icon: 'i-pay', cls: 'stat-warn' },
-      { label: 'Vence', value: nextPay ? nextPay.dueDate.slice(5) : '—', icon: 'i-clock', cls: '' },
-      { label: 'Contrato', value: 'Vigente', icon: 'i-contract', cls: 'stat-ok' },
+      { label: 'Próximo pago', value: nextPay ? fmt(tenantTotal(nextPay)) : '—', icon: 'i-pay', cls: dueCls || 'stat-warn' },
+      { label: 'Vence', value: nextPay ? nextPay.dueDate.slice(5) : '—', icon: 'i-clock', cls: dueCls },
+      { label: 'Contrato', value: statusDot('success') + 'Vigente', icon: 'i-contract', cls: 'stat-ok' },
       { label: 'Documentos', value: DEMO.docs.length, icon: 'i-doc', cls: '' }
     ];
 
@@ -328,7 +349,8 @@
       return '<div class="dash-stat ' + s.cls + '">'
         + '<div class="ico">' + icon(s.icon) + '</div>'
         + '<div><span class="dash-stat-value">' + s.value + '</span>'
-        + '<span class="dash-stat-label">' + s.label + '</span></div>'
+        + '<span class="dash-stat-label">' + s.label + '</span>'
+        + (s.extra || '') + '</div>'
         + '</div>';
     }).join('');
   }
@@ -539,9 +561,17 @@
   }
 
   function renderDemoDocs(card) {
-    var html = '<div class="card-h"><h2 class="h3">Documentos</h2></div>';
+    var visible = DEMO.docs.filter(function(d) { return !d.ownerOnly || isOwner; });
+    var counts = {};
+    visible.forEach(function(d) {
+      var cat = d.icon === 'i-contract' ? 'Contratos' : d.icon === 'i-pay' ? 'Comprobantes' : d.icon === 'i-doc' ? 'Liquidaciones' : 'Otros';
+      counts[cat] = (counts[cat] || 0) + 1;
+    });
+    var summary = Object.keys(counts).map(function(k) { return counts[k] + ' ' + k.toLowerCase(); }).join(' · ');
 
-    DEMO.docs.filter(function(d) { return !d.ownerOnly || isOwner; }).forEach(function(d) {
+    var html = '<div class="card-h"><h2 class="h3">Documentos</h2><span class="muted" style="font-size:.8125rem">' + visible.length + ' archivos — ' + summary + '</span></div>';
+
+    visible.forEach(function(d) {
       html += '<div class="dash-doc-row">'
         + '<div class="ico">' + icon(d.icon) + '</div>'
         + '<div class="dash-doc-info">'
@@ -613,6 +643,7 @@
       panel.className = 'dash-panel';
       panel.id = 'panel-propiedades';
       panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', 'tab-propiedades');
       panel.innerHTML = '<div class="card" id="properties-card"></div>';
       panelsContainer.insertBefore(panel, panelsContainer.firstChild);
     }
@@ -757,6 +788,7 @@
     panel.className = 'dash-panel';
     panel.id = 'panel-' + name;
     panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', 'tab-' + name);
     panel.hidden = true;
     panel.innerHTML = '<div class="card"></div>';
     panelsContainer.appendChild(panel);

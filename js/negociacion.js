@@ -153,6 +153,7 @@
     convList.innerHTML = CONVERSATIONS.map(function(c) {
       var statusLabel = c.status === 'negociando' ? 'Negociando' : c.status === 'acordado' ? 'Acordado' : 'Firmado';
       var statusClass = 'neg-status--' + c.status;
+      var stateClass = c.status === 'negociando' ? 'state warn' : 'state ok';
       var active = activeConv && activeConv.id === c.id ? ' neg-conv-item--active' : '';
       var lastMsg = c.messages[c.messages.length - 1];
       var changeBadge = hasPendingChanges(c) ? ' <span class="neg-change-badge">' + pendingChangeCount(c) + ' cambio(s)</span>' : '';
@@ -161,7 +162,7 @@
         + '<div class="neg-conv-info">'
         + '<div class="neg-conv-top">'
         + '<strong>' + c.otherName + '</strong>'
-        + '<span class="neg-conv-status ' + statusClass + '">' + statusLabel + changeBadge + '</span>'
+        + '<span class="neg-conv-status ' + statusClass + ' ' + stateClass + '">' + statusLabel + changeBadge + '</span>'
         + '</div>'
         + '<div class="neg-conv-prop">' + c.property + '</div>'
         + '<div class="neg-conv-preview">' + lastMsg.text + '</div>'
