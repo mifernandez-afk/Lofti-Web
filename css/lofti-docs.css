@@ -1,0 +1,366 @@
+/* =========================================================
+   Lofti — Document System
+   Shared styles for contracts, receipts, acts, settlements.
+   Typography: Newsreader (headings) · Geist (body) · Geist Mono (data/labels)
+   Format: A4 vertical (210mm × 297mm) for print, fluid for screen.
+   ========================================================= */
+
+/* ---------- Document viewer overlay ---------- */
+.doc-viewer {
+  position: fixed; inset: 0; z-index: 900;
+  background: rgba(31,27,25,.6);
+  display: flex; align-items: flex-start; justify-content: center;
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 24px 16px;
+  opacity: 0; visibility: hidden;
+  transition: opacity var(--fade-t) ease, visibility var(--fade-t) ease;
+}
+.doc-viewer[aria-hidden="false"] { opacity: 1; visibility: visible; }
+
+.doc-viewer-inner {
+  background: var(--paper, #fff);
+  width: 100%; max-width: 794px; /* ~210mm at 96dpi */
+  min-height: 400px;
+  border-radius: var(--r-lg, 12px);
+  box-shadow: 0 8px 32px rgba(31,27,25,.18);
+  position: relative;
+}
+
+.doc-viewer-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--line, #E6DED4);
+  position: sticky; top: 0; background: var(--paper, #fff);
+  border-radius: var(--r-lg, 12px) var(--r-lg, 12px) 0 0;
+  z-index: 1;
+}
+.doc-viewer-toolbar .doc-toolbar-title {
+  font: 500 .875rem/1.3 var(--sans);
+  color: var(--ink, #1F1B19);
+}
+.doc-viewer-toolbar .doc-toolbar-version {
+  font: 400 .75rem/1 var(--mono);
+  color: var(--muted, #5C5349);
+  margin-left: 8px;
+}
+.doc-viewer-actions { display: flex; gap: 8px; }
+.doc-viewer-actions button {
+  font: 500 .8125rem/1 var(--sans);
+  padding: 6px 14px; border-radius: var(--r-sm, 6px);
+  border: 1px solid var(--line, #E6DED4);
+  background: var(--paper, #fff); color: var(--ink, #1F1B19);
+  cursor: pointer; transition: background .15s;
+}
+.doc-viewer-actions button:hover { background: var(--surface, #F6F1EA); }
+.doc-viewer-close {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line, #E6DED4); background: var(--paper, #fff);
+  cursor: pointer; font-size: 1.125rem; color: var(--muted, #5C5349);
+}
+.doc-viewer-close:hover { background: var(--surface, #F6F1EA); }
+
+.doc-viewer-body { padding: 40px 48px 48px; }
+
+@media (max-width: 600px) {
+  .doc-viewer { padding: 8px; }
+  .doc-viewer-inner { border-radius: var(--r, 8px); }
+  .doc-viewer-toolbar { border-radius: var(--r, 8px) var(--r, 8px) 0 0; padding: 10px 14px; }
+  .doc-viewer-body { padding: 24px 20px 32px; }
+}
+
+/* ---------- Document page (A4 styling) ---------- */
+.doc-page {
+  font: 400 .9375rem/1.7 var(--sans);
+  color: var(--ink, #1F1B19);
+  background: var(--paper, #fff);
+}
+
+/* Header */
+.doc-header {
+  text-align: center;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid var(--brand, #6B1518);
+}
+.doc-header-logo { height: 32px; display: block; margin: 0 auto 8px; }
+.doc-header-title {
+  font: 500 1.125rem/1.3 var(--display);
+  color: var(--brand, #6B1518);
+  letter-spacing: .02em;
+  margin: 0 0 4px;
+  text-transform: uppercase;
+}
+.doc-header-subtitle {
+  font: 400 .8125rem/1.4 var(--sans);
+  color: var(--muted, #5C5349);
+  margin: 0;
+}
+
+/* Footer */
+.doc-footer {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line, #E6DED4);
+  text-align: center;
+}
+.doc-footer-disclaimer {
+  font: italic 400 .75rem/1.5 var(--sans);
+  color: var(--muted, #5C5349);
+  margin: 0 0 4px;
+}
+.doc-footer-meta {
+  font: 400 .6875rem/1.4 var(--mono);
+  color: var(--muted, #5C5349);
+  margin: 0;
+}
+
+/* Demo watermark */
+.doc-demo-mark {
+  text-align: center;
+  font: 700 .75rem/1 var(--sans);
+  color: var(--danger, #A3261E);
+  border: 2px solid var(--danger, #A3261E);
+  border-radius: var(--r-sm, 6px);
+  padding: 6px 16px;
+  margin: 0 0 20px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+/* ---------- Document typography ---------- */
+.doc-page h2 {
+  font: 500 1rem/1.4 var(--display);
+  color: var(--brand, #6B1518);
+  margin: 24px 0 8px;
+  text-transform: uppercase;
+  letter-spacing: .01em;
+}
+.doc-page h3 {
+  font: 500 .9375rem/1.4 var(--sans);
+  color: var(--ink, #1F1B19);
+  margin: 16px 0 6px;
+}
+.doc-page p { margin: 0 0 10px; }
+.doc-page strong { font-weight: 600; }
+.doc-page mark {
+  background: rgba(174,164,50,.2);
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-weight: 500;
+}
+
+/* ---------- Document tables ---------- */
+.doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0 16px;
+  font-size: .875rem;
+}
+.doc-table th, .doc-table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line, #E6DED4);
+}
+.doc-table th {
+  font: 600 .8125rem/1.3 var(--sans);
+  color: var(--ink, #1F1B19);
+  background: var(--surface, #F6F1EA);
+}
+.doc-table td { font: 400 .875rem/1.4 var(--sans); }
+.doc-table .doc-amount {
+  font-family: var(--mono);
+  font-weight: 500;
+  text-align: right;
+}
+.doc-table .doc-total-row td {
+  font-weight: 600;
+  border-top: 2px solid var(--ink, #1F1B19);
+  border-bottom: none;
+}
+
+/* ---------- Clause / condition blocks ---------- */
+.doc-clause { margin: 0 0 12px; }
+.doc-clause-num {
+  font: 700 .875rem/1.4 var(--sans);
+  color: var(--ink, #1F1B19);
+}
+.doc-clause-body {
+  font: 400 .9375rem/1.7 var(--sans);
+}
+
+/* Condition summary table */
+.doc-conditions {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 0;
+  border: 1px solid var(--line, #E6DED4);
+  border-radius: var(--r-sm, 6px);
+  overflow: hidden;
+  margin: 12px 0 16px;
+  font-size: .875rem;
+}
+.doc-conditions dt {
+  font: 600 .8125rem/1.3 var(--sans);
+  padding: 8px 12px;
+  background: var(--surface, #F6F1EA);
+  border-bottom: 1px solid var(--line, #E6DED4);
+}
+.doc-conditions dd {
+  font: 400 .875rem/1.4 var(--sans);
+  padding: 8px 12px;
+  margin: 0;
+  border-bottom: 1px solid var(--line, #E6DED4);
+}
+.doc-conditions dt:last-of-type,
+.doc-conditions dd:last-of-type { border-bottom: none; }
+
+/* ---------- Signature blocks ---------- */
+.doc-signatures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin: 32px 0 16px;
+}
+.doc-sig-block {
+  border-top: 1px solid var(--ink, #1F1B19);
+  padding-top: 8px;
+}
+.doc-sig-label {
+  font: 600 .8125rem/1.3 var(--sans);
+  color: var(--ink, #1F1B19);
+  margin: 0 0 2px;
+}
+.doc-sig-name {
+  font: 400 .8125rem/1.3 var(--sans);
+  color: var(--muted, #5C5349);
+  margin: 0 0 2px;
+}
+.doc-sig-rut {
+  font: 400 .75rem/1.3 var(--mono);
+  color: var(--muted, #5C5349);
+  margin: 0;
+}
+.doc-sig-status {
+  font: 500 .75rem/1.3 var(--sans);
+  margin: 4px 0 0;
+}
+.doc-sig-status--signed { color: var(--success, #3F6B2A); }
+.doc-sig-status--pending { color: var(--warning, #A45A12); }
+
+/* ---------- Inventory states ---------- */
+.doc-estado {
+  display: inline-block;
+  font: 500 .75rem/1 var(--sans);
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+.doc-estado--bueno { background: var(--success-soft, #EAF2E5); color: var(--success, #3F6B2A); }
+.doc-estado--regular { background: var(--warning-soft, #FFF3CD); color: var(--warning-text, #856404); }
+.doc-estado--malo { background: var(--brand-tint, #F8EDEC); color: var(--danger, #A3261E); }
+
+/* Photo inventory grid */
+.doc-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 12px 0 16px;
+}
+.doc-photo-item {
+  border: 1px solid var(--line, #E6DED4);
+  border-radius: var(--r-sm, 6px);
+  overflow: hidden;
+  background: var(--surface, #F6F1EA);
+}
+.doc-photo-item img {
+  width: 100%; height: 100px; object-fit: cover; display: block;
+}
+.doc-photo-item figcaption {
+  font: 400 .75rem/1.3 var(--sans);
+  color: var(--muted, #5C5349);
+  padding: 6px 8px;
+}
+
+/* ---------- Payment breakdown ---------- */
+.doc-breakdown {
+  border: 1px solid var(--line, #E6DED4);
+  border-radius: var(--r-sm, 6px);
+  overflow: hidden;
+  margin: 12px 0 16px;
+}
+.doc-breakdown-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 14px;
+  font: 400 .875rem/1.4 var(--sans);
+  border-bottom: 1px solid var(--line, #E6DED4);
+}
+.doc-breakdown-row:last-child { border-bottom: none; }
+.doc-breakdown-row--total {
+  font-weight: 600;
+  background: var(--surface, #F6F1EA);
+}
+.doc-breakdown-amount {
+  font-family: var(--mono);
+  font-weight: 500;
+}
+
+/* ---------- Version / tracking ---------- */
+.doc-version-info {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  font: 400 .75rem/1.3 var(--mono);
+  color: var(--muted, #5C5349);
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  background: var(--surface, #F6F1EA);
+  border-radius: var(--r-sm, 6px);
+}
+
+/* ---------- Print styles ---------- */
+@media print {
+  body { margin: 0; padding: 0; }
+  .doc-viewer { position: static; background: none; padding: 0; opacity: 1; visibility: visible; }
+  .doc-viewer-inner { box-shadow: none; border-radius: 0; max-width: none; }
+  .doc-viewer-toolbar { display: none; }
+  .doc-viewer-body { padding: 20mm 15mm 20mm 20mm; }
+
+  .doc-page { font-size: 10pt; line-height: 1.6; }
+  .doc-page h2 { font-size: 11pt; }
+
+  .doc-header { border-bottom-color: #6B1518; }
+  .doc-demo-mark { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .doc-estado { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  .doc-table th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .doc-breakdown-row--total { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .doc-conditions dt { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  /* Page breaks */
+  .doc-page-break { break-before: page; }
+  .doc-no-break { break-inside: avoid; }
+  .doc-signatures { break-inside: avoid; }
+  .doc-photo-grid { break-inside: avoid; }
+
+  /* Hide screen-only elements */
+  .doc-viewer-close, .doc-viewer-actions { display: none; }
+}
+
+/* ---------- Standalone print page ---------- */
+.doc-print-page {
+  font: 400 10pt/1.6 'Geist', system-ui, sans-serif;
+  max-width: 700px;
+  margin: 40px auto;
+  padding: 0 24px;
+  color: #1F1B19;
+  background: #fff;
+}
+.doc-print-page h2 {
+  font: 500 11pt/1.4 'Newsreader', Georgia, serif;
+  color: #6B1518;
+  text-transform: uppercase;
+  margin: 20px 0 8px;
+}
+.doc-print-page mark {
+  background: rgba(174,164,50,.2);
+  padding: 1px 4px;
+  border-radius: 3px;
+}

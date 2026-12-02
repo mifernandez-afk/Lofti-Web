@@ -2521,6 +2521,7 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .ctr-estado--bueno { background: rgba(63,107,42,.1); color: var(--success); }
 .ctr-estado--regular { background: rgba(164,90,18,.1); color: var(--warning); }
 .ctr-estado--malo { background: rgba(163,38,30,.08); color: var(--danger); }
+.ctr-doc-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
 
 /* ── Payment status variants (§88) ── */
 .pay-status--procesando { background: rgba(164,90,18,.1); color: var(--warning); }

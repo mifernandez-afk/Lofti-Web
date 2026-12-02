@@ -125,8 +125,24 @@
 
     body.querySelectorAll('.pay-receipt-btn').forEach(function(btn) {
       btn.addEventListener('click', function() {
+        var docs = window.loftiDocs;
+        var date = this.dataset.date;
+        if (docs) {
+          var p = payments.find(function(x) { return x.date === date && x.status === 'completed'; });
+          if (p) {
+            docs.openViewer('Comprobante de Pago', 1, docs.paymentReceiptHTML({
+              folio: date.replace(/-/g, '') + '-PAG',
+              period: p.concept, property: 'Propiedad demo',
+              address: '', tenantName: 'Arrendatario demo',
+              rent: p.amount, loftiFee: p.loftiFee || 10000,
+              paidDate: date, ownerName: 'Propietario demo',
+              status: 'Pagado'
+            }, isDemo));
+            return;
+          }
+        }
         if (typeof loftiToast === 'function') {
-          loftiToast('Recibo de ' + this.dataset.date + (isDemo ? ' (demo)' : '') + '.', 3000);
+          loftiToast('Recibo de ' + date + (isDemo ? ' (demo)' : '') + '.', 3000);
         }
       });
     });

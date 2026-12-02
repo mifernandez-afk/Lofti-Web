@@ -1,16 +1,20 @@
 (function() {
   'use strict';
 
+  var docs = window.loftiDocs;
   var role = localStorage.getItem('lofti-role') || 'inquilino';
   var isOwner = role === 'propietario' || role === 'dueño';
 
-  // ── Demo contracts ──
   var DEMO_CONTRACTS = [
     {
       id: 1, version: 2, status: 'active',
       property: 'Depto 1D 1B, Santiago Centro',
-      otherName: isOwner ? 'Camila Rojas' : 'Felipe Araya',
-      rentClp: 350000, durationMonths: 6, startDate: '2027-01-01',
+      address: 'Av. Libertador Bernardo O\'Higgins 1234, piso 5',
+      comuna: 'Santiago',
+      ownerName: 'Carolina Munoz Sepulveda', ownerRut: '12.345.678-9',
+      tenantName: 'Martin Soto Vergara', tenantRut: '98.765.432-1',
+      otherName: isOwner ? 'Martin Soto Vergara' : 'Carolina Munoz Sepulveda',
+      rent: 350000, durationMonths: 6, startDate: '2027-01-01',
       depositMonths: 1, commonExpenses: 'Compartido', pets: 'Permitidas',
       tenantSigned: true, ownerSigned: true,
       createdAt: '2026-12-15T10:00:00Z'
@@ -18,13 +22,50 @@
     {
       id: 2, version: 1, status: 'draft',
       property: 'Casa 3D 2B, Nunoa',
-      otherName: isOwner ? 'Diego Soto' : 'Andres Pereira',
-      rentClp: 480000, durationMonths: 12, startDate: '2027-01-15',
+      address: 'Calle Los Olmos 456',
+      comuna: 'Nunoa',
+      ownerName: 'Andres Pereira Diaz', ownerRut: '11.222.333-4',
+      tenantName: 'Diego Soto Fernandez', tenantRut: '55.666.777-8',
+      otherName: isOwner ? 'Diego Soto Fernandez' : 'Andres Pereira Diaz',
+      rent: 480000, durationMonths: 12, startDate: '2027-01-15',
       depositMonths: 1, commonExpenses: 'Inquilino', pets: 'Permitidas',
       tenantSigned: false, ownerSigned: false,
       createdAt: '2026-12-01T14:00:00Z'
     }
   ];
+
+  var DEMO_DELIVERY = {
+    items: [
+      { name: 'Llaves (juego principal)', status: 'bueno', statusLabel: 'Bueno', notes: '2 llaves entregadas' },
+      { name: 'Pintura muros', status: 'bueno', statusLabel: 'Bueno', notes: 'Blanco, recien pintado' },
+      { name: 'Piso flotante', status: 'regular', statusLabel: 'Regular', notes: 'Desgaste menor en living' },
+      { name: 'Cocina (encimera)', status: 'bueno', statusLabel: 'Bueno', notes: '4 quemadores funcionando' },
+      { name: 'Bano (griferia)', status: 'bueno', statusLabel: 'Bueno', notes: 'Sin filtraciones' },
+      { name: 'Ventanas', status: 'bueno', statusLabel: 'Bueno', notes: 'Cierres funcionando' },
+      { name: 'Calefont', status: 'bueno', statusLabel: 'Bueno', notes: 'Funcionamiento normal' }
+    ],
+    meters: [
+      { service: 'Electricidad', reading: '12.450 kWh' },
+      { service: 'Agua', reading: '345 m³' },
+      { service: 'Gas', reading: '890 m³' }
+    ],
+    observations: 'Ambas partes declaran conformidad con el estado del inmueble.'
+  };
+
+  var DEMO_PHOTOS = {
+    rooms: [
+      { name: 'Living-Comedor', photos: [
+        { src: 'img/ejemplo__requisitos_de_una_pie.webp', caption: 'Vista general living' },
+        { src: 'img/card.webp', caption: 'Piso flotante, estado general' }
+      ]},
+      { name: 'Cocina', photos: [
+        { src: 'img/ejemplo_de_publicaci_n.webp', caption: 'Encimera y muebles' }
+      ]},
+      { name: 'Dormitorio principal', photos: [
+        { src: 'img/img_15.webp', caption: 'Vista desde entrada' }
+      ]}
+    ]
+  };
 
   var STATUS_LABELS = {
     draft: 'Borrador', review: 'En revision', pending_signature: 'Pendiente firma',
@@ -35,7 +76,7 @@
     signed: 'ctr-status--signed', active: 'ctr-status--active', terminated: 'ctr-status--terminated'
   };
 
-  function fmt(n) { return '$' + Math.round(n).toLocaleString('es-CL'); }
+  var fmt = docs ? docs.fmt : function(n) { return '$' + Math.round(n).toLocaleString('es-CL'); };
 
   var listEl = document.getElementById('ctr-list');
   var detailEl = document.getElementById('ctr-detail');
@@ -55,7 +96,7 @@
     detailEl.style.display = 'none';
     listEl.style.display = '';
 
-    var html = isDemo ? '<div class="neg-demo-banner">DATOS DE DEMOSTRACION</div>' : '';
+    var html = isDemo ? '<div class="doc-demo-mark">DATOS DE DEMOSTRACION</div>' : '';
 
     if (contracts.length === 0) {
       html += '<div class="empty-state"><h2 class="h3">Sin contratos</h2><p>Los contratos se generan al llegar a un acuerdo en una negociacion.</p></div>';
@@ -76,7 +117,7 @@
         + '<div class="ctr-card-info">'
         + '<span>' + c.otherName + '</span>'
         + '<span>v' + c.version + '</span>'
-        + '<span>' + fmt(c.rentClp) + '/mes</span>'
+        + '<span>' + fmt(c.rent) + '/mes</span>'
         + '</div>'
         + '</button>';
     }
@@ -98,30 +139,27 @@
     var label = STATUS_LABELS[c.status] || c.status;
     var cls = STATUS_CLASS[c.status] || '';
     var isSigned = c.tenantSigned && c.ownerSigned;
-    var garantiaAmt = c.rentClp * (c.depositMonths || 1);
 
-    var html = isDemo ? '<div class="neg-demo-banner">DATOS DE DEMOSTRACION</div>' : '';
+    var html = isDemo ? '<div class="doc-demo-mark">DATOS DE DEMOSTRACION</div>' : '';
     html += '<div class="ctr-detail-header">'
       + '<h2 class="h3">' + c.property + '</h2>'
       + '<span class="ctr-status ' + cls + '">' + label + ' · v' + c.version + '</span>'
       + '</div>';
 
-    html += '<div class="neg-contract-preview neg-contract-box">'
-      + '<div class="neg-contract-head">'
-      + '<img src="img/principal.png" alt="Lofti" class="neg-contract-logo">'
-      + '<h4 class="neg-contract-title">CONTRATO DE ARRIENDO HABITACIONAL</h4>'
-      + '<p class="neg-contract-subtitle">Generado a traves de Lofti · Modelo referencial · Version ' + c.version + '</p>'
-      + '</div>'
-      + '<p><b>PRIMERO: Inmueble.</b> <mark>' + c.property + '</mark>, uso exclusivamente habitacional.</p>'
-      + '<p><b>SEGUNDO: Renta.</b> <mark>' + fmt(c.rentClp) + '</mark>/mes, pagadera por mes anticipado.</p>'
-      + '<p><b>TERCERO: Plazo.</b> <mark>' + c.durationMonths + ' meses</mark> desde <mark>' + c.startDate + '</mark>.</p>'
-      + '<p><b>CUARTO: Garantia.</b> <mark>' + (c.depositMonths || 1) + ' mes(es) (' + fmt(garantiaAmt) + ')</mark>.'
-      + ' <em class="neg-garantia-nota">La garantia es un acuerdo directo entre propietario y arrendatario. Lofti no recauda, retiene ni administra garantias.</em></p>'
-      + '<p><b>QUINTO: Gastos comunes.</b> <mark>' + (c.commonExpenses || 'Inquilino') + '</mark>.</p>'
-      + '<p><b>SEXTO: Mascotas.</b> <mark>' + (c.pets || 'No permitidas') + '</mark>.</p>'
-      + '<p><b>SEPTIMO: Firma.</b> Firma electronica simple (Ley 19.799). Proveedor pendiente de integracion.</p>'
-      + '<div class="neg-contract-footer"><p class="neg-contract-disclaimer">Este es un modelo referencial generado por Lofti. No constituye asesoria legal.</p></div>'
-      + '</div>';
+    // Document actions
+    html += '<div class="ctr-doc-actions">'
+      + '<button type="button" class="btn btn-brand btn-sm" data-doc="contract">Ver contrato</button>';
+
+    if (isSigned) {
+      html += '<button type="button" class="btn btn-ghost btn-sm" data-doc="delivery">Acta de entrega</button>'
+        + '<button type="button" class="btn btn-ghost btn-sm" data-doc="photos">Inventario fotografico</button>'
+        + '<button type="button" class="btn btn-ghost btn-sm" data-doc="guarantee">Registro de garantia</button>'
+        + '<button type="button" class="btn btn-ghost btn-sm" data-doc="receipt">Comprobante de pago</button>';
+      if (isOwner) {
+        html += '<button type="button" class="btn btn-ghost btn-sm" data-doc="settlement">Liquidacion propietario</button>';
+      }
+    }
+    html += '</div>';
 
     // Signature status
     html += '<div class="ctr-sig-section mt-md">'
@@ -133,31 +171,85 @@
 
     if (!isSigned) {
       html += '<div class="neg-firma-notice mt-sm">'
-        + '<b>⚠ Firma electronica pendiente de integracion</b>'
+        + '<b>Firma electronica pendiente de integracion</b>'
         + '<p>Requiere proveedor certificado (Ley 19.799).</p>'
         + '</div>';
     }
     html += '</div>';
 
-    // Delivery deed / inventory section (§84)
-    if (isSigned) {
-      html += '<div class="ctr-acta-section mt-md">'
-        + '<h3 class="label">Acta de entrega e inventario</h3>'
-        + '<p class="proc-note">Documento generado al inicio del arriendo. Registra el estado del inmueble y sus items.</p>'
-        + '<div class="ctr-acta-preview">'
-        + '<p class="neg-demo-banner">DEMOSTRACION</p>'
-        + '<table class="ctr-acta-table"><thead><tr><th>Item</th><th>Estado</th><th>Observaciones</th></tr></thead><tbody>'
-        + '<tr><td>Llaves (juego principal)</td><td><span class="ctr-estado ctr-estado--bueno">Bueno</span></td><td>2 llaves entregadas</td></tr>'
-        + '<tr><td>Pintura muros</td><td><span class="ctr-estado ctr-estado--bueno">Bueno</span></td><td>Blanco, recien pintado</td></tr>'
-        + '<tr><td>Piso flotante</td><td><span class="ctr-estado ctr-estado--regular">Regular</span></td><td>Desgaste menor en living</td></tr>'
-        + '<tr><td>Cocina (encimera)</td><td><span class="ctr-estado ctr-estado--bueno">Bueno</span></td><td>4 quemadores funcionando</td></tr>'
-        + '<tr><td>Bano (griferia)</td><td><span class="ctr-estado ctr-estado--bueno">Bueno</span></td><td>Sin filtraciones</td></tr>'
-        + '</tbody></table>'
-        + '</div>'
-        + '</div>';
-    }
-
     detailEl.innerHTML = html;
+
+    // Bind document buttons
+    detailEl.querySelectorAll('[data-doc]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        openDocument(this.dataset.doc, c);
+      });
+    });
+  }
+
+  function openDocument(type, c) {
+    if (!docs) return;
+
+    var contractData = {
+      property: c.property, rent: c.rent, durationMonths: c.durationMonths,
+      startDate: c.startDate, depositMonths: c.depositMonths,
+      commonExpenses: c.commonExpenses, pets: c.pets, version: c.version,
+      ownerName: c.ownerName, ownerRut: c.ownerRut, ownerSigned: c.ownerSigned,
+      tenantName: c.tenantName, tenantRut: c.tenantRut, tenantSigned: c.tenantSigned
+    };
+
+    switch (type) {
+      case 'contract':
+        docs.openViewer('Contrato de Arriendo', c.version, docs.contractHTML(contractData, isDemo));
+        break;
+
+      case 'delivery':
+        var deliveryData = Object.assign({}, DEMO_DELIVERY, {
+          date: c.startDate, address: c.address || c.property, comuna: c.comuna || '',
+          ownerName: c.ownerName, ownerRut: c.ownerRut, ownerSigned: c.ownerSigned,
+          tenantName: c.tenantName, tenantRut: c.tenantRut, tenantSigned: c.tenantSigned
+        });
+        docs.openViewer('Acta de Entrega', 1, docs.deliveryActHTML(deliveryData, isDemo));
+        break;
+
+      case 'photos':
+        var photoData = Object.assign({}, DEMO_PHOTOS, {
+          date: c.startDate, address: c.address || c.property
+        });
+        docs.openViewer('Inventario Fotografico', 1, docs.photoInventoryHTML(photoData, isDemo));
+        break;
+
+      case 'guarantee':
+        docs.openViewer('Registro de Garantia', 1, docs.guaranteeRegistryHTML({
+          folio: '2027-0101-001',
+          date: c.startDate, amount: c.rent * (c.depositMonths || 1),
+          months: c.depositMonths || 1, paymentMethod: 'Transferencia bancaria',
+          property: c.property, address: c.address || c.property,
+          ownerName: c.ownerName, ownerRut: c.ownerRut,
+          tenantName: c.tenantName, tenantRut: c.tenantRut
+        }, isDemo));
+        break;
+
+      case 'receipt':
+        docs.openViewer('Comprobante de Pago', 1, docs.paymentReceiptHTML({
+          folio: '2027-0101-PAG-001',
+          period: 'Enero 2027', property: c.property, address: c.address || c.property,
+          tenantName: c.tenantName, rent: c.rent, loftiFee: 10000,
+          paidDate: c.startDate, ownerName: c.ownerName, status: 'Pagado'
+        }, isDemo));
+        break;
+
+      case 'settlement':
+        docs.openViewer('Liquidacion Propietario', 1, docs.landlordSettlementHTML({
+          folio: '2027-0101-LIQ-001',
+          period: 'Enero 2027', property: c.property,
+          ownerName: c.ownerName, ownerRut: c.ownerRut,
+          rent: c.rent, loftiFeeOwner: 10000,
+          ventiFee: Math.round(c.rent * 0.013 * 1.19),
+          date: c.startDate
+        }, isDemo));
+        break;
+    }
   }
 
   if (backBtn) {

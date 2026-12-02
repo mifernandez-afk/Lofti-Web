@@ -45,9 +45,11 @@
     docs: [
       { name: 'Contrato de arriendo', type: 'PDF', date: '2026-09-01', icon: 'i-contract' },
       { name: 'Acta de entrega', type: 'PDF', date: '2026-09-01', icon: 'i-key' },
-      { name: 'Comprobante garantía', type: 'PDF', date: '2026-09-01', icon: 'i-shield' },
+      { name: 'Registro de garantia', type: 'PDF', date: '2026-09-01', icon: 'i-shield' },
       { name: 'Comprobante noviembre', type: 'PDF', date: '2026-11-05', icon: 'i-pay' },
-      { name: 'Comprobante octubre', type: 'PDF', date: '2026-10-05', icon: 'i-pay' }
+      { name: 'Comprobante octubre', type: 'PDF', date: '2026-10-05', icon: 'i-pay' },
+      { name: 'Liquidacion noviembre', type: 'PDF', date: '2026-11-05', icon: 'i-doc', ownerOnly: true },
+      { name: 'Liquidacion octubre', type: 'PDF', date: '2026-10-05', icon: 'i-doc', ownerOnly: true }
     ],
     activity: [
       { text: 'Pago de noviembre recibido', date: '2026-11-04', type: 'ok' },
@@ -518,7 +520,7 @@
   function renderDemoDocs(card) {
     var html = '<div class="card-h"><h2 class="h3">Documentos</h2></div>';
 
-    DEMO.docs.forEach(function(d) {
+    DEMO.docs.filter(function(d) { return !d.ownerOnly || isOwner; }).forEach(function(d) {
       html += '<div class="dash-doc-row">'
         + '<div class="ico">' + icon(d.icon) + '</div>'
         + '<div class="dash-doc-info">'
@@ -536,9 +538,11 @@
         var docName = this.dataset.doc;
         if (docName === 'Contrato de arriendo') downloadContractPDF();
         else if (docName === 'Acta de entrega') downloadActaEntrega();
-        else if (docName === 'Comprobante garantía') downloadComprobanteGarantia();
+        else if (docName === 'Registro de garantia') downloadComprobanteGarantia();
         else if (docName === 'Comprobante noviembre') downloadBoleta('Noviembre 2026', 460000, '2026-11-04', '2026-1104-002');
         else if (docName === 'Comprobante octubre') downloadBoleta('Octubre 2026', 460000, '2026-10-05', '2026-1005-001');
+        else if (docName === 'Liquidacion noviembre') downloadLiquidacion('Noviembre 2026', 460000, '2026-11-05', '2026-1105-LIQ-001');
+        else if (docName === 'Liquidacion octubre') downloadLiquidacion('Octubre 2026', 460000, '2026-10-05', '2026-1005-LIQ-001');
       });
     });
   }
@@ -740,161 +744,107 @@
   // ─── Demo document generators (preserved from original) ───
   function contractHTML() {
     var p = DEMO.property;
-    return '<div style="max-width:700px;margin:0 auto;font-family:Geist,system-ui,sans-serif;color:#1F1B19;line-height:1.7">'
-      + '<img src="img/principal.png" alt="Lofti" style="height:28px;display:block;margin:0 auto 12px">'
-      + '<div style="text-align:center;font-size:.75rem;font-weight:700;color:#A3261E;border:2px solid #A3261E;border-radius:6px;padding:6px 12px;margin:0 0 16px;letter-spacing:.03em">' + DEMO_WATERMARK + '</div>'
-      + '<h4 style="color:#6B1518;text-align:center;font-size:1.125rem;margin:0 0 20px">CONTRATO DE ARRIENDO</h4>'
-      + '<p>En Santiago de Chile, con fecha 1 de septiembre de 2026, entre:</p>'
-      + '<p><b>ARRENDADOR:</b> Carolina Munoz Sepulveda, RUT 12.345.678-9, con domicilio en ' + p.address + ', comuna de ' + p.comuna + '.</p>'
-      + '<p><b>ARRENDATARIO:</b> Martin Soto Vergara, RUT 98.765.432-1, con domicilio en Av. Providencia 2140, depto 503, comuna de Providencia.</p>'
-      + '<p>Se ha convenido el siguiente contrato de arriendo:</p>'
-      + '<p><b>PRIMERO:</b> El arrendador entrega en arriendo al arrendatario el inmueble ubicado en ' + p.address + ', comuna de ' + p.comuna + ', correspondiente a un ' + p.title + '.</p>'
-      + '<p><b>SEGUNDO:</b> La renta mensual de arriendo sera de <mark>' + fmt(p.rent) + '</mark> (cuatrocientos cincuenta mil pesos), pagaderos dentro de los primeros 5 dias de cada mes.</p>'
-      + '<p><b>TERCERO:</b> El plazo del arriendo es de 12 meses, desde el <mark>' + formatDate(p.startDate) + '</mark> hasta el <mark>' + formatDate(p.endDate) + '</mark>.</p>'
-      + '<p><b>CUARTO:</b> El arrendatario entrega en este acto la suma de $450.000 (cuatrocientos cincuenta mil pesos) en concepto de garantia, equivalente a un mes de renta.</p>'
-      + '<p><b>QUINTO:</b> El inmueble se destinara exclusivamente a habitacion del arrendatario y su grupo familiar. No podra subarrendar total ni parcialmente sin autorizacion escrita del arrendador.</p>'
-      + '<p><b>SEXTO:</b> El arrendatario se obliga a mantener el inmueble en buen estado de conservacion y a restituirlo al termino del contrato en las mismas condiciones en que lo recibio, salvo el deterioro por uso normal.</p>'
-      + '<p><b>SEPTIMO:</b> Los gastos comunes, electricidad, agua y gas seran de cargo del arrendatario.</p>'
-      + '<p><b>OCTAVO:</b> La renta se reajustara anualmente segun la variacion del IPC.</p>'
-      + '<p><b>NOVENO:</b> Cualquier controversia sera resuelta por los tribunales ordinarios de justicia de Santiago.</p>'
-      + '<div style="text-align:center;font-size:.75rem;font-weight:700;color:#A3261E;border:2px solid #A3261E;border-radius:6px;padding:6px 12px;margin:24px 0 8px;letter-spacing:.03em">' + DEMO_WATERMARK + '</div>'
-      + '<p style="font-size:.8125rem;color:#5C5349;text-align:center"><em>Documento referencial generado por Lofti. No constituye asesoria legal. Nombres y RUT son ficticios.</em></p>'
-      + '</div>';
+    var docs = window.loftiDocs;
+    if (docs) {
+      return '<div class="doc-page">' + docs.contractHTML({
+        property: p.address + ', ' + p.comuna,
+        rent: p.rent, durationMonths: 12,
+        startDate: p.startDate, depositMonths: 1,
+        commonExpenses: 'Inquilino', pets: 'No permitidas', version: 1,
+        ownerName: 'Carolina Munoz Sepulveda', ownerRut: '12.345.678-9', ownerSigned: true,
+        tenantName: 'Martin Soto Vergara', tenantRut: '98.765.432-1', tenantSigned: true
+      }, true) + '</div>';
+    }
+    return '<p>Documento no disponible.</p>';
   }
 
   function showFullContract() {
-    var existing = el('dash-contract-overlay');
-    if (existing) { existing.remove(); return; }
-    var ov = document.createElement('div');
-    ov.id = 'dash-contract-overlay';
-    ov.className = 'dash-overlay';
-    var box = document.createElement('div');
-    box.className = 'dash-modal-box';
-    box.innerHTML = '<button type="button" id="dash-contract-close" class="dash-modal-close">&times;</button>'
-      + contractHTML();
-    ov.appendChild(box);
-    document.body.appendChild(ov);
-    function closeOv() { ov.remove(); document.removeEventListener('keydown', onEsc); }
-    function onEsc(e) { if (e.key === 'Escape') closeOv(); }
-    ov.addEventListener('click', function(e) { if (e.target === ov) closeOv(); });
-    el('dash-contract-close').addEventListener('click', closeOv);
-    document.addEventListener('keydown', onEsc);
+    var docs = window.loftiDocs;
+    if (docs) {
+      docs.openViewer('Contrato de Arriendo', 1, docs.contractHTML(demoContractData(), true));
+    }
   }
 
   function downloadContractPDF() {
-    var w = window.open('', '_blank');
-    if (!w) return;
-    w.document.write('<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">'
-      + '<title>Contrato de Arriendo - Lofti</title>'
-      + '<style>' + docPrintStyle() + '</style></head><body>'
-      + contractHTML()
-      + '</body></html>');
-    w.document.close();
-    setTimeout(function() { w.print(); }, 300);
+    var docs = window.loftiDocs;
+    if (docs) {
+      docs.openViewer('Contrato de Arriendo', 1, docs.contractHTML(demoContractData(), true));
+    }
   }
 
-  function docPrintStyle() {
-    return 'body{font-family:"Geist",system-ui,sans-serif;max-width:700px;margin:40px auto;padding:0 24px;color:#1F1B19;line-height:1.7}'
-      + 'h4{color:#6B1518;text-align:center;font-size:1.125rem;margin:0 0 20px}'
-      + 'p{margin:0 0 10px;font-size:.9375rem}'
-      + 'mark{background:rgba(174,164,50,.25);padding:1px 4px;border-radius:3px}'
-      + 'img{height:28px;display:block;margin:0 auto 12px}'
-      + 'table{width:100%;border-collapse:collapse;margin:12px 0}'
-      + 'th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #E6DED4;font-size:.9375rem}'
-      + 'th{font-weight:600;color:#1F1B19}'
-      + '.doc-watermark{text-align:center;font-size:.75rem;font-weight:700;color:#A3261E;border:2px solid #A3261E;border-radius:6px;padding:6px 12px;margin:0 0 16px;letter-spacing:.03em}'
-      + '@media print{body{margin:20px}.doc-watermark{-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
-  }
-
-  function docHeader() {
-    return '<img src="img/principal.png" alt="Lofti" style="height:28px;display:block;margin:0 auto 12px">'
-      + '<div class="doc-watermark">' + DEMO_WATERMARK + '</div>';
-  }
-
-  function docFooter() {
-    return '<div class="doc-watermark" style="margin-top:24px">' + DEMO_WATERMARK + '</div>'
-      + '<p style="margin-top:8px;font-size:.8125rem;color:#5C5349;text-align:center"><em>Documento referencial generado por Lofti. No constituye asesoria legal. Nombres y RUT son ficticios.</em></p>';
-  }
-
-  function openDocWindow(title, bodyHTML) {
-    var w = window.open('', '_blank');
-    if (!w) return;
-    w.document.write('<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">'
-      + '<title>' + title + ' - Lofti</title>'
-      + '<style>' + docPrintStyle() + '</style></head><body>'
-      + bodyHTML
-      + '</body></html>');
-    w.document.close();
-    setTimeout(function() { w.print(); }, 300);
+  function demoContractData() {
+    var p = DEMO.property;
+    return {
+      property: p.address + ', ' + p.comuna, rent: p.rent,
+      durationMonths: 12, startDate: p.startDate, depositMonths: 1,
+      commonExpenses: 'Inquilino', pets: 'No permitidas', version: 1,
+      ownerName: 'Carolina Munoz Sepulveda', ownerRut: '12.345.678-9', ownerSigned: true,
+      tenantName: 'Martin Soto Vergara', tenantRut: '98.765.432-1', tenantSigned: true
+    };
   }
 
   function downloadActaEntrega() {
+    var docs = window.loftiDocs;
+    if (!docs) return;
     var p = DEMO.property;
-    var html = docHeader()
-      + '<h4>ACTA DE ENTREGA DE INMUEBLE</h4>'
-      + '<p>En Santiago de Chile, con fecha ' + formatDate(p.startDate) + ', se realiza la entrega del inmueble ubicado en ' + p.address + ', comuna de ' + p.comuna + '.</p>'
-      + '<p><b>ARRENDADOR:</b> Carolina Munoz Sepulveda, RUT 12.345.678-9</p>'
-      + '<p><b>ARRENDATARIO:</b> Martin Soto Vergara, RUT 98.765.432-1</p>'
-      + '<p><b>1. Estado general del inmueble:</b> Buen estado de conservacion. Pintura en buen estado. Pisos laminados sin daños visibles.</p>'
-      + '<p><b>2. Instalaciones:</b></p>'
-      + '<table><tr><th>Item</th><th>Estado</th></tr>'
-      + '<tr><td>Electricidad</td><td>Funcionando correctamente</td></tr>'
-      + '<tr><td>Agua caliente</td><td>Funcionando correctamente</td></tr>'
-      + '<tr><td>Gas</td><td>Funcionando correctamente</td></tr>'
-      + '<tr><td>Cerraduras</td><td>Buen estado, 2 juegos de llaves entregados</td></tr>'
-      + '<tr><td>Ventanas</td><td>Buen estado, cierres funcionando</td></tr></table>'
-      + '<p><b>3. Medidores al momento de entrega:</b></p>'
-      + '<table><tr><th>Servicio</th><th>Lectura</th></tr>'
-      + '<tr><td>Electricidad</td><td>12.450 kWh</td></tr>'
-      + '<tr><td>Agua</td><td>345 m³</td></tr>'
-      + '<tr><td>Gas</td><td>890 m³</td></tr></table>'
-      + '<p><b>4. Observaciones:</b> Ninguna observacion adicional. Ambas partes declaran conformidad con el estado del inmueble.</p>'
-      + '<p style="margin-top:24px"><b>Firma arrendador:</b> ____________________</p>'
-      + '<p><b>Firma arrendatario:</b> ____________________</p>'
-      + docFooter();
-    openDocWindow('Acta de Entrega', html);
+    docs.openViewer('Acta de Entrega', 1, docs.deliveryActHTML({
+      date: p.startDate, address: p.address, comuna: p.comuna,
+      ownerName: 'Carolina Munoz Sepulveda', ownerRut: '12.345.678-9', ownerSigned: true,
+      tenantName: 'Martin Soto Vergara', tenantRut: '98.765.432-1', tenantSigned: true,
+      items: [
+        { name: 'Electricidad', status: 'bueno', statusLabel: 'Bueno', notes: 'Funcionando correctamente' },
+        { name: 'Agua caliente', status: 'bueno', statusLabel: 'Bueno', notes: 'Funcionando correctamente' },
+        { name: 'Gas', status: 'bueno', statusLabel: 'Bueno', notes: 'Funcionando correctamente' },
+        { name: 'Cerraduras', status: 'bueno', statusLabel: 'Bueno', notes: '2 juegos de llaves entregados' },
+        { name: 'Ventanas', status: 'bueno', statusLabel: 'Bueno', notes: 'Cierres funcionando' }
+      ],
+      meters: [
+        { service: 'Electricidad', reading: '12.450 kWh' },
+        { service: 'Agua', reading: '345 m³' },
+        { service: 'Gas', reading: '890 m³' }
+      ],
+      observations: 'Ambas partes declaran conformidad con el estado del inmueble.'
+    }, true));
   }
 
   function downloadComprobanteGarantia() {
+    var docs = window.loftiDocs;
+    if (!docs) return;
     var p = DEMO.property;
-    var html = docHeader()
-      + '<h4>COMPROBANTE DE GARANTIA</h4>'
-      + '<p style="text-align:center;font-size:.875rem;color:#5C5349">N° 2026-0901-001</p>'
-      + '<p>Se deja constancia que con fecha ' + formatDate(p.startDate) + ', el arrendatario ha entregado al arrendador la suma de <mark>' + fmt(p.rent) + '</mark> (cuatrocientos cincuenta mil pesos) en concepto de garantia de arriendo.</p>'
-      + '<table><tr><th>Concepto</th><th>Detalle</th></tr>'
-      + '<tr><td>Inmueble</td><td>' + p.title + '</td></tr>'
-      + '<tr><td>Direccion</td><td>' + p.address + ', ' + p.comuna + '</td></tr>'
-      + '<tr><td>Monto garantia</td><td>' + fmt(p.rent) + '</td></tr>'
-      + '<tr><td>Equivalente a</td><td>1 mes de renta</td></tr>'
-      + '<tr><td>Forma de pago</td><td>Transferencia bancaria</td></tr>'
-      + '<tr><td>Fecha</td><td>' + formatDate(p.startDate) + '</td></tr></table>'
-      + '<p><b>Arrendador:</b> Carolina Munoz Sepulveda, RUT 12.345.678-9</p>'
-      + '<p><b>Arrendatario:</b> Martin Soto Vergara, RUT 98.765.432-1</p>'
-      + '<p>Este monto sera devuelto al termino del contrato, previa verificacion del estado del inmueble, dentro de los 30 dias siguientes a la restitucion.</p>'
-      + docFooter();
-    openDocWindow('Comprobante de Garantia', html);
+    docs.openViewer('Registro de Garantia', 1, docs.guaranteeRegistryHTML({
+      folio: '2026-0901-001', date: p.startDate,
+      amount: p.rent, months: 1, paymentMethod: 'Transferencia bancaria',
+      property: p.title, address: p.address + ', ' + p.comuna,
+      ownerName: 'Carolina Munoz Sepulveda', ownerRut: '12.345.678-9',
+      tenantName: 'Martin Soto Vergara', tenantRut: '98.765.432-1'
+    }, true));
   }
 
   function downloadBoleta(month, rentAmount, paidDate, folio) {
+    var docs = window.loftiDocs;
+    if (!docs) return;
     var p = DEMO.property;
-    var total = rentAmount + LOFTI_TENANT_FEE;
-    var html = docHeader()
-      + '<h4>COMPROBANTE DE PAGO</h4>'
-      + '<p style="text-align:center;font-size:.875rem;color:#5C5349">Folio N° ' + folio + '</p>'
-      + '<table><tr><th>Campo</th><th>Detalle</th></tr>'
-      + '<tr><td>Periodo</td><td>' + month + '</td></tr>'
-      + '<tr><td>Inmueble</td><td>' + p.title + '</td></tr>'
-      + '<tr><td>Direccion</td><td>' + p.address + ', ' + p.comuna + '</td></tr>'
-      + '<tr><td>Arrendatario</td><td>Martin Soto Vergara</td></tr>'
-      + '<tr><td>Monto arriendo</td><td>' + fmt(rentAmount) + '</td></tr>'
-      + '<tr><td>Cargo Lofti (arrendatario)</td><td>' + fmt(LOFTI_TENANT_FEE) + '</td></tr>'
-      + '<tr><td>Total pagado</td><td><mark>' + fmt(total) + '</mark></td></tr>'
-      + '<tr><td>Fecha de pago</td><td>' + formatDate(paidDate) + '</td></tr>'
-      + '<tr><td>Estado</td><td style="color:#16a34a;font-weight:600">Pagado</td></tr></table>'
-      + '<p><b>Propietario:</b> Carolina Munoz Sepulveda</p>'
-      + '<p><b>Plataforma:</b> Lofti — Gestion de arriendos</p>'
-      + docFooter();
-    openDocWindow('Comprobante ' + month, html);
+    docs.openViewer('Comprobante de Pago', 1, docs.paymentReceiptHTML({
+      folio: folio, period: month,
+      property: p.title, address: p.address + ', ' + p.comuna,
+      tenantName: 'Martin Soto Vergara',
+      rent: rentAmount, loftiFee: LOFTI_TENANT_FEE,
+      paidDate: paidDate, ownerName: 'Carolina Munoz Sepulveda',
+      status: 'Pagado'
+    }, true));
+  }
+
+  function downloadLiquidacion(month, rentAmount, date, folio) {
+    var docs = window.loftiDocs;
+    if (!docs) return;
+    var p = DEMO.property;
+    var ventiFee = Math.round(rentAmount * 0.013 * 1.19);
+    docs.openViewer('Liquidacion Propietario', 1, docs.landlordSettlementHTML({
+      folio: folio, period: month, property: p.title,
+      ownerName: 'Carolina Munoz Sepulveda', ownerRut: '12.345.678-9',
+      rent: rentAmount, loftiFeeOwner: LOFTI_LANDLORD_FEE,
+      ventiFee: ventiFee, date: date
+    }, true));
   }
 
   // ─── Init ───
