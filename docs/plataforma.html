@@ -405,7 +405,7 @@
 
     <h4 style="font:600 14px var(--sans);color:var(--ink);margin:12px 0 8px">Verificación (una vez, perfil reutilizable)</h4>
     <table>
-      <thead><tr><th>Documento</th><th>Quién</th><th>Para qué</th><th>Qué guarda Lofti</th></tr></thead>
+      <thead><tr><th scope="col">Documento</th><th scope="col">Quién</th><th scope="col">Para qué</th><th scope="col">Qué guarda Lofti</th></tr></thead>
       <tbody>
         <tr><td><b>Cédula de identidad</b></td><td><span class="tag t-both">Ambos</span></td><td>Verificar identidad real</td><td>Resultado verificado + hash. Documento cifrado, acceso restringido.</td></tr>
         <tr><td><b>Antecedentes comerciales</b></td><td><span class="tag t-inq">Inquilino</span></td><td>Solvencia, sin deudas morosas</td><td>Resultado: cumple / no cumple. No se almacena detalle.</td></tr>
@@ -418,7 +418,7 @@
 
     <h4 style="font:600 14px var(--sans);color:var(--ink);margin:12px 0 8px">Transacción (por arriendo)</h4>
     <table>
-      <thead><tr><th>Documento / dato</th><th>Quién</th><th>Cuándo</th><th>Qué guarda Lofti</th></tr></thead>
+      <thead><tr><th scope="col">Documento / dato</th><th scope="col">Quién</th><th scope="col">Cuándo</th><th scope="col">Qué guarda Lofti</th></tr></thead>
       <tbody>
         <tr><td><b>Contrato de arriendo</b></td><td><span class="tag t-both">Ambos</span></td><td>Al firmar</td><td>Documento completo con firmas, hashes, timestamps. Descargable por ambas partes.</td></tr>
         <tr><td><b>Inventario de entrega</b></td><td><span class="tag t-both">Ambos</span></td><td>Al entregar</td><td>Checklist con fotos, confirmado por ambas partes.</td></tr>
@@ -436,7 +436,7 @@
     <p class="sub">Resúmenes sí, documentos crudos nunca.</p>
 
     <table>
-      <thead><tr><th>Dato</th><th>Inquilino ve</th><th>Dueño ve</th></tr></thead>
+      <thead><tr><th scope="col">Dato</th><th scope="col">Inquilino ve</th><th scope="col">Dueño ve</th></tr></thead>
       <tbody>
         <tr><td><b>Identidad</b></td><td>Su propio detalle completo</td><td>"Identidad verificada" + nombre</td></tr>
         <tr><td><b>RUT / cédula</b></td><td>Su propio RUT</td><td>No. Nunca.</td></tr>

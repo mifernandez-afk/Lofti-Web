@@ -42,6 +42,7 @@
 
     <div class="pay-header">
       <div class="pay-filters">
+        <label class="vh" for="pay-filter-year">Filtrar por ano</label>
         <select class="prf-input select-auto" id="pay-filter-year">
           <option>2024</option>
           <option selected>2025</option>
@@ -56,12 +57,12 @@
       <table class="pay-table">
         <thead>
           <tr>
-            <th>Fecha</th>
-            <th>Concepto</th>
-            <th>Metodo</th>
-            <th>Monto</th>
-            <th>Estado</th>
-            <th></th>
+            <th scope="col">Fecha</th>
+            <th scope="col">Concepto</th>
+            <th scope="col">Metodo</th>
+            <th scope="col">Monto</th>
+            <th scope="col">Estado</th>
+            <th scope="col"><span class="vh">Acciones</span></th>
           </tr>
         </thead>
         <tbody id="pay-body"></tbody>

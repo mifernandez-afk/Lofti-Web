@@ -76,10 +76,10 @@
 
         <div class="prf-input-group">
           <label>Urgencia</label>
-          <div class="rep-urgency" id="rep-urgency">
-            <div class="rep-urg" data-urg="baja">Baja</div>
-            <div class="rep-urg" data-urg="media">Media</div>
-            <div class="rep-urg rep-urg--alta" data-urg="alta">Alta</div>
+          <div class="rep-urgency" id="rep-urgency" role="radiogroup" aria-label="Urgencia">
+            <div class="rep-urg" data-urg="baja" role="radio" tabindex="0" aria-checked="false">Baja</div>
+            <div class="rep-urg" data-urg="media" role="radio" tabindex="-1" aria-checked="false">Media</div>
+            <div class="rep-urg rep-urg--alta" data-urg="alta" role="radio" tabindex="-1" aria-checked="false">Alta</div>
           </div>
         </div>
 

@@ -264,17 +264,17 @@
         inputHtml += '</span>';
       } else if (t.type === 'money') {
         inputHtml = '<div class="neg-edit-row neg-edit-row--fill"><span class="neg-currency">$</span>'
-          + '<input type="text" class="neg-term-input neg-amount-input" data-key="' + key + '" value="' + Math.round(t.value).toLocaleString('es-CL') + '"></div>';
+          + '<input type="text" class="neg-term-input neg-amount-input" data-key="' + key + '" aria-label="' + t.label + '" value="' + Math.round(t.value).toLocaleString('es-CL') + '"></div>';
       } else if (t.type === 'select') {
-        inputHtml = '<select class="neg-term-input" data-key="' + key + '">';
+        inputHtml = '<select class="neg-term-input" data-key="' + key + '" aria-label="' + t.label + '">';
         for (var j = 0; j < t.options.length; j++) {
           inputHtml += '<option' + (t.options[j] === t.value ? ' selected' : '') + '>' + t.options[j] + '</option>';
         }
         inputHtml += '</select>';
       } else if (t.type === 'date') {
-        inputHtml = '<input type="date" class="neg-term-input" data-key="' + key + '" value="' + t.value + '">';
+        inputHtml = '<input type="date" class="neg-term-input" data-key="' + key + '" aria-label="' + t.label + '" value="' + t.value + '">';
       } else {
-        inputHtml = '<input type="number" class="neg-term-input" data-key="' + key + '" value="' + t.value + '" min="1">';
+        inputHtml = '<input type="number" class="neg-term-input" data-key="' + key + '" aria-label="' + t.label + '" value="' + t.value + '" min="1">';
       }
 
       var lockBtn = '';
