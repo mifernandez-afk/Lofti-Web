@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { quoteMonthly } from './pricing.js';
+import { quoteMonthly } from './pricing-core.mjs';
 
 test('débito $600.000', () => {
   const q = quoteMonthly({ rentClp: 600000, method: 'debit' });
@@ -84,5 +84,49 @@ test('Infinity lanza error', () => {
 
 test('NaN lanza error', () => {
   assert.throws(() => quoteMonthly({ rentClp: NaN, method: 'debit' }),
+    { message: 'La renta debe ser un entero positivo en CLP' });
+});
+
+// --- Additional edge-case tests ---
+
+test('string rentClp lanza error', () => {
+  assert.throws(() => quoteMonthly({ rentClp: 'abc', method: 'debit' }),
+    { message: 'La renta debe ser un entero positivo en CLP' });
+});
+
+test('null rentClp lanza error', () => {
+  assert.throws(() => quoteMonthly({ rentClp: null, method: 'debit' }),
+    { message: 'La renta debe ser un entero positivo en CLP' });
+});
+
+test('undefined method lanza error', () => {
+  assert.throws(() => quoteMonthly({ rentClp: 600000 }),
+    { message: 'Medio de pago inválido' });
+});
+
+test('venti fee rounds correctly — no fractional pesos', () => {
+  const q = quoteMonthly({ rentClp: 333333, method: 'debit' });
+  assert.equal(q.ventiFeeClp, Math.round(333333 * 0.013 * 1.19));
+  assert.ok(Number.isInteger(q.ventiFeeClp));
+});
+
+test('ownerNet + landlordFee + ventiFee = rentClp', () => {
+  const q = quoteMonthly({ rentClp: 600000, method: 'debit' });
+  assert.equal(q.ownerNetClp + 10000 + q.ventiFeeClp, 600000);
+});
+
+test('tenantTotal - tenantFee = rentClp', () => {
+  const q = quoteMonthly({ rentClp: 450000, method: 'credit' });
+  assert.equal(q.tenantTotalClp - 10000, 450000);
+});
+
+test('zero tenantFee override', () => {
+  const q = quoteMonthly({ rentClp: 600000, method: 'debit', tenantFeeClp: 0 });
+  assert.equal(q.tenantTotalClp, 600000);
+  assert.equal(q.loftiFeeTotalClp, 10000);
+});
+
+test('MAX_SAFE_INTEGER boundary lanza error', () => {
+  assert.throws(() => quoteMonthly({ rentClp: Number.MAX_SAFE_INTEGER + 1, method: 'debit' }),
     { message: 'La renta debe ser un entero positivo en CLP' });
 });

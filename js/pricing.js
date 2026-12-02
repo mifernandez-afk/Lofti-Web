@@ -1,8 +1,4 @@
-/**
- * Lofti pricing calculations — CLP $10.000 fixed fee per party.
- * Venti commission is separate (charged to landlord by Venti, not Lofti revenue).
- * IVA treatment of Lofti fees pending tax confirmation — exposed as warning.
- */
+/* Browser copy of pricing-core.mjs — keep in sync. */
 function quoteMonthly(opts) {
   var rentClp = opts.rentClp;
   var method = opts.method;
