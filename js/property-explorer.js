@@ -294,9 +294,27 @@
     });
   }
 
+  function showMapLoading() {
+    var el = $('exp-map');
+    if (!el || el.querySelector('.map-loading-overlay')) return;
+    var ov = document.createElement('div');
+    ov.className = 'map-loading-overlay';
+    ov.innerHTML = '<div class="map-loading-spinner"></div><span>Cargando mapa...</span>';
+    el.appendChild(ov);
+  }
+
+  function hideMapLoading() {
+    var el = $('exp-map');
+    if (!el) return;
+    var ov = el.querySelector('.map-loading-overlay');
+    if (ov) ov.remove();
+  }
+
   function ensureMap() {
     if (mapReady) return;
+    showMapLoading();
     loadLeaflet(function () {
+      hideMapLoading();
       initMap();
       syncMap(filtered());
       fitPoints();
@@ -323,7 +341,8 @@
         className: 'map-price-pin' + (sel ? ' active' : ''),
         iconSize: [75, 34], iconAnchor: [37, 17]
       });
-      var mk = L.marker(geo(d), { icon: icon, title: d.titulo, keyboard: true, alt: d.titulo }).addTo(markerLayer);
+      var zoneLabel = (TIPO_LABEL[d.tipo] || '') + ' en ' + d.comuna;
+      var mk = L.marker(geo(d), { icon: icon, title: zoneLabel, keyboard: true, alt: zoneLabel }).addTo(markerLayer);
       mk.on('click', function () {
         state.active = d.id;
         renderMapSidebar();

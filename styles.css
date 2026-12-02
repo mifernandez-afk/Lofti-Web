@@ -2342,3 +2342,8 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 
 /* Demo badge variant */
 .exp-badge--demo { background: rgba(174,164,50,.9); color: #fff; }
+
+/* Map loading overlay */
+.map-loading-overlay { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: var(--surface); color: var(--muted); font: 400 .875rem/1 var(--sans); }
+.map-loading-spinner { width: 28px; height: 28px; border: 3px solid var(--line); border-top-color: var(--brand); border-radius: 50%; animation: map-spin .8s linear infinite; }
+@keyframes map-spin { to { transform: rotate(360deg); } }
