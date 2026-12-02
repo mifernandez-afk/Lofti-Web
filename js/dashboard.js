@@ -2,6 +2,9 @@
   var role = localStorage.getItem('lofti-role') || 'inquilino';
   var isOwner = role === 'propietario' || role === 'dueño';
 
+  var LOFTI_TENANT_FEE = 10000;
+  var LOFTI_LANDLORD_FEE = 10000;
+
   var DEMO_USER = isOwner
     ? { name: 'Carolina Muñoz', initials: 'CM', role: 'Propietaria' }
     : { name: 'Martín Soto', initials: 'MS', role: 'Inquilino' };
@@ -17,18 +20,21 @@
   };
 
   var DEMO_PAYMENTS = [
-    { month: 'Diciembre 2026', amount: 460000, dueDate: '2026-12-05', status: 'pending' },
-    { month: 'Noviembre 2026', amount: 460000, dueDate: '2026-11-05', status: 'paid', paidDate: '2026-11-04' },
-    { month: 'Octubre 2026', amount: 460000, dueDate: '2026-10-05', status: 'paid', paidDate: '2026-10-05' },
-    { month: 'Septiembre 2026', amount: 450000, dueDate: '2026-09-05', status: 'paid', paidDate: '2026-09-03' }
+    { month: 'Diciembre 2026', rentAmount: 460000, dueDate: '2026-12-05', status: 'pending' },
+    { month: 'Noviembre 2026', rentAmount: 460000, dueDate: '2026-11-05', status: 'paid', paidDate: '2026-11-04' },
+    { month: 'Octubre 2026', rentAmount: 460000, dueDate: '2026-10-05', status: 'paid', paidDate: '2026-10-05' },
+    { month: 'Septiembre 2026', rentAmount: 450000, dueDate: '2026-09-05', status: 'paid', paidDate: '2026-09-03' }
   ];
+
+  function tenantTotal(p) { return p.rentAmount + LOFTI_TENANT_FEE; }
+  function landlordNet(p) { return p.rentAmount - LOFTI_LANDLORD_FEE; }
 
   var DEMO_DOCS = [
     { name: 'Contrato de arriendo', type: 'PDF', date: '2026-09-01', icon: 'i-contract' },
     { name: 'Acta de entrega', type: 'PDF', date: '2026-09-01', icon: 'i-key' },
     { name: 'Comprobante garantía', type: 'PDF', date: '2026-09-01', icon: 'i-shield' },
-    { name: 'Boleta noviembre', type: 'PDF', date: '2026-11-05', icon: 'i-pay' },
-    { name: 'Boleta octubre', type: 'PDF', date: '2026-10-05', icon: 'i-pay' }
+    { name: 'Comprobante noviembre', type: 'PDF', date: '2026-11-05', icon: 'i-pay' },
+    { name: 'Comprobante octubre', type: 'PDF', date: '2026-10-05', icon: 'i-pay' }
   ];
 
   var DEMO_ACTIVITY = [
@@ -185,25 +191,26 @@
     openDocWindow('Comprobante de Garantia', html);
   }
 
-  function downloadBoleta(month, amount, paidDate, folio) {
+  function downloadBoleta(month, rentAmount, paidDate, folio) {
     var p = DEMO_PROPERTY;
+    var total = rentAmount + LOFTI_TENANT_FEE;
     var html = docHeader()
-      + '<h4>BOLETA DE ARRIENDO</h4>'
+      + '<h4>COMPROBANTE DE PAGO</h4>'
       + '<p style="text-align:center;font-size:.875rem;color:#5C5349">Folio N° ' + folio + '</p>'
       + '<table><tr><th>Campo</th><th>Detalle</th></tr>'
       + '<tr><td>Periodo</td><td>' + month + '</td></tr>'
       + '<tr><td>Inmueble</td><td>' + p.title + '</td></tr>'
       + '<tr><td>Direccion</td><td>' + p.address + ', ' + p.comuna + '</td></tr>'
       + '<tr><td>Arrendatario</td><td>Martin Soto Vergara</td></tr>'
-      + '<tr><td>Monto arriendo</td><td>' + fmt(amount) + '</td></tr>'
-      + '<tr><td>Comision Lofti</td><td>' + fmt(10000) + '</td></tr>'
-      + '<tr><td>Total pagado</td><td><mark>' + fmt(amount + 10000) + '</mark></td></tr>'
+      + '<tr><td>Monto arriendo</td><td>' + fmt(rentAmount) + '</td></tr>'
+      + '<tr><td>Cargo Lofti (arrendatario)</td><td>' + fmt(LOFTI_TENANT_FEE) + '</td></tr>'
+      + '<tr><td>Total pagado</td><td><mark>' + fmt(total) + '</mark></td></tr>'
       + '<tr><td>Fecha de pago</td><td>' + formatDate(paidDate) + '</td></tr>'
       + '<tr><td>Estado</td><td style="color:#16a34a;font-weight:600">Pagado</td></tr></table>'
       + '<p><b>Propietario:</b> Carolina Munoz Sepulveda</p>'
       + '<p><b>Plataforma:</b> Lofti — Gestion de arriendos</p>'
       + docFooter();
-    openDocWindow('Boleta ' + month, html);
+    openDocWindow('Comprobante ' + month, html);
   }
 
   function renderGreeting() {
@@ -233,7 +240,7 @@
       { label: 'Estado contrato', value: 'Vigente', icon: 'i-contract', cls: 'stat-ok' },
       { label: 'Pagos recibidos', value: DEMO_PAYMENTS.filter(function(p){return p.status==='paid';}).length + '/' + DEMO_PAYMENTS.length, icon: 'i-pay', cls: 'stat-ok' }
     ] : [
-      { label: 'Proximo pago', value: nextPay ? fmt(nextPay.amount) : '—', icon: 'i-pay', cls: 'stat-warn' },
+      { label: 'Proximo pago', value: nextPay ? fmt(tenantTotal(nextPay)) : '—', icon: 'i-pay', cls: 'stat-warn' },
       { label: 'Vence', value: nextPay ? nextPay.dueDate.slice(5) : '—', icon: 'i-clock', cls: '' },
       { label: 'Contrato', value: 'Vigente', icon: 'i-contract', cls: 'stat-ok' },
       { label: 'Documentos', value: DEMO_DOCS.length, icon: 'i-doc', cls: '' }
@@ -292,6 +299,7 @@
     var html = '<div class="card-h"><h2 class="h3">Historial de pagos</h2></div>';
 
     DEMO_PAYMENTS.forEach(function(p) {
+      var total = tenantTotal(p);
       var statusHtml = p.status === 'paid'
         ? '<span class="state ok">' + icon('i-ok', 14) + ' Pagado</span>'
         : '<span class="state warn">' + icon('i-warn', 14) + ' Pendiente</span>';
@@ -301,9 +309,10 @@
         + '<div class="dash-pay-info">'
         + '<strong>' + p.month + '</strong>'
         + '<span class="muted">' + (p.status === 'paid' ? 'Pagado el ' + formatDate(p.paidDate) : 'Vence el ' + formatDate(p.dueDate)) + '</span>'
+        + '<span class="muted" style="font-size:.75rem">Arriendo ' + fmt(p.rentAmount) + ' + Lofti ' + fmt(LOFTI_TENANT_FEE) + '</span>'
         + '</div>'
         + '<div class="dash-pay-right">'
-        + '<span class="dash-pay-amount">' + fmt(p.amount) + '</span>'
+        + '<span class="dash-pay-amount">' + fmt(total) + '</span>'
         + statusHtml
         + '</div>'
         + '</div>';
@@ -313,7 +322,7 @@
       var pending = DEMO_PAYMENTS.filter(function(p){return p.status==='pending';});
       if (pending.length) {
         html += '<div style="margin-top:16px">'
-          + '<button type="button" class="btn btn-brand" id="dash-pay-btn">Pagar ' + pending[0].month + ' — ' + fmt(pending[0].amount) + '</button>'
+          + '<button type="button" class="btn btn-brand" id="dash-pay-btn">Pagar ' + pending[0].month + ' — ' + fmt(tenantTotal(pending[0])) + '</button>'
           + '<p class="muted" style="margin:8px 0 0;font-size:.8125rem">Integración con Venti pendiente de configuración. Botón ilustrativo.</p>'
           + '</div>';
       }
@@ -356,9 +365,9 @@
           downloadActaEntrega();
         } else if (docName === 'Comprobante garantía') {
           downloadComprobanteGarantia();
-        } else if (docName === 'Boleta noviembre') {
+        } else if (docName === 'Comprobante noviembre') {
           downloadBoleta('Noviembre 2026', 460000, '2026-11-04', '2026-1104-002');
-        } else if (docName === 'Boleta octubre') {
+        } else if (docName === 'Comprobante octubre') {
           downloadBoleta('Octubre 2026', 460000, '2026-10-05', '2026-1005-001');
         }
       });
