@@ -1,5 +1,6 @@
 (function(){
   var esc = window._esc || function(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); };
+  var fmt = function(n){ return '$' + Math.round(n).toLocaleString('es-CL'); };
 
   /* ─── Survey Definition (based on TIPI + methodology PDFs) ─── */
   var MODULES = [
@@ -73,30 +74,33 @@
   var answers = {};
   var currentModule = 0;
   var heroEl = document.querySelector('.aj-hero');
+  var editorialSections = document.querySelectorAll('.v15-scenarios, .v15-dimensions, .v15-method, .v15-steps, .v15-faq, .lofti-cta');
   var surveySection = document.getElementById('survey-section');
   var resultsSection = document.getElementById('results-section');
   var inviteSection = document.getElementById('invite-section');
   var rentalSection = document.getElementById('rental-section');
+  var budgetSection = document.getElementById('budget-section');
+  var offerRoomSection = document.getElementById('offer-room-section');
+  var replaceSection = document.getElementById('replace-section');
+
+  var ALL_SECTIONS = [heroEl, surveySection, resultsSection, inviteSection, rentalSection, budgetSection, offerRoomSection, replaceSection];
 
   function hideAll(){
-    heroEl.hidden = true;
-    surveySection.hidden = true;
-    resultsSection.hidden = true;
-    inviteSection.hidden = true;
-    rentalSection.hidden = true;
+    ALL_SECTIONS.forEach(function(el){ if(el) el.hidden = true; });
+    editorialSections.forEach(function(el){ el.hidden = true; });
   }
   function showHero(){
+    hideAll();
     heroEl.hidden = false;
-    surveySection.hidden = true;
-    resultsSection.hidden = true;
-    inviteSection.hidden = true;
-    rentalSection.hidden = true;
+    editorialSections.forEach(function(el){ el.hidden = false; });
     window.scrollTo(0,0);
   }
 
   /* ─── Path buttons ─── */
   var pathFind = document.getElementById('path-find');
   var pathInvite = document.getElementById('path-invite');
+  var pathOfferRoom = document.getElementById('path-offer-room');
+  var pathReplace = document.getElementById('path-replace');
 
   if(pathFind) pathFind.addEventListener('click', function(){
     hideAll();
@@ -108,6 +112,17 @@
   if(pathInvite) pathInvite.addEventListener('click', function(){
     hideAll();
     inviteSection.hidden = false;
+    window.scrollTo(0,0);
+  });
+  if(pathOfferRoom) pathOfferRoom.addEventListener('click', function(){
+    hideAll();
+    offerRoomSection.hidden = false;
+    populateOfferComunas();
+    window.scrollTo(0,0);
+  });
+  if(pathReplace) pathReplace.addEventListener('click', function(){
+    hideAll();
+    replaceSection.hidden = false;
     window.scrollTo(0,0);
   });
 
@@ -164,7 +179,6 @@
     prevBtn.disabled = currentModule === 0;
     nextBtn.textContent = currentModule === MODULES.length - 1 ? 'Ver resultados' : 'Continuar';
 
-    // Restore answers
     panelEl.querySelectorAll('[data-qid]').forEach(function(el){
       var qid = el.dataset.qid;
       if(answers[qid] !== undefined){
@@ -174,7 +188,6 @@
       }
     });
 
-    // Restore likert
     panelEl.querySelectorAll('.aj-likert').forEach(function(group){
       var qid = group.dataset.qid;
       if(answers[qid] !== undefined){
@@ -183,7 +196,6 @@
       }
     });
 
-    // Restore multi
     panelEl.querySelectorAll('.aj-multi').forEach(function(group){
       var qid = group.dataset.qid;
       if(answers[qid] && Array.isArray(answers[qid])){
@@ -193,7 +205,6 @@
       }
     });
 
-    // Likert click handlers
     panelEl.querySelectorAll('.aj-likert').forEach(function(group){
       group.addEventListener('click', function(e){
         var btn = e.target.closest('button');
@@ -262,15 +273,15 @@
     });
   }
 
-  /* ─── Matching results (demo) ─── */
+  /* ─── §70: Matching results (demo) ─── */
   var DEMO_RESULTS = [
-    { dimension:'Hábitos de sueño', status:'coincidencia', icon:'match', explanation:'Ambos prefieren acostarse entre 22:00 y medianoche y levantarse temprano.' },
-    { dimension:'Limpieza y orden', status:'diferencia_para_conversar', icon:'talk', explanation:'Tienen expectativas distintas sobre la frecuencia de limpieza. Conviene conversarlo antes.' },
-    { dimension:'Ruido y espacios comunes', status:'coincidencia', icon:'match', explanation:'Ambos valoran un nivel moderado de silencio y respetan los horarios.' },
-    { dimension:'Mascotas', status:'condicion_importante', icon:'alert', explanation:'Una persona tiene mascota y la otra indicó que prefiere vivir sin mascotas. Es importante conversar esto.' },
-    { dimension:'Sociabilidad', status:'coincidencia', icon:'match', explanation:'Nivel similar de sociabilidad y frecuencia de visitas.' },
-    { dimension:'Manejo de conflictos', status:'diferencia_para_conversar', icon:'talk', explanation:'Prefieren estilos distintos para resolver desacuerdos. Recomendamos conversar sobre cómo abordarían situaciones de tensión.' },
-    { dimension:'Personalidad (Big Five)', status:'datos_insuficientes', icon:'pending', explanation:'No se completaron todas las preguntas de personalidad. No es posible evaluar esta dimensión.' }
+    { dimension:'Horarios de sueño', status:'coincidencia', explanation:'Ambos prefieren acostarse entre 22:00 y medianoche y levantarse temprano.' },
+    { dimension:'Limpieza y orden', status:'diferencia_para_conversar', explanation:'Tienen expectativas distintas sobre la frecuencia de limpieza. Conviene conversarlo antes.' },
+    { dimension:'Ruido y espacios comunes', status:'coincidencia', explanation:'Ambos valoran un nivel moderado de silencio y respetan los horarios.' },
+    { dimension:'Mascotas', status:'condicion_importante', explanation:'Una persona tiene mascota y la otra indicó que prefiere vivir sin mascotas. Es importante conversar esto.' },
+    { dimension:'Presupuesto', status:'coincidencia', explanation:'Rango de presupuesto similar. Pueden buscar viviendas en un rango compartido.' },
+    { dimension:'Sociabilidad y visitas', status:'coincidencia', explanation:'Nivel similar de sociabilidad y frecuencia de visitas.' },
+    { dimension:'Manejo de conflictos', status:'diferencia_para_conversar', explanation:'Prefieren estilos distintos para resolver desacuerdos. Recomendamos conversar sobre cómo abordarían situaciones de tensión.' }
   ];
 
   var STATUS_LABEL = {
@@ -302,13 +313,26 @@
     }).join('');
   }
 
+  /* ─── §68-§69: Results actions ─── */
   var resultsBack = document.getElementById('results-back');
   if(resultsBack) resultsBack.addEventListener('click', showHero);
 
-  var resultsContact = document.getElementById('results-contact');
-  if(resultsContact) resultsContact.addEventListener('click', function(){
-    loftiToast('Solicitud de contacto enviada (demostración).');
+  var resultsSave = document.getElementById('results-save-profile');
+  if(resultsSave) resultsSave.addEventListener('click', function(){
+    loftiToast('Perfil de convivencia guardado (demostración). Cuando otras personas completen su encuesta, podrás ver coincidencias.');
+    resultsSave.disabled = true;
+    resultsSave.textContent = 'Perfil guardado';
   });
+
+  var resultsViewCompanions = document.getElementById('results-view-companions');
+  if(resultsViewCompanions) resultsViewCompanions.addEventListener('click', function(){
+    var empty = document.getElementById('companions-empty');
+    if(empty) empty.hidden = false;
+    empty.scrollIntoView({behavior:'smooth'});
+  });
+
+  var companionsEmptyBack = document.getElementById('companions-empty-back');
+  if(companionsEmptyBack) companionsEmptyBack.addEventListener('click', showHero);
 
   var resultsSearch = document.getElementById('results-search');
   if(resultsSearch) resultsSearch.addEventListener('click', function(){
@@ -318,10 +342,29 @@
     window.scrollTo(0,0);
   });
 
-  /* ─── Invite flow ─── */
+  /* ─── §71: Invite flow with tabs ─── */
   var inviteBack = document.getElementById('invite-back');
   if(inviteBack) inviteBack.addEventListener('click', showHero);
 
+  // Invite tabs
+  var invTabEmail = document.getElementById('inv-tab-email');
+  var invTabCode = document.getElementById('inv-tab-code');
+  var invPanelEmail = document.getElementById('inv-panel-email');
+  var invPanelCode = document.getElementById('inv-panel-code');
+
+  function switchInviteTab(showEmail){
+    if(!invTabEmail) return;
+    invTabEmail.setAttribute('aria-selected', String(showEmail));
+    invTabEmail.classList.toggle('v15-tab--active', showEmail);
+    invTabCode.setAttribute('aria-selected', String(!showEmail));
+    invTabCode.classList.toggle('v15-tab--active', !showEmail);
+    invPanelEmail.hidden = !showEmail;
+    invPanelCode.hidden = showEmail;
+  }
+  if(invTabEmail) invTabEmail.addEventListener('click', function(){ switchInviteTab(true); });
+  if(invTabCode) invTabCode.addEventListener('click', function(){ switchInviteTab(false); });
+
+  // Email invite
   var inviteSend = document.getElementById('invite-send');
   if(inviteSend) inviteSend.addEventListener('click', function(){
     var name = document.getElementById('invite-name').value.trim();
@@ -330,13 +373,62 @@
       loftiToast('Completa nombre y correo.');
       return;
     }
-    document.querySelector('.aj-invite-form').hidden = true;
+    invPanelEmail.hidden = true;
+    invPanelCode.hidden = true;
+    document.querySelector('.aj-invite-tabs').hidden = true;
     var status = document.getElementById('invite-status');
     status.hidden = false;
     document.getElementById('invite-msg').textContent = 'Se envió una invitación a ' + name + ' (' + email + ').';
     document.getElementById('invite-members').innerHTML =
       '<div class="aj-member"><span class="aj-member-dot aj-member-you"></span> Tú <span class="aj-member-tag">Conectado</span></div>'
       + '<div class="aj-member"><span class="aj-member-dot aj-member-pending"></span> ' + esc(name) + ' <span class="aj-member-tag pending">Pendiente</span></div>';
+  });
+
+  // Code invite
+  var inviteGenerateCode = document.getElementById('invite-generate-code');
+  if(inviteGenerateCode) inviteGenerateCode.addEventListener('click', function(){
+    var arr = new Uint8Array(4);
+    crypto.getRandomValues(arr);
+    var code = '';
+    for(var i = 0; i < arr.length; i++) code += (arr[i] % 36).toString(36).toUpperCase();
+    document.getElementById('invite-code-value').textContent = code;
+    inviteGenerateCode.textContent = 'Código generado';
+    inviteGenerateCode.disabled = true;
+    loftiToast('Código de grupo generado. Compártelo con tu compañero/a.');
+  });
+
+  var inviteCodeCopy = document.getElementById('invite-code-copy');
+  if(inviteCodeCopy) inviteCodeCopy.addEventListener('click', function(){
+    var code = document.getElementById('invite-code-value').textContent;
+    if(code === '---'){ loftiToast('Genera un código primero.'); return; }
+    if(navigator.clipboard){
+      navigator.clipboard.writeText(code).then(function(){
+        loftiToast('Código copiado al portapapeles.');
+      });
+    } else {
+      loftiToast('Código: ' + code);
+    }
+  });
+
+  var inviteJoinCode = document.getElementById('invite-join-code');
+  if(inviteJoinCode) inviteJoinCode.addEventListener('click', function(){
+    var input = document.getElementById('invite-join-input');
+    var code = input.value.trim().toUpperCase();
+    if(!code || code.length < 3){
+      loftiToast('Ingresa un código válido.');
+      return;
+    }
+    invPanelEmail.hidden = true;
+    invPanelCode.hidden = true;
+    document.querySelector('.aj-invite-tabs').hidden = true;
+    var status = document.getElementById('invite-status');
+    status.hidden = false;
+    document.getElementById('invite-msg').textContent = 'Te uniste al grupo con código ' + esc(code) + '.';
+    document.getElementById('invite-members').innerHTML =
+      '<div class="aj-member"><span class="aj-member-dot aj-member-you"></span> Tú <span class="aj-member-tag">Conectado</span></div>'
+      + '<div class="aj-member"><span class="aj-member-dot aj-member-you"></span> Creador del grupo <span class="aj-member-tag">Conectado</span></div>';
+    document.getElementById('invite-sim-accept').hidden = true;
+    document.getElementById('joint-section').hidden = false;
   });
 
   var simAccept = document.getElementById('invite-sim-accept');
@@ -355,6 +447,85 @@
     rentalSection.hidden = false;
     renderRental();
     window.scrollTo(0,0);
+  });
+
+  var jointBudgetCalc = document.getElementById('joint-budget-calc');
+  if(jointBudgetCalc) jointBudgetCalc.addEventListener('click', function(){
+    hideAll();
+    budgetSection.hidden = false;
+    window.scrollTo(0,0);
+  });
+
+  /* ─── §72: Group budget calculator ─── */
+  var budgetBack = document.getElementById('budget-back');
+  if(budgetBack) budgetBack.addEventListener('click', function(){
+    hideAll();
+    inviteSection.hidden = false;
+    window.scrollTo(0,0);
+  });
+
+  var budgetMemberCount = 1;
+  var budgetAddMember = document.getElementById('budget-add-member');
+  if(budgetAddMember) budgetAddMember.addEventListener('click', function(){
+    if(budgetMemberCount >= 5){ loftiToast('Máximo 5 integrantes.'); return; }
+    budgetMemberCount++;
+    var container = document.getElementById('budget-members');
+    var row = document.createElement('div');
+    row.className = 'aj-budget-member-row';
+    row.innerHTML = '<label>Aporte integrante ' + budgetMemberCount + '</label>'
+      + '<input type="text" class="aj-budget-input" placeholder="Ej: 300.000" data-member="' + (budgetMemberCount - 1) + '" autocomplete="off">';
+    container.appendChild(row);
+  });
+
+  var budgetCalculate = document.getElementById('budget-calculate');
+  if(budgetCalculate) budgetCalculate.addEventListener('click', function(){
+    var inputs = document.querySelectorAll('.aj-budget-input');
+    var total = 0;
+    var members = 0;
+    var amounts = [];
+    inputs.forEach(function(inp){
+      var val = parseInt(String(inp.value).replace(/\D/g, ''), 10);
+      if(val > 0){
+        total += val;
+        members++;
+        amounts.push(val);
+      }
+    });
+    if(members === 0){
+      loftiToast('Ingresa al menos un monto.');
+      return;
+    }
+
+    var method = document.getElementById('budget-pay-method').value;
+    var loftiFeeTotal = members * 10000;
+    var maxRent = total - loftiFeeTotal;
+    if(maxRent < 0) maxRent = 0;
+
+    var quote = null;
+    if(typeof window.quoteMonthly === 'function' && maxRent > 0){
+      try {
+        quote = window.quoteMonthly({ rentClp: maxRent, method: method });
+      } catch(e) { /* noop */ }
+    }
+
+    var dlEl = document.getElementById('budget-dl');
+    var html = '<dt>Integrantes</dt><dd>' + members + '</dd>'
+      + '<dt>Aporte total</dt><dd>' + fmt(total) + '/mes</dd>'
+      + '<dt>Fee Lofti (' + fmt(10000) + ' x ' + members + ')</dt><dd>' + fmt(loftiFeeTotal) + '/mes</dd>'
+      + '<dt>Arriendo máximo alcanzable</dt><dd class="aj-budget-highlight">' + fmt(maxRent) + '/mes</dd>';
+
+    if(quote){
+      html += '<dt>Propietario recibiría (neto)</dt><dd>' + fmt(quote.ownerNetClp) + '/mes</dd>'
+        + '<dt>Comisión Venti (' + method + ')</dt><dd>' + fmt(quote.ventiFeeClp) + '/mes</dd>';
+    }
+
+    amounts.forEach(function(a, i){
+      html += '<dt>Integrante ' + (i + 1) + ' paga</dt><dd>' + fmt(a + 10000) + '/mes (incluye fee)</dd>';
+    });
+
+    dlEl.innerHTML = html;
+    document.getElementById('budget-result').hidden = false;
+    document.getElementById('budget-result').scrollIntoView({behavior:'smooth'});
   });
 
   /* ─── Joint rental demo ─── */
@@ -462,6 +633,95 @@
       confirmBtn.disabled = true;
     }, {once:true});
   }
+
+  /* ─── §73: Ofrecer una pieza ─── */
+  var offerRoomBack = document.getElementById('offer-room-back');
+  if(offerRoomBack) offerRoomBack.addEventListener('click', showHero);
+
+  function populateOfferComunas(){
+    var sel = document.getElementById('offer-comuna');
+    if(!sel || sel.options.length > 1) return;
+    var comunas = window.LOFTI_COMUNAS || ['Providencia','Ñuñoa','Santiago','Las Condes','Macul'];
+    comunas.forEach(function(c){
+      var opt = document.createElement('option');
+      opt.value = c;
+      opt.textContent = c;
+      sel.appendChild(opt);
+    });
+  }
+
+  var offerRoomSubmit = document.getElementById('offer-room-submit');
+  if(offerRoomSubmit) offerRoomSubmit.addEventListener('click', function(){
+    var address = document.getElementById('offer-address').value.trim();
+    var rent = document.getElementById('offer-rent').value.trim();
+    var comuna = document.getElementById('offer-comuna').value;
+    var desc = document.getElementById('offer-desc').value.trim();
+
+    if(!address || !rent || !comuna){
+      loftiToast('Completa dirección, arriendo y comuna.');
+      return;
+    }
+
+    var rentNum = parseInt(String(rent).replace(/\D/g, ''), 10);
+    if(!rentNum || rentNum <= 0){
+      loftiToast('Ingresa un monto válido de arriendo.');
+      return;
+    }
+
+    var form = document.getElementById('offer-room-form');
+    form.innerHTML =
+      '<div class="aj-empty-state aj-empty-state--success">'
+      + '<svg width="48" height="48" viewBox="0 0 256 256" fill="none" aria-hidden="true"><use href="#i-ok-circle"/></svg>'
+      + '<h3>Pieza publicada (demostración)</h3>'
+      + '<dl class="aj-offer-summary">'
+      + '<dt>Tipo</dt><dd>' + esc(window.LOFTI_PROPERTY_TYPES ? window.LOFTI_PROPERTY_TYPES.habitacion : 'Pieza o habitación') + '</dd>'
+      + '<dt>Ubicación</dt><dd>' + esc(address) + ', ' + esc(comuna) + '</dd>'
+      + '<dt>Arriendo</dt><dd>' + fmt(rentNum) + '/mes</dd>'
+      + (desc ? '<dt>Descripción</dt><dd>' + esc(desc) + '</dd>' : '')
+      + '</dl>'
+      + '<p class="aj-offer-note">En la versión real, esta pieza aparecerá en el explorador de viviendas como tipo "habitacion" vía POST /api/properties.</p>'
+      + '<button type="button" class="btn btn-ghost-nav" id="offer-room-done">Volver al inicio</button>'
+      + '</div>';
+
+    document.getElementById('offer-room-done').addEventListener('click', showHero);
+    loftiToast('Pieza publicada (demostración).');
+  });
+
+  /* ─── §74: Reemplazar compañero ─── */
+  var replaceBack = document.getElementById('replace-back');
+  if(replaceBack) replaceBack.addEventListener('click', showHero);
+
+  var replaceFlow = document.getElementById('replace-flow');
+  if(replaceFlow) replaceFlow.addEventListener('click', function(e){
+    var btn = e.target.closest('.aj-replace-action');
+    if(!btn || btn.disabled) return;
+    var step = btn.dataset.step;
+
+    if(step === 'notify'){
+      btn.disabled = true;
+      btn.textContent = 'Salida notificada (demo)';
+      btn.classList.remove('btn-outline-brand');
+      btn.classList.add('btn-brand');
+      var publishBtn = replaceFlow.querySelector('[data-step="publish"]');
+      if(publishBtn) publishBtn.disabled = false;
+      loftiToast('Salida notificada (demostración). Ahora puedes publicar búsqueda de reemplazo.');
+    }
+    if(step === 'publish'){
+      btn.disabled = true;
+      btn.textContent = 'Búsqueda publicada (demo)';
+      btn.classList.remove('btn-outline-brand');
+      btn.classList.add('btn-brand');
+      var selectBtn = replaceFlow.querySelector('[data-step="select"]');
+      if(selectBtn) selectBtn.disabled = false;
+      var status = document.getElementById('replace-status');
+      status.hidden = false;
+      status.scrollIntoView({behavior:'smooth'});
+      loftiToast('Búsqueda de reemplazo publicada (demostración).');
+    }
+    if(step === 'select'){
+      loftiToast('Funcionalidad en desarrollo. Requiere backend de contratos (Entrega 8).');
+    }
+  });
 
   // Initialize: show hero
   if(heroEl) heroEl.hidden = false;

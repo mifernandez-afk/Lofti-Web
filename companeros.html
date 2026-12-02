@@ -48,6 +48,18 @@
           <a href="registro.html?rol=inquilino" class="btn btn-outline-brand">Invitar a alguien</a>
         </button>
       </div>
+
+      <!-- Secondary paths: §73 & §74 -->
+      <div class="aj-paths-secondary">
+        <button type="button" class="aj-path-link" id="path-offer-room">
+          <svg width="20" height="20" viewBox="0 0 256 256" fill="none"><path d="M240,208H224V96a16,16,0,0,0-16-16H168a16,16,0,0,0-16,16v112H120V40A16,16,0,0,0,104,24H48A16,16,0,0,0,32,40V208H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16Z" fill="currentColor"/></svg>
+          Ofrecer una pieza
+        </button>
+        <button type="button" class="aj-path-link" id="path-replace">
+          <svg width="20" height="20" viewBox="0 0 256 256" fill="none"><path d="M252.44,133.65l-40-32A8,8,0,0,0,200,108v24H128a8,8,0,0,0,0,16h72v24a8,8,0,0,0,12.44,6.65l40-32a8,8,0,0,0,0-13.3ZM216,148.68V123.32L238.07,141ZM128,120h72V96a8,8,0,0,0-12.44-6.65l-40,32a8,8,0,0,0,0,13.3l40,32A8,8,0,0,0,200,160V136H128a8,8,0,0,1,0-16ZM56,208H40V48H216V88h16V48a16,16,0,0,0-16-16H40A16,16,0,0,0,24,48V208a16,16,0,0,0,16,16H56a8,8,0,0,0,0-16Z" fill="currentColor"/></svg>
+          Reemplazar compañero
+        </button>
+      </div>
     </div>
     <div class="lofti-editorial__visual">
       <img src="img/lofti-editorial/colaboracion_tablet.png"
@@ -268,8 +280,19 @@
     <div class="aj-match-cards" id="match-cards"></div>
 
     <div class="aj-results-actions">
-      <button type="button" class="btn btn-brand" id="results-contact">Solicitar contacto</button>
+      <button type="button" class="btn btn-brand" id="results-save-profile">Guardar mi perfil</button>
+      <button type="button" class="btn btn-outline-brand" id="results-view-companions">Ver compañeros compatibles</button>
       <button type="button" class="btn btn-ghost-nav" id="results-search">Buscar vivienda juntos</button>
+    </div>
+
+    <!-- Empty state: companions list -->
+    <div class="aj-companions-empty" id="companions-empty" hidden>
+      <div class="aj-empty-state">
+        <svg width="48" height="48" viewBox="0 0 256 256" fill="none" aria-hidden="true"><use href="#i-group"/></svg>
+        <h3>Sin compañeros compatibles por ahora</h3>
+        <p>Cuando otras personas completen su encuesta de convivencia, podrás ver coincidencias aquí. Tu perfil queda guardado.</p>
+        <button type="button" class="btn btn-ghost-nav" id="companions-empty-back">Volver al inicio</button>
+      </div>
     </div>
   </section>
 
@@ -280,13 +303,37 @@
     <p>Envía un enlace para que se una a tu grupo de búsqueda. Cada persona mantiene sus datos privados.</p>
     <span class="kyc-demo">Demostración</span>
 
-    <div class="aj-invite-form">
+    <div class="aj-invite-tabs" role="tablist" aria-label="Método de invitación">
+      <button role="tab" id="inv-tab-email" aria-controls="inv-panel-email" aria-selected="true" class="v15-tab v15-tab--active">Por correo</button>
+      <button role="tab" id="inv-tab-code" aria-controls="inv-panel-code" aria-selected="false" class="v15-tab">Por código</button>
+    </div>
+
+    <div class="aj-invite-form" id="inv-panel-email" role="tabpanel" aria-labelledby="inv-tab-email">
       <label for="invite-name">Nombre</label>
       <input type="text" id="invite-name" placeholder="Nombre de tu compañero/a" autocomplete="off">
       <label for="invite-email">Correo electrónico</label>
       <input type="email" id="invite-email" placeholder="correo@ejemplo.cl" autocomplete="off">
       <button type="button" class="btn btn-brand" id="invite-send">Enviar invitación</button>
       <p class="aj-invite-note">En la versión real se enviará un enlace temporal seguro. No se comparten datos sensibles en la invitación.</p>
+    </div>
+
+    <div class="aj-invite-form" id="inv-panel-code" role="tabpanel" aria-labelledby="inv-tab-code" hidden>
+      <div class="aj-invite-code-box">
+        <label>Tu código de grupo</label>
+        <div class="aj-code-display" id="invite-code-display">
+          <span class="aj-code-value" id="invite-code-value">---</span>
+          <button type="button" class="btn btn-ghost-nav aj-code-copy" id="invite-code-copy">Copiar</button>
+        </div>
+        <button type="button" class="btn btn-brand" id="invite-generate-code">Generar código</button>
+        <p class="aj-invite-note">Comparte este código con tu compañero/a para que se una a tu grupo de búsqueda.</p>
+      </div>
+      <div class="aj-invite-join-box">
+        <label for="invite-join-input">¿Tienes un código de invitación?</label>
+        <div class="aj-code-join-row">
+          <input type="text" id="invite-join-input" placeholder="Ingresa el código" autocomplete="off" maxlength="8">
+          <button type="button" class="btn btn-outline-brand" id="invite-join-code">Unirme</button>
+        </div>
+      </div>
     </div>
 
     <div class="aj-invite-status" id="invite-status" hidden>
@@ -319,8 +366,121 @@
           </select>
         </div>
       </div>
-      <button type="button" class="btn btn-brand" id="joint-search">Buscar viviendas</button>
+      <div class="aj-joint-actions">
+        <button type="button" class="btn btn-brand" id="joint-search">Buscar viviendas</button>
+        <button type="button" class="btn btn-outline-brand" id="joint-budget-calc">Calcular presupuesto grupal</button>
+      </div>
       <p class="aj-joint-note">Al encontrar una vivienda, podrán postular juntos. Cada persona tiene su contrato individual.</p>
+    </div>
+  </section>
+
+  <!-- ─── §72: Group budget calculator ─── -->
+  <section class="aj-budget shell" id="budget-section" hidden>
+    <button type="button" class="aj-back" id="budget-back" aria-label="Volver">&larr; Volver</button>
+    <h2 class="h2">Presupuesto grupal</h2>
+    <p class="aj-budget-desc">Calculen cuánto pueden pagar en conjunto. Lofti cobra $10.000/mes por persona adicional al arriendo.</p>
+    <span class="kyc-demo">Demostración</span>
+
+    <div class="aj-budget-members" id="budget-members">
+      <div class="aj-budget-member-row">
+        <label>Tu aporte mensual</label>
+        <input type="text" class="aj-budget-input" placeholder="Ej: 350.000" data-member="0" autocomplete="off">
+      </div>
+    </div>
+    <button type="button" class="btn btn-ghost-nav" id="budget-add-member">+ Agregar integrante</button>
+
+    <div class="aj-budget-method">
+      <label for="budget-pay-method">Medio de pago</label>
+      <select id="budget-pay-method">
+        <option value="debit">Débito</option>
+        <option value="credit">Crédito</option>
+      </select>
+    </div>
+
+    <div class="aj-budget-result" id="budget-result" hidden>
+      <h3>Resumen</h3>
+      <dl class="aj-budget-dl" id="budget-dl"></dl>
+      <p class="aj-budget-note">Cálculo estimativo. Comisión Venti calculada sobre renta; confirmar condiciones reales con proveedor de pago.</p>
+    </div>
+
+    <button type="button" class="btn btn-brand" id="budget-calculate">Calcular presupuesto</button>
+  </section>
+
+  <!-- ─── §73: Ofrecer una pieza ─── -->
+  <section class="aj-offer-room shell" id="offer-room-section" hidden>
+    <button type="button" class="aj-back" id="offer-room-back" aria-label="Volver">&larr; Volver</button>
+    <h2 class="h2">Ofrecer una pieza</h2>
+    <p>¿Tienes una habitación disponible en tu vivienda? Publica una pieza para que otras personas la encuentren.</p>
+    <span class="kyc-demo">Demostración</span>
+
+    <div class="aj-offer-form" id="offer-room-form">
+      <div class="aj-offer-field">
+        <label for="offer-address">Dirección (sin número exacto)</label>
+        <input type="text" id="offer-address" placeholder="Ej: Providencia, cerca de metro" autocomplete="off">
+      </div>
+      <div class="aj-offer-field">
+        <label for="offer-rent">Arriendo mensual de la pieza</label>
+        <input type="text" id="offer-rent" placeholder="Ej: 250.000" autocomplete="off">
+      </div>
+      <div class="aj-offer-row">
+        <div class="aj-offer-field">
+          <label for="offer-comuna">Comuna</label>
+          <select id="offer-comuna">
+            <option value="">Seleccionar...</option>
+          </select>
+        </div>
+        <div class="aj-offer-field">
+          <label for="offer-available">Disponible desde</label>
+          <input type="date" id="offer-available" autocomplete="off">
+        </div>
+      </div>
+      <div class="aj-offer-field">
+        <label for="offer-desc">Descripción breve</label>
+        <textarea id="offer-desc" rows="3" placeholder="Describe la pieza, espacios comunes, reglas de la casa..."></textarea>
+      </div>
+      <div class="aj-offer-field">
+        <label for="offer-prefs">¿Qué buscas en un compañero/a?</label>
+        <textarea id="offer-prefs" rows="2" placeholder="Preferencias de convivencia, horarios, etc."></textarea>
+      </div>
+      <button type="button" class="btn btn-brand" id="offer-room-submit">Publicar pieza</button>
+      <p class="aj-offer-note">En la versión real, esta publicación se guarda como propiedad tipo "Pieza o habitación" y aparece en el explorador de viviendas.</p>
+    </div>
+  </section>
+
+  <!-- ─── §74: Reemplazar compañero ─── -->
+  <section class="aj-replace shell" id="replace-section" hidden>
+    <button type="button" class="aj-back" id="replace-back" aria-label="Volver">&larr; Volver</button>
+    <h2 class="h2">Reemplazar compañero</h2>
+    <p>Si tu compañero o compañera se va, puedes buscar un reemplazo. El propietario debe aprobar al nuevo integrante.</p>
+    <span class="kyc-demo">Demostración</span>
+
+    <div class="aj-replace-flow" id="replace-flow">
+      <div class="aj-replace-step-card">
+        <div class="aj-replace-step-num">1</div>
+        <h3>Notificar salida</h3>
+        <p>Informa que tu compañero/a dejará la vivienda. Se registra la fecha de salida.</p>
+        <button type="button" class="btn btn-outline-brand aj-replace-action" data-step="notify">Notificar salida</button>
+      </div>
+      <div class="aj-replace-step-card">
+        <div class="aj-replace-step-num">2</div>
+        <h3>Publicar búsqueda</h3>
+        <p>Crea una publicación para encontrar reemplazo. Aparece en el explorador y en Arrendar juntos.</p>
+        <button type="button" class="btn btn-outline-brand aj-replace-action" data-step="publish" disabled>Publicar búsqueda de reemplazo</button>
+      </div>
+      <div class="aj-replace-step-card">
+        <div class="aj-replace-step-num">3</div>
+        <h3>Seleccionar reemplazo</h3>
+        <p>Revisa postulantes, conversa con ellos y elige. El propietario aprueba al nuevo integrante.</p>
+        <button type="button" class="btn btn-outline-brand aj-replace-action" data-step="select" disabled>Seleccionar reemplazo</button>
+      </div>
+    </div>
+
+    <div class="aj-replace-status" id="replace-status" hidden>
+      <div class="aj-empty-state">
+        <svg width="48" height="48" viewBox="0 0 256 256" fill="none" aria-hidden="true"><use href="#i-group"/></svg>
+        <h3 id="replace-status-title">Búsqueda publicada</h3>
+        <p id="replace-status-msg">Tu publicación está visible. Cuando haya postulantes, aparecerán aquí.</p>
+      </div>
     </div>
   </section>
 
@@ -370,6 +530,7 @@
   <div class="legal shell"><span>© 2026 Lofti</span><span>Santiago de Chile</span></div>
 </footer>
 
+<script src="js/pricing.js" defer></script>
 <script src="js/arrendar-juntos.js" defer></script>
 <script defer>
 (function(){
