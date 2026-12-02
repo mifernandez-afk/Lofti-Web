@@ -30,6 +30,7 @@ const config = {
 
   rateLimit: {
     auth: { windowMs: 15 * 60 * 1000, max: 20 },
+    api: { max: 100 },
   },
 
   // Feature flags — server-controlled, all false until provider is integrated

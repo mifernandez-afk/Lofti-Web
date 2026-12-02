@@ -49,6 +49,13 @@ app.use(session({
 app.use(csrfToken);
 app.use('/api', csrfProtection);
 
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: config.rateLimit.api?.max || 100,
+  message: { error: 'Demasiadas solicitudes. Intenta en un momento.' }
+});
+app.use('/api', apiLimiter);
+
 const authLimiter = rateLimit({
   windowMs: config.rateLimit.auth.windowMs,
   max: config.rateLimit.auth.max,
