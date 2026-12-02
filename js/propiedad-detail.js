@@ -65,11 +65,36 @@
       + '</div>'
     + '</div>';
 
+  function safeReturnUrl(url) {
+    if (!url || typeof url !== 'string') return null;
+    if (url.indexOf('//') === 0 || url.indexOf('://') !== -1) return null;
+    if (url.charAt(0) !== '/') return null;
+    return url;
+  }
+
+  function requireAuth(action) {
+    var role = null;
+    try { role = localStorage.getItem('lofti-role'); } catch(e) {}
+    if (role) {
+      action();
+    } else {
+      var ret = safeReturnUrl(location.pathname);
+      var url = 'registro.html';
+      if (ret) url += '?return=' + encodeURIComponent(ret);
+      window.location.href = url;
+    }
+  }
+
   document.getElementById('prop-page-visit').addEventListener('click', function() {
-    document.getElementById('prop-page-visit-done').hidden = false;
+    requireAuth(function() {
+      document.getElementById('prop-page-visit-done').hidden = false;
+      if (typeof loftiToast === 'function') loftiToast('Visita agendada (ejemplo). En producción se coordinará con el dueño.');
+    });
   });
   document.getElementById('prop-page-contact').addEventListener('click', function() {
-    window.location.href = 'registro.html';
+    requireAuth(function() {
+      if (typeof loftiToast === 'function') loftiToast('Mensaje enviado al dueño (ejemplo). Funcionalidad de mensajería en desarrollo.');
+    });
   });
 
   document.title = esc(d.titulo) + ' | Lofti';
