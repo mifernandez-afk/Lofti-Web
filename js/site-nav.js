@@ -18,6 +18,8 @@
     + '<symbol id="ni-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>'
     + '<symbol id="ni-pub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="9" y1="13" x2="15" y2="13"/></symbol>'
     + '<symbol id="ni-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></symbol>'
+    + '<symbol id="ni-group" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>'
+    + '<symbol id="ni-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></symbol>'
     + '</svg>';
   document.body.insertBefore(sd, document.body.firstChild);
 
@@ -149,8 +151,9 @@
   // ── Mobile menu ──
   var mnav = el('div', { className: 'mnav', id: 'mnav', 'data-open': 'false' });
   mnav.appendChild(el('p', { className: 'mnav-group' }, ['Explorar']));
-  mnav.appendChild(el('a', { href: 'vivienda.html' }, ['Viviendas']));
+  mnav.appendChild(el('a', { href: 'vivienda.html' }, ['Buscar vivienda']));
   mnav.appendChild(el('a', { href: 'companeros.html' }, ['Arrendar juntos']));
+  mnav.appendChild(el('a', { href: 'publicar.html' }, ['Publicar propiedad']));
 
   mnav.appendChild(el('p', { className: 'mnav-group' }, ['Información']));
   mnav.appendChild(el('a', { href: 'como-funciona.html' }, ['Cómo funciona']));
@@ -160,15 +163,22 @@
 
   if (hasRole) {
     mnav.appendChild(el('p', { className: 'mnav-group' }, ['Mi cuenta']));
-    mnav.appendChild(el('a', { href: 'dashboard.html' }, ['Mi arriendo']));
-    mnav.appendChild(el('a', { href: 'negociacion.html' }, ['Negociaciones']));
+    if (isOwner) {
+      mnav.appendChild(el('a', { href: 'dashboard.html' }, ['Mi panel']));
+      mnav.appendChild(el('a', { href: 'publicar.html' }, ['Mis propiedades']));
+      mnav.appendChild(el('a', { href: 'negociacion.html' }, ['Postulantes']));
+    } else {
+      mnav.appendChild(el('a', { href: 'dashboard.html' }, ['Mi arriendo']));
+      mnav.appendChild(el('a', { href: 'guardados.html' }, ['Guardados']));
+      mnav.appendChild(el('a', { href: 'negociacion.html' }, ['Negociaciones']));
+    }
+    mnav.appendChild(el('a', { href: 'mensajes.html' }, ['Chat']));
     mnav.appendChild(el('a', { href: 'historial-pagos.html' }, ['Historial pagos']));
     mnav.appendChild(el('a', { href: 'notificaciones.html' }, ['Notificaciones']));
     mnav.appendChild(el('a', { href: 'reviews.html' }, ['Valoraciones']));
-    if (isOwner) {
-      mnav.appendChild(el('a', { href: 'publicar.html' }, ['Publicar propiedad']));
-    }
+    mnav.appendChild(el('a', { href: 'perfil.html' }, ['Mi perfil']));
     var mnavCta = el('div', { className: 'mnav-cta' });
+    mnavCta.appendChild(el('a', { className: 'btn btn-ghost', href: 'puerta.html' }, ['Cambiar rol']));
     mnavCta.appendChild(el('a', { className: 'btn btn-ghost', href: '?exit' }, ['Cerrar sesión']));
     mnav.appendChild(mnavCta);
   } else {
@@ -185,33 +195,43 @@
   var navBar = el('nav', { className: 'nav-bar', 'aria-label': 'Principal' }, [logo, navLinks, navCta, menuBtn, mnav]);
   container.appendChild(el('header', { className: 'nav' }, [navBar]));
 
-  // ── Bottom nav (mobile, authenticated) ──
-  if (hasRole) {
-    var bottomItems = isOwner ? [
+  // ── Bottom nav (mobile) ──
+  var bottomItems;
+  if (hasRole && isOwner) {
+    bottomItems = [
       { href: 'dashboard.html', icon: 'ni-home', label: 'Inicio' },
-      { href: 'publicar.html', icon: 'ni-pub', label: 'Publicar' },
-      { href: 'vivienda.html', icon: 'ni-search', label: 'Viviendas' },
+      { href: 'publicar.html', icon: 'ni-pub', label: 'Propiedades' },
+      { href: 'negociacion.html', icon: 'ni-list', label: 'Postulantes' },
       { href: 'mensajes.html', icon: 'ni-chat', label: 'Chat' },
       { href: 'perfil.html', icon: 'ni-user', label: 'Cuenta' }
-    ] : [
+    ];
+  } else if (hasRole) {
+    bottomItems = [
       { href: 'dashboard.html', icon: 'ni-home', label: 'Inicio' },
       { href: 'vivienda.html', icon: 'ni-search', label: 'Buscar' },
       { href: 'guardados.html', icon: 'ni-heart', label: 'Guardados' },
       { href: 'mensajes.html', icon: 'ni-chat', label: 'Chat' },
       { href: 'perfil.html', icon: 'ni-user', label: 'Cuenta' }
     ];
-    var bnav = el('nav', { className: 'bottom-nav', 'aria-label': 'Navegación rápida' });
-    bottomItems.forEach(function(it) {
-      var attrs = {
-        href: it.href,
-        className: it.href === current ? 'bnav-item active' : 'bnav-item',
-        innerHTML: ic(it.icon, 22) + '<span>' + it.label + '</span>'
-      };
-      if (it.href === current) attrs['aria-current'] = 'page';
-      bnav.appendChild(el('a', attrs));
-    });
-    document.body.appendChild(bnav);
+  } else {
+    bottomItems = [
+      { href: 'index.html', icon: 'ni-home', label: 'Inicio' },
+      { href: 'vivienda.html', icon: 'ni-search', label: 'Buscar' },
+      { href: 'companeros.html', icon: 'ni-group', label: 'Juntos' },
+      { href: 'registro.html', icon: 'ni-user', label: 'Ingresar' }
+    ];
   }
+  var bnav = el('nav', { className: 'bottom-nav', 'aria-label': 'Navegación rápida' });
+  bottomItems.forEach(function(it) {
+    var attrs = {
+      href: it.href,
+      className: it.href === current ? 'bnav-item active' : 'bnav-item',
+      innerHTML: ic(it.icon, 22) + '<span>' + it.label + '</span>'
+    };
+    if (it.href === current) attrs['aria-current'] = 'page';
+    bnav.appendChild(el('a', attrs));
+  });
+  document.body.appendChild(bnav);
 
   // ── Event handlers ──
   function setMenu(open) {
