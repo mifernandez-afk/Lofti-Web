@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>(function(){try{if(/[?&]exit/.test(location.search)){localStorage.removeItem('lofti-role');location.replace('/puerta');return}if(!localStorage.getItem('lofti-role'))location.replace('/puerta')}catch(e){location.replace('/puerta')}})()</script>
+<script>(function(){try{if(/[?&]exit/.test(location.search)){localStorage.removeItem('lofti-role');localStorage.removeItem('lofti-prop-detail');localStorage.removeItem('lofti.demo.v1');try{sessionStorage.clear()}catch(x){}try{fetch('/api/auth/logout',{method:'POST'})}catch(x){}location.replace('/puerta');return}if(!localStorage.getItem('lofti-role'))location.replace('/puerta')}catch(e){location.replace('/puerta')}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/png" href="img/img_0.png">
 <title>Vivienda | Lofti</title>
