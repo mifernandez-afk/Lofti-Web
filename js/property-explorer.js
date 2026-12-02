@@ -195,6 +195,12 @@
     var photoSrc = (d.photos && d.photos.length) ? esc(d.photos[0]) : IMGS[(d.id - 1) % IMGS.length];
     var noPhoto = (!d.photos || !d.photos.length) && !d.demo;
     var totalEstimate = d.precio + 10000;
+
+    var details = [];
+    if (d.piezas) details.push(d.piezas + (d.piezas === 1 ? ' dorm' : ' dorm'));
+    if (d.banos) details.push(d.bano);
+    if (d.m2) details.push(d.m2 + ' m²');
+
     return '<div class="exp-photo" style="background:' + (TINT[d.comuna] || 'var(--surface)') + '">'
       + (noPhoto
         ? '<div class="exp-no-photo"><svg width="32" height="32" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-house"/></svg><span>Sin foto</span></div>'
@@ -203,12 +209,15 @@
       + '<button type="button" class="exp-fav' + favCls + '" data-fav="' + d.id + '" aria-label="Guardar propiedad">'
       + '<svg width="20" height="20" viewBox="0 0 256 256"><path d="M240,98a57.63,57.63,0,0,1-17,41L128,236,33,139A58,58,0,0,1,114.8,57.2a57.5,57.5,0,0,1,13.2,12.6,57.76,57.76,0,0,1,96-20.74A57.56,57.56,0,0,1,240,98Z"/></svg>'
       + '</button>'
-      + '<span class="exp-tag">' + d.piezas + (d.piezas > 1 ? ' dorm' : ' dorm') + '</span>'
+      + '<span class="exp-tag">' + esc(TIPO_LABEL[d.tipo] || d.tipo || '') + '</span>'
       + '</div>'
-      + '<div class="exp-body"><h3>' + esc(d.titulo) + '</h3>'
-      + '<p class="exp-meta">' + esc(TIPO_LABEL[d.tipo] || d.tipo || '') + ' · ' + esc(d.comuna) + ' · ' + esc(d.m2) + ' m² · ' + esc(d.bano) + '</p>'
+      + '<div class="exp-body">'
+      + '<h3>' + esc(d.titulo) + '</h3>'
+      + '<p class="exp-comuna">' + esc(d.comuna) + '</p>'
+      + '<p class="exp-details">' + details.join(' · ') + '</p>'
       + '<div class="exp-price">' + fmt(d.precio) + ' <span>/mes</span></div>'
-      + '<p class="exp-total">Total estimado: ' + fmt(totalEstimate) + '/mes</p></div>';
+      + '<p class="exp-total">Costo total estimado: ' + fmt(totalEstimate) + '/mes <span class="exp-total-hint">(arriendo + comisión Lofti)</span></p>'
+      + '</div>';
   }
 
   // --- Loading skeleton ---
