@@ -63,37 +63,26 @@
     <div class="dash-quick-grid" id="dash-quick"></div>
   </section>
 
-  <!-- ─── Tab navigation ─── -->
-  <div class="dash-tabs shell" role="tablist" aria-label="Secciones">
-    <button role="tab" class="dash-tab active" aria-selected="true" data-tab="contrato">Contrato</button>
-    <button role="tab" class="dash-tab" aria-selected="false" data-tab="pagos">Pagos</button>
-    <button role="tab" class="dash-tab" aria-selected="false" data-tab="documentos">Documentos</button>
-    <button role="tab" class="dash-tab" aria-selected="false" data-tab="actividad">Actividad</button>
-  </div>
+  <!-- ─── Tab navigation (rebuilt by JS per role/state) ─── -->
+  <div class="dash-tabs shell" role="tablist" aria-label="Secciones"></div>
 
-  <!-- ─── Tab panels ─── -->
+  <!-- ─── Tab panels (JS creates/shows per role) ─── -->
   <div class="dash-panels shell">
-
-    <!-- Contrato panel -->
-    <div class="dash-panel" id="panel-contrato" role="tabpanel">
+    <div class="dash-panel" id="panel-propiedades" role="tabpanel" hidden>
+      <div class="card" id="properties-card"></div>
+    </div>
+    <div class="dash-panel" id="panel-contrato" role="tabpanel" hidden>
       <div class="card" id="contract-card"></div>
     </div>
-
-    <!-- Pagos panel -->
     <div class="dash-panel" id="panel-pagos" role="tabpanel" hidden>
       <div class="card" id="payments-card"></div>
     </div>
-
-    <!-- Documentos panel -->
     <div class="dash-panel" id="panel-documentos" role="tabpanel" hidden>
       <div class="card" id="docs-card"></div>
     </div>
-
-    <!-- Actividad panel -->
     <div class="dash-panel" id="panel-actividad" role="tabpanel" hidden>
       <div class="card" id="activity-card"></div>
     </div>
-
   </div>
 
   <div class="spacer-lg"></div>

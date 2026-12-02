@@ -2247,6 +2247,27 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .dash-modal-box { background: #fff; border-radius: 12px; max-width: 760px; width: 100%; max-height: 90vh; overflow: auto; padding: 32px 28px; box-shadow: 0 12px 48px rgba(0,0,0,.18); position: relative; }
 .dash-modal-close { position: absolute; top: 12px; right: 16px; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #5C5349; line-height: 1; }
 
+/* ─── §58-§67: Dashboard adaptive states ─── */
+.dash-demo-banner { display: flex; align-items: center; gap: 8px; justify-content: center; padding: 10px 16px; background: #FEF3CD; border-bottom: 1px solid #E6DED4; color: #856404; font: 600 .8125rem/1.3 var(--sans); letter-spacing: .02em; }
+.dash-demo-banner .i { color: #A45A12; flex-shrink: 0; }
+
+.dash-empty { text-align: center; padding: 48px 24px; }
+.dash-empty-icon { margin: 0 auto 16px; color: var(--muted); opacity: .5; }
+.dash-empty-title { font: 500 1.0625rem/1.3 var(--sans); color: var(--ink); margin: 0 0 8px; }
+.dash-empty-desc { font: 400 .875rem/1.5 var(--sans); color: var(--muted); margin: 0 0 16px; max-width: 400px; margin-left: auto; margin-right: auto; }
+.dash-empty .btn { display: inline-flex; }
+.dash-error .dash-empty-icon { color: var(--danger); opacity: .7; }
+
+.dash-prop-list { margin-top: 12px; }
+.dash-prop-item { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px dashed var(--line); }
+.dash-prop-item:last-child { border-bottom: none; }
+.dash-prop-info { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.dash-prop-info strong { font: 500 .9375rem/1.3 var(--sans); }
+
+.dash-stat.skeleton { background: var(--line); border-color: transparent; min-height: 56px; border-radius: var(--r-lg); animation: skeleton-pulse 1.2s ease-in-out infinite; }
+.skeleton-block { height: 120px; background: var(--line); border-radius: var(--r); animation: skeleton-pulse 1.2s ease-in-out infinite; }
+@keyframes skeleton-pulse { 0%, 100% { opacity: .4; } 50% { opacity: .7; } }
+
 /* ═══════════════ P7: Publicar preview ═══════════════ */
 .pub-preview-actions { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
 .pub-success { text-align: center; padding: 40px 0; }
@@ -2352,3 +2373,11 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .map-loading-overlay { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: var(--surface); color: var(--muted); font: 400 .875rem/1 var(--sans); }
 .map-loading-spinner { width: 28px; height: 28px; border: 3px solid var(--line); border-top-color: var(--brand); border-radius: 50%; animation: map-spin .8s linear infinite; }
 @keyframes map-spin { to { transform: rotate(360deg); } }
+
+/* §75-§78: Interaction styles */
+
+/* Application status on property page */
+.prop-page-status { font: 400 .875rem/1.4 var(--sans); color: var(--success); margin: 8px 0 0; padding: 8px 12px; background: rgba(63,107,42,.08); border-radius: 8px; }
+
+/* Messaging sender name */
+.msg-sender { display: block; font: 500 .75rem/1 var(--sans); color: var(--brand); margin: 0 0 4px; }
