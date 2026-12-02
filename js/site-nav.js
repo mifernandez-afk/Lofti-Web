@@ -43,9 +43,7 @@
 
   function doLogout(e) {
     e.preventDefault();
-    var tk = ''; var cm = document.cookie.match(/(?:^|;\s*)lofti-csrf=([^;]*)/);
-    if (cm) tk = decodeURIComponent(cm[1]);
-    fetch('/api/auth/logout', { method: 'POST', credentials: 'include', headers: { 'x-csrf-token': tk } })
+    fetch('/api/auth/logout', { method: 'POST' })
     .catch(function(){}).then(function() {
       try {
         var keys = [];

@@ -90,7 +90,7 @@
     fetch('/api/negotiations', { credentials: 'same-origin' })
       .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
       .then(function(data) { callback(data, false); })
-      .catch(function() { callback(DEMO_CONVERSATIONS, true); });
+      .catch(function(err) { console.warn('Negotiations API unavailable, using demo data:', err); callback(DEMO_CONVERSATIONS, true); });
   }
 
   // ── State ──

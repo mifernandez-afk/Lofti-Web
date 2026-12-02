@@ -88,7 +88,7 @@
     fetch('/api/contracts', { credentials: 'same-origin' })
       .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
       .then(function(data) { cb(data, false); })
-      .catch(function() { cb(DEMO_CONTRACTS, true); });
+      .catch(function(err) { console.warn('Contracts API unavailable, using demo data:', err); cb(DEMO_CONTRACTS, true); });
   }
 
   function renderList() {

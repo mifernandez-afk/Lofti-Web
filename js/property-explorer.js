@@ -111,10 +111,10 @@
       state.page = d.page || 1;
       DATA = d.items.map(mapProp);
       render();
-    }).catch(function () {
+    }).catch(function (err) {
+      console.warn('Properties API unavailable, using demo data:', err);
       state.isDemo = true;
       state.loading = false;
-      state.error = null;
       DATA = filteredDemo();
       state.total = DATA.length;
       state.pages = 1;

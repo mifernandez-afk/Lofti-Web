@@ -241,4 +241,6 @@ model Payment {
   updatedAt      DateTime @updatedAt
 
   contract Contract @relation(fields: [contractId], references: [id])
+
+  @@unique([contractId, periodMonth, periodYear])
 }

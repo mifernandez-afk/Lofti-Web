@@ -186,12 +186,6 @@ router.post('/request-reset', async (req, res) => {
     const token = crypto.randomBytes(32).toString('hex');
     resetTokens.set(token, { userId: user.id, expires: now + RESET_TOKEN_TTL });
 
-    // TODO pre-produccion: send email with reset link containing token.
-    // For now, token is logged in development only.
-    if (process.env.NODE_ENV !== 'production') {
-      console.log(`Password reset token for ${email}: ${token}`);
-    }
-
     res.json(genericResponse);
   } catch (err) {
     console.error('Request reset error:', err);

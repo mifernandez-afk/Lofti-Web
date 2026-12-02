@@ -62,7 +62,7 @@
         });
         cb(items, false);
       })
-      .catch(function() { cb(DEMO_PAYMENTS, true); });
+      .catch(function(err) { console.warn('Payments API unavailable, using demo data:', err); cb(DEMO_PAYMENTS, true); });
   }
 
   function getFiltered() {

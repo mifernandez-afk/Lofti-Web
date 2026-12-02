@@ -5,6 +5,15 @@ import { SignatureStatus } from '../lib/signature-adapter.js';
 
 const router = Router();
 
+const VALID_TRANSITIONS = {
+  draft: ['review', 'terminated'],
+  review: ['draft', 'pending_signature', 'terminated'],
+  pending_signature: ['review', 'signed'],
+  signed: ['active'],
+  active: ['terminated'],
+  terminated: []
+};
+
 // List contracts for current user
 router.get('/', requireAuth, async (req, res) => {
   try {
@@ -119,7 +128,7 @@ router.put('/:id', requireAuth, async (req, res) => {
       return res.status(400).json({ error: 'Contrato firmado no puede ser modificado' });
     }
 
-    const allowedFields = ['rentClp', 'durationMonths', 'startDate', 'depositMonths', 'commonExpenses', 'pets', 'specialTerms', 'status'];
+    const allowedFields = ['rentClp', 'durationMonths', 'startDate', 'depositMonths', 'commonExpenses', 'pets', 'specialTerms'];
     const data = {};
     for (const key of allowedFields) {
       if (req.body[key] !== undefined) data[key] = req.body[key];
@@ -130,6 +139,43 @@ router.put('/:id', requireAuth, async (req, res) => {
     res.json(updated);
   } catch (err) {
     console.error('Update contract error:', err);
+    res.status(500).json({ error: 'Error interno' });
+  }
+});
+
+// Transition contract status (state machine enforced)
+router.patch('/:id/status', requireAuth, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) return res.status(400).json({ error: 'ID inválido' });
+
+  const { status: newStatus } = req.body;
+  if (!newStatus) return res.status(400).json({ error: 'status requerido' });
+
+  try {
+    const contract = await prisma.contract.findUnique({ where: { id } });
+    if (!contract) return res.status(404).json({ error: 'Contrato no encontrado' });
+
+    const userId = req.session.userId;
+    if (contract.tenantId !== userId && contract.ownerId !== userId) {
+      return res.status(403).json({ error: 'No autorizado' });
+    }
+
+    const allowed = VALID_TRANSITIONS[contract.status] || [];
+    if (!allowed.includes(newStatus)) {
+      return res.status(400).json({
+        error: 'Transición no permitida',
+        current: contract.status,
+        allowed: allowed
+      });
+    }
+
+    const updated = await prisma.contract.update({
+      where: { id },
+      data: { status: newStatus }
+    });
+    res.json(updated);
+  } catch (err) {
+    console.error('Contract status transition error:', err);
     res.status(500).json({ error: 'Error interno' });
   }
 });

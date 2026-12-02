@@ -65,7 +65,8 @@
       };
       renderProperty(d, false);
     })
-    .catch(function() {
+    .catch(function(err) {
+      console.warn('Property API unavailable, using demo data:', err);
       var numId = parseInt(propId, 10);
       var demo = null;
       for (var i = 0; i < DEMO_DATA.length; i++) {
