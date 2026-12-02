@@ -48,9 +48,14 @@ const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20, message: { er
 app.use('/api/auth/login', authLimiter);
 app.use('/api/auth/register', authLimiter);
 
-const BLOCKED_PATHS = /^\/(\.env|\.git|server|prisma|node_modules|docs|.*\.db|.*\.sqlite|index_single_page_backup\.html)/i;
+// §17: Allowlist approach — only serve known public directories and HTML pages.
+// Everything else (*.md, *.json configs, .claude/, agents/, skills/, references/, etc.)
+// is blocked by default. This replaces the old BLOCKED_PATHS blocklist.
+const ALLOWED_PATH = /^\/($|index\.html$|puerta\.html$|como-funciona\.html$|companeros\.html$|dashboard\.html$|demo\.html$|guardados\.html$|historial-pagos\.html$|invitar\.html$|mensajes\.html$|negociacion\.html$|notificaciones\.html$|perfil\.html$|precios\.html$|preguntas\.html$|propiedad\.html$|publicar\.html$|registro\.html$|reportar\.html$|respaldo\.html$|reviews\.html$|subir-fotos\.html$|vivienda\.html$|terminos\.html$|privacidad\.html$|styles\.css$|css\/|js\/|img\/|iconos\/)/i;
 app.use((req, res, next) => {
-  if (BLOCKED_PATHS.test(req.path)) return res.status(404).end();
+  if (req.path.startsWith('/api')) return next();
+  if (!ALLOWED_PATH.test(req.path)) return res.status(404).end();
+  if (/\.\./.test(decodeURIComponent(req.path))) return res.status(400).end();
   next();
 });
 app.use(express.static(join(__dirname, '..'), {
