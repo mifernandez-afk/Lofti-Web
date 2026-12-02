@@ -7,6 +7,10 @@ import { dirname, join } from 'path';
 import config from './lib/config.js';
 import authRoutes from './routes/auth.js';
 import propertyRoutes from './routes/properties.js';
+import applicationRoutes from './routes/applications.js';
+import visitRoutes from './routes/visits.js';
+import conversationRoutes from './routes/conversations.js';
+import notificationRoutes from './routes/notifications.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -53,6 +57,10 @@ app.use(express.static(join(__dirname, '..'), {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/properties', propertyRoutes);
+app.use('/api/applications', applicationRoutes);
+app.use('/api/visits', visitRoutes);
+app.use('/api/conversations', conversationRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', time: new Date().toISOString(), env: config.env });
