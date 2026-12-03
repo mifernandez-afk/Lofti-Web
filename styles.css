@@ -2399,6 +2399,7 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .exp-fav svg { fill: none; stroke: var(--ink); stroke-width: 1.5; transition: fill .15s, stroke .15s; }
 .exp-fav:hover { background: #fff; }
 .exp-fav--active svg { fill: var(--danger); stroke: var(--danger); }
+.exp-fav::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; }
 
 /* Demo badge variant */
 .exp-badge--demo { background: rgba(174,164,50,.9); color: #fff; }

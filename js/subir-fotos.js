@@ -11,6 +11,7 @@
   if (!zone || !input || !gallery) return;
 
   zone.addEventListener('click', function() { input.click(); });
+  zone.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
 
   zone.addEventListener('dragover', function(e) {
     e.preventDefault();

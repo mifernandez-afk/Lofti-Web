@@ -593,8 +593,9 @@
           + '<div class="exp-empty-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>'
           + '<p class="exp-empty-title">Sin resultados</p>'
           + '<p class="exp-empty-desc">Prueba con otra comuna, otro tipo de vivienda o un precio mayor.</p>'
-          + '<button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById(\'exp-clear-filters\').click()">Limpiar filtros</button>'
+          + '<button type="button" class="btn btn-ghost btn-sm" data-action="clear-filters">Limpiar filtros</button>'
           + '</div>';
+        grid.querySelector('[data-action="clear-filters"]').addEventListener('click', function() { var b = $('exp-clear-filters'); if (b) b.click(); });
       }
       list.forEach(function (d) {
         var el = document.createElement('button');
