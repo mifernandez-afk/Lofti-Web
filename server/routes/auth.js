@@ -39,7 +39,7 @@ router.post('/register', async (req, res) => {
 
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
     const user = await prisma.user.create({
-      data: { email, passwordHash, name, role: canonicalRole }
+      data: { email, passwordHash, name, role: canonicalRole, roles: JSON.stringify([canonicalRole]) }
     });
 
     req.session.regenerate((err) => {
@@ -120,7 +120,7 @@ router.get('/me', async (req, res) => {
   try {
     const user = await prisma.user.findUnique({
       where: { id: req.session.userId },
-      select: { id: true, email: true, name: true, role: true, verified: true, phone: true, createdAt: true }
+      select: { id: true, email: true, name: true, role: true, roles: true, verified: true, phone: true, createdAt: true }
     });
 
     if (!user) {
@@ -128,9 +128,47 @@ router.get('/me', async (req, res) => {
       return res.status(401).json({ error: 'Usuario no encontrado' });
     }
 
-    res.json(user);
+    var rolesList = [];
+    try { rolesList = JSON.parse(user.roles || '[]'); } catch(e) {}
+    if (!Array.isArray(rolesList) || rolesList.length === 0) rolesList = [user.role];
+
+    res.json({ ...user, roles: rolesList });
   } catch (err) {
     console.error('Me error:', err);
+    res.status(500).json({ error: 'Error interno' });
+  }
+});
+
+// Add role to current user (e.g., tenant becomes also owner)
+router.post('/add-role', requireAuth, async (req, res) => {
+  try {
+    var { role } = req.body;
+    var canonicalRole = ROLE_MAP[role];
+    if (!canonicalRole) return res.status(400).json({ error: 'Rol inválido' });
+
+    var user = await prisma.user.findUnique({
+      where: { id: req.session.userId },
+      select: { roles: true, role: true }
+    });
+    if (!user) return res.status(401).json({ error: 'No autenticado' });
+
+    var rolesList = [];
+    try { rolesList = JSON.parse(user.roles || '[]'); } catch(e) {}
+    if (!Array.isArray(rolesList) || rolesList.length === 0) rolesList = [user.role];
+
+    if (rolesList.includes(canonicalRole)) {
+      return res.json({ roles: rolesList, message: 'Rol ya asignado' });
+    }
+
+    rolesList.push(canonicalRole);
+    await prisma.user.update({
+      where: { id: req.session.userId },
+      data: { roles: JSON.stringify(rolesList) }
+    });
+
+    res.json({ roles: rolesList });
+  } catch (err) {
+    console.error('Add role error:', err);
     res.status(500).json({ error: 'Error interno' });
   }
 });

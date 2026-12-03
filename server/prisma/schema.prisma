@@ -14,7 +14,8 @@ model User {
   email         String     @unique
   passwordHash  String
   name          String
-  role          String     // "arrendatario" | "dueño"
+  role          String     // primary: "arrendatario" | "dueño"
+  roles         String     @default("[]") // JSON array — multi-role support
   phone         String?
   verified      Boolean    @default(false)
   passwordChangedAt DateTime?

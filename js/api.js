@@ -8,7 +8,8 @@
   }
 
   function loftiFetch(url, opts) {
-    if (typeof url === 'string' && url.indexOf('/api/') === 0) {
+    var isApi = typeof url === 'string' && url.indexOf('/api/') === 0;
+    if (isApi) {
       opts = Object.assign({}, opts);
       if (!opts.credentials) opts.credentials = 'include';
       var method = (opts.method || 'GET').toUpperCase();
@@ -19,7 +20,21 @@
         }
       }
     }
-    return _fetch(url, opts);
+    return _fetch(url, opts).then(function(res) {
+      if (isApi && res.status === 401) {
+        localStorage.removeItem('lofti-role');
+        if (window.location.pathname !== '/puerta' && window.location.pathname !== '/puerta.html') {
+          window.location.replace('/puerta');
+        }
+      }
+      return res;
+    }, function(err) {
+      if (err && err.name === 'AbortError') throw err;
+      if (isApi && typeof loftiToast === 'function') {
+        loftiToast('Error de conexión. Verifica tu internet.', 4000);
+      }
+      throw err;
+    });
   }
 
   window.fetch = loftiFetch;
