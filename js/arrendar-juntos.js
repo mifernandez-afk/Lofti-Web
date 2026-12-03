@@ -356,8 +356,10 @@
     if(!invTabEmail) return;
     invTabEmail.setAttribute('aria-selected', String(showEmail));
     invTabEmail.classList.toggle('v15-tab--active', showEmail);
+    invTabEmail.setAttribute('tabindex', showEmail ? '0' : '-1');
     invTabCode.setAttribute('aria-selected', String(!showEmail));
     invTabCode.classList.toggle('v15-tab--active', !showEmail);
+    invTabCode.setAttribute('tabindex', showEmail ? '-1' : '0');
     invPanelEmail.hidden = !showEmail;
     invPanelCode.hidden = showEmail;
   }
@@ -378,12 +380,16 @@
   // Email invite
   var inviteSend = document.getElementById('invite-send');
   if(inviteSend) inviteSend.addEventListener('click', function(){
-    var name = document.getElementById('invite-name').value.trim();
-    var email = document.getElementById('invite-email').value.trim();
-    if(!name || !email){
-      loftiToast('Completa nombre y correo.');
-      return;
-    }
+    var nameEl = document.getElementById('invite-name');
+    var emailEl = document.getElementById('invite-email');
+    var name = nameEl.value.trim();
+    var email = emailEl.value.trim();
+    nameEl.removeAttribute('aria-invalid');
+    emailEl.removeAttribute('aria-invalid');
+    var valid = true;
+    if(!name){ nameEl.setAttribute('aria-invalid','true'); valid = false; }
+    if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ emailEl.setAttribute('aria-invalid','true'); valid = false; }
+    if(!valid){ loftiToast('Completa nombre y correo válido.'); return; }
     invPanelEmail.hidden = true;
     invPanelCode.hidden = true;
     document.querySelector('.aj-invite-tabs').hidden = true;
@@ -663,18 +669,26 @@
 
   var offerRoomSubmit = document.getElementById('offer-room-submit');
   if(offerRoomSubmit) offerRoomSubmit.addEventListener('click', function(){
-    var address = document.getElementById('offer-address').value.trim();
-    var rent = document.getElementById('offer-rent').value.trim();
-    var comuna = document.getElementById('offer-comuna').value;
+    var addressEl = document.getElementById('offer-address');
+    var rentEl = document.getElementById('offer-rent');
+    var comunaEl = document.getElementById('offer-comuna');
+    var address = addressEl.value.trim();
+    var rent = rentEl.value.trim();
+    var comuna = comunaEl.value;
     var desc = document.getElementById('offer-desc').value.trim();
 
-    if(!address || !rent || !comuna){
-      loftiToast('Completa dirección, arriendo y comuna.');
-      return;
-    }
+    addressEl.removeAttribute('aria-invalid');
+    rentEl.removeAttribute('aria-invalid');
+    comunaEl.removeAttribute('aria-invalid');
+    var valid = true;
+    if(!address){ addressEl.setAttribute('aria-invalid','true'); valid = false; }
+    if(!rent){ rentEl.setAttribute('aria-invalid','true'); valid = false; }
+    if(!comuna){ comunaEl.setAttribute('aria-invalid','true'); valid = false; }
+    if(!valid){ loftiToast('Completa dirección, arriendo y comuna.'); return; }
 
     var rentNum = parseInt(String(rent).replace(/\D/g, ''), 10);
     if(!rentNum || rentNum <= 0){
+      rentEl.setAttribute('aria-invalid','true');
       loftiToast('Ingresa un monto válido de arriendo.');
       return;
     }
