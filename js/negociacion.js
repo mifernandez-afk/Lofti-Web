@@ -792,6 +792,7 @@
   }
 
   // ── Init ──
+  if (convList) convList.innerHTML = '<div class="loading-placeholder" style="padding:2rem;text-align:center;color:var(--muted)">Cargando negociaciones...</div>';
   fetchNegotiations(function(data, demo) {
     CONVERSATIONS = data;
     isDemo = demo;
