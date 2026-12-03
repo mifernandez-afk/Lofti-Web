@@ -7,7 +7,7 @@ const router = Router();
 // POST /api/visits — owner proposes a visit (linked to an accepted application)
 router.post('/', requireAuth, async (req, res) => {
   try {
-    const userId = req.session.userId;
+    const userId = req.userId;
     const { applicationId, date, notes } = req.body;
     const appId = Number(applicationId);
     if (!Number.isFinite(appId)) {
@@ -60,7 +60,7 @@ router.post('/', requireAuth, async (req, res) => {
 // GET /api/visits — my visits
 router.get('/', requireAuth, async (req, res) => {
   try {
-    const userId = req.session.userId;
+    const userId = req.userId;
     const user = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
     if (!user) return res.status(401).json({ error: 'Usuario no encontrado' });
 
@@ -101,7 +101,7 @@ router.put('/:id', requireAuth, async (req, res) => {
     });
     if (!visit) return res.status(404).json({ error: 'Visita no encontrada' });
 
-    const userId = req.session.userId;
+    const userId = req.userId;
     if (visit.tenantId !== userId && visit.property.ownerId !== userId) {
       return res.status(403).json({ error: 'No autorizado para esta visita' });
     }

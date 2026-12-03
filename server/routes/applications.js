@@ -8,9 +8,8 @@ const router = Router();
 // POST /api/applications — tenant applies to a property
 router.post('/', requireAuth, async (req, res) => {
   try {
-    const userId = req.session.userId;
-    const user = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
-    if (!user || user.role !== 'arrendatario') {
+    const userId = req.userId;
+    if (!req.userRoles.includes('arrendatario')) {
       return res.status(403).json({ error: 'Solo arrendatarios pueden postular' });
     }
 
@@ -61,12 +60,10 @@ router.post('/', requireAuth, async (req, res) => {
 // GET /api/applications — my applications (tenant sees own, owner sees for their properties)
 router.get('/', requireAuth, async (req, res) => {
   try {
-    const userId = req.session.userId;
-    const user = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
-    if (!user) return res.status(401).json({ error: 'Usuario no encontrado' });
+    const userId = req.userId;
 
     let applications;
-    if (user.role === 'dueño') {
+    if (req.userRoles.includes('dueño')) {
       applications = await prisma.application.findMany({
         where: { property: { ownerId: userId } },
         include: {

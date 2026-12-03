@@ -9,7 +9,7 @@ const router = Router();
 // List payments for current user
 router.get('/', requireAuth, async (req, res) => {
   try {
-    const userId = req.session.userId;
+    const userId = req.userId;
     const { contractId, status, year, page = 1, pageSize = 20 } = req.query;
     const safePage = Math.max(1, Number(page) || 1);
     const safePageSize = Math.min(100, Math.max(1, Number(pageSize) || 20));
@@ -79,7 +79,7 @@ router.get('/:id', requireAuth, async (req, res) => {
     });
     if (!payment) return res.status(404).json({ error: 'Pago no encontrado' });
 
-    const userId = req.session.userId;
+    const userId = req.userId;
     if (payment.contract.tenantId !== userId && payment.contract.ownerId !== userId) {
       return res.status(403).json({ error: 'No autorizado' });
     }
@@ -108,7 +108,7 @@ router.post('/', requireAuth, async (req, res) => {
 
   try {
     // Step 1: Auth — already handled by requireAuth middleware
-    var userId = req.session.userId;
+    var userId = req.userId;
 
     // Step 2: Validate input (done above)
 

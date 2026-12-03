@@ -36,7 +36,7 @@ const TRANSITION_ROLES = {
 // List contracts for current user
 router.get('/', requireAuth, async (req, res) => {
   try {
-    const userId = req.session.userId;
+    const userId = req.userId;
     const contracts = await prisma.contract.findMany({
       where: { OR: [{ tenantId: userId }, { ownerId: userId }] },
       include: {
@@ -70,7 +70,7 @@ router.get('/:id', requireAuth, async (req, res) => {
     });
     if (!contract) return res.status(404).json({ error: 'Contrato no encontrado' });
 
-    const userId = req.session.userId;
+    const userId = req.userId;
     if (contract.tenantId !== userId && contract.ownerId !== userId) {
       return res.status(403).json({ error: 'No autorizado' });
     }
@@ -94,7 +94,7 @@ router.post('/', requireAuth, async (req, res) => {
     if (!neg) return res.status(404).json({ error: 'Negociación no encontrada' });
     if (neg.status !== 'agreed') return res.status(400).json({ error: 'Negociación debe estar acordada' });
 
-    const userId = req.session.userId;
+    const userId = req.userId;
     if (neg.tenantId !== userId && neg.ownerId !== userId) {
       return res.status(403).json({ error: 'No autorizado' });
     }
@@ -139,7 +139,7 @@ router.put('/:id', requireAuth, async (req, res) => {
     const contract = await prisma.contract.findUnique({ where: { id } });
     if (!contract) return res.status(404).json({ error: 'Contrato no encontrado' });
 
-    const userId = req.session.userId;
+    const userId = req.userId;
     if (contract.tenantId !== userId && contract.ownerId !== userId) {
       return res.status(403).json({ error: 'No autorizado' });
     }
@@ -191,7 +191,7 @@ router.patch('/:id/status', requireAuth, async (req, res) => {
     const contract = await prisma.contract.findUnique({ where: { id } });
     if (!contract) return res.status(404).json({ error: 'Contrato no encontrado' });
 
-    const userId = req.session.userId;
+    const userId = req.userId;
     if (contract.tenantId !== userId && contract.ownerId !== userId) {
       return res.status(403).json({ error: 'No autorizado' });
     }
@@ -247,7 +247,7 @@ router.get('/:id/versions', requireAuth, async (req, res) => {
     const contract = await prisma.contract.findUnique({ where: { id }, select: { tenantId: true, ownerId: true } });
     if (!contract) return res.status(404).json({ error: 'Contrato no encontrado' });
 
-    const userId = req.session.userId;
+    const userId = req.userId;
     if (contract.tenantId !== userId && contract.ownerId !== userId) {
       return res.status(403).json({ error: 'No autorizado' });
     }

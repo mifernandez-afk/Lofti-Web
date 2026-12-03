@@ -17,7 +17,7 @@ function escapeHtml(str) {
 // POST /api/conversations — start a conversation about a property
 router.post('/', requireAuth, async (req, res) => {
   try {
-    const userId = req.session.userId;
+    const userId = req.userId;
     const { propertyId, message } = req.body;
     const propId = Number(propertyId);
     if (!Number.isFinite(propId)) {
@@ -79,7 +79,7 @@ router.post('/', requireAuth, async (req, res) => {
 // GET /api/conversations — my conversations
 router.get('/', requireAuth, async (req, res) => {
   try {
-    const userId = req.session.userId;
+    const userId = req.userId;
 
     const conversations = await prisma.conversation.findMany({
       where: {
@@ -136,7 +136,7 @@ router.get('/:id/messages', requireAuth, requireConversationAccess, async (req, 
 router.post('/:id/messages', requireAuth, requireConversationAccess, async (req, res) => {
   try {
     const conversationId = Number(req.params.id);
-    const userId = req.session.userId;
+    const userId = req.userId;
     const { body } = req.body;
     if (!body || !String(body).trim()) {
       return res.status(400).json({ error: 'Mensaje requerido' });

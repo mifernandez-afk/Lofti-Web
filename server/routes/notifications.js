@@ -7,7 +7,7 @@ const router = Router();
 // GET /api/notifications — my notifications
 router.get('/', requireAuth, async (req, res) => {
   try {
-    const userId = req.session.userId;
+    const userId = req.userId;
     const notifications = await prisma.notification.findMany({
       where: { userId },
       orderBy: { createdAt: 'desc' },
@@ -23,7 +23,7 @@ router.get('/', requireAuth, async (req, res) => {
 // GET /api/notifications/unread-count — count of unread notifications
 router.get('/unread-count', requireAuth, async (req, res) => {
   try {
-    const userId = req.session.userId;
+    const userId = req.userId;
     const count = await prisma.notification.count({
       where: { userId, read: false }
     });
@@ -44,7 +44,7 @@ router.put('/:id/read', requireAuth, async (req, res) => {
 
     const notif = await prisma.notification.findUnique({ where: { id: notifId } });
     if (!notif) return res.status(404).json({ error: 'Notificación no encontrada' });
-    if (notif.userId !== req.session.userId) {
+    if (notif.userId !== req.userId) {
       return res.status(403).json({ error: 'No autorizado' });
     }
 
@@ -62,7 +62,7 @@ router.put('/:id/read', requireAuth, async (req, res) => {
 // PUT /api/notifications/read-all — mark all as read
 router.put('/read-all', requireAuth, async (req, res) => {
   try {
-    const userId = req.session.userId;
+    const userId = req.userId;
     await prisma.notification.updateMany({
       where: { userId, read: false },
       data: { read: true }

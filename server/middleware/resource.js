@@ -12,7 +12,7 @@ export function requirePropertyOwner(req, res, next) {
   prisma.property.findUnique({ where: { id: propertyId }, select: { ownerId: true } })
     .then((property) => {
       if (!property) return res.status(404).json({ error: 'Propiedad no encontrada' });
-      if (property.ownerId !== req.session.userId) {
+      if (property.ownerId !== req.userId) {
         return res.status(403).json({ error: 'No autorizado para esta propiedad' });
       }
       next();
@@ -35,7 +35,7 @@ export function requireApplicationAccess(req, res, next) {
   })
     .then((app) => {
       if (!app) return res.status(404).json({ error: 'Postulación no encontrada' });
-      const userId = req.session.userId;
+      const userId = req.userId;
       if (app.tenantId !== userId && app.property.ownerId !== userId) {
         return res.status(403).json({ error: 'No autorizado para esta postulación' });
       }
@@ -58,12 +58,12 @@ export function requireConversationAccess(req, res, next) {
     where: { id: conversationId },
     select: {
       property: { select: { ownerId: true } },
-      messages: { where: { senderId: req.session.userId }, select: { id: true }, take: 1 }
+      messages: { where: { senderId: req.userId }, select: { id: true }, take: 1 }
     }
   })
     .then((conv) => {
       if (!conv) return res.status(404).json({ error: 'Conversación no encontrada' });
-      const userId = req.session.userId;
+      const userId = req.userId;
       if (conv.property.ownerId !== userId && conv.messages.length === 0) {
         return res.status(403).json({ error: 'No autorizado para esta conversación' });
       }

@@ -80,7 +80,7 @@ router.get('/', async (req, res) => {
 router.get('/me', requireOwner, async (req, res) => {
   try {
     var properties = await prisma.property.findMany({
-      where: { ownerId: req.session.userId },
+      where: { ownerId: req.userId },
       orderBy: { updatedAt: 'desc' }
     });
     res.json(properties.map(function(p) {
@@ -151,7 +151,7 @@ router.post('/', requireOwner, async (req, res) => {
         description: description || null,
         lat: lat ? Number(lat) : null,
         lng: lng ? Number(lng) : null,
-        ownerId: req.session.userId
+        ownerId: req.userId
       }
     });
 

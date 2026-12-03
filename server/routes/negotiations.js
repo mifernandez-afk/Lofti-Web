@@ -7,7 +7,7 @@ const router = Router();
 // List negotiations for current user
 router.get('/', requireAuth, async (req, res) => {
   try {
-    const userId = req.session.userId;
+    const userId = req.userId;
     const negotiations = await prisma.negotiation.findMany({
       where: { OR: [{ tenantId: userId }, { ownerId: userId }] },
       include: {
@@ -43,7 +43,7 @@ router.get('/:id', requireAuth, async (req, res) => {
     });
     if (!neg) return res.status(404).json({ error: 'Negociación no encontrada' });
 
-    const userId = req.session.userId;
+    const userId = req.userId;
     if (neg.tenantId !== userId && neg.ownerId !== userId) {
       return res.status(403).json({ error: 'No autorizado' });
     }
@@ -80,7 +80,7 @@ router.post('/', requireAuth, async (req, res) => {
     if (!app) return res.status(404).json({ error: 'Postulación no encontrada' });
     if (app.status !== 'accepted') return res.status(400).json({ error: 'Postulación debe estar aceptada' });
 
-    const userId = req.session.userId;
+    const userId = req.userId;
     if (app.property.ownerId !== userId && app.tenantId !== userId) {
       return res.status(403).json({ error: 'No autorizado' });
     }
@@ -131,7 +131,7 @@ router.post('/:id/proposals', requireAuth, async (req, res) => {
     if (!neg) return res.status(404).json({ error: 'Negociación no encontrada' });
     if (neg.status !== 'active') return res.status(400).json({ error: 'Negociación no activa' });
 
-    const userId = req.session.userId;
+    const userId = req.userId;
     if (neg.tenantId !== userId && neg.ownerId !== userId) {
       return res.status(403).json({ error: 'No autorizado' });
     }
@@ -175,7 +175,7 @@ router.post('/:id/accept', requireAuth, async (req, res) => {
     if (!neg) return res.status(404).json({ error: 'Negociación no encontrada' });
     if (neg.status !== 'active') return res.status(400).json({ error: 'Negociación no activa' });
 
-    const userId = req.session.userId;
+    const userId = req.userId;
     if (neg.tenantId !== userId && neg.ownerId !== userId) {
       return res.status(403).json({ error: 'No autorizado' });
     }
@@ -213,7 +213,7 @@ router.post('/:id/reject', requireAuth, async (req, res) => {
     const neg = await prisma.negotiation.findUnique({ where: { id: negId } });
     if (!neg) return res.status(404).json({ error: 'Negociación no encontrada' });
 
-    const userId = req.session.userId;
+    const userId = req.userId;
     if (neg.tenantId !== userId && neg.ownerId !== userId) {
       return res.status(403).json({ error: 'No autorizado' });
     }
