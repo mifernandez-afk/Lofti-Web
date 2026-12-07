@@ -88,7 +88,10 @@
     { href: 'preguntas.html', label: 'Preguntas frecuentes' }
   ].forEach(function(it) {
     var a = el('a', { href: it.href }, [it.label]);
-    if (it.href.split('#')[0] === current) { a.className = 'active'; a.setAttribute('aria-current', 'page'); }
+    var decodedHash = '';
+    try { decodedHash = decodeURIComponent(location.hash); } catch(e) { decodedHash = location.hash; }
+    var fullCurrent = current + decodedHash;
+    if (it.href === fullCurrent || (it.href === current && !location.hash)) { a.className = 'active'; a.setAttribute('aria-current', 'page'); }
     infoMenu.appendChild(a);
   });
   infoDrop.appendChild(infoBtn);
