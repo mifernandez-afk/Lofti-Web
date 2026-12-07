@@ -212,6 +212,9 @@ router.post('/:id/reject', requireAuth, async (req, res) => {
   try {
     const neg = await prisma.negotiation.findUnique({ where: { id: negId } });
     if (!neg) return res.status(404).json({ error: 'Negociación no encontrada' });
+    if (neg.status !== 'active') {
+      return res.status(400).json({ error: 'Solo negociaciones activas pueden ser rechazadas' });
+    }
 
     const userId = req.userId;
     if (neg.tenantId !== userId && neg.ownerId !== userId) {

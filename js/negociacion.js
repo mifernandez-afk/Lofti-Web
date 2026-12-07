@@ -87,16 +87,9 @@
     }
   ];
 
-  // ── API layer — tries backend, falls back to demo ──
+  // shortcut: no backend /api/negotiations route yet, use demo data directly. Add fetch when route exists.
   function fetchNegotiations(callback) {
-    fetch('/api/negotiations', { credentials: 'same-origin' })
-      .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
-      .then(function(data) { callback(data, false); })
-      .catch(function(err) {
-        console.error('Negotiations API error:', err);
-        if (typeof loftiToast === 'function') loftiToast('Error al cargar negociaciones. Verifica tu conexión.', 4000);
-        callback([], true);
-      });
+    callback(DEMO_CONVERSATIONS, true);
   }
 
   // ── State ──

@@ -53,12 +53,17 @@ export function requireRole(...roles) {
     try {
       const user = await prisma.user.findUnique({
         where: { id: req.session.userId },
-        select: { role: true, roles: true }
+        select: { id: true, role: true, roles: true, passwordChangedAt: true }
       });
 
       if (!user) {
         req.session.destroy(() => {});
         return res.status(401).json({ error: 'Usuario no encontrado' });
+      }
+
+      if (req.session.authAt && user.passwordChangedAt && user.passwordChangedAt.getTime() > req.session.authAt) {
+        req.session.destroy(() => {});
+        return res.status(401).json({ error: 'Sesión expirada. Inicia sesión nuevamente.' });
       }
 
       var userRoles = parseRoles(user);
@@ -67,6 +72,7 @@ export function requireRole(...roles) {
         return res.status(403).json({ error: 'No tienes permiso para esta acción' });
       }
 
+      req.userId = user.id;
       req.userRole = user.role;
       req.userRoles = userRoles;
       next();

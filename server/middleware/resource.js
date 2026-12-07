@@ -57,14 +57,14 @@ export function requireConversationAccess(req, res, next) {
   prisma.conversation.findUnique({
     where: { id: conversationId },
     select: {
-      property: { select: { ownerId: true } },
-      messages: { where: { senderId: req.userId }, select: { id: true }, take: 1 }
+      initiatorId: true,
+      property: { select: { ownerId: true } }
     }
   })
     .then((conv) => {
       if (!conv) return res.status(404).json({ error: 'Conversación no encontrada' });
       const userId = req.userId;
-      if (conv.property.ownerId !== userId && conv.messages.length === 0) {
+      if (conv.property.ownerId !== userId && conv.initiatorId !== userId) {
         return res.status(403).json({ error: 'No autorizado para esta conversación' });
       }
       next();

@@ -125,6 +125,21 @@ router.put('/:id', requireAuth, requireApplicationAccess, async (req, res) => {
       return res.status(403).json({ error: 'Solo el arrendatario puede retirar' });
     }
 
+    // Status precondition: only valid transitions from current state
+    var current = await prisma.application.findUnique({ where: { id: applicationId }, select: { status: true } });
+    if (!current) return res.status(404).json({ error: 'Postulación no encontrada' });
+
+    var VALID_TRANSITIONS = {
+      pending: ['accepted', 'rejected', 'withdrawn'],
+      accepted: ['withdrawn'],
+      rejected: [],
+      withdrawn: []
+    };
+    var allowed = VALID_TRANSITIONS[current.status] || [];
+    if (!allowed.includes(status)) {
+      return res.status(400).json({ error: 'Transición no permitida desde estado ' + current.status });
+    }
+
     const application = await prisma.application.update({
       where: { id: applicationId },
       data: { status }

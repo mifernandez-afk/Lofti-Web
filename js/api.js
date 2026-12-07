@@ -22,9 +22,12 @@
     }
     return _fetch(url, opts).then(function(res) {
       if (isApi && res.status === 401) {
-        localStorage.removeItem('lofti-role');
-        if (window.location.pathname !== '/puerta' && window.location.pathname !== '/puerta.html') {
-          window.location.replace('/puerta');
+        var isAuthEndpoint = /\/api\/auth\/(login|register|change-password)/.test(url);
+        if (!isAuthEndpoint) {
+          localStorage.removeItem('lofti-role');
+          if (window.location.pathname !== '/puerta' && window.location.pathname !== '/puerta.html') {
+            window.location.replace('/puerta');
+          }
         }
       }
       return res;

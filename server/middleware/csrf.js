@@ -30,7 +30,6 @@ export function csrfProtection(req, res, next) {
     return next();
   }
   if (SKIP.has(req.path)) return next();
-  if (req.path.startsWith('/uploads/')) return next();
 
   const cookie = readCookie(req, COOKIE);
   const header = req.get(HEADER);

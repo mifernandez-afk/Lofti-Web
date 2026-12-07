@@ -20,7 +20,11 @@ router.get('/', requireAuth, async (req, res) => {
       if (!Number.isFinite(cid)) return res.status(400).json({ error: 'contractId inválido' });
       where.contractId = cid;
     }
-    if (status) where.status = status;
+    if (status) {
+      var VALID_STATUSES = ['pending', 'processing', 'completed', 'failed', 'refunded'];
+      if (!VALID_STATUSES.includes(status)) return res.status(400).json({ error: 'Estado inválido' });
+      where.status = status;
+    }
     if (year) {
       const y = Number(year);
       if (!Number.isFinite(y)) return res.status(400).json({ error: 'Año inválido' });
@@ -126,9 +130,14 @@ router.post('/', requireAuth, async (req, res) => {
       return res.status(400).json({ error: 'Contrato debe estar activo para pagos' });
     }
 
-    // Step 6: Check idempotency
+    // Step 6: Check idempotency — scoped to tenant to prevent cross-user disclosure
     var existing = await prisma.payment.findUnique({ where: { idempotencyKey } });
-    if (existing) return res.json(existing);
+    if (existing) {
+      if (existing.tenantId !== userId) {
+        return res.status(409).json({ error: 'Clave de idempotencia ya utilizada' });
+      }
+      return res.json(existing);
+    }
 
     // Duplicate period check
     var dupPeriod = await prisma.payment.findFirst({

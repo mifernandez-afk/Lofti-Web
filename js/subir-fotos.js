@@ -70,8 +70,9 @@
 
     var html = '';
     photos.forEach(function(p, idx) {
+      var safeName = String(p.name).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       html += '<div class="upload-thumb' + (p.cover ? ' upload-thumb--cover' : '') + '" data-idx="' + idx + '">'
-        + '<img src="' + p.url + '" alt="' + p.name + '">'
+        + '<img src="' + p.url + '" alt="' + safeName + '">'
         + (p.cover ? '<span class="upload-cover-badge"><svg class="i" width="12" height="12" aria-hidden="true"><use href="#i-star"/></svg> Portada</span>' : '')
         + '<div class="upload-thumb-actions">'
         + (p.cover ? '' : '<button type="button" class="upload-set-cover" data-cover="' + idx + '" title="Usar como portada"><svg class="i" width="14" height="14" aria-hidden="true"><use href="#i-star"/></svg></button>')

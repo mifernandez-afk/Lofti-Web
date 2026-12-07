@@ -23,7 +23,8 @@ async function getUpload() {
   const storage = multer.diskStorage({
     destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
     filename: (_req, file, cb) => {
-      const ext = extname(file.originalname).toLowerCase() || '.jpg';
+      var MIME_EXT = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/gif': '.gif', 'image/webp': '.webp', 'image/avif': '.avif' };
+      var ext = MIME_EXT[file.mimetype] || '.jpg';
       cb(null, `${Date.now()}-${crypto.randomBytes(8).toString('hex')}${ext}`);
     }
   });
@@ -68,6 +69,10 @@ router.get('/photos/:filename', (req, res) => {
   if (!SAFE_NAME.test(filename)) return res.status(400).end();
   const filePath = join(UPLOAD_DIR, filename);
   if (!filePath.startsWith(UPLOAD_DIR)) return res.status(400).end();
+  var EXT_TYPE = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.gif': 'image/gif', '.webp': 'image/webp', '.avif': 'image/avif' };
+  var ext = extname(filename).toLowerCase();
+  res.set('Content-Type', EXT_TYPE[ext] || 'application/octet-stream');
+  res.set('X-Content-Type-Options', 'nosniff');
   const stream = createReadStream(filePath);
   stream.on('error', () => res.status(404).end());
   stream.pipe(res);

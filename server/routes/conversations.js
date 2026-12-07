@@ -36,29 +36,38 @@ router.post('/', requireAuth, async (req, res) => {
       return res.status(400).json({ error: 'No puedes iniciar conversación sobre tu propia propiedad' });
     }
 
-    // Check if conversation already exists between this user and this property
-    const existing = await prisma.conversation.findFirst({
-      where: {
-        propertyId: propId,
-        messages: { some: { senderId: userId } }
-      }
+    // Unique constraint @@unique([propertyId, initiatorId]) prevents race-condition duplicates
+    const existing = await prisma.conversation.findUnique({
+      where: { propertyId_initiatorId: { propertyId: propId, initiatorId: userId } }
     });
     if (existing) {
       return res.status(409).json({ error: 'Ya existe una conversación', conversationId: existing.id });
     }
 
-    const conversation = await prisma.conversation.create({
-      data: {
-        propertyId: propId,
-        messages: {
-          create: {
-            senderId: userId,
-            body: escapeHtml(String(message).slice(0, 2000))
+    let conversation;
+    try {
+      conversation = await prisma.conversation.create({
+        data: {
+          propertyId: propId,
+          initiatorId: userId,
+          messages: {
+            create: {
+              senderId: userId,
+              body: String(message).slice(0, 2000)
+            }
           }
-        }
-      },
-      include: { messages: true }
-    });
+        },
+        include: { messages: true }
+      });
+    } catch (e) {
+      if (e.code === 'P2002') {
+        const dup = await prisma.conversation.findUnique({
+          where: { propertyId_initiatorId: { propertyId: propId, initiatorId: userId } }
+        });
+        return res.status(409).json({ error: 'Ya existe una conversación', conversationId: dup?.id });
+      }
+      throw e;
+    }
 
     await prisma.notification.create({
       data: {
@@ -85,7 +94,7 @@ router.get('/', requireAuth, async (req, res) => {
       where: {
         OR: [
           { property: { ownerId: userId } },
-          { messages: { some: { senderId: userId } } }
+          { initiatorId: userId }
         ]
       },
       include: {
@@ -146,7 +155,7 @@ router.post('/:id/messages', requireAuth, requireConversationAccess, async (req,
       data: {
         conversationId,
         senderId: userId,
-        body: escapeHtml(String(body).slice(0, 2000))
+        body: String(body).slice(0, 2000)
       },
       include: { sender: { select: { id: true, name: true } } }
     });

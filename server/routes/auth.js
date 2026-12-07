@@ -21,7 +21,11 @@ router.post('/register', async (req, res) => {
     if (!email || !password || !name || !role) {
       return res.status(400).json({ error: 'Faltan campos obligatorios' });
     }
-    if (!EMAIL_RE.test(email)) {
+    if (typeof password !== 'string') {
+      return res.status(400).json({ error: 'Contraseña inválida' });
+    }
+    const normalizedEmail = String(email).trim().toLowerCase();
+    if (!EMAIL_RE.test(normalizedEmail)) {
       return res.status(400).json({ error: 'Email inválido' });
     }
     const canonicalRole = ROLE_MAP[role];
@@ -32,14 +36,14 @@ router.post('/register', async (req, res) => {
       return res.status(400).json({ error: 'Contraseña debe tener al menos 8 caracteres' });
     }
 
-    const exists = await prisma.user.findUnique({ where: { email } });
+    const exists = await prisma.user.findUnique({ where: { email: normalizedEmail } });
     if (exists) {
       return res.status(409).json({ error: 'Email ya registrado' });
     }
 
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
     const user = await prisma.user.create({
-      data: { email, passwordHash, name, role: canonicalRole, roles: JSON.stringify([canonicalRole]) }
+      data: { email: normalizedEmail, passwordHash, name: String(name).trim(), role: canonicalRole, roles: JSON.stringify([canonicalRole]) }
     });
 
     req.session.regenerate((err) => {
@@ -73,7 +77,7 @@ router.post('/login', async (req, res) => {
       return res.status(400).json({ error: 'Email y contraseña requeridos' });
     }
 
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = await prisma.user.findUnique({ where: { email: String(email).trim().toLowerCase() } });
     if (!user) {
       return res.status(401).json({ error: 'Credenciales inválidas' });
     }
@@ -218,7 +222,7 @@ router.post('/request-reset', async (req, res) => {
     // Always return same response to prevent email enumeration
     const genericResponse = { ok: true, message: 'Si el email existe, recibirás instrucciones para restablecer tu contraseña.' };
 
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = await prisma.user.findUnique({ where: { email: String(email).trim().toLowerCase() } });
     if (!user) return res.json(genericResponse);
 
     // Sweep expired tokens to prevent unbounded growth
