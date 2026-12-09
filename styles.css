@@ -2062,8 +2062,6 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .pay2-row.sub { padding-left: 12px; font-size: .8125rem; color: var(--muted); border-top: 1px solid rgba(0,0,0,.04); }
 .pay2-row.total { border-top: 2px solid var(--line); padding-top: 12px; margin-top: 4px; font-weight: 600; }
 
-/* Proc-done (shared with process-flow) */
-
 @media (max-width: 768px) {
   .neg-layout { grid-template-columns: 1fr; }
   .neg-sidebar { border-right: none; }
