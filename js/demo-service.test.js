@@ -326,6 +326,11 @@ test('aceptar no es firmar', () => {
   SESSION.setRole('inquilino');
   const accepted = svc.acceptContract(c.id);
   assert.equal(accepted.contract.status, 'contract_pending_signature');
+  const firmaInquilino = svc.signContractSimulated(c.id);
+  assert.equal(firmaInquilino.ok, true);
+  assert.equal(firmaInquilino.bothSigned, false, 'una sola firma no activa nada');
+  assert.equal(firmaInquilino.contract.status, 'contract_pending_signature');
+  SESSION.setRole('propietario');
   const signed = svc.signContractSimulated(c.id);
   assert.equal(signed.ok, true);
   assert.equal(signed.contract.simulatedSignature, true);
@@ -522,6 +527,10 @@ test('el contrato pasa por aceptación antes de la firma', () => {
 
   SESSION.startFromCode('ARRENDADOR');
   SERVICE.acceptContract(id);
+  const firmaProp = SERVICE.signContractSimulated(id);
+  assert.equal(firmaProp.ok, true);
+  assert.equal(firmaProp.bothSigned, false);
+  SESSION.startFromCode('INQUILINO');
   const signed = SERVICE.signContractSimulated(id);
   assert.equal(signed.ok, true);
   assert.equal(signed.contract.simulatedSignature, true);
@@ -597,4 +606,62 @@ test('un borrador sin arriendo no se puede cotizar y no rompe la vista', functio
 
   var q = SERVICE.quoteOrNull(450000);
   assert.equal(q.tenantTotalClp, 460000);
+});
+
+test('el contrato se activa solo cuando firman las dos partes', function () {
+  var SERVICE = freshActivity('ARRENDADOR');
+  var neg = SERVICE.myNegotiations()[0];
+  SERVICE.acceptTerms(neg.id);
+  freshOwnerSameData();
+  SESSION.startFromCode('INQUILINO');
+  SERVICE.acceptTerms(neg.id);
+
+  var created = SERVICE.createContractFromNegotiation(neg.id);
+  assert.ok(created.ok, created.error);
+  var id = created.contract.id;
+
+  SERVICE.setContractStatus(id, 'contract_in_review');
+  SERVICE.setContractStatus(id, 'contract_pending_acceptance');
+  SERVICE.acceptContract(id);
+  SESSION.startFromCode('ARRENDADOR');
+  SERVICE.acceptContract(id);
+
+  var uno = SERVICE.signContractSimulated(id);
+  assert.ok(uno.ok);
+  assert.equal(uno.bothSigned, false, 'una firma no basta');
+  assert.equal(uno.contract.status, 'contract_pending_signature');
+
+  assert.equal(SERVICE.signContractSimulated(id).ok, false, 'no se firma dos veces');
+
+  SESSION.startFromCode('INQUILINO');
+  var dos = SERVICE.signContractSimulated(id);
+  assert.ok(dos.ok);
+  assert.equal(dos.bothSigned, true);
+  assert.equal(dos.contract.status, 'active');
+  assert.ok(dos.contract.tenantSignedAt && dos.contract.ownerSignedAt);
+});
+
+test('una sesion inventada en localStorage no vale', function () {
+  freshActivity('INQUILINO');
+
+  function forzar(obj) {
+    globalThis.localStorage.setItem('lofti.session.v1', JSON.stringify(obj));
+    globalThis.localStorage.removeItem('lofti-role');
+  }
+
+  var base = { v: 1, mode: 'demo', role: 'inquilino', scenario: 'activity', datasetId: 'ds-activity' };
+
+  forzar(Object.assign({}, base, { role: 'admin' }));
+  assert.equal(SESSION.role(), null, 'un rol inventado no se acepta');
+
+  forzar(Object.assign({}, base, { mode: 'real' }));
+  assert.equal(SESSION.role(), null, 'un modo inventado no apaga la demostracion');
+  assert.equal(SESSION.isDemo(), false, 'sin sesion valida no hay sesion de demo');
+
+  forzar(Object.assign({}, base, { datasetId: 'ds-produccion' }));
+  assert.equal(SESSION.role(), null, 'un dataset inventado no se acepta');
+
+  forzar(base);
+  assert.equal(SESSION.role(), 'inquilino', 'la sesion legitima sigue valiendo');
+  assert.equal(SESSION.isDemo(), true);
 });

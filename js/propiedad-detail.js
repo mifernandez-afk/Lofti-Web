@@ -126,7 +126,7 @@
           + '<p class="prop-page-meta">'
             + (tipoText ? esc(tipoText) + ' · ' : '')
             + esc(d.comuna) + (d.sector ? ' · ' + esc(d.sector) : '')
-            + ' · ' + esc(d.m2) + ' m² · ' + esc(d.bano)
+            + (d.m2 ? ' · ' + esc(d.m2) + ' m²' : '') + ' · ' + esc(d.bano)
             + ' · ' + d.piezas + (d.piezas > 1 ? ' dormitorios' : ' dormitorio')
           + '</p>'
           + '<div class="prop-page-price">'
@@ -141,7 +141,8 @@
           + '<div class="prop-page-details">'
             + item('Tipo', tipoText)
             + item('Comuna', d.comuna)
-            + item('Superficie', d.m2 + ' m²')
+            /* Una superficie que nadie declaró no son cero metros. */
+            + item('Superficie', d.m2 ? d.m2 + ' m²' : 'Sin indicar')
             + item('Dormitorios', String(d.piezas))
             + item('Baños', d.bano)
             + item('Garantía', fmt(d.precio) + ' (1 mes)')

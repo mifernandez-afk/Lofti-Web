@@ -432,7 +432,8 @@ var LOFTI_DEMO_SERVICE = (function () {
         tenantId: n.tenantId, ownerId: n.ownerId, status: 'contract_draft',
         rentClp: n.rentClp, depositClp: n.depositClp,
         startDate: n.startDate, endDate: F.iso(end), months: months,
-        tenantAcceptedAt: null, ownerAcceptedAt: null, signedAt: null,
+        tenantAcceptedAt: null, ownerAcceptedAt: null,
+        tenantSignedAt: null, ownerSignedAt: null, signedAt: null,
         demoDocument: true, createdAt: Date.now()
       };
       d.contracts.push(c);
@@ -470,6 +471,8 @@ var LOFTI_DEMO_SERVICE = (function () {
   }
 
   /* Firma simulada. No genera documentos con validez legal ni usa proveedores. */
+  /* Firma cada parte la suya. El arriendo empieza cuando firman las dos:
+     una sola firma no pone en marcha un contrato. §23 */
   function signContractSimulated(contractId) {
     return patch(function (d) {
       var c = byId(d.contracts, contractId);
@@ -477,16 +480,33 @@ var LOFTI_DEMO_SERVICE = (function () {
       if (c.status !== 'contract_pending_signature') {
         return { ok: false, error: 'El contrato aún no está listo para firma' };
       }
-      c.status = 'contract_signed';
-      c.signedAt = Date.now();
+      var mine = S().userId();
+      if (mine !== c.tenantId && mine !== c.ownerId) {
+        return { ok: false, error: 'El contrato no pertenece a esta cuenta' };
+      }
+      var isTenant = mine === c.tenantId;
+      if (isTenant ? c.tenantSignedAt : c.ownerSignedAt) {
+        return { ok: false, error: 'Ya firmaste este contrato' };
+      }
+      var now = Date.now();
+      if (isTenant) c.tenantSignedAt = now; else c.ownerSignedAt = now;
       c.simulatedSignature = true;
+
+      if (!c.tenantSignedAt || !c.ownerSignedAt) {
+        notify(isTenant ? c.ownerId : c.tenantId, 'contract',
+          'La otra parte firmó el contrato de demostración. Falta tu firma.');
+        return { ok: true, contract: c, bothSigned: false };
+      }
+
+      c.status = 'contract_signed';
+      c.signedAt = now;
       var p = property(c.propertyId);
       if (p && FLOW().canTransition(p.status, 'rented')) p.status = 'rented';
       c.status = 'active';
       ensurePendingPayment(d, c);
       notify(c.tenantId, 'contract', 'Contrato de demostración firmado. Revisa tu primer pago.');
       notify(c.ownerId, 'contract', 'Contrato de demostración firmado.');
-      return { ok: true, contract: c };
+      return { ok: true, contract: c, bothSigned: true };
     });
   }
 

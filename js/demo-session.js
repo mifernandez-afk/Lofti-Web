@@ -33,12 +33,31 @@ var LOFTI_SESSION = (function () {
     return (map[datasetId] && map[datasetId][role]) || null;
   }
 
+  /* La sesión vive en localStorage, donde cualquiera puede escribir. Esto no
+     la convierte en autenticación —el control de acceso real es del servidor—
+     pero sí evita que un valor inventado apague el modo demostración y deje a
+     la página hablando con el backend. Lo que no calza, no vale. §9.2 */
+  /* Solo 'demo'. Hoy no existe un modo real en el navegador, y permitirlo
+     dejaría que un valor escrito a mano apague el bloqueo de /api/. Cuando
+     haya sesión real, vendrá con autenticación de verdad y su propia forma. */
+  var VALID_MODE = { demo: true };
+  var VALID_ROLE = { inquilino: true, propietario: true };
+  var VALID_DATASET = { 'ds-activity': true, 'ds-blank': true };
+
+  function valid(s) {
+    if (!s || s.v !== 1) return null;
+    if (!VALID_MODE[s.mode]) return null;
+    if (s.role !== null && s.role !== undefined && !VALID_ROLE[s.role]) return null;
+    if (s.mode === 'demo' && !VALID_DATASET[s.datasetId]) return null;
+    return s;
+  }
+
   function read() {
     try {
       var raw = localStorage.getItem(KEY);
       if (raw) {
-        var s = JSON.parse(raw);
-        if (s && s.v === 1) return s;
+        var s = valid(JSON.parse(raw));
+        if (s) return s;
       }
     } catch (e) { /* almacenamiento no disponible */ }
     return migrateLegacy();

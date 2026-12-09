@@ -1818,7 +1818,15 @@ body { background: var(--page-white); }
 
 @media (max-width: 768px) {
   .dash-stat-grid { grid-template-columns: repeat(2, 1fr); }
-  .dash-tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  /* Cuatro accesos directos en 390 px no caben: las columnas de 1fr no se
+     encogen más allá del contenido y la página terminaba 45 px más ancha que
+     la pantalla. §40 */
+  .dash-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-quick-link { min-width: 0; }
+  .dash-quick-link span { overflow: hidden; text-overflow: ellipsis; }
+  /* El carrusel de pestañas sí recorta lo suyo, pero crecía con sus hijos
+     porque nadie le puso un ancho mínimo. */
+  .dash-tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; min-width: 0; max-width: 100%; }
   .dash-tab { white-space: nowrap; padding: 10px 12px; font-size: .875rem; }
   .dash-pay-row { flex-wrap: wrap; }
   .dash-pay-right { flex-direction: row; gap: 8px; align-items: center; }
@@ -2707,6 +2715,14 @@ input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="
 @media (max-width: 520px) {
   .field-error { font-size: .875rem; }
   .skeleton-row { padding: 10px 0; }
+  /* El bloque decía «touch-target minimum» y no fijaba ninguno: los botones
+     quedaban en 38 px. En un teléfono el dedo necesita 44. §36 y §40 */
+  .btn,
+  .btn-sm,
+  .v9-card .btn,
+  .fav-remove,
+  .v9-tab { min-height: 44px; }
+  .exp-fav { width: 44px; height: 44px; }
 }
 
 /* ═══════════════ E11: Dark-mode polish for E6-E9 additions ═══════════════ */

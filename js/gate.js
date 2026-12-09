@@ -41,12 +41,29 @@
     try { localStorage.removeItem(LEGACY_ROLE_KEY); } catch (e) { /* noop */ }
   }
 
+  /* Misma validación que demo-session.js, repetida porque el gate corre
+     antes que cualquier otro módulo y no puede depender de ellos. */
+  /* Solo 'demo'. Hoy no existe un modo real en el navegador, y permitirlo
+     dejaría que un valor escrito a mano apague el bloqueo de /api/. Cuando
+     haya sesión real, vendrá con autenticación de verdad y su propia forma. */
+  var VALID_MODE = { demo: true };
+  var VALID_ROLE = { inquilino: true, propietario: true };
+  var VALID_DATASET = { 'ds-activity': true, 'ds-blank': true };
+
+  function valid(s) {
+    if (!s || s.v !== 1) return null;
+    if (!VALID_MODE[s.mode]) return null;
+    if (s.role !== null && s.role !== undefined && !VALID_ROLE[s.role]) return null;
+    if (s.mode === 'demo' && !VALID_DATASET[s.datasetId]) return null;
+    return s;
+  }
+
   function readSession() {
     try {
       var raw = localStorage.getItem(SESSION_KEY);
       if (raw) {
-        var s = JSON.parse(raw);
-        if (s && s.v === 1) return s;
+        var s = valid(JSON.parse(raw));
+        if (s) return s;
       }
       var legacy = localStorage.getItem(LEGACY_ROLE_KEY);
       if (legacy) return { v: 1, role: legacy === 'propietario' || legacy === 'dueño' ? 'propietario' : 'inquilino' };
@@ -61,16 +78,29 @@
     location.replace('/puerta');
   }
 
+  /* Una sesión de demostración no habla con el servidor real. Ni siquiera
+     para cerrar sesión: §9.2 del encargo prohíbe que un código de acceso
+     toque el backend. gate.js corre antes que LOFTI_SESSION, así que lee la
+     sesión por su cuenta. */
+  function isDemo() {
+    var s = readSession();
+    return !!(s && s.mode === 'demo');
+  }
+
   window.LOFTI_GATE = {
     DEMO_KEYS: DEMO_KEYS,
+    isDemo: isDemo,
     clearDemo: clearDemo,
     clearSessionOnly: clearSessionOnly
   };
 
   try {
     if (/[?&]exit/.test(location.search)) {
+      var wasDemo = isDemo();
       clearDemo();
-      try { fetch('/api/auth/logout', { method: 'POST' }); } catch (e) { /* noop */ }
+      if (!wasDemo) {
+        try { fetch('/api/auth/logout', { method: 'POST' }); } catch (e) { /* noop */ }
+      }
       location.replace('/puerta');
       return;
     }

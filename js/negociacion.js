@@ -209,7 +209,9 @@
     var locked = n.status !== 'agreement_pending';
 
     var html = '<section class="neg-block"><h3 class="h3">Condiciones del arriendo</h3>'
-      + '<p class="muted">Propuesta ' + (n.revision || 0) + '. '
+      /* «Propuesta 0» no se entiende. Sin revisiones, las condiciones son las
+         que venían de la postulación, no una propuesta numerada. */
+      + '<p class="muted">' + (n.revision ? 'Propuesta ' + n.revision + '. ' : 'Condiciones iniciales. ')
       + 'Cambiar cualquier condición deja sin efecto las aceptaciones de ambas partes.</p>'
       + '<form class="neg-terms" id="neg-terms">'
         + field('rentClp', 'Renta mensual', 'number', n.rentClp, locked)
@@ -285,10 +287,13 @@
         + '<p class="muted small">Aceptar no es firmar. La firma es el paso siguiente.</p>'
         + (iAccepted ? '' : '<div class="neg-actions"><button type="button" class="btn btn-brand" data-act="accept-contract">Aceptar contrato</button></div>');
     } else if (k.status === 'contract_pending_signature') {
-      html += '<p>Ambas partes aceptaron. Falta la firma.</p>'
+      var iSigned = k.tenantId === mine ? !!k.tenantSignedAt : !!k.ownerSignedAt;
+      var otherSigned = k.tenantId === mine ? !!k.ownerSignedAt : !!k.tenantSignedAt;
+      html += '<p>' + (iSigned ? 'Ya firmaste.' : 'Ambas partes aceptaron. Falta tu firma.') + ' '
+        + (otherSigned ? 'La otra parte firmó.' : 'La otra parte todavía no firma.') + '</p>'
         + '<p class="muted small">Esta firma es simulada. No hay proveedor de firma electrónica conectado '
         + 'y el documento no tiene validez legal.</p>'
-        + '<div class="neg-actions"><button type="button" class="btn btn-brand" data-act="sign">Firmar (simulado)</button></div>';
+        + (iSigned ? '' : '<div class="neg-actions"><button type="button" class="btn btn-brand" data-act="sign">Firmar (simulado)</button></div>');
     } else if (k.status === 'active') {
       html += '<p class="neg-ok">Contrato vigente desde el ' + humanDate(k.startDate) + '.</p>'
         + '<div class="neg-actions"><a class="btn btn-ghost" href="historial-pagos.html">Ir a los pagos</a>'

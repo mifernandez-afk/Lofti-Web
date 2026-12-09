@@ -42,6 +42,13 @@
   }
 
   /* ── Campos por paso ────────────────────────────────────────────────── */
+  /* La clave interna no se muestra: «habitacion» no es como se dice. */
+  var TIPOS = {
+    departamento: 'Departamento',
+    casa: 'Casa',
+    habitacion: 'Pieza o habitación'
+  };
+
   var FIELDS = {
     1: [
       { id: 'pub-title',  key: 'titulo', label: 'título', required: true },
@@ -163,7 +170,7 @@
     var q = SERVICE.quoteOrNull(p.precio, 'debit');
     reviewEl.innerHTML = '<dl class="neg-quote">'
       + row('Título', p.titulo)
-      + row('Tipo', p.tipo)
+      + row('Tipo', TIPOS[p.tipo] || p.tipo)
       + row('Comuna', p.comuna + (p.sector ? ' · ' + p.sector : ''))
       + row('Dormitorios', String(p.piezas))
       + row('Baños', String(p.banos))

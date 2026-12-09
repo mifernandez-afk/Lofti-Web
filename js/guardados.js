@@ -44,8 +44,10 @@
 
     container.innerHTML = '<div class="fav-grid">' + props.map(function (p) {
       var q = SERVICE.quoteOrNull(p.precio);
-      var photo = (p.photos && p.photos[0])
-        ? '<img class="exp-img" src="' + esc(p.photos[0]) + '" alt="" loading="lazy">'
+      /* Las fotos del catálogo son { src, alt }, no cadenas. */
+      var first = (p.photos && p.photos[0]) || null;
+      var photo = first
+        ? '<img class="exp-img" src="' + esc(first.src || first) + '" alt="' + esc(first.alt || '') + '" loading="lazy">'
         : '<div class="exp-img exp-img--none" aria-hidden="true"><svg class="i" width="32" height="32"><use href="#i-house"/></svg></div>';
 
       return '<div class="fav-card" data-id="' + esc(p.id) + '">'

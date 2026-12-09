@@ -46,13 +46,16 @@
 
   function doLogout(e) {
     e.preventDefault();
-    fetch('/api/auth/logout', { method: 'POST' })
-    .catch(function(){}).then(function() {
-      /* Lista explícita de claves. Nunca un barrido por prefijo: eso borraría
-         preferencias que no tienen nada que ver con la sesión. */
+    /* Lista explícita de claves. Nunca un barrido por prefijo: eso borraría
+       preferencias que no tienen nada que ver con la sesión. */
+    function finish() {
       if (window.LOFTI_GATE) window.LOFTI_GATE.clearDemo();
       location.replace('/puerta.html');
-    });
+    }
+    /* En demostración no hay sesión que cerrar en el servidor, y llamarlo
+       sería hacer pasar un código de acceso por autenticación. §9.2 */
+    if (window.LOFTI_GATE && window.LOFTI_GATE.isDemo()) { finish(); return; }
+    fetch('/api/auth/logout', { method: 'POST' }).catch(function(){}).then(finish);
   }
 
   // ── Sesión: rol y escenario, no solo una etiqueta de perfil ──
