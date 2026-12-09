@@ -13,13 +13,11 @@
 <meta property="og:description" content="Encuentra tu próximo hogar y haz que el arriendo funcione.">
 <meta property="og:image" content="https://www.loftichile.cl/img/principal.png">
 <link rel="canonical" href="https://www.loftichile.cl/">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="dns-prefetch" href="https://tile.openstreetmap.org">
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap"></noscript>
+<link rel="preload" href="fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="styles.css">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com/leaflet@1.9.4/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com/leaflet@1.9.4/; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Lofti","url":"https://www.loftichile.cl","description":"Plataforma de arriendo urbano en Santiago de Chile"}</script>
 </head>
 <body>
@@ -63,25 +61,24 @@
 
   <section class="hero-center" id="top" aria-labelledby="hero-title">
     <div class="shell">
-      <p class="hero-center-eyebrow">ARRIENDOS MÁS SIMPLES Y SEGUROS</p>
       <h1 class="hero-center-title" id="hero-title">Todo tu arriendo, en un solo lugar.</h1>
       <p class="hero-center-sub">Encuentra un hogar, busca con quién compartirlo o publica tu propiedad. Lofti reúne la búsqueda y los pasos del arriendo en una experiencia clara.</p>
 
       <div class="v9-cards v9-cards--3">
-        <div class="v9-card">
+        <div class="v9-card v9-card--housing">
           <h3>Buscar arriendo</h3>
           <p>Explora departamentos, casas y piezas según tu presupuesto y la comuna donde quieres vivir.</p>
-          <a class="btn btn-brand" href="vivienda.html" data-track="hero_buscar">Buscar viviendas</a>
+          <a class="btn btn-brand" href="vivienda.html" data-track="hero_buscar">Buscar vivienda</a>
         </div>
-        <div class="v9-card">
+        <div class="v9-card v9-card--together">
           <h3>Arrendar juntos</h3>
           <p>Busca con quién compartir un hogar o organiza la búsqueda con alguien que ya conoces.</p>
-          <a class="btn btn-brand" href="companeros.html" data-track="hero_juntos">Arrendar juntos</a>
+          <a class="btn btn-together" href="companeros.html" data-track="hero_juntos">Arrendar juntos</a>
         </div>
-        <div class="v9-card">
+        <div class="v9-card v9-card--owner">
           <h3>Publicar propiedad</h3>
           <p>Muestra tu propiedad y organiza las postulaciones en un mismo lugar.</p>
-          <a class="btn btn-outline-brand" href="publicar.html" data-track="hero_publicar">Publicar propiedad</a>
+          <a class="btn btn-owner" href="publicar.html" data-track="hero_publicar">Publicar propiedad</a>
         </div>
       </div>
     </div>
@@ -95,7 +92,7 @@
   <div class="shell">
     <div class="fgrid">
       <div>
-        <a class="brand" href="#top" aria-label="Lofti, volver arriba"><img class="logo" src="img/principal.png" alt="Lofti" width="74" height="30"></a>
+        <a class="brand" href="#top" aria-label="Lofti, volver arriba"><img class="logo" src="img/principal.png" alt="Lofti" width="99" height="40"></a>
         <p class="mission">Encontrar hogar debería ser más fácil. Vivir juntos también.</p>
       </div>
       <div><h3 class="label">Navegación</h3><ul><li><a href="como-funciona.html">Qué es Lofti</a></li><li><a href="como-funciona.html#como-funciona">Cómo funciona</a></li><li><a href="companeros.html">Compatibilidad</a></li><li><a href="companeros.html#amigos">Buscar con amigos</a></li><li><a href="como-funciona.html#dueños">Para dueños</a></li><li><a href="precios.html">Precios</a></li><li><a href="preguntas.html">Preguntas</a></li></ul></div>

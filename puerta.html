@@ -11,10 +11,9 @@
 <meta property="og:description" content="Lofti: arriendos mas simples y seguros en Santiago de Chile. Pronto disponible.">
 <meta property="og:image" content="https://www.loftichile.cl/img/principal.png">
 <link rel="canonical" href="https://www.loftichile.cl/puerta.html">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'">
+<link rel="preload" href="fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
@@ -26,7 +25,7 @@
 }
 html,body{height:100%}
 body{
-  font-family:'Geist',system-ui,sans-serif;
+  font-family:'Source Sans 3',system-ui,sans-serif;
   background:var(--surface);
   color:var(--ink);
   display:flex;
@@ -64,19 +63,10 @@ body{
   -webkit-tap-highlight-color:transparent;
   z-index:2;
 }
-.kicker{
-  font-family:'Geist',system-ui,sans-serif;
-  font-size:0.74rem;
-  font-weight:600;
-  letter-spacing:0.12em;
-  text-transform:uppercase;
-  color:var(--brand);
-  margin-bottom:16px;
-}
 h1{
-  font-family:'Newsreader',serif;
-  font-size:clamp(2rem, 5vw, 3.2rem);
-  font-weight:500;
+  font-family:'Source Sans 3',system-ui,sans-serif;
+  font-size:clamp(1.75rem, 3.6vw, 2.75rem);
+  font-weight:600;
   line-height:1.15;
   color:var(--ink);
   margin-bottom:24px;
@@ -102,16 +92,12 @@ h1{
   font-weight:600;
   transition:opacity .2s;
 }
+/* Indicador estático: "En desarrollo" no es un dato que cambie en vivo. */
 .badge .dot{
   width:8px;
   height:8px;
   background:var(--match);
   border-radius:50%;
-  animation:pulse 2s ease-in-out infinite;
-}
-@keyframes pulse{
-  0%,100%{opacity:1;transform:scale(1)}
-  50%{opacity:0.5;transform:scale(0.8)}
 }
 .gate-input{
   display:none;
@@ -124,7 +110,7 @@ h1{
   font-size:0.875rem;
   text-align:center;
   outline:none;
-  font-family:'Geist',system-ui,sans-serif;
+  font-family:'Source Sans 3',system-ui,sans-serif;
   color:var(--ink);
   width:200px;
   background:white;
@@ -158,21 +144,20 @@ h1{
   max-width:none;
   height:auto;
 }
-.puerta-change-btn{display:block;margin:12px auto 0;background:none;border:1px solid #e5e0da;border-radius:100px;padding:8px 20px;font:500 .8125rem/1 'Geist',system-ui,sans-serif;color:#6B1518;cursor:pointer}
+.puerta-change-btn{display:block;margin:12px auto 0;background:none;border:1px solid #e5e0da;border-radius:100px;padding:8px 20px;font:500 .8125rem/1 'Source Sans 3',system-ui,sans-serif;color:#6B1518;cursor:pointer}
 /* Selector de perfil del codigo DEMO: filas sobrias, sin tarjetas grandes */
 .picker{display:none;width:100%;max-width:460px;text-align:left;margin-top:4px}
-.picker h2{font:600 1.0625rem/1.35 'Geist',system-ui,sans-serif;margin-bottom:14px;color:var(--ink)}
+.picker h2{font:600 1.0625rem/1.35 'Source Sans 3',system-ui,sans-serif;margin-bottom:14px;color:var(--ink)}
 .picker-opt{display:block;width:100%;text-align:left;background:#fff;border:1px solid #e5e0da;border-radius:10px;padding:14px 16px;margin-bottom:10px;cursor:pointer;font:inherit}
 .picker-opt:hover{border-color:var(--brand)}
-.picker-opt b{display:block;font:600 .9375rem/1.3 'Geist',system-ui,sans-serif;color:var(--ink);margin-bottom:3px}
-.picker-opt span{font:400 .8125rem/1.45 'Geist',system-ui,sans-serif;color:#5C5349}
+.picker-opt b{display:block;font:600 .9375rem/1.3 'Source Sans 3',system-ui,sans-serif;color:var(--ink);margin-bottom:3px}
+.picker-opt span{font:400 .8125rem/1.45 'Source Sans 3',system-ui,sans-serif;color:#5C5349}
 
 @media(max-width:600px){
   .logo-wrap img{height:50px}
   .content{padding:16px 20px 8px;flex:1;justify-content:center}
   .logo-wrap{margin-bottom:10px}
-  .kicker{margin-bottom:8px;font-size:0.68rem}
-  h1{margin-bottom:10px;font-size:1.6rem}
+    h1{margin-bottom:10px;font-size:1.65rem}
   .desc{margin-bottom:12px;font-size:0.82rem;line-height:1.4}
   .badge{padding:7px 18px;font-size:0.8rem}
   .gate-input input{width:160px;padding:7px 18px;font-size:0.8rem}
@@ -188,7 +173,7 @@ h1{
   }
 }
 .sr-only-gate{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.skip-link{position:fixed;top:-100%;left:16px;z-index:999;padding:12px 16px;background:var(--brand);color:#fff;font:600 14px 'Geist',system-ui,sans-serif;text-decoration:none;border-radius:0 0 8px 8px}
+.skip-link{position:fixed;top:-100%;left:16px;z-index:999;padding:12px 16px;background:var(--brand);color:#fff;font:600 14px 'Source Sans 3',system-ui,sans-serif;text-decoration:none;border-radius:0 0 8px 8px}
 .skip-link:focus{top:0}
 </style>
 </head>
@@ -196,10 +181,9 @@ h1{
 <a href="#main" class="skip-link">Ir al contenido</a>
 <main id="main" class="content">
   <div class="logo-wrap">
-    <img src="img/principal.png" alt="Lofti" height="80">
+    <img src="img/principal.png" alt="Lofti" width="198" height="80">
     <button class="secret-o" id="secret-o" aria-hidden="true" tabindex="-1"></button>
   </div>
-  <p class="kicker">Arriendos mas simples y seguros</p>
   <h1>Todo tu arriendo,<br>en un solo lugar.</h1>
   <p class="desc">
     Encuentra un hogar, busca con quien compartirlo o publica tu propiedad.

@@ -1,7 +1,9 @@
 /* =========================================================
    Lofti — landing "Superpower"
    Humana por fuera, estructurada por dentro.
-   Tipografía: Newsreader (títulos) · Geist (texto/UI) · Geist Mono (labels, datos)
+   Tipografía: Source Sans 3 (texto, interfaz y cifras) · Newsreader solo para
+   frases editoriales e intervenciones de marca. Archivos en fonts/, licencias
+   en fonts/LICENSES.md. Jerarquía y reglas de composición: §5 del brief.
    ========================================================= */
 
 /* ---------- Tokens ---------- */
@@ -17,6 +19,19 @@
   --line: #E6DED4;        --line-strong: #D5CABD;
   --success: #3F6B2A;     --warning: #A45A12;     --danger: #A3261E;
   --brand-dark: #501012;
+  /* Color por función, no por decoración. §6
+     Burdeos: marca, confirmaciones importantes y acción principal.
+     Celeste: viviendas, búsqueda, filtros y selección del inquilino.
+     Oliva: compatibilidad, convivencia y Arrendar juntos.
+     Terracota: propietarios, publicación y gestión inmobiliaria.
+     Los tonos "-ink" son derivados oscuros de los mismos colores, necesarios
+     para alcanzar contraste AA sobre blanco. No son colores nuevos. */
+  --accent-housing: var(--home);          --accent-housing-soft: var(--home-soft);
+  --accent-together: var(--match);        --accent-together-soft: var(--match-soft);
+  --accent-owner: var(--people);          --accent-owner-soft: var(--people-soft);
+  --home-ink: #27447F;    /* 9,4:1 sobre blanco */
+  --match-ink: #6B6410;   /* 5,6:1 sobre blanco */
+  --people-ink: #8B4A1E;  /* 6,0:1 sobre blanco */
   --success-soft: #EAF2E5; --success-line: #CADBC0;
   --warning-soft: #FFF3CD; --warning-line: #FFE082; --warning-text: #856404;
   --match-text: #6B6410;   --cobre: #C8956A;      --cobre-text: #8B5A2B;
@@ -34,9 +49,13 @@
   --nav: #1F1B19;         --nav-ink: #F6F1EA;
   --nav-height: 76px;     --nav-max-width: 1240px; --nav-gap: clamp(12px,1.6vw,26px);
   /* Tipos */
+  --sans: 'Source Sans 3', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Reservada para frases editoriales. No usar en interfaz, formularios,
+     tablas, chats, estados ni pagos. §5.3 */
   --display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
-  --sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  /* Antes Geist Mono. Las cifras se alinean con tabular-nums, no con una
+     monoespaciada: los montos deben sentirse cotidianos. §5.2 */
+  --mono: var(--sans);
   /* Forma */
   --r-sm: 6px; --r: 8px; --r-lg: 12px;
   --action-radius: 12px;
@@ -78,29 +97,39 @@ a, button, summary, label, input, [role="radio"] { touch-action: manipulation; -
 
 /* ---------- Tipografía editorial ---------- */
 /* .h1 = page-level heading (largest), .h2 = section display */
-.label { display: inline-flex; align-items: center; gap: 8px; font: 600 .74rem/1.3 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.h1 { font-family: var(--display); font-size: clamp(2rem, 3.8vw, 3rem); line-height: 1.08; letter-spacing: -0.025em; }
-.h2 { font-family: var(--display); font-size: clamp(1.75rem, 3.5vw, 2.5rem); line-height: 1.1; letter-spacing: -0.02em; }
-.h3 { font: 500 1.25rem/1.3 var(--sans); letter-spacing: -0.01em; }
-.lead { font-size: clamp(1rem, 1.4vw, 1.0625rem); line-height: 1.55; color: var(--ink-2); max-width: 60ch; }
+/* Etiqueta de sección: caja alta y tracking fuera. Tamaño legible. §5.4 */
+.label { display: inline-flex; align-items: center; gap: 8px; font: 600 .8125rem/1.35 var(--sans); color: var(--muted); }
+/* H1 de páginas internas: 30–36 px en escritorio, 26–30 en móvil. */
+.h1 { font-family: var(--sans); font-weight: 600; font-size: clamp(1.625rem, 2.4vw, 2.25rem); line-height: 1.18; letter-spacing: -0.012em; }
+/* H2: 26–30 px en escritorio, 23–26 en móvil. */
+.h2 { font-family: var(--sans); font-weight: 600; font-size: clamp(1.4375rem, 2vw, 1.875rem); line-height: 1.22; letter-spacing: -0.01em; }
+.h3 { font: 600 1.1875rem/1.3 var(--sans); letter-spacing: -0.005em; }
+/* Longitud de lectura de 55–75 caracteres. §5.4 */
+.lead { font-size: clamp(1rem, 1.4vw, 1.0625rem); line-height: 1.6; color: var(--ink-2); max-width: 68ch; }
 .small { font-size: .875rem; line-height: 1.5; }
+/* Alineación izquierda como criterio general. §5.4 */
+.sec-head:not(.center) { text-align: left; }
 .pull { font: 400 clamp(1.4rem, 2.4vw, 1.9rem)/1.2 var(--display); letter-spacing: -.012em; max-width: 30ch; text-wrap: balance; }
 .sec-head { display: grid; gap: 14px; margin-bottom: clamp(32px, 4vw, 48px); max-width: 720px; }
 .sec-head.center { margin-inline: auto; text-align: center; justify-items: center; }
 /* Frases en serif que funcionan como títulos: equilibradas, sin palabras huérfanas */
 .q, .match-verdict, .verdict p, .mission, .friends-fig figcaption, .hero-figure figcaption, .sub-h { text-wrap: balance; }
 /* Cifras y numerales en mono siempre tabulares, para que columnas y montos se alineen */
-.label, .tag, .n, .when, .chip, .state, .nego-tag, .tl .d, .counts b, .shared b, .bills-split b, .item .mono, .price { font-variant-numeric: tabular-nums; }
+.label, .tag, .n, .when, .chip, .state, .nego-tag, .tl .d, .counts b, .shared b, .bills-split b, .item .mono, .price,
+.dash-pay-amount, .fav-card-price, .neg-proposal-amount, .neg-amount-input, .neg-currency,
+.pay-amount, .pay-summary-card strong, .rev-big-score strong, .pricing-input, .aj-likert-num,
+.exp-price, .prop-price b, .nego-row b, .aj-code-value, .map-price-pin span, .exp-pin,
+.amount, .dash-stat .v { font-variant-numeric: tabular-nums; }
 
 /* ---------- Estados (símbolo + texto, nunca solo color) ---------- */
-.state { display: inline-flex; align-items: center; gap: 6px; font: 500 .75rem/1.2 var(--mono); letter-spacing: .02em; white-space: nowrap; }
+.state { display: inline-flex; align-items: center; gap: 6px; font: 600 .8125rem/1.3 var(--sans); white-space: nowrap; }
 .state .i { width: 15px; height: 15px; }
 .state.ok { color: var(--success); }
 .state.miss { color: var(--danger); }
 .state.warn { color: var(--warning); }
 .state.none { color: var(--muted); }
 /* Próximamente: funcionalidad aún no operativa */
-.soon { display: inline-flex; align-items: center; font: 500 .6875rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border: 1px dashed var(--line-strong); border-radius: 4px; padding: 4px 6px; white-space: nowrap; vertical-align: middle; }
+.soon { display: inline-flex; align-items: center; font: 500 .8125rem/1.2 var(--sans); color: var(--muted); border: 1px dashed var(--line-strong); border-radius: 4px; padding: 4px 8px; white-space: nowrap; vertical-align: middle; }
 
 /* ---------- Botones ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--action-height); padding: 0 20px; border-radius: var(--action-radius); border: 1px solid transparent; font: 500 .9375rem/1 var(--sans); text-decoration: none; white-space: nowrap; }
@@ -164,8 +193,10 @@ section { padding: clamp(64px, 8vw, 104px) 0; }
    ========================================================= */
 .nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; padding: 12px var(--gutter) 0; }
 .nav-bar { position: relative; max-width: calc(1440px - 2 * var(--gutter)); margin: 0 auto; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-lg); display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 6px 8px 6px 16px; box-shadow: 0 8px 24px -18px rgba(31,27,25,.28); }
-.brand { display: inline-flex; align-items: center; min-height: 44px; margin-right: 12px; border-radius: 6px; text-decoration: none; }
-.logo { display: block; width: auto; height: 24px; }
+/* Área de protección a los lados del logo. §7 */
+.brand { display: inline-flex; align-items: center; min-height: 44px; margin-right: 20px; padding-right: 8px; border-radius: 6px; text-decoration: none; }
+/* 396 × 160 px de origen, proporción 2,475. Solo se fija la altura. §7 */
+.logo { display: block; width: auto; height: 35px; }
 .nav-links { display: flex; gap: 2px; flex: 1; justify-content: center; }
 .nav-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; font-size: .9rem; font-weight: 500; letter-spacing: .005em; padding: 0 10px; border-radius: 6px; opacity: .88; }
 .nav-links a:hover { opacity: 1; background: rgba(31,27,25,.05); }
@@ -178,6 +209,8 @@ section { padding: clamp(64px, 8vw, 104px) 0; }
 .mnav { display: none; }
 @media (max-width: 1100px) {
   .nav-links, .nav-cta { display: none; }
+  .logo { height: 31px; }
+  .brand { margin-right: 12px; }
   .menu-btn { display: inline-flex; align-items: center; }
   .mnav { position: absolute; top: calc(100% + 8px); left: 0; right: 0; display: grid; gap: 2px; padding: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); max-height: calc(100dvh - 96px); overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 16px 32px -20px rgba(31,27,25,.35);
     opacity: 0; transform: translateY(-6px) scale(.98); transform-origin: calc(100% - 40px) 0; visibility: hidden; pointer-events: none;
@@ -303,7 +336,7 @@ section { padding: clamp(64px, 8vw, 104px) 0; }
    ========================================================= */
 footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--line); background: var(--paper); }
 .fgrid { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 28px; }
-.fgrid .logo { height: 30px; }
+.fgrid .logo { height: 40px; }
 .mission { font: 400 clamp(1.4rem, 2.2vw, 1.75rem)/1.2 var(--display); letter-spacing: -.012em; max-width: 22ch; margin-top: 16px; }
 .fgrid h3 { margin-bottom: 12px; }
 .fgrid ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; font-size: .875rem; color: var(--ink-2); }
@@ -313,7 +346,9 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
 .fgrid a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 /* Silueta de Santiago en lugar de la línea divisoria. En pantallas angostas se recorta a los costados y conserva el centro. */
 .skyline { display: block; width: 100%; height: auto; margin-top: 40px; max-height: 300px; object-fit: cover; object-position: center bottom; filter: saturate(1.4) contrast(1.08); mask-image: linear-gradient(to bottom, transparent, black 30%); -webkit-mask-image: linear-gradient(to bottom, transparent, black 30%); }
-.legal { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 0; padding: 14px 0; background: var(--paper); border-top: 1px solid var(--cobre); font-size: .9rem; color: var(--muted); position: relative; z-index: 2; }
+/* padding-block, no el atajo: el padding-inline lo pone .shell y el atajo lo
+   borraba, dejando el texto pegado al borde en pantallas angostas. */
+.legal { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 0; padding-block: 14px; background: var(--paper); border-top: 1px solid var(--cobre); font-size: .9rem; color: var(--muted); position: relative; z-index: 2; }
 @media (max-width: 900px) { .fgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fgrid > div:first-child { grid-column: 1 / -1; } }
 @media (max-width: 420px) { .fgrid { grid-template-columns: minmax(0, 1fr); } }
 
@@ -665,19 +700,14 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
   padding: clamp(24px, 4vw, 48px) 0 0;
   text-align: center;
 }
-.hero-center-eyebrow {
-  font: 600 .74rem/1.3 var(--sans);
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--brand);
-  margin: 0 0 12px;
-}
+/* H1 del home: 32–52 px. El titular carga solo con su peso; la etiqueta
+   en caja alta que iba encima se eliminó del marcado. §5.2 y §33 */
 .hero-center-title {
-  font: 500 clamp(2.2rem, 4.5vw, 3.6rem)/1.08 var(--display);
+  font: 600 clamp(2rem, 3.6vw, 3.25rem)/1.12 var(--sans);
   color: var(--ink);
   margin: 0 auto 16px;
-  letter-spacing: -.025em;
-  max-width: 20ch;
+  letter-spacing: -.015em;
+  max-width: 22ch;
   text-wrap: balance;
 }
 .hero-center-sub {
@@ -2745,3 +2775,31 @@ input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="
 
 /* Propiedad sin fotografías propias: hueco explícito, nunca la foto de otra. */
 .sb-photo--empty { display: flex; align-items: center; justify-content: center; background: var(--surface); border: 1px dashed var(--line-strong); color: var(--muted); font-size: .75rem; text-align: center; }
+
+/* ---------- Navegación: accesos directos y contadores reales ----------
+   Los contadores salen del servicio demo. Si no hay dato, no se dibuja nada:
+   antes un hueco que una cifra inventada. §8 */
+.nav-icon-link { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 8px; color: var(--ink); text-decoration: none; }
+.nav-icon-link:hover { background: var(--surface); }
+.nav-icon-link.active { color: var(--brand); background: var(--brand-tint); }
+.nav-count { position: absolute; top: 4px; right: 4px; min-width: 17px; height: 17px; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; background: var(--brand); color: #fff; font: 600 11px/1 var(--sans); font-variant-numeric: tabular-nums; }
+.bnav-item { position: relative; }
+.bnav-item .nav-count { top: 2px; right: calc(50% - 20px); }
+.nav-drop-note { margin: 6px 12px 8px; font: 400 .8125rem/1.4 var(--sans); color: var(--muted); }
+
+/* ---------- Rutas del home: color por función, no tres veces burdeos ----
+   Una sola acción principal por contexto. Las otras dos son secundarias y
+   su color las identifica. §6 y §33 */
+.v9-card--housing  { border-top: 3px solid var(--accent-housing); }
+.v9-card--together { border-top: 3px solid var(--accent-together); }
+.v9-card--owner    { border-top: 3px solid var(--accent-owner); }
+.btn-housing  { background: var(--accent-housing-soft); color: var(--home-ink); border-color: var(--accent-housing); }
+.btn-housing:hover  { background: var(--accent-housing); }
+.btn-together { background: var(--accent-together-soft); color: var(--match-ink); border-color: var(--accent-together); }
+.btn-together:hover { background: var(--accent-together); color: #fff; }
+.btn-owner    { background: var(--accent-owner-soft); color: var(--people-ink); border-color: var(--accent-owner); }
+.btn-owner:hover    { background: var(--accent-owner); color: var(--ink); }
+
+/* Secciones por función: la barra de color dice de qué trata la página. */
+.exp-filters .chip[aria-pressed="true"], .exp-filters .chip.active { background: var(--accent-housing-soft); border-color: var(--accent-housing); color: var(--home-ink); }
+.aj-panel-title, .aj-likert-num { color: var(--match-ink); }

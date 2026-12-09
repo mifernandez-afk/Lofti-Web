@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script src="js/gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Comparación tipográfica | Lofti</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist:wght@400;500;600&family=Source+Sans+3:wght@400;500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Página de trabajo interna. No forma parte del producto.
+   Único propósito: aislar el efecto tipográfico. Mismo contenido, mismos
+   colores, misma estructura en las cuatro opciones. */
+* { box-sizing: border-box; }
+:root {
+  --brand:#6B1518; --brand-soft:#F2CBCC; --brand-tint:#F8EDEC;
+  --match:#AEA432; --match-soft:#EFEBC4;
+  --home:#CEDAFF; --home-soft:#EEF2FF;
+  --people:#E8A87C; --people-soft:#F8E3D3;
+  --surface:#F6F1EA; --paper:#FFFFFF;
+  --ink:#1F1B19; --ink-2:#3D3632; --muted:#5C5349;
+  --line:#E6DED4; --line-strong:#D5CABD;
+  --success:#3F6B2A; --warning:#A45A12; --danger:#A3261E;
+}
+body { margin:0; background:var(--paper); color:var(--ink); }
+.lab-bar {
+  position:sticky; top:0; z-index:10; display:flex; flex-wrap:wrap; gap:12px;
+  align-items:center; padding:12px 20px; background:var(--ink); color:var(--surface);
+  font:500 14px/1.4 system-ui, sans-serif;
+}
+.lab-bar strong { font-weight:600; }
+.lab-bar label { display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
+.lab-note { padding:16px 20px; background:var(--surface); border-bottom:1px solid var(--line);
+  font:400 14px/1.55 system-ui, sans-serif; color:var(--ink-2); }
+.lab-note code { background:var(--paper); padding:1px 5px; border-radius:4px; border:1px solid var(--line); }
+
+.cols { display:grid; grid-template-columns:repeat(4, 1fr); gap:0; align-items:start; }
+.col { border-right:1px solid var(--line); min-width:0; }
+.col:last-child { border-right:0; }
+.col-head { position:sticky; top:48px; z-index:5; padding:10px 16px; background:var(--brand-tint);
+  border-bottom:1px solid var(--line); font:600 13px/1.3 system-ui, sans-serif; color:var(--brand); }
+.col-head span { display:block; font:400 11px/1.4 system-ui, sans-serif; color:var(--muted); margin-top:2px; }
+
+/* Cada columna fija su par display/sans. Nada más cambia. */
+.col[data-font="source"] { --sans:'Source Sans 3', system-ui, sans-serif; --display:'Source Sans 3', system-ui, sans-serif; }
+.col[data-font="dm"]     { --sans:'DM Sans', system-ui, sans-serif;       --display:'DM Sans', system-ui, sans-serif; }
+.col[data-font="plex"]   { --sans:'IBM Plex Sans', system-ui, sans-serif; --display:'IBM Plex Sans', system-ui, sans-serif; }
+.col[data-font="actual"] { --sans:'Geist', system-ui, sans-serif;         --display:'Newsreader', Georgia, serif; }
+
+.spec { padding:20px 16px; border-bottom:1px solid var(--line); font-family:var(--sans); }
+.spec-label { font:600 11px/1.3 system-ui, sans-serif; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--muted); margin:0 0 12px; }
+
+/* ── Jerarquía propuesta en §5.2 ─────────────────────────────── */
+h1.home   { font:600 clamp(28px, 2.6vw, 48px)/1.1 var(--display); margin:0 0 10px; letter-spacing:-.015em; }
+h1.page   { font:600 clamp(24px, 1.9vw, 32px)/1.15 var(--display); margin:0 0 8px; letter-spacing:-.01em; }
+h2        { font:600 clamp(20px, 1.6vw, 28px)/1.2 var(--display); margin:0 0 8px; letter-spacing:-.008em; }
+h3        { font:600 19px/1.3 var(--sans); margin:0 0 6px; }
+p         { font:400 16px/1.55 var(--sans); margin:0 0 10px; color:var(--ink-2); max-width:62ch; }
+.sec      { font:400 14px/1.5 var(--sans); color:var(--muted); margin:0; }
+.amount   { font:600 28px/1.1 var(--sans); font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
+.amount-s { font:600 18px/1.2 var(--sans); font-variant-numeric:tabular-nums; }
+
+/* ── Componentes ─────────────────────────────────────────────── */
+.nav { display:flex; align-items:center; gap:14px; padding:10px 0; border-bottom:1px solid var(--line); }
+.nav a { font:500 15px/1 var(--sans); color:var(--ink); text-decoration:none; }
+.nav a.on { color:var(--brand); }
+.nav .grow { flex:1; }
+.btn { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:0 18px;
+  border-radius:10px; border:1px solid transparent; font:600 15px/1 var(--sans); cursor:pointer; }
+.btn-brand { background:var(--brand); color:#fff; }
+.btn-ghost { background:transparent; color:var(--ink); border-color:var(--line-strong); }
+
+.card { border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:10px; background:var(--paper); }
+.card .row { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+.meta { font:400 14px/1.45 var(--sans); color:var(--muted); }
+
+.chat { border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+.chat-head { padding:10px 12px; border-bottom:1px solid var(--line); background:var(--surface); }
+.chat-head b { font:600 15px/1.3 var(--sans); display:block; }
+.chat-head span { font:400 13px/1.4 var(--sans); color:var(--muted); }
+.bub { max-width:85%; padding:9px 12px; border-radius:12px; margin:8px 12px; font:400 15px/1.45 var(--sans); }
+.bub.them { background:var(--surface); }
+.bub.me { background:var(--home-soft); margin-left:auto; }
+.bub time { display:block; font:400 12px/1.4 var(--sans); color:var(--muted); margin-top:3px; }
+
+table { width:100%; border-collapse:collapse; }
+th, td { padding:8px 0; text-align:left; font:400 15px/1.4 var(--sans); border-bottom:1px solid var(--line); }
+th { font-weight:600; color:var(--muted); font-size:13px; }
+td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+tr.total td { font-weight:600; border-bottom:0; }
+
+.field { margin-bottom:12px; }
+.field label { display:block; font:500 14px/1.3 var(--sans); margin-bottom:5px; }
+.field input, .field select { width:100%; min-height:42px; padding:0 11px; border:1px solid var(--line-strong);
+  border-radius:8px; font:400 15px/1 var(--sans); background:var(--paper); color:var(--ink); }
+.field .hint { font:400 13px/1.4 var(--sans); color:var(--muted); margin-top:4px; }
+
+.stat { border:1px solid var(--line); border-radius:10px; padding:12px; }
+.stat .k { font:400 13px/1.3 var(--sans); color:var(--muted); margin-bottom:4px; }
+.stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+
+.pill { display:inline-block; padding:3px 9px; border-radius:100px; font:500 13px/1.4 var(--sans); }
+.pill.ok { background:var(--match-soft); color:#5A5510; }
+.pill.wait { background:var(--home-soft); color:#2F4A8C; }
+
+@media (max-width: 1100px) { .cols { grid-template-columns:1fr 1fr; } .col-head { position:static; } }
+@media (max-width: 640px) { .cols { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="lab-bar">
+  <strong>Comparación tipográfica</strong>
+  <span class="grow"></span>
+  <label><input type="checkbox" id="only-source"> Ver solo Source Sans 3</label>
+</div>
+<p class="lab-note">
+  Página interna de trabajo, no forma parte del producto. Mismo contenido, mismos colores y
+  misma estructura en las cuatro columnas: lo único que cambia son <code>--sans</code> y
+  <code>--display</code>. Tamaños según la jerarquía propuesta en §5.2.
+  <br><strong>Decisión tomada:</strong> Source Sans 3 (columna A). Capturas de la
+  comparación en <code>docs/tipografia/</code>.
+  <br>Esta página pide DM Sans e IBM Plex Sans a Google Fonts. La CSP del sitio ya no
+  autoriza ese origen, así que en el sitio desplegado las columnas B y C caen a la
+  fuente del sistema. Para volver a comparar, abrirla en local.
+</p>
+
+<div class="cols" id="cols">
+  <!-- Las cuatro columnas comparten el mismo marcado, inyectado por JS. -->
+</div>
+
+<template id="tpl">
+  <section class="spec">
+    <p class="spec-label">Home</p>
+    <h1 class="home">Arrienda a tu manera.</h1>
+    <p>Encuentra dónde vivir, busca con quién compartir o publica tu propiedad.</p>
+    <p><button class="btn btn-brand">Buscar vivienda</button> <button class="btn btn-ghost">Publicar propiedad</button></p>
+  </section>
+
+  <section class="spec">
+    <p class="spec-label">Navegación</p>
+    <nav class="nav">
+      <a class="on" href="#">Buscar vivienda</a>
+      <a href="#">Arrendar juntos</a>
+      <a href="#">Precios</a>
+      <span class="grow"></span>
+      <a href="#">Mi cuenta</a>
+    </nav>
+  </section>
+
+  <section class="spec">
+    <p class="spec-label">Buscar vivienda</p>
+    <h1 class="page">Encuentra un lugar para vivir</h1>
+    <p class="sec">8 propiedades en Ñuñoa, Providencia y Santiago</p>
+    <div class="card" style="margin-top:12px">
+      <div class="row">
+        <h3>Departamento 2D/1B en Ñuñoa</h3>
+        <span class="amount-s">$450.000</span>
+      </div>
+      <p class="meta">Sector Chile España · 2 dorm · 1 baño · 55 m²</p>
+      <p class="meta">Costo total estimado $460.000/mes (renta + servicio Lofti)</p>
+    </div>
+  </section>
+
+  <section class="spec">
+    <p class="spec-label">Chat</p>
+    <div class="chat">
+      <div class="chat-head">
+        <b>Carolina Muñoz</b>
+        <span>Departamento 2D/1B en Ñuñoa</span>
+      </div>
+      <div class="bub them">Hola, sí. ¿Te acomoda visitarlo el jueves en la tarde?<time>Ayer, 18:42</time></div>
+      <div class="bub me">Sí, después de las 18:00 podría.<time>Ayer, 19:05</time></div>
+    </div>
+  </section>
+
+  <section class="spec">
+    <p class="spec-label">Dashboard inquilino</p>
+    <h1 class="page">Mi hogar</h1>
+    <p class="sec">Contrato vigente hasta el 28 de febrero de 2027</p>
+    <div class="stats" style="margin-top:12px">
+      <div class="stat"><p class="k">Próximo pago</p><span class="amount">$460.000</span></div>
+      <div class="stat"><p class="k">Vence</p><span class="amount-s">5 ene 2027</span></div>
+    </div>
+    <p style="margin-top:10px"><span class="pill wait">Postulación en revisión</span></p>
+  </section>
+
+  <section class="spec">
+    <p class="spec-label">Dashboard propietario</p>
+    <h1 class="page">Mis propiedades</h1>
+    <p class="sec">Dos postulaciones por revisar en Santiago Centro</p>
+    <div class="stats" style="margin-top:12px">
+      <div class="stat"><p class="k">Arrendadas</p><span class="amount">1</span></div>
+      <div class="stat"><p class="k">Publicadas</p><span class="amount">1</span></div>
+    </div>
+    <p style="margin-top:10px"><span class="pill ok">Pago de diciembre recibido</span></p>
+  </section>
+
+  <section class="spec">
+    <p class="spec-label">Formulario de publicación</p>
+    <h2>Precio y condiciones</h2>
+    <div class="field" style="margin-top:12px">
+      <label for="f-renta">Renta mensual</label>
+      <input id="f-renta" type="text" value="$390.000">
+      <p class="hint">Sin gastos comunes. El arrendatario paga $10.000 adicionales por el servicio Lofti.</p>
+    </div>
+    <div class="field">
+      <label for="f-com">Comuna</label>
+      <select id="f-com"><option>Santiago</option><option>Ñuñoa</option></select>
+    </div>
+  </section>
+
+  <section class="spec">
+    <p class="spec-label">Resumen de pagos</p>
+    <h2>Diciembre 2026</h2>
+    <table style="margin-top:10px">
+      <tr><th>Concepto</th><th class="n">Monto</th></tr>
+      <tr><td>Renta</td><td class="n">$450.000</td></tr>
+      <tr><td>Servicio Lofti propietario</td><td class="n">−$10.000</td></tr>
+      <tr><td>Comisión pasarela estimada</td><td class="n">−$6.962</td></tr>
+      <tr class="total"><td>Liquidación neta estimada</td><td class="n">$433.038</td></tr>
+    </table>
+    <p class="meta" style="margin-top:8px">Estimación. No corresponde a una transferencia realizada.</p>
+  </section>
+
+  <section class="spec">
+    <p class="spec-label">Caracteres del español</p>
+    <p style="font-size:19px">Ñuñoa, Peñalolén, Maipú, Vitacura. ¿Cuándo? ¡Sí! Más información aquí.</p>
+    <p class="amount" style="margin:8px 0 0">0123456789 · $1.234.567</p>
+  </section>
+</template>
+
+<script>
+(function () {
+  'use strict';
+  var FONTS = [
+    { key: 'source', name: 'A · Source Sans 3', note: 'OFL 1.1 · variable 200–900' },
+    { key: 'dm',     name: 'B · DM Sans',       note: 'OFL 1.1 · variable' },
+    { key: 'plex',   name: 'C · IBM Plex Sans', note: 'OFL 1.1 · estática' },
+    { key: 'actual', name: 'D · Actual (control)', note: 'Newsreader + Geist' }
+  ];
+
+  var cols = document.getElementById('cols');
+  var tpl = document.getElementById('tpl');
+
+  FONTS.forEach(function (f) {
+    var col = document.createElement('div');
+    col.className = 'col';
+    col.dataset.font = f.key;
+    var head = document.createElement('div');
+    head.className = 'col-head';
+    head.innerHTML = f.name + '<span>' + f.note + '</span>';
+    col.appendChild(head);
+    col.appendChild(tpl.content.cloneNode(true));
+    cols.appendChild(col);
+  });
+
+  document.getElementById('only-source').addEventListener('change', function () {
+    var solo = this.checked;
+    cols.querySelectorAll('.col').forEach(function (c) {
+      c.hidden = solo && c.dataset.font !== 'source';
+    });
+    cols.style.gridTemplateColumns = solo ? '1fr' : '';
+  });
+})();
+</script>
+</body>
+</html>

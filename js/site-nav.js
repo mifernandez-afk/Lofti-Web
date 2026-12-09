@@ -1,8 +1,10 @@
 (function() {
-  var role = '';
-  try { role = localStorage.getItem('lofti-role') || ''; } catch(e) {}
+  var role = window.LOFTI_SESSION ? (window.LOFTI_SESSION.role() || '') : '';
+  if (!role) { try { role = localStorage.getItem('lofti-role') || ''; } catch(e) {} }
   var isOwner = role === 'propietario' || role === 'dueño';
   var hasRole = !!role;
+  /* En la interfaz se dice inquilino y propietario. §9 */
+  var roleWord = isOwner ? 'propietario' : 'inquilino';
   var slug = location.pathname.split('/').pop() || 'index.html';
   var current = slug.indexOf('.') === -1 ? slug + '.html' : slug;
   var container = document.getElementById('site-header');
@@ -19,6 +21,7 @@
     + '<symbol id="ni-pub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="9" y1="13" x2="15" y2="13"/></symbol>'
     + '<symbol id="ni-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></symbol>'
     + '<symbol id="ni-group" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>'
+    + '<symbol id="ni-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>'
     + '<symbol id="ni-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></symbol>'
     + '</svg>';
   document.body.insertBefore(sd, document.body.firstChild);
@@ -52,96 +55,155 @@
     });
   }
 
-  var infoPages = ['como-funciona.html', 'respaldo.html', 'preguntas.html'];
-  var isInfoPage = infoPages.indexOf(current) !== -1;
+  // ── Sesión: rol y escenario, no solo una etiqueta de perfil ──
+  var session = window.LOFTI_SESSION ? window.LOFTI_SESSION.current() : null;
+  var service = window.LOFTI_DEMO_SERVICE;
 
-  // ── Desktop nav links ──
-  var navLinks = el('div', { className: 'nav-links' });
+  function counts() {
+    if (!session || !session.role || !service) return { messages: 0, notifications: 0 };
+    try {
+      return { messages: service.unreadMessageCount(), notifications: service.unreadNotificationCount() };
+    } catch (e) {
+      /* Sin contador antes que un contador inventado. §8 */
+      return { messages: 0, notifications: 0 };
+    }
+  }
+  var unread = counts();
 
-  [
+  function badge(n) {
+    return n > 0 ? '<span class="nav-count" aria-hidden="true">' + (n > 9 ? '9+' : n) + '</span>' : '';
+  }
+  function countLabel(base, n) {
+    return n > 0 ? base + ', ' + n + (n === 1 ? ' sin leer' : ' sin leer') : base;
+  }
+
+  // ── Enlaces principales, según el contexto de la cuenta ──
+  var PUBLIC_LINKS = [
     { href: 'vivienda.html', label: 'Buscar vivienda' },
     { href: 'companeros.html', label: 'Arrendar juntos' }
-  ].forEach(function(lk) {
+  ];
+  var TENANT_LINKS = [
+    { href: 'vivienda.html', label: 'Buscar vivienda' },
+    { href: 'guardados.html', label: 'Guardados' },
+    { href: 'negociacion.html', label: 'Postulaciones' },
+    { href: 'companeros.html', label: 'Arrendar juntos' }
+  ];
+  var OWNER_LINKS = [
+    { href: 'dashboard.html', label: 'Mis propiedades' },
+    { href: 'negociacion.html', label: 'Interesados' },
+    { href: 'contratos.html', label: 'Contratos' },
+    { href: 'historial-pagos.html', label: 'Cobros' }
+  ];
+
+  var mainLinks = !hasRole ? PUBLIC_LINKS : (isOwner ? OWNER_LINKS : TENANT_LINKS);
+
+  var navLinks = el('div', { className: 'nav-links' });
+  mainLinks.forEach(function (lk) {
     var a = el('a', { href: lk.href }, [lk.label]);
     if (lk.href === current) { a.className = 'active'; a.setAttribute('aria-current', 'page'); }
     navLinks.appendChild(a);
   });
 
-  // "Cómo funciona" dropdown
-  var infoDrop = el('div', { className: 'nav-drop' });
-  var infoBtn = el('button', {
-    type: 'button',
-    className: 'nav-drop-btn' + (isInfoPage ? ' active' : ''),
-    'aria-expanded': 'false',
-    innerHTML: 'Cómo funciona ' + ic('ni-down', 14)
-  });
-  var infoMenu = el('div', { className: 'nav-drop-menu' });
-  [
-    { href: 'como-funciona.html', label: 'Para arrendatarios' },
-    { href: 'como-funciona.html#dueños', label: 'Para propietarios' },
-    { href: 'respaldo.html', label: 'Respaldo y seguridad' },
-    { href: 'preguntas.html', label: 'Preguntas frecuentes' }
-  ].forEach(function(it) {
-    var a = el('a', { href: it.href }, [it.label]);
-    var decodedHash = '';
-    try { decodedHash = decodeURIComponent(location.hash); } catch(e) { decodedHash = location.hash; }
-    var fullCurrent = current + decodedHash;
-    if (it.href === fullCurrent || (it.href === current && !location.hash)) { a.className = 'active'; a.setAttribute('aria-current', 'page'); }
-    infoMenu.appendChild(a);
-  });
-  infoDrop.appendChild(infoBtn);
-  infoDrop.appendChild(infoMenu);
-  navLinks.appendChild(infoDrop);
+  // "Cómo funciona": solo en la navegación pública. En privado vive en Mi cuenta,
+  // para no repetir el mismo menú dos veces. §8
+  var infoPages = ['como-funciona.html', 'respaldo.html', 'preguntas.html'];
+  var isInfoPage = infoPages.indexOf(current) !== -1;
+  var infoBtn = null;
+  if (!hasRole) {
+    var infoDrop = el('div', { className: 'nav-drop' });
+    infoBtn = el('button', {
+      type: 'button',
+      className: 'nav-drop-btn' + (isInfoPage ? ' active' : ''),
+      'aria-expanded': 'false',
+      innerHTML: 'Cómo funciona ' + ic('ni-down', 14)
+    });
+    var infoMenu = el('div', { className: 'nav-drop-menu' });
+    [
+      { href: 'como-funciona.html', label: 'Para arrendatarios' },
+      { href: 'como-funciona.html#dueños', label: 'Para propietarios' },
+      { href: 'respaldo.html', label: 'Respaldo y seguridad' },
+      { href: 'preguntas.html', label: 'Preguntas frecuentes' }
+    ].forEach(function (it) {
+      var a = el('a', { href: it.href }, [it.label]);
+      var decodedHash = '';
+      try { decodedHash = decodeURIComponent(location.hash); } catch (e) { decodedHash = location.hash; }
+      if (it.href === current + decodedHash || (it.href === current && !location.hash)) {
+        a.className = 'active'; a.setAttribute('aria-current', 'page');
+      }
+      infoMenu.appendChild(a);
+    });
+    infoDrop.appendChild(infoBtn);
+    infoDrop.appendChild(infoMenu);
+    navLinks.appendChild(infoDrop);
 
-  var preciosLink = el('a', { href: 'precios.html' }, ['Precios']);
-  if (current === 'precios.html') { preciosLink.className = 'active'; preciosLink.setAttribute('aria-current', 'page'); }
-  navLinks.appendChild(preciosLink);
+    var preciosLink = el('a', { href: 'precios.html' }, ['Precios']);
+    if (current === 'precios.html') { preciosLink.className = 'active'; preciosLink.setAttribute('aria-current', 'page'); }
+    navLinks.appendChild(preciosLink);
+  }
 
-  // ── CTA area ──
+  // ── Acciones de la derecha ──
   var navCta = el('div', { className: 'nav-cta' });
-  var accountBtn, accountMenu;
+  var accountBtn = null, accountMenu = null;
 
-  navCta.appendChild(el('a', {
-    className: 'btn btn-brand btn-sm',
-    href: 'publicar.html'
-  }, ['Publicar propiedad']));
+  // Publicar propiedad es acción de propietario. Un inquilino no la ve. §8
+  if (!hasRole || isOwner) {
+    navCta.appendChild(el('a', {
+      className: 'btn btn-brand btn-sm',
+      href: 'publicar.html'
+    }, ['Publicar propiedad']));
+  }
 
   if (hasRole) {
+    var msgLink = el('a', {
+      className: 'nav-icon-link' + (current === 'mensajes.html' ? ' active' : ''),
+      href: 'mensajes.html',
+      'aria-label': countLabel('Mensajes', unread.messages),
+      innerHTML: ic('ni-chat', 20) + badge(unread.messages)
+    });
+    var notifLink = el('a', {
+      className: 'nav-icon-link' + (current === 'notificaciones.html' ? ' active' : ''),
+      href: 'notificaciones.html',
+      'aria-label': countLabel('Notificaciones', unread.notifications),
+      innerHTML: ic('ni-bell', 20) + badge(unread.notifications)
+    });
+    navCta.appendChild(msgLink);
+    navCta.appendChild(notifLink);
+
     var accountDrop = el('div', { className: 'nav-drop nav-account' });
-    var roleLabel = isOwner ? 'Propietario' : 'Arrendatario';
     accountBtn = el('button', {
       type: 'button',
       className: 'nav-account-btn',
       'aria-expanded': 'false',
       innerHTML: '<span class="nav-av">' + ic('ni-user', 18) + '</span>'
-        + '<span class="nav-role-text">' + roleLabel + '</span>'
+        + '<span class="nav-role-text">Mi cuenta</span>'
         + ic('ni-down', 14)
     });
     accountMenu = el('div', { className: 'nav-drop-menu nav-account-menu' });
+
+    /* Primera entrada: el panel que corresponde al perfil. §8 */
     var accountItems = isOwner ? [
       { href: 'dashboard.html', label: 'Mi panel' },
-      { href: 'publicar.html', label: 'Mis propiedades' },
-      { href: 'negociacion.html', label: 'Postulantes' },
-      { href: 'mensajes.html', label: 'Chat' },
-      { href: 'notificaciones.html', label: 'Notificaciones' },
-      { href: 'historial-pagos.html', label: 'Historial pagos' },
-      { href: 'perfil.html', label: 'Mi perfil' }
+      { href: 'publicar.html', label: 'Publicar propiedad' },
+      { href: 'contratos.html', label: 'Contratos' },
+      { href: 'historial-pagos.html', label: 'Cobros y liquidaciones' },
+      { href: 'perfil.html', label: 'Mi perfil' },
+      { href: 'como-funciona.html', label: 'Cómo funciona' }
     ] : [
-      { href: 'dashboard.html', label: 'Mi arriendo' },
-      { href: 'guardados.html', label: 'Guardados' },
-      { href: 'mensajes.html', label: 'Chat' },
-      { href: 'negociacion.html', label: 'Negociaciones' },
-      { href: 'notificaciones.html', label: 'Notificaciones' },
-      { href: 'historial-pagos.html', label: 'Historial pagos' },
-      { href: 'perfil.html', label: 'Mi perfil' }
+      { href: 'dashboard.html', label: 'Mi hogar' },
+      { href: 'contratos.html', label: 'Contrato y documentos' },
+      { href: 'historial-pagos.html', label: 'Historial de pagos' },
+      { href: 'perfil.html', label: 'Mi perfil' },
+      { href: 'como-funciona.html', label: 'Cómo funciona' }
     ];
-    accountItems.forEach(function(it) {
+    accountItems.forEach(function (it) {
       var a = el('a', { href: it.href }, [it.label]);
       if (it.href === current) { a.className = 'active'; a.setAttribute('aria-current', 'page'); }
       accountMenu.appendChild(a);
     });
     accountMenu.appendChild(el('div', { className: 'nav-drop-sep' }));
-    accountMenu.appendChild(el('a', { href: 'puerta.html', className: 'nav-exit-link' }, ['Cambiar rol']));
+    accountMenu.appendChild(el('p', { className: 'nav-drop-note' },
+      ['Estás en la experiencia de demostración como ' + roleWord + '.']));
+    accountMenu.appendChild(el('a', { href: 'puerta.html', className: 'nav-exit-link' }, ['Cambiar de experiencia']));
     var logoutDesktop = el('a', { href: '#', className: 'nav-exit-link' }, ['Cerrar sesión']);
     logoutDesktop.addEventListener('click', doLogout);
     accountMenu.appendChild(logoutDesktop);
@@ -155,7 +217,7 @@
     }, ['Ingresar']));
   }
 
-  // ── Menu button (mobile) ──
+  // ── Botón de menú (móvil) ──
   var menuBtn = el('button', {
     className: 'menu-btn',
     type: 'button',
@@ -164,76 +226,66 @@
     'aria-controls': 'mnav'
   }, ['Menú']);
 
-  // ── Mobile menu ──
+  // ── Menú móvil: lo frecuente arriba, lo secundario abajo ──
   var mnav = el('div', { className: 'mnav', id: 'mnav', 'data-open': 'false' });
   function mnavLink(href, label) {
     var attrs = { href: href };
     if (href === current) attrs['aria-current'] = 'page';
     return el('a', attrs, [label]);
   }
-  mnav.appendChild(el('p', { className: 'mnav-group' }, ['Explorar']));
-  mnav.appendChild(mnavLink('vivienda.html', 'Buscar vivienda'));
-  mnav.appendChild(mnavLink('companeros.html', 'Arrendar juntos'));
-  mnav.appendChild(mnavLink('publicar.html', 'Publicar propiedad'));
-
-  mnav.appendChild(el('p', { className: 'mnav-group' }, ['Información']));
-  mnav.appendChild(mnavLink('como-funciona.html', 'Cómo funciona'));
-  mnav.appendChild(mnavLink('respaldo.html', 'Respaldo y seguridad'));
-  mnav.appendChild(mnavLink('precios.html', 'Precios'));
-  mnav.appendChild(mnavLink('preguntas.html', 'Preguntas frecuentes'));
 
   if (hasRole) {
+    mainLinks.forEach(function (lk) { mnav.appendChild(mnavLink(lk.href, lk.label)); });
+    mnav.appendChild(mnavLink('mensajes.html', countLabel('Mensajes', unread.messages)));
+    mnav.appendChild(mnavLink('notificaciones.html', countLabel('Notificaciones', unread.notifications)));
+
     mnav.appendChild(el('p', { className: 'mnav-group' }, ['Mi cuenta']));
-    if (isOwner) {
-      mnav.appendChild(mnavLink('dashboard.html', 'Mi panel'));
-      mnav.appendChild(mnavLink('publicar.html', 'Mis propiedades'));
-      mnav.appendChild(mnavLink('negociacion.html', 'Postulantes'));
-    } else {
-      mnav.appendChild(mnavLink('dashboard.html', 'Mi arriendo'));
-      mnav.appendChild(mnavLink('guardados.html', 'Guardados'));
-      mnav.appendChild(mnavLink('negociacion.html', 'Negociaciones'));
-    }
-    mnav.appendChild(mnavLink('mensajes.html', 'Chat'));
-    mnav.appendChild(mnavLink('historial-pagos.html', 'Historial pagos'));
-    mnav.appendChild(mnavLink('notificaciones.html', 'Notificaciones'));
-    mnav.appendChild(mnavLink('reviews.html', 'Valoraciones'));
-    mnav.appendChild(mnavLink('perfil.html', 'Mi perfil'));
+    accountItems.forEach(function (it) { mnav.appendChild(mnavLink(it.href, it.label)); });
+
     var mnavCta = el('div', { className: 'mnav-cta' });
-    mnavCta.appendChild(el('a', { className: 'btn btn-ghost', href: 'puerta.html' }, ['Cambiar rol']));
+    mnavCta.appendChild(el('a', { className: 'btn btn-ghost', href: 'puerta.html' }, ['Cambiar de experiencia']));
     var logoutMobile = el('a', { className: 'btn btn-ghost', href: '#' }, ['Cerrar sesión']);
     logoutMobile.addEventListener('click', doLogout);
     mnavCta.appendChild(logoutMobile);
     mnav.appendChild(mnavCta);
   } else {
+    PUBLIC_LINKS.forEach(function (lk) { mnav.appendChild(mnavLink(lk.href, lk.label)); });
+    mnav.appendChild(mnavLink('publicar.html', 'Publicar propiedad'));
+    mnav.appendChild(el('p', { className: 'mnav-group' }, ['Información']));
+    mnav.appendChild(mnavLink('como-funciona.html', 'Cómo funciona'));
+    mnav.appendChild(mnavLink('respaldo.html', 'Respaldo y seguridad'));
+    mnav.appendChild(mnavLink('precios.html', 'Precios'));
+    mnav.appendChild(mnavLink('preguntas.html', 'Preguntas frecuentes'));
     var mnavCta2 = el('div', { className: 'mnav-cta' });
     mnavCta2.appendChild(el('a', { className: 'btn btn-outline-brand', href: 'registro.html' }, ['Ingresar']));
     mnav.appendChild(mnavCta2);
   }
 
-  // ── Logo ──
+  // ── Logo: siempre vuelve al inicio, sin tocar la sesión ──
   var logo = el('a', { className: 'brand', href: 'index.html', 'aria-label': 'Lofti, inicio' });
-  logo.appendChild(el('img', { className: 'logo', src: 'img/principal.png', alt: 'Lofti', width: '59', height: '24' }));
+  /* width/height reservan el espacio exacto y evitan el salto al cargar. */
+  logo.appendChild(el('img', { className: 'logo', src: 'img/principal.png', alt: 'Lofti', width: '87', height: '35' }));
 
-  // ── Build nav bar ──
+  // ── Barra ──
   var navBar = el('nav', { className: 'nav-bar', 'aria-label': 'Principal' }, [logo, navLinks, navCta, menuBtn, mnav]);
   container.appendChild(el('header', { className: 'nav' }, [navBar]));
 
-  // ── Bottom nav (mobile) ──
+  // ── Navegación inferior (móvil): acciones frecuentes del perfil ──
   var bottomItems;
   if (hasRole && isOwner) {
     bottomItems = [
-      { href: 'dashboard.html', icon: 'ni-home', label: 'Inicio' },
-      { href: 'publicar.html', icon: 'ni-pub', label: 'Propiedades' },
-      { href: 'negociacion.html', icon: 'ni-list', label: 'Postulantes' },
-      { href: 'mensajes.html', icon: 'ni-chat', label: 'Chat' },
+      { href: 'dashboard.html', icon: 'ni-home', label: 'Panel' },
+      { href: 'publicar.html', icon: 'ni-pub', label: 'Publicar' },
+      { href: 'negociacion.html', icon: 'ni-list', label: 'Interesados' },
+      { href: 'mensajes.html', icon: 'ni-chat', label: 'Mensajes', count: unread.messages },
       { href: 'perfil.html', icon: 'ni-user', label: 'Cuenta' }
     ];
   } else if (hasRole) {
     bottomItems = [
-      { href: 'dashboard.html', icon: 'ni-home', label: 'Inicio' },
+      { href: 'dashboard.html', icon: 'ni-home', label: 'Mi hogar' },
       { href: 'vivienda.html', icon: 'ni-search', label: 'Buscar' },
       { href: 'guardados.html', icon: 'ni-heart', label: 'Guardados' },
-      { href: 'mensajes.html', icon: 'ni-chat', label: 'Chat' },
+      { href: 'mensajes.html', icon: 'ni-chat', label: 'Mensajes', count: unread.messages },
       { href: 'perfil.html', icon: 'ni-user', label: 'Cuenta' }
     ];
   } else {
@@ -245,13 +297,14 @@
     ];
   }
   var bnav = el('nav', { className: 'bottom-nav', 'aria-label': 'Navegación rápida' });
-  bottomItems.forEach(function(it) {
+  bottomItems.forEach(function (it) {
     var attrs = {
       href: it.href,
       className: it.href === current ? 'bnav-item active' : 'bnav-item',
-      innerHTML: ic(it.icon, 22) + '<span>' + it.label + '</span>'
+      innerHTML: ic(it.icon, 22) + badge(it.count || 0) + '<span>' + it.label + '</span>'
     };
     if (it.href === current) attrs['aria-current'] = 'page';
+    if (it.count) attrs['aria-label'] = countLabel(it.label, it.count);
     bnav.appendChild(el('a', attrs));
   });
   document.body.appendChild(bnav);
@@ -294,7 +347,7 @@
     });
   }
 
-  setupDrop(infoBtn);
+  if (infoBtn) setupDrop(infoBtn);
   if (accountBtn) setupDrop(accountBtn);
 
   document.addEventListener('keydown', function(e) {
@@ -316,7 +369,7 @@
     footer.innerHTML = '<div class="shell">'
       + '<div class="fgrid">'
       + '<div>'
-      + '<a class="brand" href="index.html" aria-label="Lofti, inicio"><img class="logo" src="img/principal.png" alt="Lofti" width="74" height="30"></a>'
+      + '<a class="brand" href="index.html" aria-label="Lofti, inicio"><img class="logo" src="img/principal.png" alt="Lofti" width="99" height="40"></a>'
       + '<p class="mission">Encontrar hogar debería ser más fácil. Vivir juntos también.</p>'
       + '</div>'
       + '<div><h3 class="label">Plataforma</h3><ul>'

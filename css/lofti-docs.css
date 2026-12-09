@@ -1,7 +1,7 @@
 /* =========================================================
    Lofti — Document System
    Shared styles for contracts, receipts, acts, settlements.
-   Typography: Newsreader (headings) · Geist (body) · Geist Mono (data/labels)
+   Typography: Source Sans 3 (body, data) · Newsreader solo en portadas
    Format: A4 vertical (210mm × 297mm) for print, fluid for screen.
    ========================================================= */
 
@@ -347,7 +347,7 @@
 
 /* ---------- Standalone print page ---------- */
 .doc-print-page {
-  font: 400 10pt/1.6 'Geist', system-ui, sans-serif;
+  font: 400 10pt/1.6 'Source Sans 3', system-ui, sans-serif;
   max-width: 700px;
   margin: 40px auto;
   padding: 0 24px;
