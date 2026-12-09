@@ -145,6 +145,7 @@
 .doc-page strong { font-weight: 600; }
 .doc-page mark {
   background: rgba(174,164,50,.2);
+  color: inherit;
   padding: 1px 4px;
   border-radius: 3px;
   font-weight: 500;

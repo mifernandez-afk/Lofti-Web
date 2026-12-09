@@ -53,7 +53,7 @@ ronda:
 | `008fd24` | R7 | Home rehecha. Textos al castellano de Chile. Enlaces del pie que no llevaban a ninguna parte. |
 | `1d787cf` | R8 | Sistema de componentes: dos niveles de elevación en vez de 64 sombras sueltas. Escala de espaciado. Cristal, rebotes y gradientes muertos fuera. |
 | `d875876` | R9 | Diez defectos encontrados recorriendo la aplicación. Detalle en `QA_ESCENARIOS.md`. |
-| (esta entrega) | R10 | Dieciséis defectos más, encontrados al armar los entregables. Abajo. |
+| (esta entrega) | R10 | Diecisiete defectos más, encontrados al armar los entregables. Abajo. |
 
 ### Encontrados al armar esta entrega (R10)
 
@@ -196,6 +196,43 @@ ronda:
     el panel que lo rodea, y ahí estaban «Revision» y «Proximo paso» a la
     vista. Es el mismo error que las tres rondas anteriores: revisar una
     parte y dar por buena la totalidad.
+
+18. **El modo oscuro no se había revisado nunca, y el botón principal del
+    sitio era ilegible en él.** `QA_ESCENARIOS.md` lo decía con todas sus
+    letras: «El modo oscuro no se revisó página por página en esta fase».
+    Esta ronda lo midió, no lo miró: un medidor de contraste recorrió cada
+    texto visible de las 28 pantallas, calculó el color de fondo real
+    siguiendo la cadena de transparencias y lo comparó con el mínimo de
+    WCAG 2.1 AA.
+
+    El fallo de raíz era uno solo, repetido 40 veces. Los acentos de la
+    marca se aclaran en modo oscuro —el burdeos pasa a rosa, el verde y el
+    rojo se iluminan—, pero el texto encima estaba escrito a mano como
+    `color: #fff` y no se aclaraba con ellos. El botón `.btn-brand`, que es
+    el botón principal de todo el sitio, quedaba en 2,33:1. Se corrigió con
+    un token, `--on-accent`, en vez de con 40 parches: blanco en claro,
+    `#121110` en oscuro. En modo claro no cambia un solo píxel.
+
+    Lo demás que apareció: `--match-ink` y `--people-ink` estaban
+    calibrados «sobre blanco» y el bloque oscuro no los redefinía, así que
+    «Empezar de a dos» y «Publicar la mía» salían oliva sobre oliva y cobre
+    sobre cobre, 1,97:1 y 2,04:1. La chapa «Ejemplo» del buscador tenía el
+    blanco escrito a mano. «Sin fotografías» iba en `--muted` sobre los
+    recuadros de color. `.btn` no fijaba fondo, así que un botón sin
+    variante tomaba el gris del navegador —y en él «Eliminar cuenta» caía a
+    1,46:1—. Y `<mark>`, dentro de los documentos generados, se quedaba con
+    el negro del navegador sobre un oliva oscuro.
+
+    Dos cosas que conviene decir. La primera: el medidor encontró un fallo
+    que **también estaba en modo claro** y que tres rondas de revisión a ojo
+    no vieron. El aviso de advertencia usaba `--ink` sobre `--warning`:
+    3,29:1, bajo el mínimo, desde siempre. La segunda: mirar capturas no
+    sirve para esto. Un contraste de 4,2:1 y uno de 4,8:1 se ven iguales en
+    pantalla, y uno cumple y el otro no.
+
+    Verificado en los dos modos: 28 pantallas, los seis documentos
+    generados, el panel del contrato, la pasarela y el recorrido de
+    `demo.html`, sin un solo fallo. Capturas en `img/entrega/oscuro-*.jpg`.
 
 Además: `CLAUDE.md` decía que las tipografías venían de Google Fonts y que la
 familia de interfaz era Geist. Desde R2 están alojadas en `fonts/` y la
