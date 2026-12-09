@@ -23,7 +23,7 @@
       + '<h1 class="doc-header-title">' + esc(title) + '</h1>'
       + (subtitle ? '<p class="doc-header-subtitle">' + esc(subtitle) + '</p>' : '')
       + '</div>'
-      + (version ? '<div class="doc-version-info"><span>Version ' + esc(String(version)) + '</span><span>Fecha: ' + dateStr + '</span></div>' : '');
+      + (version ? '<div class="doc-version-info"><span>Versión ' + esc(String(version)) + '</span><span>Fecha: ' + dateStr + '</span></div>' : '');
   }
 
   // ── Document footer HTML ──
@@ -205,7 +205,7 @@
 
     var clauses = [
       ['PRIMERO: Inmueble', 'El arrendador entrega en arriendo el inmueble ubicado en <strong>' + esc(data.property || '') + '</strong>, para uso exclusivamente habitacional.'],
-      ['SEGUNDO: Renta', 'La renta de arrendamiento se fija en <strong>' + fmt(data.rent || 0) + '</strong> mensuales, pagadera por mes anticipado dentro de los primeros 5 días habiles de cada mes.'],
+      ['SEGUNDO: Renta', 'La renta de arrendamiento se fija en <strong>' + fmt(data.rent || 0) + '</strong> mensuales, pagadera por mes anticipado dentro de los primeros 5 días hábiles de cada mes.'],
       ['TERCERO: Plazo', 'El presente contrato tendrá una duración de <strong>' + (data.durationMonths || 12) + ' meses</strong>, contados a partir del <strong>' + (data.startDate ? formatDate(data.startDate) : '___') + '</strong>.'],
       ['CUARTO: Garantía', depM > 0
         ? 'El arrendatario entrega al arrendador la suma de <strong>' + fmt(depAmt) + '</strong>, equivalente a ' + depM + ' mes(es) de renta, en concepto de garantía.'
@@ -323,7 +323,7 @@
   function guaranteeRegistryHTML(data, isDemo) {
     var html = '';
     if (isDemo) html += demoBanner('registro de garantía');
-    html += docHeader('REGISTRO DE GARANTIA', 'Constancia de garantía de arriendo', 1, data.date);
+    html += docHeader('REGISTRO DE GARANTÍA', 'Constancia de garantía de arriendo', 1, data.date);
 
     if (data.folio) {
       html += '<p style="text-align:center"><span style="font-family:var(--mono);color:var(--muted)">N° ' + esc(data.folio) + '</span></p>';
@@ -348,7 +348,7 @@
 
     html += conditionSummary(pairs);
 
-    html += '<p>El monto de garantía sera devuelto al termino del contrato, previa verificacion del estado del inmueble, en el plazo que las partes acuerden o según lo establecido en el contrato.</p>';
+    html += '<p>El monto de garantía sera devuelto al termino del contrato, previa verificación del estado del inmueble, en el plazo que las partes acuerden o según lo establecido en el contrato.</p>';
     html += '<p><em>La garantía es un acuerdo directo entre propietario y arrendatario. Lofti no recauda, retiene ni administra fondos de garantía.</em></p>';
 
     html += signaturesHTML(
@@ -381,7 +381,7 @@
 
     html += conditionSummary(pairs);
 
-    html += '<h2>Desglose economico</h2>';
+    html += '<h2>Desglose económico</h2>';
     var loftiFee = typeof data.loftiFee === 'number' ? data.loftiFee : 10000;
     html += breakdownHTML([
       { label: 'Arriendo mensual', amount: data.rent || 0 },
@@ -401,8 +401,8 @@
   // Landlord settlement
   function landlordSettlementHTML(data, isDemo) {
     var html = '';
-    if (isDemo) html += demoBanner('liquidacion');
-    html += docHeader('LIQUIDACION DEL PROPIETARIO', 'Detalle de liquidacion al propietario', 1, data.date);
+    if (isDemo) html += demoBanner('liquidación');
+    html += docHeader('LIQUIDACIÓN DEL PROPIETARIO', 'Detalle de liquidación al propietario', 1, data.date);
 
     if (data.folio) {
       html += '<p style="text-align:center"><span style="font-family:var(--mono);color:var(--muted)">N° ' + esc(data.folio) + '</span></p>';
@@ -414,13 +414,13 @@
       ['Propietario', esc(data.ownerName || '')]
     ];
     if (data.ownerRut) pairs.push(['RUT', esc(data.ownerRut)]);
-    if (data.date) pairs.push(['Fecha liquidacion', formatDate(data.date)]);
+    if (data.date) pairs.push(['Fecha liquidación', formatDate(data.date)]);
     var isTransferred = data.settlementStatus === 'transferred';
     pairs.push(['Estado', isTransferred ? 'Transferido' : 'Pendiente de liquidacion']);
 
     html += conditionSummary(pairs);
 
-    html += '<h2>Desglose economico</h2>';
+    html += '<h2>Desglose económico</h2>';
 
     var ventiDebit = data.ventiDebitFee || 0;
     var ventiCredit = data.ventiCreditFee || 0;

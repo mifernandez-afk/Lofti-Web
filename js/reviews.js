@@ -24,7 +24,7 @@
   function renderFormStars() {
     if (!formStarsEl) return;
     formStarsEl.setAttribute('role', 'radiogroup');
-    formStarsEl.setAttribute('aria-label', 'Puntuacion de 1 a 5 estrellas');
+    formStarsEl.setAttribute('aria-label', 'Puntuación de 1 a 5 estrellas');
     var html = '';
     for (var i = 1; i <= 5; i++) {
       var checked = i === selectedRating;

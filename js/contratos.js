@@ -193,7 +193,7 @@
 
     // Contract status timeline
     var TIMELINE_STAGES = ['draft', 'in_review', 'pending_acceptance', 'pending_signature', 'signed', 'active', 'terminated'];
-    var TIMELINE_LABELS = { draft: 'Borrador', in_review: 'Revision', pending_acceptance: 'Aceptacion', pending_signature: 'Firma', signed: 'Firmado', active: 'Activo', terminated: 'Terminado' };
+    var TIMELINE_LABELS = { draft: 'Borrador', in_review: 'Revisión', pending_acceptance: 'Aceptación', pending_signature: 'Firma', signed: 'Firmado', active: 'Activo', terminated: 'Terminado' };
     var stageIdx = TIMELINE_STAGES.indexOf(c.status);
     if (stageIdx < 0) stageIdx = 0;
 
@@ -231,11 +231,11 @@
 
     if (isSigned) {
       html += '<button type="button" class="btn btn-ghost btn-sm" data-doc="delivery">Acta de entrega</button>'
-        + '<button type="button" class="btn btn-ghost btn-sm" data-doc="photos">Inventario fotografico</button>'
+        + '<button type="button" class="btn btn-ghost btn-sm" data-doc="photos">Inventario fotográfico</button>'
         + '<button type="button" class="btn btn-ghost btn-sm" data-doc="guarantee">Registro de garantía</button>'
         + '<button type="button" class="btn btn-ghost btn-sm" data-doc="receipt">Comprobante de pago</button>';
       if (isOwner) {
-        html += '<button type="button" class="btn btn-ghost btn-sm" data-doc="settlement">Liquidacion propietario</button>';
+        html += '<button type="button" class="btn btn-ghost btn-sm" data-doc="settlement">Liquidación propietario</button>';
       }
     }
     html += '</div>';
@@ -270,7 +270,7 @@
     var stepMsg = nextSteps[c.status] || '';
     if (stepMsg) {
       html += '<div class="ctr-next-step">'
-        + '<span class="label">Proximo paso</span>'
+        + '<span class="label">Próximo paso</span>'
         + '<span>' + stepMsg + '</span>'
         + '</div>';
     }
@@ -324,11 +324,11 @@
           var photoData = Object.assign({}, DEMO_PHOTOS, {
             date: c.startDate, address: c.address || c.property
           });
-          docs.openViewer('Inventario Fotografico', 1, docs.photoInventoryHTML(photoData, true));
+          docs.openViewer('Inventario Fotográfico', 1, docs.photoInventoryHTML(photoData, true));
         } else if (c.photos) {
-          docs.openViewer('Inventario Fotografico', 1, docs.photoInventoryHTML(c.photos, false));
+          docs.openViewer('Inventario Fotográfico', 1, docs.photoInventoryHTML(c.photos, false));
         } else {
-          docs.openViewer('Inventario Fotografico', 1, docs.pendingDocHTML('Inventario Fotografico', 'No se ha registrado inventario fotografico para este contrato.'));
+          docs.openViewer('Inventario Fotográfico', 1, docs.pendingDocHTML('Inventario Fotográfico', 'No se ha registrado inventario fotográfico para este contrato.'));
         }
         break;
 
@@ -364,16 +364,16 @@
 
       case 'settlement':
         if (isDemo) {
-          docs.openViewer('Liquidacion Propietario', 1, docs.landlordSettlementHTML({
+          docs.openViewer('Liquidación Propietario', 1, docs.landlordSettlementHTML({
             period: 'Ejemplo', property: c.property,
             ownerName: c.ownerName, ownerRut: c.ownerRut,
             rent: c.rent, loftiFeeOwner: 10000,
             ventiFee: Math.round(c.rent * 0.013 * 1.19)
           }, true));
         } else if (c.lastSettlement) {
-          docs.openViewer('Liquidacion Propietario', 1, docs.landlordSettlementHTML(c.lastSettlement, false));
+          docs.openViewer('Liquidación Propietario', 1, docs.landlordSettlementHTML(c.lastSettlement, false));
         } else {
-          docs.openViewer('Liquidacion Propietario', 1, docs.pendingDocHTML('Liquidacion del Propietario', 'No hay liquidaciones registradas para este contrato.'));
+          docs.openViewer('Liquidación Propietario', 1, docs.pendingDocHTML('Liquidación del Propietario', 'No hay liquidaciónes registradas para este contrato.'));
         }
         break;
     }

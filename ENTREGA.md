@@ -53,7 +53,7 @@ ronda:
 | `008fd24` | R7 | Home rehecha. Textos al castellano de Chile. Enlaces del pie que no llevaban a ninguna parte. |
 | `1d787cf` | R8 | Sistema de componentes: dos niveles de elevación en vez de 64 sombras sueltas. Escala de espaciado. Cristal, rebotes y gradientes muertos fuera. |
 | `d875876` | R9 | Diez defectos encontrados recorriendo la aplicación. Detalle en `QA_ESCENARIOS.md`. |
-| (esta entrega) | R10 | Quince defectos más, encontrados al armar los entregables. Abajo. |
+| (esta entrega) | R10 | Dieciséis defectos más, encontrados al armar los entregables. Abajo. |
 
 ### Encontrados al armar esta entrega (R10)
 
@@ -176,6 +176,27 @@ ronda:
     largas y van dentro de arreglos. Es la salida más formal del producto y
     era la peor escrita.
 
+17. **Veintiún palabras sin tilde más, encontradas mirando lo que se ve.**
+    Esta vez el barrido no leyó el código: abrió las 28 pantallas, los cinco
+    documentos generados y la pasarela de pago en el navegador y revisó el
+    texto que quedaba en pantalla, más los atributos que lee un lector de
+    pantalla. Aparecieron «Version» en la cabecera de los cinco documentos,
+    «5 dias habiles» en el contrato, «GARANTIA» y «verificacion» en el
+    registro de garantía, «ECONOMICO» en el comprobante, «Inventario
+    fotografico» en la pestaña, «Revision» y «Aceptacion» en la línea de
+    tiempo del contrato, «Proximo paso», «Liquidacion Propietario» en el
+    visor y en el documento, y «Puntuacion de 1 a 5 estrellas» en el
+    `aria-label` de las valoraciones, que nadie ve pero un lector de pantalla
+    dice en voz alta.
+
+    Dos huecos del método, que es lo que importa. El primero: el barrido del
+    navegador usó `innerText`, que no incluye `aria-label`, `placeholder`,
+    `title` ni `alt`; por eso hizo falta una segunda pasada sobre esos
+    atributos. El segundo: al revisar el contrato miré solo el documento y no
+    el panel que lo rodea, y ahí estaban «Revision» y «Proximo paso» a la
+    vista. Es el mismo error que las tres rondas anteriores: revisar una
+    parte y dar por buena la totalidad.
+
 Además: `CLAUDE.md` decía que las tipografías venían de Google Fonts y que la
 familia de interfaz era Geist. Desde R2 están alojadas en `fonts/` y la
 familia es Source Sans 3. También tenía `--muted` con un valor que ya no es el
@@ -269,11 +290,12 @@ Ninguno se resuelve con código de interfaz:
   contraseñas y sesiones. No son páginas del sitio, son documentos de diseño,
   y no se tocaron. Conviene revisarlos antes de publicarlos o citarlos: hoy
   leen como descripción de algo que funciona.
-- El barrido de tildes se ha hecho tres veces con tres métodos distintos y
-  las tres veces quedó algo fuera. Lo que falló no fue la lista de palabras
-  sino el recorte del texto: cada método miraba un subconjunto de las cadenas
-  y daba por limpio lo que no había leído. Conviene una pasada que extraiga
-  el texto renderizado de cada página y documento, no el código fuente.
+- El barrido de tildes sobre el texto renderizado quedó hecho: 28 pantallas,
+  cinco documentos generados, el panel del contrato completo y la pasarela de
+  pago, con atributos incluidos, todos limpios. Queda fuera lo que solo
+  aparece en estados que el recorrido no alcanzó: formularios con error,
+  modales de confirmación, el modo oscuro y los textos que dependen de datos
+  que la demostración no produce.
 - `demo.html` llama a `startDemo('arrendatario')` en el botón «Soy
   inquilino». La palabra `arrendatario` se había eliminado del vocabulario de
   roles. Aquí no rompe nada, porque es el estado del recorrido y no la sesión,

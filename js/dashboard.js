@@ -1061,7 +1061,7 @@
     if (!docs) return;
     var p = DEMO.property;
     var q = SERVICE.quote(rentClp, method || 'debit');
-    docs.openViewer('Liquidacion Propietario', 1, docs.landlordSettlementHTML({
+    docs.openViewer('Liquidación Propietario', 1, docs.landlordSettlementHTML({
       folio: folio, period: month, property: p.title,
       ownerName: ownerName(), ownerRut: 'No aplica (demostración)',
       rent: q.rentClp, loftiFeeOwner: q.ownerFeeClp,
