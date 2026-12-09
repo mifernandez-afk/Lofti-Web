@@ -53,7 +53,7 @@ ronda:
 | `008fd24` | R7 | Home rehecha. Textos al castellano de Chile. Enlaces del pie que no llevaban a ninguna parte. |
 | `1d787cf` | R8 | Sistema de componentes: dos niveles de elevación en vez de 64 sombras sueltas. Escala de espaciado. Cristal, rebotes y gradientes muertos fuera. |
 | `d875876` | R9 | Diez defectos encontrados recorriendo la aplicación. Detalle en `QA_ESCENARIOS.md`. |
-| (esta entrega) | R10 | Veinte defectos más, encontrados al armar los entregables. Abajo. |
+| (esta entrega) | R10 | Veintiún defectos más, encontrados al armar los entregables. Abajo. |
 
 ### Encontrados al armar esta entrega (R10)
 
@@ -293,6 +293,70 @@ ronda:
 
     Un detalle del camino: el modal declaraba
     `aria-labelledby="proc-h"` y no había ningún elemento con ese id.
+
+21. **Dos scripts más que no hacían nada, en las mismas seis páginas.** El
+    modal muerto del punto anterior apareció por casualidad, así que se buscó
+    el resto con un método en vez de con la vista: un inventario que cruza
+    cada `getElementById` contra los id que existen en el marcado, cada
+    archivo JavaScript contra las etiquetas `<script>` que lo cargan, cada
+    `window.X` contra quien lo nombra, cada imagen contra quien la referencia
+    y cada clase del CSS contra el marcado.
+
+    - `js/payment-sim.js` buscaba `#pay-btn`, que no existe en ninguna
+      página. Y lo que hacía si lo hubiera encontrado estaba prohibido: un
+      `setInterval` de 700 ms que recorría tres nodos y terminaba escribiendo
+      «✓ Pago simulado (demo)». `CLAUDE.md` prohíbe confirmar pagos con
+      temporizadores, y §17 prohíbe el éxito por reloj. El código estaba
+      muerto, pero era exactamente el patrón que el encargo descarta.
+    - `js/hero-gradient.js` eran 74 líneas de WebGL con un shader de ruido
+      símplex para pintar un `<canvas id="hero-bg">` que no existe en ninguna
+      página. El degradado que se ve en el hero es `.hero-shade`, una regla
+      CSS, y no cambia: esto nunca llegó a dibujar un píxel.
+
+    Las dos se quitaron con sus seis etiquetas `<script>` cada una. Cada
+    página pública pasa de 21 a 19 peticiones de JavaScript. Con el modal del
+    punto 20 son tres archivos y dieciocho etiquetas en total.
+
+    Una trampa del camino: `pay-btn` aparecía también en `js/dashboard.js`, lo
+    que parecía desmentir que estuviera muerto. Era `dash-pay-btn`, otro
+    identificador: una coincidencia de subcadena. Se comprobó antes de borrar.
+
+### Lo que el inventario encontró y no se tocó
+
+Borrar no siempre es la respuesta. El inventario dejó otras siete cosas sin
+uso, y ninguna se quitó, porque quitarlas sería esconder el problema en vez de
+resolverlo. Quedan anotadas:
+
+1. **Nada abre el modal de verificación de identidad.** `window.openKYC` está
+   definido en `js/kyc-modal.js`, el marcado `#kyc-ov` está en siete páginas,
+   el modal funciona cuando se lo invoca a mano —se midió su contraste en los
+   dos modos— y ningún botón, enlace ni script lo llama. No es código que
+   sobre: es una función que falta conectar. Borrarlo sería perder la pantalla.
+2. **`js/auth-registration.js` nunca pasa de su séptima línea.** Busca
+   `#auth-buttons`, que no existe en ninguna página, y vuelve. Seis páginas lo
+   cargan. Contiene la lógica del recuadro de acceso, así que se deja: es
+   trabajo pendiente de enganchar, no residuo.
+3. **`js/path-cards.js` abre paneles que no existen.** Busca `#sub-vivir` y
+   `#sub-arrendar`; no están en ningún HTML. Las tarjetas sí existen, así que
+   el script sigue cambiando `aria-expanded` y esa parte se ve. Quitarlo
+   cambiaría comportamiento visible.
+4. **Dos exportaciones que nadie nombra**: `window.loftiApi` en `js/api.js` y
+   `window._loftiSetRole` en `js/role-selector.js`. Una línea cada una.
+5. **Veinte imágenes sin referencia, unos 2,6 MB**, entre ellas
+   `img/hero-santiago.webp` (479 KiB) y dos PNG de `img/lofti-editorial/`
+   (1,2 MB entre los dos). No se borran sin que alguien confirme cuáles son
+   descartes y cuáles reserva: son material gráfico, no código.
+6. **294 de las 1.096 clases del CSS no aparecen en ningún marcado.** La cifra
+   es una pista, no una condena: hay clases que el JavaScript arma por
+   concatenación y que un análisis estático no ve. Hace falta revisarlas a
+   mano antes de tocar nada.
+7. **Cinco páginas a las que nadie enlaza**: `404.html` (la sirve el servidor,
+   es correcto), `invitar.html`, `reviews.html`, `subir-fotos.html` y
+   `lab-tipografia.html`. Las tres del medio son pantallas reales sin camino
+   de entrada; la última parece una prueba de tipografías.
+
+El inventario quedó como `scratchpad/muerto.py` durante la sesión y no se
+incorporó al repositorio: es una herramienta de una pasada, no parte del sitio.
 
 Además: `CLAUDE.md` decía que las tipografías venían de Google Fonts y que la
 familia de interfaz era Geist. Desde R2 están alojadas en `fonts/` y la
