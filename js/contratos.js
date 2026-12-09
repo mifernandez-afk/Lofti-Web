@@ -221,8 +221,8 @@
 
     // Clause count
     html += '<div class="ctr-clause-bar">'
-      + '<span class="label">Clausulas</span>'
-      + '<span>8 clausulas en contrato v' + c.version + '</span>'
+      + '<span class="label">Cláusulas</span>'
+      + '<span>8 cláusulas en contrato v' + c.version + '</span>'
       + '</div>';
 
     // Document actions
@@ -232,7 +232,7 @@
     if (isSigned) {
       html += '<button type="button" class="btn btn-ghost btn-sm" data-doc="delivery">Acta de entrega</button>'
         + '<button type="button" class="btn btn-ghost btn-sm" data-doc="photos">Inventario fotografico</button>'
-        + '<button type="button" class="btn btn-ghost btn-sm" data-doc="guarantee">Registro de garantia</button>'
+        + '<button type="button" class="btn btn-ghost btn-sm" data-doc="guarantee">Registro de garantía</button>'
         + '<button type="button" class="btn btn-ghost btn-sm" data-doc="receipt">Comprobante de pago</button>';
       if (isOwner) {
         html += '<button type="button" class="btn btn-ghost btn-sm" data-doc="settlement">Liquidacion propietario</button>';
@@ -244,13 +244,13 @@
     html += '<div class="ctr-sig-section mt-md">'
       + '<h3 class="label">Estado de firma</h3>'
       + '<div class="sign-row">'
-      + '<div class="sign-card' + (c.ownerSigned ? ' signed' : '') + '"><b>Propietario</b><span class="st">' + (c.ownerSigned ? '✓ Firmado' : 'Pendiente') + '</span></div>'
-      + '<div class="sign-card' + (c.tenantSigned ? ' signed' : '') + '"><b>Arrendatario</b><span class="st">' + (c.tenantSigned ? '✓ Firmado' : 'Pendiente') + '</span></div>'
+      + '<div class="sign-card' + (c.ownerSigned ? ' signed' : '') + '"><b>Propietario</b><span class="st">' + (c.ownerSigned ? '✓ Firmado (simulado)' : 'Pendiente') + '</span></div>'
+      + '<div class="sign-card' + (c.tenantSigned ? ' signed' : '') + '"><b>Arrendatario</b><span class="st">' + (c.tenantSigned ? '✓ Firmado (simulado)' : 'Pendiente') + '</span></div>'
       + '</div>';
 
     if (!isSigned) {
       html += '<div class="neg-firma-notice mt-sm">'
-        + '<b>Firma electronica pendiente de integracion</b>'
+        + '<b>Firma electrónica pendiente de integración</b>'
         + '<p>Requiere proveedor certificado (Ley 19.799).</p>'
         + '</div>';
     }
@@ -334,7 +334,7 @@
 
       case 'guarantee':
         if (isDemo) {
-          docs.openViewer('Registro de Garantia', 1, docs.guaranteeRegistryHTML({
+          docs.openViewer('Registro de Garantía', 1, docs.guaranteeRegistryHTML({
             date: c.startDate, amount: c.rent * depMonths,
             months: depMonths,
             property: c.property, address: c.address || c.property,
@@ -342,9 +342,9 @@
             tenantName: c.tenantName, tenantRut: c.tenantRut
           }, true));
         } else if (c.guarantee) {
-          docs.openViewer('Registro de Garantia', 1, docs.guaranteeRegistryHTML(c.guarantee, false));
+          docs.openViewer('Registro de Garantía', 1, docs.guaranteeRegistryHTML(c.guarantee, false));
         } else {
-          docs.openViewer('Registro de Garantia', 1, docs.pendingDocHTML('Registro de Garantia', 'No se ha registrado informacion de garantia para este contrato.'));
+          docs.openViewer('Registro de Garantía', 1, docs.pendingDocHTML('Registro de Garantía', 'No se ha registrado informacion de garantía para este contrato.'));
         }
         break;
 

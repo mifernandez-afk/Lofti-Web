@@ -53,7 +53,7 @@ ronda:
 | `008fd24` | R7 | Home rehecha. Textos al castellano de Chile. Enlaces del pie que no llevaban a ninguna parte. |
 | `1d787cf` | R8 | Sistema de componentes: dos niveles de elevación en vez de 64 sombras sueltas. Escala de espaciado. Cristal, rebotes y gradientes muertos fuera. |
 | `d875876` | R9 | Diez defectos encontrados recorriendo la aplicación. Detalle en `QA_ESCENARIOS.md`. |
-| (esta entrega) | R10 | Trece defectos más, encontrados al armar los entregables. Abajo. |
+| (esta entrega) | R10 | Quince defectos más, encontrados al armar los entregables. Abajo. |
 
 ### Encontrados al armar esta entrega (R10)
 
@@ -156,6 +156,26 @@ ronda:
     («Datos de identidad entregados», «Antecedentes entregados») y el cierre
     dice «No se verificó ninguna identidad ni se firmó ningún contrato».
 
+15. **«Firmado» a secas en los documentos.** El botón dice «Firmar
+    (simulado)» y los pagos dicen «Pago simulado», pero lo que quedaba
+    después de firmar decía «Firmado», dentro de un documento con aspecto de
+    contrato y en las tarjetas de estado de firma. No hay firma electrónica:
+    es el bloqueo 3. Ahora dice «Firmado (simulado)», como el resto del
+    recorrido. Los tres generadores de `js/dashboard.js` siguen pasando la
+    firma en `true`, que es coherente con la historia de la demostración: un
+    contrato vigente se firmó en el relato. Lo que no podía quedar era la
+    palabra sin la marca.
+16. **El generador de documentos estaba escrito entero sin tildes.**
+    `js/lofti-docs.js` produce el contrato, el acta de entrega, el inventario
+    y el comprobante, y de 99 palabras solo una llevaba tilde. En pantalla se
+    leía «CLAUSULAS», «duracion», «Garantia», «Firma electronica», «a traves
+    de Lofti», «no constituye asesoria legal», «Comision Venti», «debito»,
+    «credito». 37 palabras en ese archivo y 10 más en `js/contratos.js`.
+    Las rondas anteriores no lo alcanzaron: barrían las cadenas de los
+    archivos JS con una expresión que no capturaba las de este, que son
+    largas y van dentro de arreglos. Es la salida más formal del producto y
+    era la peor escrita.
+
 Además: `CLAUDE.md` decía que las tipografías venían de Google Fonts y que la
 familia de interfaz era Geist. Desde R2 están alojadas en `fonts/` y la
 familia es Source Sans 3. También tenía `--muted` con un valor que ya no es el
@@ -249,10 +269,11 @@ Ninguno se resuelve con código de interfaz:
   contraseñas y sesiones. No son páginas del sitio, son documentos de diseño,
   y no se tocaron. Conviene revisarlos antes de publicarlos o citarlos: hoy
   leen como descripción de algo que funciona.
-- Los tres generadores de `js/dashboard.js` siguen pasando `ownerSigned: true`
-  y `tenantSigned: true`: los documentos salen marcados como firmados por las
-  dos partes. No hay firma electrónica (bloqueo 3). Los documentos llevan la
-  marca de demostración, pero la palabra «Firmado» sigue ahí.
+- El barrido de tildes se ha hecho tres veces con tres métodos distintos y
+  las tres veces quedó algo fuera. Lo que falló no fue la lista de palabras
+  sino el recorte del texto: cada método miraba un subconjunto de las cadenas
+  y daba por limpio lo que no había leído. Conviene una pasada que extraiga
+  el texto renderizado de cada página y documento, no el código fuente.
 - `demo.html` llama a `startDemo('arrendatario')` en el botón «Soy
   inquilino». La palabra `arrendatario` se había eliminado del vocabulario de
   roles. Aquí no rompe nada, porque es el estado del recorrido y no la sesión,

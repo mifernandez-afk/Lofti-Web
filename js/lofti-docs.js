@@ -29,8 +29,8 @@
   // ── Document footer HTML ──
   function docFooter(isDemo) {
     return '<div class="doc-footer">'
-      + '<p class="doc-footer-disclaimer">Este documento es un modelo referencial generado por Lofti. No constituye asesoria legal.</p>'
-      + '<p class="doc-footer-meta">Lofti — Gestion de arriendos · Santiago de Chile · ' + new Date().getFullYear() + '</p>'
+      + '<p class="doc-footer-disclaimer">Este documento es un modelo referencial generado por Lofti. No constituye asesoría legal.</p>'
+      + '<p class="doc-footer-meta">Lofti — Gestión de arriendos · Santiago de Chile · ' + new Date().getFullYear() + '</p>'
       + '</div>';
   }
 
@@ -64,7 +64,7 @@
       + '<p class="doc-sig-name">' + esc(data ? data.name : '____________________') + '</p>'
       + (data && data.rut ? '<p class="doc-sig-rut">RUT: ' + esc(data.rut) + '</p>' : '')
       + '<p class="doc-sig-status ' + (signed ? 'doc-sig-status--signed' : 'doc-sig-status--pending') + '">'
-      + (signed ? 'Firmado' : 'Pendiente de firma') + '</p>'
+      + (signed ? 'Firmado (simulado)' : 'Pendiente de firma') + '</p>'
       + '</div>';
   }
 
@@ -186,7 +186,7 @@
 
     html += docHeader(
       'CONTRATO DE ARRIENDO HABITACIONAL',
-      'Generado a traves de Lofti · Modelo referencial',
+      'Generado a través de Lofti · Modelo referencial',
       data.version || 1,
       data.createdAt || data.startDate
     );
@@ -196,23 +196,23 @@
       ['Renta mensual', '<strong>' + fmt(data.rent || 0) + '</strong>'],
       ['Plazo', '<strong>' + (data.durationMonths || 12) + ' meses</strong>'],
       ['Inicio', '<strong>' + (data.startDate ? formatDate(data.startDate) : 'Por definir') + '</strong>'],
-      ['Garantia', '<strong>' + depM + ' mes(es)' + (depM > 0 ? ' (' + fmt(depAmt) + ')' : '') + '</strong>'],
+      ['Garantía', '<strong>' + depM + ' mes(es)' + (depM > 0 ? ' (' + fmt(depAmt) + ')' : '') + '</strong>'],
       ['Gastos comunes', '<strong>' + esc(data.commonExpenses || 'Inquilino') + '</strong>'],
       ['Mascotas', '<strong>' + esc(data.pets || 'No permitidas') + '</strong>']
     ]);
 
-    html += '<h2>Clausulas</h2>';
+    html += '<h2>Cláusulas</h2>';
 
     var clauses = [
       ['PRIMERO: Inmueble', 'El arrendador entrega en arriendo el inmueble ubicado en <strong>' + esc(data.property || '') + '</strong>, para uso exclusivamente habitacional.'],
-      ['SEGUNDO: Renta', 'La renta de arrendamiento se fija en <strong>' + fmt(data.rent || 0) + '</strong> mensuales, pagadera por mes anticipado dentro de los primeros 5 dias habiles de cada mes.'],
-      ['TERCERO: Plazo', 'El presente contrato tendra una duracion de <strong>' + (data.durationMonths || 12) + ' meses</strong>, contados a partir del <strong>' + (data.startDate ? formatDate(data.startDate) : '___') + '</strong>.'],
-      ['CUARTO: Garantia', depM > 0
-        ? 'El arrendatario entrega al arrendador la suma de <strong>' + fmt(depAmt) + '</strong>, equivalente a ' + depM + ' mes(es) de renta, en concepto de garantia.'
-        : 'Las partes acuerdan que no se requiere garantia para el presente contrato.'],
-      ['QUINTO: Gastos comunes', 'Los gastos comunes seran de cargo del <strong>' + esc(data.commonExpenses || 'inquilino') + '</strong>.'],
+      ['SEGUNDO: Renta', 'La renta de arrendamiento se fija en <strong>' + fmt(data.rent || 0) + '</strong> mensuales, pagadera por mes anticipado dentro de los primeros 5 días habiles de cada mes.'],
+      ['TERCERO: Plazo', 'El presente contrato tendrá una duración de <strong>' + (data.durationMonths || 12) + ' meses</strong>, contados a partir del <strong>' + (data.startDate ? formatDate(data.startDate) : '___') + '</strong>.'],
+      ['CUARTO: Garantía', depM > 0
+        ? 'El arrendatario entrega al arrendador la suma de <strong>' + fmt(depAmt) + '</strong>, equivalente a ' + depM + ' mes(es) de renta, en concepto de garantía.'
+        : 'Las partes acuerdan que no se requiere garantía para el presente contrato.'],
+      ['QUINTO: Gastos comunes', 'Los gastos comunes serán de cargo del <strong>' + esc(data.commonExpenses || 'inquilino') + '</strong>.'],
       ['SEXTO: Mascotas', 'Respecto a mascotas en el inmueble: <strong>' + esc(data.pets || 'No permitidas') + '</strong>.'],
-      ['SEPTIMO: Firma electronica', 'Las partes acuerdan que la firma del presente contrato se realizara mediante firma electronica simple, conforme a la Ley 19.799. Proveedor pendiente de integracion.']
+      ['SÉPTIMO: Firma electrónica', 'Las partes acuerdan que la firma del presente contrato se realizará mediante firma electrónica simple, conforme a la Ley 19.799. Proveedor pendiente de integración.']
     ];
 
     if (data.specialTerms) {
@@ -226,7 +226,7 @@
         + '</div>';
     }
 
-    html += '<p class="doc-clause"><em>La garantia es un acuerdo directo entre propietario y arrendatario. Lofti no recauda, retiene ni administra garantias.</em></p>';
+    html += '<p class="doc-clause"><em>La garantía es un acuerdo directo entre propietario y arrendatario. Lofti no recauda, retiene ni administra garantías.</em></p>';
 
     html += signaturesHTML(
       { name: data.ownerName || '', rut: data.ownerRut || '', signed: data.ownerSigned },
@@ -264,7 +264,7 @@
         var estado = '<span class="doc-estado doc-estado--' + (it.status || 'bueno') + '">' + esc(it.statusLabel || it.status || 'Bueno') + '</span>';
         rows.push([esc(it.name || ''), estado, esc(it.notes || '')]);
       }
-      html += '<h2>Inventario de items</h2>';
+      html += '<h2>Inventario de ítems</h2>';
       html += dataTable(['Item', 'Estado', 'Observaciones'], rows);
     }
 
@@ -293,8 +293,8 @@
   // Photo inventory
   function photoInventoryHTML(data, isDemo) {
     var html = '';
-    if (isDemo) html += demoBanner('inventario fotografico');
-    html += docHeader('INVENTARIO FOTOGRAFICO', 'Registro visual del estado del inmueble', 1);
+    if (isDemo) html += demoBanner('inventario fotográfico');
+    html += docHeader('INVENTARIO FOTOGRÁFICO', 'Registro visual del estado del inmueble', 1);
 
     html += '<p>Inmueble: <mark>' + esc(data.address || '') + '</mark> · Fecha: <mark>' + formatDate(data.date || new Date()) + '</mark></p>';
 
@@ -322,8 +322,8 @@
   // Guarantee registry
   function guaranteeRegistryHTML(data, isDemo) {
     var html = '';
-    if (isDemo) html += demoBanner('registro de garantia');
-    html += docHeader('REGISTRO DE GARANTIA', 'Constancia de garantia de arriendo', 1, data.date);
+    if (isDemo) html += demoBanner('registro de garantía');
+    html += docHeader('REGISTRO DE GARANTIA', 'Constancia de garantía de arriendo', 1, data.date);
 
     if (data.folio) {
       html += '<p style="text-align:center"><span style="font-family:var(--mono);color:var(--muted)">N° ' + esc(data.folio) + '</span></p>';
@@ -334,22 +334,22 @@
     var deliveryVerb = hasEvidence ? 'ha entregado' : 'se compromete a entregar';
 
     html += '<p>Se deja constancia que el arrendatario ' + deliveryVerb + ' al arrendador la suma de <strong>' + fmt(data.amount || 0) + '</strong> '
-      + 'en concepto de garantia de arriendo.</p>';
+      + 'en concepto de garantía de arriendo.</p>';
 
     var pairs = [
       ['Inmueble', esc(data.property || '')],
-      ['Direccion', esc(data.address || '')],
-      ['Monto garantia', fmt(data.amount || 0)],
+      ['Dirección', esc(data.address || '')],
+      ['Monto garantía', fmt(data.amount || 0)],
       ['Equivalente a', depMonths + ' mes(es) de renta'],
       ['Forma de pago', esc(data.paymentMethod || 'Por definir')],
-      ['Estado', hasEvidence ? 'Entrega registrada' : 'Pendiente de confirmacion']
+      ['Estado', hasEvidence ? 'Entrega registrada' : 'Pendiente de confirmación']
     ];
     if (data.date) pairs.push(['Fecha acordada', formatDate(data.date)]);
 
     html += conditionSummary(pairs);
 
-    html += '<p>El monto de garantia sera devuelto al termino del contrato, previa verificacion del estado del inmueble, en el plazo que las partes acuerden o segun lo establecido en el contrato.</p>';
-    html += '<p><em>La garantia es un acuerdo directo entre propietario y arrendatario. Lofti no recauda, retiene ni administra fondos de garantia.</em></p>';
+    html += '<p>El monto de garantía sera devuelto al termino del contrato, previa verificacion del estado del inmueble, en el plazo que las partes acuerden o según lo establecido en el contrato.</p>';
+    html += '<p><em>La garantía es un acuerdo directo entre propietario y arrendatario. Lofti no recauda, retiene ni administra fondos de garantía.</em></p>';
 
     html += signaturesHTML(
       { name: data.ownerName || '', rut: data.ownerRut || '' },
@@ -375,7 +375,7 @@
       ['Inmueble', esc(data.property || '')],
       ['Arrendatario', esc(data.tenantName || '')]
     ];
-    if (data.address) pairs.push(['Direccion', esc(data.address)]);
+    if (data.address) pairs.push(['Dirección', esc(data.address)]);
     if (data.paidDate) pairs.push(['Fecha de pago', formatDate(data.paidDate)]);
     if (data.transactionRef) pairs.push(['Referencia', '<span style="font-family:var(--mono)">' + esc(data.transactionRef) + '</span>']);
 
@@ -433,14 +433,14 @@
       { label: 'Cargo Lofti (propietario)', amount: -loftiFee }
     ];
     if (ventiFee > 0) {
-      rows.push({ label: 'Comision Venti (gateway de pago)', amount: -ventiFee });
+      rows.push({ label: 'Comisión Venti (gateway de pago)', amount: -ventiFee });
     }
     var totalLabel = isTransferred ? 'Monto transferido al propietario' : 'Monto neto estimado';
     rows.push({ label: totalLabel, amount: netAmount, total: true });
 
     html += breakdownHTML(rows);
 
-    html += '<p style="font-size:.8125rem;color:var(--muted)">Nota: Venti es el gateway de pago. Su comision (1.30%+IVA debito, 1.60%+IVA credito) es cargo del propietario. No es ingreso Lofti.</p>';
+    html += '<p style="font-size:.8125rem;color:var(--muted)">Nota: Venti es el gateway de pago. Su comisión (1.30%+IVA débito, 1.60%+IVA crédito) es cargo del propietario. No es ingreso Lofti.</p>';
     html += '<p style="font-size:.8125rem;color:var(--muted)">Lofti cobra $10.000/mes al propietario y $10.000/mes al arrendatario por contrato activo. Total ingreso Lofti: $20.000/mes.</p>';
 
     html += docFooter(isDemo);
