@@ -1,8 +1,11 @@
 import { Router } from 'express';
+import { readFile, unlink } from 'fs/promises';
 import prisma from '../lib/prisma.js';
 import { requireAuth } from '../middleware/auth.js';
 import { SignatureStatus } from '../lib/signature-adapter.js';
 import config from '../lib/config.js';
+import { MAX_FILES, getUpload, errorDeSubida } from '../lib/photo-upload.js';
+import { examinarFoto } from '../lib/photo-integrity.js';
 
 const router = Router();
 
@@ -269,6 +272,215 @@ router.get('/:id/signature-status', requireAuth, async (req, res) => {
     signatureProvider: SignatureStatus,
     message: 'Firma electrónica pendiente de integración con proveedor certificado (Ley 19.799)'
   });
+});
+
+// ─── Estado del inmueble: fotografías de entrada y de salida ───
+
+const FASES = ['entrada', 'salida'];
+
+/* Cuándo tiene sentido registrar cada fase. La entrada se documenta cuando ya
+   hay contrato firmado; la salida, cuando el arriendo está corriendo o recién
+   terminó. Fuera de eso, no hay nada que documentar. */
+const ESTADOS_POR_FASE = {
+  entrada: ['signed', 'active'],
+  salida: ['active', 'terminated']
+};
+
+const MAX_ROOM = 80;
+const MAX_CAPTION = 300;
+
+async function contratoDeLaParte(id, userId) {
+  if (!Number.isInteger(id)) return { error: 'Contrato no válido', code: 400 };
+  const contract = await prisma.contract.findUnique({ where: { id } });
+  if (!contract) return { error: 'Contrato no encontrado', code: 404 };
+  if (contract.tenantId !== userId && contract.ownerId !== userId) {
+    return { error: 'Sin acceso a este contrato', code: 403 };
+  }
+  return { contract };
+}
+
+function faseCerrada(fase) {
+  return !!(fase && fase.tenantConfirmedAt && fase.ownerConfirmedAt);
+}
+
+function salidaPublica(p) {
+  return {
+    id: p.id,
+    phase: p.phase,
+    room: p.room,
+    caption: p.caption,
+    url: `/api/uploads/photos/${p.filename}`,
+    addedById: p.addedById,
+    /* El respaldo: lo calculó el servidor sobre los bytes que recibió. */
+    sha256: p.sha256,
+    bytes: p.bytes,
+    receivedAt: p.receivedAt,
+    /* Señales, no veredicto. El EXIF lo escribe la cámara y se puede editar. */
+    signals: JSON.parse(p.signals || '[]'),
+    camera: [p.exifMake, p.exifModel].filter(Boolean).join(' ') || null,
+    capturedAt: p.exifDateTimeOriginal || null
+  };
+}
+
+router.get('/:id/condition-photos', requireAuth, async (req, res) => {
+  try {
+    const { contract, error, code } = await contratoDeLaParte(parseInt(req.params.id, 10), req.session.userId);
+    if (error) return res.status(code).json({ error });
+
+    const [photos, phases] = await Promise.all([
+      prisma.conditionPhoto.findMany({ where: { contractId: contract.id }, orderBy: { id: 'asc' } }),
+      prisma.conditionPhase.findMany({ where: { contractId: contract.id } })
+    ]);
+
+    const porFase = {};
+    for (const f of FASES) {
+      const estado = phases.find(p => p.phase === f) || null;
+      porFase[f] = {
+        photos: photos.filter(p => p.phase === f).map(salidaPublica),
+        tenantConfirmedAt: estado ? estado.tenantConfirmedAt : null,
+        ownerConfirmedAt: estado ? estado.ownerConfirmedAt : null,
+        closed: faseCerrada(estado),
+        canAdd: !faseCerrada(estado) && ESTADOS_POR_FASE[f].includes(contract.status)
+      };
+    }
+    res.json(porFase);
+  } catch (err) {
+    console.error('Condition photos list error:', err);
+    res.status(500).json({ error: 'Error interno' });
+  }
+});
+
+router.post('/:id/condition-photos', requireAuth, async (req, res) => {
+  const borrar = async (files) => {
+    for (const f of files || []) { try { await unlink(f.path); } catch { /* ya no está */ } }
+  };
+  try {
+    const { contract, error, code } = await contratoDeLaParte(parseInt(req.params.id, 10), req.session.userId);
+    if (error) return res.status(code).json({ error });
+
+    const m = await getUpload();
+    m.array('photos', MAX_FILES)(req, res, async (err) => {
+      try {
+        if (err) return res.status(400).json({ error: errorDeSubida(err) });
+        if (!req.files || req.files.length === 0) {
+          return res.status(400).json({ error: 'No se recibieron fotos' });
+        }
+
+        const phase = String(req.body.phase || '').trim();
+        const room = String(req.body.room || '').trim();
+        const caption = String(req.body.caption || '').trim();
+
+        if (!FASES.includes(phase)) {
+          await borrar(req.files);
+          return res.status(400).json({ error: 'La fase debe ser "entrada" o "salida"' });
+        }
+        if (!room || room.length > MAX_ROOM) {
+          await borrar(req.files);
+          return res.status(400).json({ error: 'Indica el espacio que se fotografió' });
+        }
+        if (caption.length > MAX_CAPTION) {
+          await borrar(req.files);
+          return res.status(400).json({ error: 'La descripción es demasiado larga' });
+        }
+        if (!ESTADOS_POR_FASE[phase].includes(contract.status)) {
+          await borrar(req.files);
+          return res.status(409).json({
+            error: phase === 'entrada'
+              ? 'El estado de entrada se registra con el contrato firmado.'
+              : 'El estado de salida se registra con el arriendo en curso o terminado.'
+          });
+        }
+
+        const estado = await prisma.conditionPhase.findUnique({
+          where: { contractId_phase: { contractId: contract.id, phase } }
+        });
+        if (faseCerrada(estado)) {
+          await borrar(req.files);
+          return res.status(409).json({
+            error: 'Las dos partes ya confirmaron este registro; no admite más fotografías.'
+          });
+        }
+
+        /* El servidor examina los bytes que quedaron en disco, no lo que diga
+           el navegador: el hash y la hora son suyos. */
+        const creadas = [];
+        for (const f of req.files) {
+          const bytes = await readFile(f.path);
+          const x = examinarFoto(bytes);
+          creadas.push(await prisma.conditionPhoto.create({
+            data: {
+              contractId: contract.id,
+              phase, room,
+              caption: caption || null,
+              filename: f.filename,
+              addedById: req.session.userId,
+              sha256: x.hash,
+              bytes: x.bytes,
+              receivedAt: new Date(x.recibidaEn),
+              exifMake: x.exif.make,
+              exifModel: x.exif.model,
+              exifSoftware: x.exif.software,
+              exifDateTimeOriginal: x.exif.dateTimeOriginal,
+              exifHasGps: x.exif.hasGps,
+              signals: JSON.stringify(x.senales)
+            }
+          }));
+        }
+
+        /* Abrir la fase si es la primera fotografía, para que la confirmación
+           de cada parte tenga dónde quedar registrada. */
+        if (!estado) {
+          await prisma.conditionPhase.create({ data: { contractId: contract.id, phase } });
+        }
+
+        res.status(201).json(creadas.map(salidaPublica));
+      } catch (e) {
+        console.error('Condition photo save error:', e);
+        await borrar(req.files);
+        res.status(500).json({ error: 'Error interno' });
+      }
+    });
+  } catch (err) {
+    console.error('Condition photo error:', err);
+    res.status(500).json({ error: 'Error interno' });
+  }
+});
+
+router.post('/:id/condition-photos/:phase/confirm', requireAuth, async (req, res) => {
+  try {
+    const userId = req.session.userId;
+    const { contract, error, code } = await contratoDeLaParte(parseInt(req.params.id, 10), userId);
+    if (error) return res.status(code).json({ error });
+
+    const phase = String(req.params.phase || '');
+    if (!FASES.includes(phase)) return res.status(400).json({ error: 'Fase no válida' });
+
+    const estado = await prisma.conditionPhase.findUnique({
+      where: { contractId_phase: { contractId: contract.id, phase } }
+    });
+    if (!estado) return res.status(409).json({ error: 'Todavía no hay fotografías de esta fase' });
+    if (faseCerrada(estado)) return res.status(409).json({ error: 'Este registro ya está cerrado' });
+
+    const esInquilino = contract.tenantId === userId;
+    if (esInquilino ? estado.tenantConfirmedAt : estado.ownerConfirmedAt) {
+      return res.status(409).json({ error: 'Ya confirmaste este registro' });
+    }
+
+    const actualizado = await prisma.conditionPhase.update({
+      where: { id: estado.id },
+      data: esInquilino ? { tenantConfirmedAt: new Date() } : { ownerConfirmedAt: new Date() }
+    });
+
+    res.json({
+      phase,
+      tenantConfirmedAt: actualizado.tenantConfirmedAt,
+      ownerConfirmedAt: actualizado.ownerConfirmedAt,
+      closed: faseCerrada(actualizado)
+    });
+  } catch (err) {
+    console.error('Condition phase confirm error:', err);
+    res.status(500).json({ error: 'Error interno' });
+  }
 });
 
 export default router;

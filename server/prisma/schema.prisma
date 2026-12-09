@@ -33,6 +33,7 @@ model User {
   sentMessages  Message[]      @relation("SentMessages")
   initiatedConversations Conversation[] @relation("InitiatedConversations")
   notifications Notification[]
+  conditionPhotos ConditionPhoto[]
 }
 
 // ─── Properties ───
@@ -220,6 +221,57 @@ model Contract {
   owner       User        @relation("ContractOwner", fields: [ownerId], references: [id])
   payments    Payment[]
   versions    ContractVersion[]
+  conditionPhotos ConditionPhoto[]
+  conditionPhases ConditionPhase[]
+}
+
+// ─── Estado del inmueble: fotografías de entrada y de salida ───
+//
+// El hash y `receivedAt` los calcula el servidor sobre los bytes que recibió:
+// eso es lo que permite demostrar después que una fotografía es la misma. Los
+// campos `exif*` los escribió la cámara y cualquiera puede editarlos, así que
+// se guardan como señal, no como prueba, y `signals` registra lo que el
+// servidor notó al recibirla. Ver `server/lib/photo-integrity.js`.
+
+model ConditionPhoto {
+  id         Int      @id @default(autoincrement())
+  contractId Int
+  phase      String   // "entrada" | "salida"
+  room       String
+  caption    String?
+  filename   String   @unique
+  addedById  Int
+  sha256     String
+  bytes      Int
+  receivedAt DateTime @default(now())
+  exifMake             String?
+  exifModel            String?
+  exifSoftware         String?
+  exifDateTimeOriginal String?
+  exifHasGps           Boolean @default(false)
+  signals    String   @default("[]") // JSON array de señales
+
+  contract Contract @relation(fields: [contractId], references: [id])
+  addedBy  User     @relation(fields: [addedById], references: [id])
+
+  @@index([contractId, phase])
+}
+
+// Una fase queda cerrada cuando las dos partes la confirman. Desde ese momento
+// no se aceptan más fotografías para ella: un registro que una parte puede
+// cambiar después de que la otra lo revisó no sirve como respaldo.
+
+model ConditionPhase {
+  id                Int       @id @default(autoincrement())
+  contractId        Int
+  phase             String    // "entrada" | "salida"
+  tenantConfirmedAt DateTime?
+  ownerConfirmedAt  DateTime?
+  createdAt         DateTime  @default(now())
+
+  contract Contract @relation(fields: [contractId], references: [id])
+
+  @@unique([contractId, phase])
 }
 
 // ─── Contract Version History ───
