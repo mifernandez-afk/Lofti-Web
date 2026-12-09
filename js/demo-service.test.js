@@ -682,3 +682,48 @@ test('markNotificationsRead marca una sola cuando recibe un id', () => {
   S.markNotificationsRead();
   assert.equal(S.myNotifications().every((n) => n.read), true, 'sin id marca todas');
 });
+
+/* ── Estado del inmueble ───────────────────────────────────────────────── */
+
+test('el estado del inmueble guarda, comparte y cierra la etapa', () => {
+  const svc = freshActivity('INQUILINO');
+  const id = svc.activeContract().id;
+  const foto = { name: 'a.jpg', bytes: 1024, sha256: 'a'.repeat(64), dataUrl: 'data:image/jpeg;base64,AA' };
+
+  const puesta = svc.addConditionPhotos(id, 'entrada', 'Living', 'Muro', [foto]);
+  assert.equal(puesta.ok, true);
+  assert.equal(svc.conditionReport(id).entrada.photos.length, 1);
+
+  assert.equal(svc.addConditionPhotos(id, 'entrada', '', '', [foto]).ok, false, 'exige el espacio');
+  assert.equal(svc.addConditionPhotos(id, 'otra', 'Living', '', [foto]).ok, false, 'exige una fase valida');
+
+  assert.equal(svc.confirmConditionPhase(id, 'entrada').closed, false, 'falta la otra parte');
+  assert.equal(svc.confirmConditionPhase(id, 'entrada').ok, false, 'no confirma dos veces');
+
+  const duenio = freshOwnerSameData();
+  assert.equal(duenio.conditionReport(id).entrada.photos.length, 1, 'la otra parte ve la fotografia');
+  assert.equal(duenio.confirmConditionPhase(id, 'entrada').closed, true, 'la segunda cierra');
+  assert.equal(duenio.addConditionPhotos(id, 'entrada', 'Cocina', '', [foto]).ok, false, 'cerrada no admite mas');
+});
+
+test('si no cabe en el navegador, lo dice en lugar de perder la fotografia', () => {
+  const svc = freshActivity('INQUILINO');
+  const id = svc.activeContract().id;
+  const foto = { name: 'a.jpg', bytes: 1024, sha256: 'b'.repeat(64), dataUrl: 'data:image/jpeg;base64,AA' };
+
+  const real = globalThis.localStorage.setItem;
+  globalThis.localStorage.setItem = () => {
+    const e = new Error('quota');
+    e.name = 'QuotaExceededError';
+    throw e;
+  };
+  const res = svc.addConditionPhotos(id, 'entrada', 'Living', '', [foto]);
+  globalThis.localStorage.setItem = real;
+
+  assert.equal(res.ok, false, 'no informa un exito que la recarga desmiente');
+  assert.match(res.error, /espacio/i);
+
+  /* La copia en memoria se descarto, asi que la lectura vuelve al disco y
+     ninguna de las dos tiene la fotografia que no se guardo. */
+  assert.equal(svc.conditionReport(id).entrada.photos.length, 0, 'nada quedo a medias');
+});

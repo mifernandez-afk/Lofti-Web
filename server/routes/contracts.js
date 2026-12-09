@@ -430,10 +430,14 @@ router.post('/:id/condition-photos', requireAuth, async (req, res) => {
         }
 
         /* Abrir la fase si es la primera fotografía, para que la confirmación
-           de cada parte tenga dónde quedar registrada. */
-        if (!estado) {
-          await prisma.conditionPhase.create({ data: { contractId: contract.id, phase } });
-        }
+           de cada parte tenga dónde quedar registrada. upsert y no create: si
+           las dos partes suben la primera fotografía a la vez, las dos leyeron
+           que la fase no existía y la segunda rompe el índice único. */
+        await prisma.conditionPhase.upsert({
+          where: { contractId_phase: { contractId: contract.id, phase } },
+          update: {},
+          create: { contractId: contract.id, phase }
+        });
 
         res.status(201).json(creadas.map(salidaPublica));
       } catch (e) {

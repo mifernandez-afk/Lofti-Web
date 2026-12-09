@@ -173,9 +173,24 @@ var LOFTI_DEMO_STORE = (function () {
     return ds;
   }
 
+  /* Cierto cuando la última escritura no entró. Lo consulta quien guarda algo
+     que puede no caber, como las fotografías del estado del inmueble. Sin
+     esto, el error quedaba atrapado y la pantalla decía que había guardado. */
+  var ultimoFalloDeEscritura = false;
+  function lastWriteFailed() { return ultimoFalloDeEscritura; }
+
   function save(datasetId, ds) {
     cache[datasetId] = ds;
-    try { localStorage.setItem(keyFor(datasetId), JSON.stringify(ds)); } catch (e) { /* noop */ }
+    try {
+      localStorage.setItem(keyFor(datasetId), JSON.stringify(ds));
+      ultimoFalloDeEscritura = false;
+    } catch (e) {
+      /* No hay espacio. La copia en memoria ya cambió y la del disco no, así
+         que se descarta la de memoria: las dos deben decir lo mismo. La
+         siguiente lectura vuelve a traer lo que sí quedó guardado. */
+      ultimoFalloDeEscritura = true;
+      delete cache[datasetId];
+    }
     return ds;
   }
 
@@ -213,6 +228,7 @@ var LOFTI_DEMO_STORE = (function () {
     get: get,
     save: save,
     patch: patch,
+    lastWriteFailed: lastWriteFailed,
     reset: reset,
     clearAllDemoData: clearAllDemoData
   };

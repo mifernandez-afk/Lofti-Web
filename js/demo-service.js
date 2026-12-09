@@ -465,7 +465,7 @@ var LOFTI_DEMO_SERVICE = (function () {
 
   /* items: [{ dataUrl, name, bytes, sha256 }] — el hash lo calculó la página
      con crypto.subtle sobre los bytes del archivo. */
-  function addConditionPhotos(contractId, phase, room, caption, items) {
+  function guardarFotosEstado(contractId, phase, room, caption, items) {
     return patch(function (d) {
       var r = miContrato(d, contractId);
       if (r.error) return { ok: false, error: r.error };
@@ -512,6 +512,18 @@ var LOFTI_DEMO_SERVICE = (function () {
       notify(otra, 'contract', 'Se agregaron fotografías al estado de ' + phase + ' del inmueble.');
       return { ok: true, photos: creadas };
     });
+  }
+
+  /* Las fotografías son lo único que la demostración guarda que puede no caber
+     en localStorage. Si la escritura no entró, el almacén ya descartó la copia
+     en memoria, así que basta con decirlo en lugar de informar un éxito que la
+     recarga desmiente. */
+  function addConditionPhotos(contractId, phase, room, caption, items) {
+    var out = guardarFotosEstado(contractId, phase, room, caption, items);
+    if (out.ok && STORE().lastWriteFailed()) {
+      return { ok: false, error: 'No queda espacio en este navegador para más fotografías de demostración. Reinicia el escenario para empezar de nuevo.' };
+    }
+    return out;
   }
 
   function confirmConditionPhase(contractId, phase) {

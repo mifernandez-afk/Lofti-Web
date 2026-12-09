@@ -30,6 +30,7 @@
   ];
   var MAX_BYTES = 5 * 1024 * 1024;
   var MAX_POR_ESPACIO = 10;
+  var LADO_MAX = 1600;   // pixeles del lado mayor al reducir en demostracion
 
   var demo = !!SESSION.isDemo();
   var contrato = null;      // { id, titulo, soyInquilino }
@@ -115,21 +116,45 @@
     }).catch(function () { return null; });
   }
 
-  function leerArchivo(file) {
+  /* La demostración guarda la fotografía dentro de localStorage, que es chico.
+     Una foto de teléfono pesa varios MB y en base64 crece un tercio más: un
+     informe de un departamento completo pasaba del límite y las escrituras
+     dejaban de entrar. Se reduce antes de guardar. El camino real no pasa por
+     aquí: manda el archivo original al servidor. */
+  function reducir(file) {
     return new Promise(function (resolve, reject) {
-      var r = new FileReader();
-      r.onerror = function () { reject(new Error('No se pudo leer ' + file.name)); };
-      r.onload = function () { resolve(r.result); };
-      r.readAsArrayBuffer(file);
-    }).then(function (buf) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('No se pudo abrir la fotografía.')); };
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        var escala = Math.min(1, LADO_MAX / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * escala));
+        c.height = Math.max(1, Math.round(img.height * escala));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(function (b) {
+          if (b) resolve(b); else reject(new Error('No se pudo reducir la fotografía.'));
+        }, 'image/jpeg', 0.75);
+      };
+      img.src = url;
+    });
+  }
+
+  function leerArchivo(file) {
+    return reducir(file).then(function (blob) {
+      return blob.arrayBuffer().then(function (buf) {
       return hashDe(buf).then(function (sha) {
         var bin = '';
         var bytes = new Uint8Array(buf);
         for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        /* El resguardo es de los bytes que se guardan, que son los reducidos.
+           La pantalla ya dice que en demostración vale como ensayo. */
         return {
-          name: file.name, bytes: file.size, sha256: sha,
-          dataUrl: 'data:' + (file.type || 'image/jpeg') + ';base64,' + btoa(bin)
+          name: file.name, bytes: blob.size, sha256: sha,
+          dataUrl: 'data:image/jpeg;base64,' + btoa(bin)
         };
+      });
       });
     });
   }
@@ -178,7 +203,8 @@
         + 'impide subir una fotografía antigua o editada: en el escritorio abre el selector de '
         + 'archivos y en el teléfono la cámara es una sugerencia del navegador. La revisión del '
         + 'origen de cada fotografía la hace el servidor, y en esta demostración no hay servidor: '
-        + 'el resguardo lo calcula tu propio navegador y vale como ensayo, no como respaldo.</p>'
+        + 'el resguardo lo calcula tu propio navegador y vale como ensayo, no como respaldo. '
+        + 'La fotografía también se reduce para que quepa en el navegador.</p>'
       : '<p><strong>Qué no comprueba.</strong> El botón abre la cámara en el teléfono, pero no '
         + 'impide subir una fotografía antigua o editada: en el escritorio abre el selector de '
         + 'archivos y en el teléfono la cámara es una sugerencia del navegador. Por eso el '

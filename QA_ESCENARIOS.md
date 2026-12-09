@@ -184,6 +184,16 @@ demostración.
   servidor está verificada por lectura y por las pruebas del servidor, no
   ejecutada desde el navegador. Tampoco se probó la captura en un teléfono
   real: el panel del navegador no tiene cámara.
+
+  Lo que la auditoría posterior de esos commits encontró: la demostración
+  perdía fotografías sin avisar y dos primeras subidas simultáneas rompen el
+  índice único de la etapa. Los dos están corregidos y verificados; el detalle
+  queda en `ENTREGA.md`, puntos 23 y 24. Lo que **no** se corrigió: el tope de
+  diez fotografías por espacio solo lo aplica el navegador. El servidor limita
+  el peso de cada archivo (5 MB) y cuántas vienen en una misma petición (10),
+  pero no cuántas acumula un espacio, así que quien llame la ruta directo pasa
+  de diez. Las dos partes del contrato están autorizadas a subir, de modo que
+  el daño es ocupar disco, no ver lo que no corresponde.
 - Solo hay un inquilino jugable por dataset. Las otras personas que aparecen
   en las conversaciones no se pueden encarnar, así que sus lados del flujo se
   verificaron desde la capa de datos y no desde la pantalla.

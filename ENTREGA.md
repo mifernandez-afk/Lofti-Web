@@ -350,6 +350,61 @@ ronda:
     `CLAUDE.md`. El punto 2 de los bloqueos de pre-producción sigue abierto:
     esto conecta la pantalla, no la verificación.
 
+23. **La demostración decía que había guardado la fotografía y la perdía al
+    recargar.** Defecto propio, introducido al construir el registro del
+    estado del inmueble, y encontrado auditando esos mismos commits.
+
+    La pantalla guardaba la fotografía completa como data URL dentro del
+    dataset de `localStorage`. Una foto de teléfono pesa entre 2 y 5 MB y en
+    base64 crece un tercio más, así que un informe de un departamento entero
+    pasaba del límite del navegador. Y `js/demo-state.js` atrapaba el error de
+    escritura sin decir nada:
+
+    ```js
+    try { localStorage.setItem(keyFor(datasetId), JSON.stringify(ds)); }
+    catch (e) { /* noop */ }
+    ```
+
+    Ese `noop` es razonable para el estado pequeño que el almacén manejaba
+    antes. Con fotografías dentro, deja de serlo: el servicio devolvía
+    `{ok: true}`, la pantalla decía «Fotografía registrada», la imagen
+    aparecía en la grilla, y al recargar no estaba. Medido en el navegador:
+    de 40 intentos, el servicio dio 36 por buenos y solo 13 quedaron
+    guardados. Ningún error llegó a la persona.
+
+    Se corrigió por los dos lados. La causa de raíz: la fotografía se reduce
+    a 1600 px de lado mayor y JPEG de calidad 0,75 antes de guardarla, lo que
+    en la prueba bajó una foto de 2.806 KB a 754 KB —y eso con ruido
+    aleatorio, que es el peor caso para JPEG; una foto real baja más. El
+    resguardo se calcula sobre los bytes que se guardan, que son los
+    reducidos, y la pantalla lo dice. El síntoma: `save()` ahora recuerda si
+    la escritura entró, y si no entró descarta también la copia en memoria
+    para que las dos digan lo mismo. `addConditionPhotos` lo consulta y
+    devuelve un error en lugar de un éxito que la recarga desmiente.
+
+    El camino real no estaba afectado: manda el archivo original al servidor y
+    no guarda nada en el navegador.
+
+24. **Dos primeras fotografías a la vez rompían el índice único.** También
+    defecto propio y también de estos commits. La ruta leía si la etapa
+    existía y, si no, la creaba:
+
+    ```js
+    if (!estado) {
+      await prisma.conditionPhase.create({ data: { contractId: contract.id, phase } });
+    }
+    ```
+
+    Si el inquilino y el propietario subían la primera fotografía al mismo
+    tiempo, los dos leían que la etapa no existía y el segundo `create`
+    chocaba con `@@unique([contractId, phase])`.
+
+    No es teórico: se probó contra el servidor que aún corría el código
+    anterior y devolvió `500 Error interno`, con `P2002 Unique constraint
+    failed on the fields: (contractId, phase)` en el registro. Con `upsert` en
+    lugar de `create`, las dos subidas simultáneas devuelven 201 y queda una
+    sola fila de etapa.
+
     Comprobado en el navegador: el modal se abre con el título de la vivienda
     en el texto, los tres pasos y los dos botones; «Continuar sin verificar
     (demo)» crea la conversación y lleva a `mensajes`; «Cerrar» y la ✕ no
