@@ -53,7 +53,7 @@ ronda:
 | `008fd24` | R7 | Home rehecha. Textos al castellano de Chile. Enlaces del pie que no llevaban a ninguna parte. |
 | `1d787cf` | R8 | Sistema de componentes: dos niveles de elevación en vez de 64 sombras sueltas. Escala de espaciado. Cristal, rebotes y gradientes muertos fuera. |
 | `d875876` | R9 | Diez defectos encontrados recorriendo la aplicación. Detalle en `QA_ESCENARIOS.md`. |
-| (esta entrega) | R10 | Veintiún defectos más, encontrados al armar los entregables. Abajo. |
+| (esta entrega) | R10 | Veintidós defectos más, encontrados al armar los entregables. Abajo. |
 
 ### Encontrados al armar esta entrega (R10)
 
@@ -321,36 +321,65 @@ ronda:
     que parecía desmentir que estuviera muerto. Era `dash-pay-btn`, otro
     identificador: una coincidencia de subcadena. Se comprobó antes de borrar.
 
+22. **El modal de verificación de identidad existía y nada lo abría.** Fue el
+    hallazgo del inventario que no se resolvía borrando. `window.openKYC`
+    estaba definido en `js/kyc-modal.js`, el marcado `#kyc-ov` estaba en siete
+    páginas, el modal funcionaba al invocarlo a mano —se le midió el contraste
+    en los dos modos— y ningún botón, enlace ni script lo llamaba.
+
+    No era código que sobrara: era una función sin conectar, y su ausencia
+    dejaba al sitio diciendo dos cosas distintas. La propia pantalla dice
+    «Antes de abrir el chat, Lofti verifica quién eres», y
+    `docs/seguridad.html` afirma que «solo se puede contactar tras
+    verificación». El botón «Escribir al propietario» de `propiedad.html`
+    abría la conversación directamente, sin pasar por nada.
+
+    Se conectó ahí, que es el único punto del sitio donde se contacta a un
+    propietario: `js/propiedad-detail.js` ahora abre el modal antes de iniciar
+    la conversación. El cuerpo del `contactBtn` se extrajo a
+    `startConversation()` y el modal lo recibe como continuación, de modo que
+    «Continuar sin verificar (demo)» sigue el camino que la persona pidió en
+    lugar de redirigir a la negociación, que era su destino fijo anterior.
+    `window.openKYC(prop, onContinue)` mantiene el comportamiento viejo cuando
+    no se le pasa continuación.
+
+    Lo que **no** se hizo, a propósito: el modal no verifica nada. Sus tres
+    pasos siguen marcados «Pendiente de integración» y el aviso sigue diciendo
+    que hace falta un proveedor KYC habilitado. No hay temporizador, no se
+    pide ningún dato y no se simula ningún proveedor, como exigen §17 y
+    `CLAUDE.md`. El punto 2 de los bloqueos de pre-producción sigue abierto:
+    esto conecta la pantalla, no la verificación.
+
+    Comprobado en el navegador: el modal se abre con el título de la vivienda
+    en el texto, los tres pasos y los dos botones; «Continuar sin verificar
+    (demo)» crea la conversación y lleva a `mensajes`; «Cerrar» y la ✕ no
+    crean ninguna. El recorrido de prueba se deshizo con `resetScenario()`.
+
 ### Lo que el inventario encontró y no se tocó
 
-Borrar no siempre es la respuesta. El inventario dejó otras siete cosas sin
+Borrar no siempre es la respuesta. El inventario dejó otras seis cosas sin
 uso, y ninguna se quitó, porque quitarlas sería esconder el problema en vez de
 resolverlo. Quedan anotadas:
 
-1. **Nada abre el modal de verificación de identidad.** `window.openKYC` está
-   definido en `js/kyc-modal.js`, el marcado `#kyc-ov` está en siete páginas,
-   el modal funciona cuando se lo invoca a mano —se midió su contraste en los
-   dos modos— y ningún botón, enlace ni script lo llama. No es código que
-   sobre: es una función que falta conectar. Borrarlo sería perder la pantalla.
-2. **`js/auth-registration.js` nunca pasa de su séptima línea.** Busca
+1. **`js/auth-registration.js` nunca pasa de su séptima línea.** Busca
    `#auth-buttons`, que no existe en ninguna página, y vuelve. Seis páginas lo
    cargan. Contiene la lógica del recuadro de acceso, así que se deja: es
    trabajo pendiente de enganchar, no residuo.
-3. **`js/path-cards.js` abre paneles que no existen.** Busca `#sub-vivir` y
+2. **`js/path-cards.js` abre paneles que no existen.** Busca `#sub-vivir` y
    `#sub-arrendar`; no están en ningún HTML. Las tarjetas sí existen, así que
    el script sigue cambiando `aria-expanded` y esa parte se ve. Quitarlo
    cambiaría comportamiento visible.
-4. **Dos exportaciones que nadie nombra**: `window.loftiApi` en `js/api.js` y
+3. **Dos exportaciones que nadie nombra**: `window.loftiApi` en `js/api.js` y
    `window._loftiSetRole` en `js/role-selector.js`. Una línea cada una.
-5. **Veinte imágenes sin referencia, unos 2,6 MB**, entre ellas
+4. **Veinte imágenes sin referencia, unos 2,6 MB**, entre ellas
    `img/hero-santiago.webp` (479 KiB) y dos PNG de `img/lofti-editorial/`
    (1,2 MB entre los dos). No se borran sin que alguien confirme cuáles son
    descartes y cuáles reserva: son material gráfico, no código.
-6. **294 de las 1.096 clases del CSS no aparecen en ningún marcado.** La cifra
+5. **294 de las 1.096 clases del CSS no aparecen en ningún marcado.** La cifra
    es una pista, no una condena: hay clases que el JavaScript arma por
    concatenación y que un análisis estático no ve. Hace falta revisarlas a
    mano antes de tocar nada.
-7. **Cinco páginas a las que nadie enlaza**: `404.html` (la sirve el servidor,
+6. **Cinco páginas a las que nadie enlaza**: `404.html` (la sirve el servidor,
    es correcto), `invitar.html`, `reviews.html`, `subir-fotos.html` y
    `lab-tipografia.html`. Las tres del medio son pantallas reales sin camino
    de entrada; la última parece una prueba de tipografías.

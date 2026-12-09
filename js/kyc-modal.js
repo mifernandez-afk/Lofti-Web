@@ -11,7 +11,9 @@
   document.getElementById('kyc-x').addEventListener('click', close);
   ov.addEventListener('click', function(e){ if(e.target===ov) close(); });
 
-  window.openKYC=function(prop){
+  /* onContinue: qué hacer cuando la persona sigue sin verificar. Sin él, el
+     modal lleva a la negociación, que era su destino original. */
+  window.openKYC=function(prop, onContinue){
     if(sub) sub.textContent='Para hablar con el dueño de "'+(prop&&prop.titulo?prop.titulo:'esta propiedad')+'", Lofti verificará tu identidad. El dueño también pasará por verificación.';
     window._modalTrap.open(ov, document.getElementById('kyc-x')); document.addEventListener('keydown', onKey);
 
@@ -30,6 +32,11 @@
     html+='<button type="button" class="btn btn-ghost" id="kyc-close2" style="width:100%;margin-top:10px">Cerrar</button>';
     body.innerHTML=html;
     document.getElementById('kyc-close2').addEventListener('click', close);
-    var toProc=document.getElementById('kyc-to-proc'); if(toProc)toProc.addEventListener('click', function(){ close(); window.location.href='/negociacion'; });
+    var toProc=document.getElementById('kyc-to-proc');
+    if(toProc)toProc.addEventListener('click', function(){
+      close();
+      if(typeof onContinue==='function'){ onContinue(); return; }
+      window.location.href='/negociacion';
+    });
   };
 })();

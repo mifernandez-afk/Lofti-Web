@@ -262,24 +262,36 @@
     }
 
     if (contactBtn) {
+      function startConversation() {
+        var msg = prompt('Escribe tu mensaje al propietario:');
+        if (!msg || !msg.trim()) return;
+        if (isDemo) {
+          var r = SERVICE.openConversation(d.id, msg.trim());
+          if (!r.ok) { toast(r.error); return; }
+          window.location.href = 'mensajes?conv=' + encodeURIComponent(r.conversation.id);
+          return;
+        }
+        fetch('/api/conversations', {
+          method: 'POST', credentials: 'include',
+          headers: { 'Content-Type': 'application/json', 'x-csrf-token': _csrf() },
+          body: JSON.stringify({ propertyId: d.id, message: msg.trim() })
+        })
+        .then(function(r) { return r.json().then(function(b) { return { ok: r.ok, body: b }; }); })
+        .then(function(res) { toast(res.ok ? 'Mensaje enviado.' : (res.body.error || 'No pudimos enviar el mensaje.')); })
+        .catch(function() { toast('Sin conexión con el servidor.'); });
+      }
+
       contactBtn.addEventListener('click', function() {
         requireAuthAction(function() {
-          var msg = prompt('Escribe tu mensaje al propietario:');
-          if (!msg || !msg.trim()) return;
-          if (isDemo) {
-            var r = SERVICE.openConversation(d.id, msg.trim());
-            if (!r.ok) { toast(r.error); return; }
-            window.location.href = 'mensajes?conv=' + encodeURIComponent(r.conversation.id);
+          /* El chat se abre después de la verificación de identidad, que es lo
+             que dice la propia pantalla y lo que afirma `docs/seguridad.html`.
+             No hay proveedor KYC conectado: el modal lo declara y deja seguir
+             en modo demostración. Cuando lo haya, aquí es donde se exige. */
+          if (typeof window.openKYC === 'function') {
+            window.openKYC(d, startConversation);
             return;
           }
-          fetch('/api/conversations', {
-            method: 'POST', credentials: 'include',
-            headers: { 'Content-Type': 'application/json', 'x-csrf-token': _csrf() },
-            body: JSON.stringify({ propertyId: d.id, message: msg.trim() })
-          })
-          .then(function(r) { return r.json().then(function(b) { return { ok: r.ok, body: b }; }); })
-          .then(function(res) { toast(res.ok ? 'Mensaje enviado.' : (res.body.error || 'No pudimos enviar el mensaje.')); })
-          .catch(function() { toast('Sin conexión con el servidor.'); });
+          startConversation();
         });
       });
     }
