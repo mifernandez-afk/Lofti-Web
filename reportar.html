@@ -44,8 +44,8 @@
   <section class="band">
     <div class="shell">
       <a href="dashboard.html" class="prop-back">&larr; Volver al panel</a>
-      <h1 class="h2">Reportar un problema</h1>
-      <p class="lead">Informa danos, filtraciones, problemas electricos o solicita reparaciones.</p>
+      <h1 class="h2" id="rep-h1">Reportar un problema</h1>
+      <p class="lead" id="rep-lead">Informa daños, filtraciones o problemas eléctricos, y sigue en qué va cada solicitud.</p>
     </div>
   </section>
 
@@ -77,6 +77,11 @@
               <input type="radio" name="rep-cat" value="reparacion">
             </label>
           </div>
+        </div>
+
+        <div class="prf-input-group">
+          <label for="rep-title">Resumen en una línea</label>
+          <input type="text" id="rep-title" class="prf-input" placeholder="Filtración en el techo del baño" required>
         </div>
 
         <div class="prf-input-group">

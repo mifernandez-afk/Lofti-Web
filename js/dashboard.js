@@ -310,6 +310,9 @@
     }
   }
 
+  /* El título de la pestaña también cambia: el propietario no tiene arriendo. */
+  if (isOwner) document.title = 'Mis propiedades | Lofti';
+
   // ─── Stats ───
   function renderStats() {
     var grid = el('dash-stats');
@@ -718,20 +721,10 @@
     var card = el('properties-card');
     if (!card) return;
 
-    if (state.mode === 'demo') {
-      // Demo: show the demo property
-      var p = DEMO.property;
-      card.innerHTML = '<div class="card-h"><h2 class="h3">Mis propiedades</h2>'
-        + '<a href="publicar.html" class="btn btn-brand btn-sm">Publicar nueva</a></div>'
-        + '<div class="dash-prop-list">'
-        + '<div class="dash-prop-item">'
-        + '<div class="ico">' + icon('i-house') + '</div>'
-        + '<div class="dash-prop-info">'
-        + '<strong>' + escapeHtml(p.title) + '</strong>'
-        + '<span class="muted">' + escapeHtml(p.comuna) + ' — ' + fmt(p.rent) + '/mes</span>'
-        + '</div>'
-        + '<span class="state ok">' + icon('i-ok', 14) + ' Arrendada</span>'
-        + '</div></div>';
+    /* Todas las propiedades de la cuenta, no solo la arrendada: publicadas,
+       borradores y pausadas también son parte del trabajo del propietario. §20 */
+    if (SERVICE && SESSION && SESSION.isDemo()) {
+      renderOwnerProperties(card);
       return;
     }
 
@@ -768,6 +761,63 @@
 
     html += '</div>';
     card.innerHTML = html;
+  }
+
+  var PROP_STATE = {
+    published: { label: 'Publicada', cls: 'ok',   ic: 'i-ok' },
+    paused:    { label: 'Pausada',   cls: 'warn', ic: 'i-clock' },
+    rented:    { label: 'Arrendada', cls: 'ok',   ic: 'i-ok' },
+    draft:     { label: 'Borrador',  cls: '',     ic: 'i-doc' },
+    closed:    { label: 'Cerrada',   cls: '',     ic: 'i-doc' }
+  };
+
+  function renderOwnerProperties(card) {
+    var props = SERVICE.myProperties();
+
+    if (props.length === 0) {
+      card.innerHTML = '<div class="card-h"><h2 class="h3">Mis propiedades</h2></div>'
+        + emptyState('i-house', 'Todavía no publicas nada',
+          'Publica tu primera propiedad y empieza a recibir postulaciones.',
+          { href: 'publicar.html', label: 'Publicar propiedad' });
+      return;
+    }
+
+    var order = { published: 0, rented: 1, paused: 2, draft: 3, closed: 4 };
+    props.sort(function (a, b) { return (order[a.status] || 9) - (order[b.status] || 9); });
+
+    var html = '<div class="card-h"><h2 class="h3">Mis propiedades</h2>'
+      + '<a href="publicar.html" class="btn btn-brand btn-sm">Publicar nueva</a></div>'
+      + '<div class="dash-prop-list">';
+
+    props.forEach(function (p) {
+      var st = PROP_STATE[p.status] || { label: p.status, cls: '', ic: 'i-house' };
+      var q = SERVICE.quote(p.precio || 0);
+      var interested = SERVICE.applicationsForProperty(p.id).filter(function (a) {
+        return a.status !== 'app_rejected';
+      }).length;
+
+      var meta = escapeHtml(p.comuna || 'Sin comuna');
+      if (p.precio) meta += ' · ' + fmt(p.precio) + '/mes · recibes ' + fmt(q.ownerNetClp);
+
+      var action = p.status === 'draft'
+        ? '<a class="btn btn-ghost btn-sm" href="publicar.html?id=' + encodeURIComponent(p.id) + '">Terminar borrador</a>'
+        : (interested
+            ? '<a class="btn btn-ghost btn-sm" href="negociacion.html">'
+              + interested + (interested === 1 ? ' interesado' : ' interesados') + '</a>'
+            : '');
+
+      html += '<div class="dash-prop-item">'
+        + '<div class="ico">' + icon('i-house') + '</div>'
+        + '<div class="dash-prop-info">'
+          + '<strong>' + escapeHtml(p.titulo || 'Borrador sin título') + '</strong>'
+          + '<span class="muted">' + meta + '</span>'
+        + '</div>'
+        + '<span class="state ' + st.cls + '">' + icon(st.ic, 14) + ' ' + escapeHtml(st.label) + '</span>'
+        + action
+        + '</div>';
+    });
+
+    card.innerHTML = html + '</div>';
   }
 
   // ─── Tenant: Search/applications panels (§59-§60) ───

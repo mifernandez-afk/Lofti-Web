@@ -527,3 +527,61 @@ test('el contrato pasa por aceptación antes de la firma', () => {
   assert.equal(signed.contract.simulatedSignature, true);
   assert.equal(SERVICE.property(signed.contract.propertyId).status, 'rented');
 });
+
+/* ── Publicación por pasos y mantención (§18 y §21) ───────────────────── */
+
+test('publicar exige los datos mínimos, no solo apretar el botón', () => {
+  const svc = freshActivity('ARRENDADOR');
+  const draft = svc.createDraft({ titulo: 'Estudio en Ñuñoa' });
+
+  const sinNada = svc.publishProperty(draft.id);
+  assert.equal(sinNada.ok, false);
+  assert.match(sinNada.error, /comuna/);
+  assert.equal(svc.property(draft.id).status, 'draft');
+
+  svc.updateProperty(draft.id, { comuna: 'Ñuñoa', precio: 380000, piezas: 1, banos: 1 });
+  assert.equal(svc.publishProperty(draft.id).ok, false, 'falta la fecha de disponibilidad');
+
+  svc.updateProperty(draft.id, { disponible: '2027-05-01' });
+  const ok = svc.publishProperty(draft.id);
+  assert.equal(ok.ok, true);
+  assert.equal(svc.property(draft.id).status, 'published');
+  assert.ok(svc.catalog().some((p) => p.id === draft.id), 'debe aparecer en el catálogo');
+});
+
+test('el borrador guarda lo escrito entre un paso y otro', () => {
+  const svc = freshActivity('ARRENDADOR');
+  const draft = svc.createDraft({ titulo: 'Casa en Macul', tipo: 'casa' });
+  svc.updateProperty(draft.id, { piezas: 3, banos: 2 });
+  svc.updateProperty(draft.id, { precio: 520000 });
+
+  const saved = svc.property(draft.id);
+  assert.equal(saved.titulo, 'Casa en Macul');
+  assert.equal(saved.piezas, 3);
+  assert.equal(saved.precio, 520000);
+  assert.equal(saved.status, 'draft', 'guardar no publica');
+});
+
+test('la mantención la abre el inquilino y la cierra el propietario', () => {
+  const svc = freshActivity('INQUILINO');
+  const made = svc.createMaintenance(svc.activeContract().id,
+    'Filtración en el baño del fondo', 'Gotea desde el techo.', 'filtracion');
+  assert.equal(made.ok, true);
+  assert.equal(made.request.status, 'received');
+
+  SESSION.startFromCode('ARRENDADOR');
+  const mine = SERVICE.myMaintenance().find((m) => m.id === made.request.id);
+  assert.ok(mine, 'el propietario ve la solicitud de su inquilino');
+
+  /* El salto directo a resuelta sí existe; coordinando a recibida no. */
+  assert.equal(SERVICE.setMaintenanceStatus(mine.id, 'in_review').ok, true);
+  assert.equal(SERVICE.setMaintenanceStatus(mine.id, 'received').ok, false);
+
+  assert.equal(SERVICE.replyMaintenance(mine.id, 'Mando al gásfiter el jueves.').ok, true);
+  assert.equal(SERVICE.setMaintenanceStatus(mine.id, 'resolved').ok, true);
+
+  SESSION.startFromCode('INQUILINO');
+  const seen = SERVICE.myMaintenance().find((m) => m.id === made.request.id);
+  assert.equal(seen.status, 'resolved');
+  assert.equal(seen.replies.length, 1, 'la respuesta la ve la otra parte');
+});

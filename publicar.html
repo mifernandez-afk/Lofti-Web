@@ -44,104 +44,128 @@
     <div class="shell">
       <a href="dashboard.html" class="prop-back">&larr; Volver al panel</a>
       <h1 class="h2">Publicar propiedad</h1>
-      <p class="lead">Completa los datos de tu propiedad para crear el aviso.</p>
+      <p class="lead">Son cinco pasos. Lo que escribas se guarda como borrador a medida que avanzas, aunque cierres la página.</p>
     </div>
   </section>
 
   <div class="shell pub-layout">
+    <ol class="gw-steps" id="pub-steps" aria-label="Pasos de la publicación"></ol>
+    <p class="demo-watermark-inline">PUBLICACIÓN DE DEMOSTRACIÓN — EL AVISO NO SALE DE ESTA CUENTA</p>
+
     <div class="card card-padded">
-      <form id="pub-form" class="pub-form">
-        <div class="prf-input-group">
-          <label for="pub-title">Titulo del aviso</label>
-          <input type="text" id="pub-title" class="prf-input" placeholder="Ej: Departamento luminoso en Providencia" required>
-        </div>
+      <form id="pub-form" class="pub-form" novalidate>
 
-        <div class="pub-row">
+        <fieldset class="pub-step" data-step="1">
+          <legend class="h3">Qué estás publicando</legend>
           <div class="prf-input-group">
-            <label for="pub-type">Tipo de propiedad</label>
-            <select id="pub-type" class="prf-input" required>
-              <option value="">Seleccionar</option>
-              <option>Departamento</option>
-              <option>Casa</option>
-              <option>Pieza</option>
-              <option>Estudio</option>
-            </select>
+            <label for="pub-title">Título del aviso</label>
+            <input type="text" id="pub-title" name="titulo" class="prf-input" placeholder="Departamento luminoso en Providencia" required>
+          </div>
+          <div class="pub-row">
+            <div class="prf-input-group">
+              <label for="pub-type">Tipo</label>
+              <select id="pub-type" name="tipo" class="prf-input" required>
+                <option value="">Seleccionar</option>
+                <option value="departamento">Departamento</option>
+                <option value="casa">Casa</option>
+                <option value="habitacion">Pieza o habitación</option>
+                <option value="estudio">Estudio</option>
+              </select>
+            </div>
+            <div class="prf-input-group">
+              <label for="pub-comuna">Comuna</label>
+              <select id="pub-comuna" name="comuna" class="prf-input" required>
+                <option value="">Seleccionar</option>
+                <option>Providencia</option>
+                <option>Santiago</option>
+                <option>Las Condes</option>
+                <option>Ñuñoa</option>
+                <option>Macul</option>
+                <option>La Florida</option>
+                <option>Vitacura</option>
+                <option>La Reina</option>
+              </select>
+            </div>
           </div>
           <div class="prf-input-group">
-            <label for="pub-comuna">Comuna</label>
-            <select id="pub-comuna" class="prf-input" required>
-              <option value="">Seleccionar</option>
-              <option>Providencia</option>
-              <option>Santiago</option>
-              <option>Las Condes</option>
-              <option>Nunoa</option>
-              <option>Macul</option>
-              <option>La Florida</option>
-              <option>Vitacura</option>
-              <option>La Reina</option>
-            </select>
+            <label for="pub-sector">Sector o referencia</label>
+            <input type="text" id="pub-sector" name="sector" class="prf-input" placeholder="Cerca de Av. Providencia">
+            <span class="prf-hint">La dirección exacta se comparte con quien coordine una visita, no en el aviso.</span>
           </div>
-        </div>
+        </fieldset>
 
-        <div class="prf-input-group">
-          <label for="pub-address">Direccion</label>
-          <input type="text" id="pub-address" class="prf-input" placeholder="Calle, numero, depto" required>
-        </div>
+        <fieldset class="pub-step" data-step="2" hidden>
+          <legend class="h3">Características</legend>
+          <div class="pub-row">
+            <div class="prf-input-group">
+              <label for="pub-rooms">Dormitorios</label>
+              <input type="number" id="pub-rooms" name="piezas" class="prf-input" min="1" max="10" value="1" required>
+            </div>
+            <div class="prf-input-group">
+              <label for="pub-baths">Baños</label>
+              <input type="number" id="pub-baths" name="banos" class="prf-input" min="1" max="10" value="1" required>
+            </div>
+          </div>
+          <div class="pub-row">
+            <div class="prf-input-group">
+              <label for="pub-size">Superficie (m²)</label>
+              <input type="number" id="pub-size" name="m2" class="prf-input" min="10" max="1000" placeholder="55">
+            </div>
+            <div class="prf-input-group">
+              <label for="pub-amoblado">¿Amoblado?</label>
+              <select id="pub-amoblado" name="amoblado" class="prf-input">
+                <option value="false">No</option>
+                <option value="true">Sí</option>
+              </select>
+            </div>
+          </div>
+        </fieldset>
 
-        <div class="pub-row">
+        <fieldset class="pub-step" data-step="3" hidden>
+          <legend class="h3">Condiciones</legend>
+          <div class="pub-row">
+            <div class="prf-input-group">
+              <label for="pub-price">Arriendo mensual (CLP)</label>
+              <input type="number" id="pub-price" name="precio" class="prf-input" min="50000" step="10000" placeholder="450000" required>
+            </div>
+            <div class="prf-input-group">
+              <label for="pub-gc">Gastos comunes (CLP)</label>
+              <input type="number" id="pub-gc" name="gastosComunes" class="prf-input" min="0" step="1000" placeholder="52000">
+            </div>
+          </div>
           <div class="prf-input-group">
-            <label for="pub-rooms">Dormitorios</label>
-            <select id="pub-rooms" class="prf-input">
-              <option>1</option><option>2</option><option selected>3</option><option>4</option><option>5+</option>
-            </select>
+            <label for="pub-avail">Disponible desde</label>
+            <input type="date" id="pub-avail" name="disponible" class="prf-input" required>
+          </div>
+          <div id="pub-money" class="neg-quote" aria-live="polite"></div>
+        </fieldset>
+
+        <fieldset class="pub-step" data-step="4" hidden>
+          <legend class="h3">Descripción y fotos</legend>
+          <div class="prf-input-group">
+            <label for="pub-desc">Descripción</label>
+            <textarea id="pub-desc" name="descripcion" class="pub-textarea" placeholder="Cuántos dormitorios, cómo es el edificio o el barrio, qué incluye."></textarea>
           </div>
           <div class="prf-input-group">
-            <label for="pub-baths">Banos</label>
-            <select id="pub-baths" class="prf-input">
-              <option>1</option><option selected>2</option><option>3</option><option>4+</option>
-            </select>
+            <span class="prf-label">Fotos</span>
+            <p class="muted small">En esta demostración no se suben archivos. El aviso queda sin fotografías y así se muestra.</p>
           </div>
-        </div>
+        </fieldset>
 
-        <div class="pub-row">
-          <div class="prf-input-group">
-            <label for="pub-size">Superficie (m²)</label>
-            <input type="number" id="pub-size" class="prf-input" placeholder="Ej: 65" min="10">
-          </div>
-          <div class="prf-input-group">
-            <label for="pub-price">Arriendo mensual (CLP)</label>
-            <input type="number" id="pub-price" class="prf-input" placeholder="Ej: 450000" min="50000" step="10000" required>
-          </div>
-        </div>
+        <fieldset class="pub-step" data-step="5" hidden>
+          <legend class="h3">Revisa y publica</legend>
+          <div id="pub-review" aria-live="polite"></div>
+        </fieldset>
 
-        <div class="prf-input-group">
-          <label for="pub-desc">Descripcion</label>
-          <textarea id="pub-desc" class="pub-textarea" placeholder="Describe tu propiedad: ubicacion, amenities, reglas, etc."></textarea>
-        </div>
+        <p class="field-error" id="pub-error" role="alert" hidden></p>
 
-        <div class="prf-input-group">
-          <label>Fotos</label>
-          <a href="subir-fotos.html" class="btn btn-ghost btn-sm align-start">
-            <svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-camera"/></svg> Subir fotos de la propiedad
-          </a>
+        <div class="neg-actions">
+          <button type="button" class="btn btn-ghost" id="pub-back" hidden>Volver</button>
+          <button type="button" class="btn btn-brand" id="pub-next">Continuar</button>
+          <button type="button" class="btn btn-brand" id="pub-publish" hidden>Publicar aviso</button>
+          <span class="muted small" id="pub-saved" aria-live="polite"></span>
         </div>
-
-        <button type="submit" class="btn btn-brand">Ver preview del aviso</button>
       </form>
-    </div>
-
-    <!-- Preview -->
-    <div id="pub-preview" class="pub-preview" hidden>
-      <div class="pub-preview-img" id="pub-preview-img">
-        <svg class="i" width="48" height="48" aria-hidden="true"><use href="#i-house"/></svg>
-      </div>
-      <div class="pub-preview-body">
-        <div class="pub-preview-price" id="pub-preview-price"></div>
-        <div class="pub-preview-addr" id="pub-preview-addr"></div>
-        <div class="pub-preview-features" id="pub-preview-features"></div>
-        <p id="pub-preview-desc" class="pub-preview-desc"></p>
-        <p class="muted pub-preview-note">Este es un preview. El aviso se publicara cuando el equipo Lofti revise y apruebe tu propiedad.</p>
-      </div>
     </div>
   </div>
 

@@ -1,117 +1,260 @@
 (function() {
+  'use strict';
+
+  var SESSION = window.LOFTI_SESSION;
+  var SERVICE = window.LOFTI_DEMO_SERVICE;
+  var isDemo = !!(SESSION && SESSION.isDemo() && SERVICE);
+
   var form = document.getElementById('pub-form');
-  var preview = document.getElementById('pub-preview');
-  if (!form || !preview) return;
+  if (!form) return;
 
-  function showFieldError(input, msg) {
-    var id = input.id + '-error';
-    var span = document.getElementById(id);
-    if (!span) {
-      span = document.createElement('span');
-      span.id = id;
-      span.className = 'field-error';
-      span.setAttribute('role', 'alert');
-      input.parentNode.insertBefore(span, input.nextSibling);
-    }
-    span.textContent = msg;
-    input.setAttribute('aria-invalid', 'true');
-    input.setAttribute('aria-describedby', id);
-    input.classList.add('prf-input--error');
+  var stepsEl = document.getElementById('pub-steps');
+  var backBtn = document.getElementById('pub-back');
+  var nextBtn = document.getElementById('pub-next');
+  var pubBtn = document.getElementById('pub-publish');
+  var errorEl = document.getElementById('pub-error');
+  var savedEl = document.getElementById('pub-saved');
+  var moneyEl = document.getElementById('pub-money');
+  var reviewEl = document.getElementById('pub-review');
+
+  var STEPS = ['Qué publicas', 'Características', 'Condiciones', 'Descripción', 'Revisar'];
+  var LAST = STEPS.length;
+  var step = 1;
+  var draftId = null;
+
+  function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
+  function fmt(n) { return '$' + Math.round(n).toLocaleString('es-CL'); }
+  function toast(m) { if (typeof loftiToast === 'function') loftiToast(m, 3000); }
+
+  var MONTHS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  function humanDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+    if (!m) return '—';
+    return Number(m[3]) + ' ' + MONTHS[Number(m[2]) - 1] + ' ' + m[1];
   }
 
-  function clearFieldError(input) {
-    var id = input.id + '-error';
-    var span = document.getElementById(id);
-    if (span) span.remove();
-    input.removeAttribute('aria-invalid');
-    input.removeAttribute('aria-describedby');
-    input.classList.remove('prf-input--error');
+  if (!isDemo) {
+    form.innerHTML = '<div class="empty-state"><h2 class="h3">Disponible al iniciar sesión</h2>'
+      + '<p>Publicar una propiedad requiere una cuenta de propietario.</p>'
+      + '<a class="btn btn-brand" href="registro.html">Ingresar</a></div>';
+    if (stepsEl) stepsEl.remove();
+    return;
   }
 
-  var requiredFields = [
-    { id: 'pub-title', msg: 'Título es obligatorio' },
-    { id: 'pub-type', msg: 'Selecciona tipo de propiedad' },
-    { id: 'pub-comuna', msg: 'Selecciona una comuna' },
-    { id: 'pub-address', msg: 'Dirección es obligatoria' },
-    { id: 'pub-price', msg: 'Precio es obligatorio' }
-  ];
+  /* ── Campos por paso ────────────────────────────────────────────────── */
+  var FIELDS = {
+    1: [
+      { id: 'pub-title',  key: 'titulo', label: 'título', required: true },
+      { id: 'pub-type',   key: 'tipo',   label: 'tipo de propiedad', required: true },
+      { id: 'pub-comuna', key: 'comuna', label: 'comuna', required: true },
+      { id: 'pub-sector', key: 'sector' }
+    ],
+    2: [
+      { id: 'pub-rooms', key: 'piezas', label: 'dormitorios', required: true, number: true, min: 1 },
+      { id: 'pub-baths', key: 'banos',  label: 'baños', required: true, number: true, min: 1 },
+      { id: 'pub-size',  key: 'm2',     number: true },
+      { id: 'pub-amoblado', key: 'amoblado', bool: true }
+    ],
+    3: [
+      { id: 'pub-price', key: 'precio', label: 'arriendo mensual', required: true, number: true, min: 50000 },
+      { id: 'pub-gc',    key: 'gastosComunes', number: true },
+      { id: 'pub-avail', key: 'disponible', label: 'fecha de disponibilidad', required: true }
+    ],
+    4: [
+      { id: 'pub-desc', key: 'descripcion' }
+    ],
+    5: []
+  };
 
-  requiredFields.forEach(function(f) {
-    var el = document.getElementById(f.id);
-    if (el) {
-      el.addEventListener('blur', function() {
-        var val = el.value.trim();
-        if (!val) showFieldError(el, f.msg);
-        else clearFieldError(el);
-      });
-    }
-  });
+  function valueOf(f) {
+    var input = document.getElementById(f.id);
+    if (!input) return null;
+    var raw = String(input.value || '').trim();
+    if (f.bool) return raw === 'true';
+    if (f.number) return raw === '' ? 0 : Number(raw);
+    return raw;
+  }
 
-  form.addEventListener('submit', function(e) {
-    e.preventDefault();
-    var title = document.getElementById('pub-title').value.trim();
-    var type = document.getElementById('pub-type').value;
-    var comuna = document.getElementById('pub-comuna').value;
-    var address = document.getElementById('pub-address').value.trim();
-    var rooms = document.getElementById('pub-rooms').value;
-    var baths = document.getElementById('pub-baths').value;
-    var size = document.getElementById('pub-size').value;
-    var price = document.getElementById('pub-price').value;
-    var desc = document.getElementById('pub-desc').value.trim();
+  function collect(n) {
+    var out = {};
+    (FIELDS[n] || []).forEach(function (f) { out[f.key] = valueOf(f); });
+    return out;
+  }
 
-    requiredFields.forEach(function(f) { var el = document.getElementById(f.id); if (el) clearFieldError(el); });
-    var first = null;
-    var valid = true;
-    requiredFields.forEach(function(f) {
-      var el = document.getElementById(f.id);
-      if (el && !el.value.trim()) {
-        showFieldError(el, f.msg);
-        first = first || el;
-        valid = false;
+  function validate(n) {
+    var problems = [];
+    (FIELDS[n] || []).forEach(function (f) {
+      var input = document.getElementById(f.id);
+      if (!input) return;
+      clearError(input);
+      var v = valueOf(f);
+      if (f.required && (v === '' || v === 0 || v == null)) {
+        problems.push('Falta ' + f.label + '.');
+        markError(input);
+        return;
+      }
+      if (f.number && f.min && v && v < f.min) {
+        problems.push(f.label.charAt(0).toUpperCase() + f.label.slice(1) + ': el mínimo es ' + fmt(f.min) + '.');
+        markError(input);
       }
     });
-    if (!valid) {
-      first.focus();
-      return;
+    return problems;
+  }
+
+  function markError(input) {
+    input.setAttribute('aria-invalid', 'true');
+    input.classList.add('prf-input--error');
+  }
+  function clearError(input) {
+    input.removeAttribute('aria-invalid');
+    input.classList.remove('prf-input--error');
+  }
+  function showError(msgs) {
+    if (!errorEl) return;
+    if (!msgs || !msgs.length) { errorEl.hidden = true; errorEl.textContent = ''; return; }
+    errorEl.hidden = false;
+    errorEl.textContent = msgs.join(' ');
+  }
+
+  /* ── Borrador: se guarda al avanzar, no al final ────────────────────── */
+  function saveStep(n) {
+    var fields = collect(n);
+    if (!draftId) {
+      var created = SERVICE.createDraft(fields);
+      draftId = created.id;
+      return true;
     }
+    var r = SERVICE.updateProperty(draftId, fields);
+    if (!r.ok) { showError([r.error]); return false; }
+    return true;
+  }
 
-    var fmt = parseInt(price, 10).toLocaleString('es-CL');
-    document.getElementById('pub-preview-price').textContent = '$' + fmt + '/mes';
-    document.getElementById('pub-preview-addr').textContent = type + ' en ' + comuna + ' — ' + address;
+  function noteSaved() {
+    if (!savedEl) return;
+    savedEl.textContent = 'Borrador guardado';
+    setTimeout(function () { if (savedEl) savedEl.textContent = ''; }, 2500);
+  }
 
-    var features = [];
-    features.push(rooms + ' dorm.');
-    features.push(baths + ' bano' + (baths !== '1' ? 's' : ''));
-    if (size) features.push(size + ' m²');
-    document.getElementById('pub-preview-features').textContent = features.join('  ·  ');
-    document.getElementById('pub-preview-desc').textContent = desc || title;
+  /* ── Pintado ────────────────────────────────────────────────────────── */
+  function renderSteps() {
+    if (!stepsEl) return;
+    stepsEl.innerHTML = STEPS.map(function (label, i) {
+      var n = i + 1;
+      var cls = n < step ? 'done' : (n === step ? 'active' : '');
+      return '<li class="' + cls + '"' + (n === step ? ' aria-current="step"' : '') + '>' + esc(label) + '</li>';
+    }).join('');
+  }
 
-    var actionsId = 'pub-preview-actions';
-    if (!document.getElementById(actionsId)) {
-      var actions = document.createElement('div');
-      actions.id = actionsId;
-      actions.className = 'pub-preview-actions';
-      actions.innerHTML = '<button type="button" class="btn btn-brand btn-sm" id="pub-submit-demo">Publicar aviso (demo)</button>'
-        + '<button type="button" class="btn btn-ghost btn-sm" id="pub-edit-back">Editar datos</button>'
-        + '<a href="subir-fotos.html" class="btn btn-ghost btn-sm">Subir fotos</a>';
-      preview.querySelector('.pub-preview-body').appendChild(actions);
+  function renderMoney() {
+    if (!moneyEl) return;
+    var price = valueOf({ id: 'pub-price', key: 'precio', number: true });
+    if (!price) { moneyEl.innerHTML = ''; return; }
+    var q = SERVICE.quote(price, 'debit');
+    moneyEl.innerHTML = '<dt>El inquilino paga cada mes</dt><dd>' + fmt(q.tenantTotalClp) + '</dd>'
+      + '<dt>Tú recibes, con débito</dt><dd>' + fmt(q.ownerNetClp) + '</dd>'
+      + '<dt>Comisión Lofti</dt><dd>' + fmt(q.ownerFeeClp) + '</dd>'
+      + '<dt>Comisión de la pasarela</dt><dd>' + fmt(q.gatewayFeeClp) + '</dd>';
+  }
 
-      document.getElementById('pub-submit-demo').addEventListener('click', function() {
-        preview.innerHTML = '<div class="pub-success">'
-          + '<svg width="48" height="48" viewBox="0 0 256 256"><use href="#i-ok"/></svg>'
-          + '<h2 class="h3">Aviso enviado a revision</h2>'
-          + '<p class="muted">El equipo Lofti revisara tu propiedad antes de publicarla. Te notificaremos cuando este lista.</p>'
-          + '<a href="dashboard.html" class="btn btn-brand">Ir al panel</a>'
-          + '</div>';
+  function renderReview() {
+    if (!reviewEl) return;
+    var p = draftId ? SERVICE.property(draftId) : null;
+    if (!p) { reviewEl.innerHTML = '<p class="muted">Completa los pasos anteriores.</p>'; return; }
+    var q = SERVICE.quote(p.precio || 0, 'debit');
+    reviewEl.innerHTML = '<dl class="neg-quote">'
+      + row('Título', p.titulo)
+      + row('Tipo', p.tipo)
+      + row('Comuna', p.comuna + (p.sector ? ' · ' + p.sector : ''))
+      + row('Dormitorios', String(p.piezas))
+      + row('Baños', String(p.banos))
+      + row('Superficie', p.m2 ? p.m2 + ' m²' : 'Sin indicar')
+      + row('Amoblado', p.amoblado ? 'Sí' : 'No')
+      + row('Arriendo', fmt(p.precio || 0))
+      + row('Gastos comunes', p.gastosComunes ? fmt(p.gastosComunes) : 'Sin indicar')
+      + row('Disponible desde', humanDate(p.disponible))
+      + row('Fotos', (p.photos && p.photos.length) ? String(p.photos.length) : 'Sin fotografías')
+      + row('Tú recibes', fmt(q.ownerNetClp))
+      + '</dl>'
+      + (p.descripcion ? '<blockquote class="neg-note">' + esc(p.descripcion) + '</blockquote>' : '');
+  }
+
+  function row(label, value) {
+    return '<dt>' + esc(label) + '</dt><dd>' + esc(value || '—') + '</dd>';
+  }
+
+  function show(n) {
+    step = n;
+    Array.prototype.forEach.call(document.querySelectorAll('.pub-step'), function (fs) {
+      fs.hidden = Number(fs.dataset.step) !== n;
+    });
+    renderSteps();
+    if (n === 3) renderMoney();
+    if (n === LAST) renderReview();
+    if (backBtn) backBtn.hidden = n === 1;
+    if (nextBtn) nextBtn.hidden = n === LAST;
+    if (pubBtn) pubBtn.hidden = n !== LAST;
+    showError(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ── Navegación ─────────────────────────────────────────────────────── */
+  if (nextBtn) {
+    nextBtn.addEventListener('click', function () {
+      var problems = validate(step);
+      if (problems.length) { showError(problems); return; }
+      if (!saveStep(step)) return;
+      noteSaved();
+      show(Math.min(LAST, step + 1));
+    });
+  }
+
+  if (backBtn) {
+    backBtn.addEventListener('click', function () {
+      /* Guardar antes de retroceder: lo escrito no se pierde. */
+      if (step < LAST) saveStep(step);
+      show(Math.max(1, step - 1));
+    });
+  }
+
+  if (pubBtn) {
+    pubBtn.addEventListener('click', function () {
+      if (!draftId) { showError(['Todavía no hay un borrador que publicar.']); return; }
+      var r = SERVICE.publishProperty(draftId);
+      if (!r.ok) { showError([r.error]); return; }
+      toast('Aviso publicado.');
+      /* Algunos servidores de desarrollo pierden la query: el id también va
+         por localStorage, igual que desde el buscador. */
+      try { localStorage.setItem('lofti-prop-detail', JSON.stringify({ id: draftId })); } catch (e) {}
+      window.location.href = 'propiedad.html?id=' + encodeURIComponent(draftId);
+    });
+  }
+
+  var priceInput = document.getElementById('pub-price');
+  if (priceInput) priceInput.addEventListener('input', renderMoney);
+
+  /* ── Retomar un borrador existente ──────────────────────────────────── */
+  function resume() {
+    var wanted = new URLSearchParams(location.search).get('id');
+    var drafts = SERVICE.myProperties().filter(function (p) { return p.status === 'draft'; });
+    var p = wanted
+      ? SERVICE.property(wanted)
+      : drafts.sort(function (a, b) { return (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0); })[0];
+    if (!p || p.status !== 'draft' || p.ownerId !== SESSION.userId()) return;
+
+    draftId = p.id;
+    Object.keys(FIELDS).forEach(function (n) {
+      FIELDS[n].forEach(function (f) {
+        var input = document.getElementById(f.id);
+        if (!input || p[f.key] == null) return;
+        /* Un 0 heredado del borrador se muestra vacío: es ausencia de dato,
+           no un precio de cero. */
+        if (f.number && !p[f.key]) { input.value = ''; return; }
+        input.value = f.bool ? String(!!p[f.key]) : String(p[f.key]);
       });
+    });
+    if (savedEl) savedEl.textContent = 'Retomamos tu borrador';
+  }
 
-      document.getElementById('pub-edit-back').addEventListener('click', function() {
-        preview.hidden = true;
-        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-    }
-
-    preview.hidden = false;
-    preview.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
+  resume();
+  show(1);
 })();
