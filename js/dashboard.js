@@ -973,8 +973,8 @@
         rent: p.rent, durationMonths: 12,
         startDate: p.startDate, depositMonths: 1,
         commonExpenses: 'Inquilino', pets: 'No permitidas', version: 1,
-        ownerName: 'Carolina Munoz Sepulveda', ownerRut: '12.345.678-9', ownerSigned: true,
-        tenantName: 'Martin Soto Vergara', tenantRut: '98.765.432-1', tenantSigned: true
+        ownerName: 'Carolina Munoz Sepulveda', ownerRut: 'No aplica (demostración)', ownerSigned: true,
+        tenantName: 'Martin Soto Vergara', tenantRut: 'No aplica (demostración)', tenantSigned: true
       }, true) + '</div>';
     }
     return '<p>Documento no disponible.</p>';
@@ -1000,8 +1000,8 @@
       property: p.address + ', ' + p.comuna, rent: p.rent,
       durationMonths: 12, startDate: p.startDate, depositMonths: 1,
       commonExpenses: 'Inquilino', pets: 'No permitidas', version: 1,
-      ownerName: 'Carolina Munoz Sepulveda', ownerRut: '12.345.678-9', ownerSigned: true,
-      tenantName: 'Martin Soto Vergara', tenantRut: '98.765.432-1', tenantSigned: true
+      ownerName: 'Carolina Munoz Sepulveda', ownerRut: 'No aplica (demostración)', ownerSigned: true,
+      tenantName: 'Martin Soto Vergara', tenantRut: 'No aplica (demostración)', tenantSigned: true
     };
   }
 
@@ -1011,8 +1011,8 @@
     var p = DEMO.property;
     docs.openViewer('Acta de Entrega', 1, docs.deliveryActHTML({
       date: p.startDate, address: p.address, comuna: p.comuna,
-      ownerName: 'Carolina Munoz Sepulveda', ownerRut: '12.345.678-9', ownerSigned: true,
-      tenantName: 'Martin Soto Vergara', tenantRut: '98.765.432-1', tenantSigned: true,
+      ownerName: 'Carolina Munoz Sepulveda', ownerRut: 'No aplica (demostración)', ownerSigned: true,
+      tenantName: 'Martin Soto Vergara', tenantRut: 'No aplica (demostración)', tenantSigned: true,
       items: [
         { name: 'Electricidad', status: 'bueno', statusLabel: 'Bueno', notes: 'Funcionando correctamente' },
         { name: 'Agua caliente', status: 'bueno', statusLabel: 'Bueno', notes: 'Funcionando correctamente' },

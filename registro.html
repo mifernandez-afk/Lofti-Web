@@ -106,7 +106,7 @@
     <div class="reg-fields">
       <div class="reg-field">
         <label>RUT</label>
-        <div class="reg-input-demo">12.345.678-9</div>
+        <div class="reg-input-demo">No aplica (demostración)</div>
       </div>
       <div class="reg-field">
         <label>Tipo de documento</label>
@@ -338,11 +338,11 @@
       </div>
       <div class="reg-check-item reg-check-done">
         <svg width="20" height="20" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm45.66-109.66a8,8,0,0,1,0,11.32l-40,40a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L128,140.69l34.34-34.35A8,8,0,0,1,173.66,106.34Z" fill="currentColor"/></svg>
-        <span>Identidad verificada</span>
+        <span>Datos de identidad entregados</span>
       </div>
       <div class="reg-check-item reg-check-done" id="check-step3">
         <svg width="20" height="20" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm45.66-109.66a8,8,0,0,1,0,11.32l-40,40a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L128,140.69l34.34-34.35A8,8,0,0,1,173.66,106.34Z" fill="currentColor"/></svg>
-        <span id="check-step3-label">Solvencia verificada</span>
+        <span id="check-step3-label">Antecedentes entregados</span>
       </div>
       <div class="reg-check-item reg-check-done" id="check-step4">
         <svg width="20" height="20" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm45.66-109.66a8,8,0,0,1,0,11.32l-40,40a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L128,140.69l34.34-34.35A8,8,0,0,1,173.66,106.34Z" fill="currentColor"/></svg>
@@ -402,17 +402,17 @@
     <div class="reg-completion">
       <svg width="64" height="64" viewBox="0 0 256 256" fill="none"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm45.66-109.66a8,8,0,0,1,0,11.32l-40,40a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L128,140.69l34.34-34.35A8,8,0,0,1,173.66,106.34Z" fill="var(--match)"/></svg>
       <h2 class="h2">Proceso completado</h2>
-      <p>Tu cuenta está verificada y el contrato ha sido revisado. En la versión real, ambas partes firmarían digitalmente y se activaría el arriendo.</p>
+      <p>Terminaste el recorrido. No se verificó ninguna identidad ni se firmó ningún contrato: en la versión real, ambas partes firmarían y se activaría el arriendo.</p>
       <span class="kyc-demo">Demostración</span>
 
       <div class="reg-completion-summary">
         <div class="reg-completion-item">
           <strong>Cuenta</strong>
-          <span>Verificada</span>
+          <span>De demostración</span>
         </div>
         <div class="reg-completion-item">
           <strong>Identidad</strong>
-          <span>Verificada</span>
+          <span>Sin verificar</span>
         </div>
         <div class="reg-completion-item" id="completion-role-item">
           <strong>Perfil</strong>
@@ -420,7 +420,7 @@
         </div>
         <div class="reg-completion-item">
           <strong>Contrato</strong>
-          <span>Revisado y aceptado</span>
+          <span>Modelo, sin firmar</span>
         </div>
       </div>
 
@@ -608,13 +608,13 @@
     var step4Label = document.getElementById('check-step4-label');
 
     if(role === 'inquilino'){
-      step3Label.textContent = 'Solvencia verificada';
+      step3Label.textContent = 'Antecedentes entregados';
       step4Label.textContent = 'Preferencias guardadas';
       el.innerHTML =
         '<div class="reg-summary-section">'
         + '<h3>Datos personales</h3>'
         + '<dl><dt>Nombre</dt><dd>María González Pérez</dd>'
-        + '<dt>RUT</dt><dd>12.345.678-9</dd>'
+        + '<dt>RUT</dt><dd>No aplica (demostración)</dd>'
         + '<dt>Correo</dt><dd>maria@ejemplo.cl</dd>'
         + '<dt>Teléfono</dt><dd>+56 9 1234 5678</dd></dl>'
         + '</div>'
@@ -639,7 +639,7 @@
         '<div class="reg-summary-section">'
         + '<h3>Datos personales</h3>'
         + '<dl><dt>Nombre</dt><dd>Carlos Muñoz Silva</dd>'
-        + '<dt>RUT</dt><dd>12.345.678-9</dd>'
+        + '<dt>RUT</dt><dd>No aplica (demostración)</dd>'
         + '<dt>Correo</dt><dd>carlos@ejemplo.cl</dd>'
         + '<dt>Teléfono</dt><dd>+56 9 8765 4321</dd></dl>'
         + '</div>'
@@ -668,11 +668,11 @@
     var c = document.getElementById('contract-content');
     var btn = role === 'dueno' ? 'Modificar términos' : 'Proponer cambio';
     var arrendador = role === 'dueno'
-      ? '<span class="reg-data-auto">Carlos Muñoz Silva, RUT 12.345.678-9</span>'
-      : '<span class="reg-data-auto">[Verificado por Lofti]</span>';
+      ? '<span class="reg-data-auto">Carlos Muñoz Silva</span>'
+      : '<span class="reg-data-auto">Contraparte de demostración</span>';
     var arrendatario = role === 'inquilino'
-      ? '<span class="reg-data-auto">María González Pérez, RUT 12.345.678-9</span>'
-      : '<span class="reg-data-auto">[Verificado por Lofti]</span>';
+      ? '<span class="reg-data-auto">María González Pérez</span>'
+      : '<span class="reg-data-auto">Contraparte de demostración</span>';
 
     function t(type,label){ return '<span class="reg-tag reg-tag-'+type+'">'+label+'</span>'; }
     function neg(clause){ return '<div class="reg-neg-actions" id="neg-actions-'+clause+'"><button type="button" class="reg-negotiate-btn" data-clause="'+clause+'">'+btn+'</button></div><div class="reg-neg-status" id="neg-status-'+clause+'"></div>'; }
@@ -1013,7 +1013,7 @@
       nextSteps.innerHTML =
         '<ol class="reg-next-list">'
         + '<li><strong>Explorar propiedades</strong> &mdash; Busca viviendas que se ajusten a tu presupuesto y preferencias.</li>'
-        + '<li><strong>Postular</strong> &mdash; Envía tu postulación. El propietario verá tu perfil verificado.</li>'
+        + '<li><strong>Postular</strong> &mdash; Envía tu postulación. El propietario verá tu perfil.</li>'
         + '<li><strong>Firma digital</strong> &mdash; Si ambas partes aceptan, firman el contrato en línea.</li>'
         + '<li><strong>Acta de entrega</strong> &mdash; Registra el estado del inmueble con fotos al momento de la entrega.</li>'
         + '<li><strong>Mudanza</strong> &mdash; Listo. Bienvenido/a a tu nuevo hogar.</li>'
@@ -1021,8 +1021,8 @@
     } else {
       nextSteps.innerHTML =
         '<ol class="reg-next-list">'
-        + '<li><strong>Publicar propiedad</strong> &mdash; Tu propiedad aparecerá en el buscador con toda la información verificada.</li>'
-        + '<li><strong>Recibir postulaciones</strong> &mdash; Verás perfiles verificados de inquilinos interesados.</li>'
+        + '<li><strong>Publicar propiedad</strong> &mdash; Tu propiedad aparecerá en el buscador con la información que cargaste.</li>'
+        + '<li><strong>Recibir postulaciones</strong> &mdash; Verás los perfiles de los inquilinos interesados.</li>'
         + '<li><strong>Seleccionar inquilino</strong> &mdash; Elige al postulante que mejor se ajuste.</li>'
         + '<li><strong>Firma digital</strong> &mdash; Ambas partes firman el contrato en línea.</li>'
         + '<li><strong>Acta de entrega</strong> &mdash; Registra el estado del inmueble con fotos antes de entregar.</li>'

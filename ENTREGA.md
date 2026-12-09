@@ -53,7 +53,7 @@ ronda:
 | `008fd24` | R7 | Home rehecha. Textos al castellano de Chile. Enlaces del pie que no llevaban a ninguna parte. |
 | `1d787cf` | R8 | Sistema de componentes: dos niveles de elevación en vez de 64 sombras sueltas. Escala de espaciado. Cristal, rebotes y gradientes muertos fuera. |
 | `d875876` | R9 | Diez defectos encontrados recorriendo la aplicación. Detalle en `QA_ESCENARIOS.md`. |
-| (esta entrega) | R10 | Once defectos más, encontrados al armar los entregables. Abajo. |
+| (esta entrega) | R10 | Trece defectos más, encontrados al armar los entregables. Abajo. |
 
 ### Encontrados al armar esta entrega (R10)
 
@@ -132,6 +132,29 @@ ronda:
     haría: la verificación real es el bloqueo 2 de la lista de
     pre-producción. Fuera la insignia y fuera el campo `verified` que la
     alimentaba.
+
+13. **Once RUT inventados, repartidos en dos archivos.** Seis en
+    `js/dashboard.js`, en los tres generadores de documentos legales
+    (contrato de arriendo, acta de entrega, descarga): `12.345.678-9` para la
+    propietaria y `98.765.432-1` para el inquilino. Cinco en `registro.html`:
+    el campo del paso de identidad, los dos resúmenes de perfil y las dos
+    partes del modelo de contrato, todos con el mismo `12.345.678-9`, que ahí
+    aparecía como RUT de dos personas distintas. Son números con forma válida
+    que pueden pertenecer a alguien real, dentro de documentos que parecen
+    contratos. Todos dicen ahora «No aplica (demostración)», que es lo que ya
+    hacían el panel y `js/contratos.js`.
+14. **Ocho afirmaciones de verificación que no ocurre.** `registro.html`
+    decía «Tu cuenta está verificada», «Cuenta: Verificada», «Identidad:
+    Verificada», «Contrato: Revisado y aceptado», «Identidad verificada» y
+    «Solvencia verificada» en la lista de pasos, «el propietario verá tu
+    perfil verificado» y «verás perfiles verificados». `publicar.html` lo
+    repetía en las dos descripciones que leen los buscadores: «encuentra
+    arrendatarios verificados». Y el modelo de contrato escribía
+    «[Verificado por Lofti]» en el lugar de la contraparte. No existe el
+    mecanismo que haría ninguna de esas comprobaciones: la verificación de
+    identidad real es el bloqueo 2. Ahora los pasos dicen qué se entregó
+    («Datos de identidad entregados», «Antecedentes entregados») y el cierre
+    dice «No se verificó ninguna identidad ni se firmó ningún contrato».
 
 Además: `CLAUDE.md` decía que las tipografías venían de Google Fonts y que la
 familia de interfaz era Geist. Desde R2 están alojadas en `fonts/` y la
@@ -219,14 +242,17 @@ Ninguno se resuelve con código de interfaz:
   el registro real y debe seguir siendo del servidor. Conviene comprobar qué
   muestra ese formulario si alguien lo abre dentro de una sesión de
   demostración.
-- `registro.html` tiene la misma afirmación que se quitó del perfil, y algo
-  más: el modelo de contrato escribe «[Verificado por Lofti]» en el lugar de
-  la contraparte, y pone dos RUT inventados, `12.345.678-9` para Carlos Muñoz
-  Silva y el mismo número otra vez para María González Pérez. Son RUT con
-  forma válida dentro de un documento que parece un contrato. No se tocó: es
-  texto contractual y conviene decidirlo aparte.
 - `js/property-explorer.js` calcula `ownerVerified` a partir del catálogo,
   pero nada lo consume. No se ve en pantalla; queda como campo muerto.
+- `docs/plataforma.html` y `docs/seguridad.html` describen en presente la
+  verificación de identidad, los ingresos acreditados y el tratamiento de
+  contraseñas y sesiones. No son páginas del sitio, son documentos de diseño,
+  y no se tocaron. Conviene revisarlos antes de publicarlos o citarlos: hoy
+  leen como descripción de algo que funciona.
+- Los tres generadores de `js/dashboard.js` siguen pasando `ownerSigned: true`
+  y `tenantSigned: true`: los documentos salen marcados como firmados por las
+  dos partes. No hay firma electrónica (bloqueo 3). Los documentos llevan la
+  marca de demostración, pero la palabra «Firmado» sigue ahí.
 - `demo.html` llama a `startDemo('arrendatario')` en el botón «Soy
   inquilino». La palabra `arrendatario` se había eliminado del vocabulario de
   roles. Aquí no rompe nada, porque es el estado del recorrido y no la sesión,
