@@ -37,6 +37,13 @@ function resetAll() {
   store.clear();
 }
 
+function freshOwnerSameData() {
+  /* Mismo dataset, otra cuenta: sin reiniciar, para comprobar que lo que
+     escribe el inquilino lo ve el propietario. */
+  SESSION.startFromCode('ARRENDADOR');
+  return SERVICE;
+}
+
 function freshActivity(code) {
   resetAll();
   SESSION.startFromCode(code);
@@ -427,4 +434,45 @@ test('el historial de pagos tiene exactamente un período abierto', () => {
   const open = svc.paymentsOf(svc.activeContract().id)
     .filter((p) => p.status === 'payment_pending' || p.status === 'payment_rejected');
   assert.equal(open.length, 1);
+});
+
+/* ── Recorrido buscar → postular → conversar (§15) ────────────────────── */
+
+test('postular desde el catálogo deja la postulación a la vista del propietario', () => {
+  const svc = freshActivity('INQUILINO');
+  const already = svc.myApplications().map((a) => a.propertyId);
+  const target = svc.catalog().find(
+    (p) => p.ownerId === 'u-owner-1' && already.indexOf(p.id) === -1
+  ) || svc.catalog().find((p) => already.indexOf(p.id) === -1);
+  assert.ok(target, 'el catálogo debe ofrecer una vivienda sin postulación previa');
+
+  const r = svc.createApplication(target.id);
+  assert.equal(r.ok, true);
+  assert.equal(r.application.status, 'app_sent');
+
+  const owner = freshOwnerSameData();
+  const seen = owner.applicationsForProperty(target.id).find((a) => a.id === r.application.id);
+  assert.ok(seen, 'la postulación recién creada queda en el dataset compartido');
+  assert.equal(seen.tenantId, 'u-tenant-1');
+});
+
+test('escribir al propietario abre una conversación que ambos ven', () => {
+  const svc = freshActivity('INQUILINO');
+  const target = svc.catalog().find((p) => p.ownerId === 'u-owner-2');
+  const r = svc.openConversation(target.id, 'Hola, ¿sigue disponible?');
+  assert.equal(r.ok, true);
+
+  const mineLast = svc.lastMessage(r.conversation.id);
+  assert.equal(mineLast.body, 'Hola, ¿sigue disponible?');
+
+  SESSION.startFromCode('ARRENDADOR');
+  assert.equal(SERVICE.myConversations().some((c) => c.id === r.conversation.id), false,
+    'u-owner-1 no participa en una conversación de u-owner-2');
+});
+
+test('no se puede postular ni escribir a la propiedad propia', () => {
+  const svc = freshActivity('ARRENDADOR');
+  const own = svc.myProperties().find((p) => p.status === 'published');
+  assert.equal(svc.createApplication(own.id).ok, false);
+  assert.equal(svc.openConversation(own.id, 'hola').ok, false);
 });

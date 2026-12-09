@@ -1,24 +1,12 @@
 (function() {
-  var IMGS = ['img/ejemplo__requisitos_de_una_pie.webp', 'img/card.webp', 'img/ejemplo_de_publicaci_n.webp', 'img/img_15.webp'];
+  var SESSION = window.LOFTI_SESSION;
+  var SERVICE = window.LOFTI_DEMO_SERVICE;
+  var isDemo = !!(SESSION && SESSION.isDemo() && SERVICE);
+
   var TIPO_LABEL = window.LOFTI_PROPERTY_TYPES || { departamento: 'Departamento', casa: 'Casa', habitacion: 'Pieza o habitación', estudio: 'Estudio' };
-  var TINT = {
-    'Las Condes': '#e8f5e9', 'Providencia': '#fce4ec',
-    'Ñuñoa': '#fff3e0', 'Santiago': '#fbe9e7', 'Macul': '#e8f5e9'
-  };
   var fmt = function(n) { return '$' + Math.round(n).toLocaleString('es-CL'); };
   var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   var _csrf = function() { var m = document.cookie.match(/(?:^|;\s*)lofti-csrf=([^;]*)/); return m ? decodeURIComponent(m[1]) : ''; };
-
-  var DEMO_DATA = [
-    { id: 1, titulo: 'Departamento luminoso en Providencia', comuna: 'Providencia', tipo: 'departamento', precio: 420000, piezas: 2, m2: 48, bano: '1 baño', demo: true },
-    { id: 2, titulo: 'Departamento en Ñuñoa, cerca del metro', comuna: 'Ñuñoa', tipo: 'departamento', precio: 380000, piezas: 2, m2: 52, bano: '1 baño', demo: true },
-    { id: 3, titulo: 'Casa familiar en Las Condes', comuna: 'Las Condes', tipo: 'casa', precio: 590000, piezas: 3, m2: 74, bano: '2 baños', demo: true },
-    { id: 4, titulo: 'Estudio en Santiago Centro', comuna: 'Santiago', tipo: 'estudio', precio: 270000, piezas: 1, m2: 34, bano: '1 baño', demo: true },
-    { id: 5, titulo: 'Casa con terraza en Macul', comuna: 'Macul', tipo: 'casa', precio: 450000, piezas: 3, m2: 68, bano: '2 baños', demo: true },
-    { id: 6, titulo: 'Habitación luminosa en Providencia', comuna: 'Providencia', tipo: 'habitacion', precio: 330000, piezas: 1, m2: 16, bano: 'baño compartido', demo: true },
-    { id: 7, titulo: 'Habitación amplia en Ñuñoa', comuna: 'Ñuñoa', tipo: 'habitacion', precio: 260000, piezas: 1, m2: 14, bano: 'baño privado', demo: true },
-    { id: 8, titulo: 'Departamento en Santiago, buen metro', comuna: 'Santiago', tipo: 'departamento', precio: 340000, piezas: 2, m2: 50, bano: '1 baño', demo: true }
-  ];
 
   var API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
     ? (window.location.port === '3000' ? '' : 'http://localhost:3000')
@@ -30,110 +18,189 @@
   var params = new URLSearchParams(window.location.search);
   var propId = params.get('id');
 
-  // Fallback: localStorage (dev servers that strip query params)
-  var localProp = null;
+  // Respaldo: localStorage (servidores de desarrollo que pierden la query)
   if (!propId) {
-    try { localProp = JSON.parse(localStorage.getItem('lofti-prop-detail')); } catch(e) {}
-    if (localProp && localProp.id) propId = localProp.id;
+    try {
+      var cached = JSON.parse(localStorage.getItem('lofti-prop-detail'));
+      if (cached && cached.id) propId = cached.id;
+    } catch(e) {}
   }
 
-  if (!propId) {
-    showNotFound();
-    return;
+  function start() {
+    if (!propId) { showNotFound(); return; }
+
+    if (isDemo) {
+      var p = SERVICE.property(propId);
+      if (!p) { showNotFound(); return; }
+      renderProperty(fromService(p), true);
+      return;
+    }
+
+    container.innerHTML = '<p class="loading-placeholder">Cargando propiedad...</p>';
+
+    fetch(API_BASE + '/api/properties/' + encodeURIComponent(propId))
+      .then(function(r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function(p) {
+        renderProperty({
+          id: p.id, titulo: p.title, comuna: p.comuna, tipo: p.type, precio: p.price,
+          piezas: p.rooms, m2: p.area || 0,
+          bano: p.bathrooms === 1 ? '1 baño' : p.bathrooms + ' baños',
+          desc: p.description, photo: (p.photos || [])[0] || null
+        }, false);
+      })
+      .catch(function() {
+        /* Sin servidor no se inventan datos: se dice que no se pudo cargar. */
+        showError();
+      });
   }
 
-  container.innerHTML = '<p class="loading-placeholder">Cargando propiedad...</p>';
-
-  // If we have cached data from navigation, render immediately then try API
-  if (localProp && String(localProp.id) === String(propId)) {
-    renderProperty(localProp, !!localProp.demo);
-    return;
+  function fromService(p) {
+    return {
+      id: p.id, titulo: p.titulo, comuna: p.comuna, sector: p.sector, tipo: p.tipo,
+      precio: p.precio, gastosComunes: p.gastosComunes || 0,
+      piezas: p.piezas, m2: p.m2,
+      bano: p.banos === 1 ? '1 baño' : p.banos + ' baños',
+      desc: p.descripcion,
+      photo: (p.photos && p.photos.length) ? p.photos[0].src : null,
+      status: p.status, ownerId: p.ownerId
+    };
   }
-
-  fetch(API_BASE + '/api/properties/' + encodeURIComponent(propId))
-    .then(function(r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    })
-    .then(function(p) {
-      var d = {
-        id: p.id, titulo: p.title, comuna: p.comuna, tipo: p.type, precio: p.price,
-        piezas: p.rooms, m2: p.area || 0,
-        bano: p.bathrooms === 1 ? '1 baño' : p.bathrooms + ' baños',
-        desc: p.description,
-        photos: p.photos || []
-      };
-      renderProperty(d, false);
-    })
-    .catch(function(err) {
-      console.warn('Property API unavailable, using demo data:', err);
-      var numId = parseInt(propId, 10);
-      var demo = null;
-      for (var i = 0; i < DEMO_DATA.length; i++) {
-        if (DEMO_DATA[i].id === numId) { demo = DEMO_DATA[i]; break; }
-      }
-      if (demo) {
-        renderProperty(demo, true);
-      } else {
-        showNotFound();
-      }
-    });
 
   function showNotFound() {
-    container.innerHTML = '<div style="text-align:center;padding:60px 0">'
-      + '<h2 style="font:500 1.5rem/1.3 var(--display);color:var(--ink);margin:0 0 12px">Propiedad no encontrada</h2>'
-      + '<p style="color:var(--muted);margin:0 0 20px">Selecciona una propiedad desde el explorador.</p>'
-      + '<a class="btn btn-brand" href="vivienda.html">Ver propiedades</a></div>';
+    container.innerHTML = '<div class="empty-state">'
+      + '<h2 class="h3">No encontramos esta vivienda</h2>'
+      + '<p>Elige una desde el buscador.</p>'
+      + '<a class="btn btn-brand" href="vivienda.html">Buscar vivienda</a></div>';
   }
 
-  function renderProperty(d, isDemo) {
-    var img = (d.photos && d.photos.length) ? esc(d.photos[0]) : IMGS[(d.id - 1) % IMGS.length];
-    var tint = TINT[d.comuna] || '#f5f0eb';
+  function showError() {
+    container.innerHTML = '<div class="empty-state">'
+      + '<h2 class="h3">No pudimos cargar esta vivienda</h2>'
+      + '<p>Vuelve a intentarlo en unos minutos.</p>'
+      + '<a class="btn btn-ghost" href="vivienda.html">Volver al buscador</a></div>';
+  }
+
+  /* ── Estado del inquilino frente a esta vivienda ─────────────────────── */
+  function myState(d) {
+    if (!isDemo) return null;
+    var app = SERVICE.myApplications().filter(function (a) {
+      return a.propertyId === d.id && a.tenantId === SESSION.userId();
+    })[0] || null;
+    var conv = SERVICE.myConversations().filter(function (c) { return c.propertyId === d.id; })[0] || null;
+    var visit = SERVICE.myVisits().filter(function (v) {
+      return v.propertyId === d.id && v.status === 'scheduled';
+    })[0] || null;
+    return { application: app, conversation: conv, visit: visit, saved: SERVICE.isSaved(d.id) };
+  }
+
+  var APP_LABEL = {
+    app_sent: 'Postulación enviada. El propietario aún no la abre.',
+    app_reviewing: 'El propietario está revisando tu postulación.',
+    app_info_requested: 'El propietario te pidió información adicional.',
+    app_accepted: 'Postulación aceptada. Revisa las condiciones del arriendo.',
+    app_rejected: 'Esta postulación no prosperó.'
+  };
+
+  function renderProperty(d, demoFlag) {
     var tipoText = TIPO_LABEL[d.tipo] || d.tipo || '';
+    var st = myState(d);
+    var q = isDemo ? SERVICE.quote(d.precio) : null;
+    var total = q ? q.tenantTotalClp : d.precio + 10000;
+    var rented = d.status === 'rented';
+    var mine = isDemo && d.ownerId === SESSION.userId();
 
     container.innerHTML =
-      '<a href="vivienda.html" class="prop-back">&larr; Volver a propiedades</a>'
-      + (isDemo ? '<div class="demo-banner" role="status">Datos de demostración — esta vivienda, precios y ubicación son ficticios.</div>' : '')
+      '<a href="vivienda.html" class="prop-back">&larr; Volver al buscador</a>'
+      + (demoFlag ? '<div class="demo-banner" role="status">Datos de demostración — esta vivienda, su precio y su ubicación son ficticios.</div>' : '')
       + '<div class="prop-page-grid">'
-        + '<div class="prop-page-photo" style="background:' + tint + '">'
-          + '<img src="' + img + '" alt="' + esc(d.titulo) + '">'
-          + (isDemo ? '<span class="prop-page-badge">Ejemplo</span>' : '')
+        + '<div class="prop-page-photo' + (d.photo ? '' : ' prop-page-photo--empty') + '">'
+          + (d.photo
+              ? '<img src="' + esc(d.photo) + '" alt="' + esc(d.titulo) + '">'
+              : '<span class="muted">Sin fotografías</span>')
         + '</div>'
         + '<div class="prop-page-info">'
           + '<h1 class="prop-page-title">' + esc(d.titulo) + '</h1>'
           + '<p class="prop-page-meta">'
             + (tipoText ? esc(tipoText) + ' · ' : '')
-            + esc(d.comuna) + ' · ' + esc(d.m2) + ' m² · ' + esc(d.bano)
-            + ' · ' + d.piezas + (d.piezas > 1 ? ' piezas' : ' pieza')
+            + esc(d.comuna) + (d.sector ? ' · ' + esc(d.sector) : '')
+            + ' · ' + esc(d.m2) + ' m² · ' + esc(d.bano)
+            + ' · ' + d.piezas + (d.piezas > 1 ? ' dormitorios' : ' dormitorio')
           + '</p>'
           + '<div class="prop-page-price">'
             + '<span class="prop-page-price-main">' + fmt(d.precio) + '</span>'
             + '<span class="prop-page-price-per"> /mes</span>'
           + '</div>'
-          + '<p class="prop-page-total">Total con Lofti: ' + fmt(d.precio + 10000) + '/mes (incluye comision Lofti)</p>'
+          + '<p class="prop-page-total">Pagas ' + fmt(total) + ' al mes: '
+            + fmt(d.precio) + ' de arriendo y $10.000 de Lofti.'
+            + (d.gastosComunes ? ' Los gastos comunes (' + fmt(d.gastosComunes) + ') van aparte.' : '')
+          + '</p>'
           + '<div class="prop-page-divider"></div>'
           + '<div class="prop-page-details">'
-            + '<div class="prop-page-detail-item"><span class="prop-page-detail-label">Tipo</span><span class="prop-page-detail-value">' + esc(tipoText) + '</span></div>'
-            + '<div class="prop-page-detail-item"><span class="prop-page-detail-label">Comuna</span><span class="prop-page-detail-value">' + esc(d.comuna) + '</span></div>'
-            + '<div class="prop-page-detail-item"><span class="prop-page-detail-label">Superficie</span><span class="prop-page-detail-value">' + d.m2 + ' m²</span></div>'
-            + '<div class="prop-page-detail-item"><span class="prop-page-detail-label">Dormitorios</span><span class="prop-page-detail-value">' + d.piezas + '</span></div>'
-            + '<div class="prop-page-detail-item"><span class="prop-page-detail-label">Baños</span><span class="prop-page-detail-value">' + esc(d.bano) + '</span></div>'
-            + '<div class="prop-page-detail-item"><span class="prop-page-detail-label">Garantía</span><span class="prop-page-detail-value">' + fmt(d.precio) + ' (1 mes)</span></div>'
+            + item('Tipo', tipoText)
+            + item('Comuna', d.comuna)
+            + item('Superficie', d.m2 + ' m²')
+            + item('Dormitorios', String(d.piezas))
+            + item('Baños', d.bano)
+            + item('Garantía', fmt(d.precio) + ' (1 mes)')
           + '</div>'
           + '<div class="prop-page-divider"></div>'
           + (d.desc ? '<div class="prop-page-desc"><h3>Descripción</h3><p>' + esc(d.desc) + '</p></div>' : '')
-          + '<p class="prop-page-note">Puedes mirar la propiedad sin registrarte. Para agendar una visita o hablar con el dueño, será necesario verificar tu identidad (en desarrollo).</p>'
-          + '<div class="prop-page-actions">'
-            + '<button type="button" class="btn btn-brand" id="prop-page-apply">Postular</button>'
-            + '<button type="button" class="btn btn-ghost" id="prop-page-contact">Contactar al dueño</button>'
-            + '<button type="button" class="btn btn-ghost" id="prop-page-visit">Agendar visita</button>'
-          + '</div>'
-          + '<p class="prop-page-status" id="prop-page-status" hidden></p>'
+          + stateBlock(st, rented, mine)
+          + actionsBlock(st, rented, mine)
+          + '<p class="prop-page-note">La garantía se acuerda directamente con el propietario. Lofti no la recibe ni la retiene.</p>'
         + '</div>'
       + '</div>';
 
-    bindActions(d);
-    document.title = esc(d.titulo) + ' | Lofti';
+    bindActions(d, st);
+    document.title = d.titulo + ' | Lofti';
+  }
+
+  function humanDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+    if (!m) return String(iso || '');
+    var months = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+    return Number(m[3]) + ' ' + months[Number(m[2]) - 1] + ' ' + m[1];
+  }
+
+  function item(label, value) {
+    return '<div class="prop-page-detail-item"><span class="prop-page-detail-label">' + esc(label)
+      + '</span><span class="prop-page-detail-value">' + esc(value) + '</span></div>';
+  }
+
+  function stateBlock(st, rented, mine) {
+    if (mine) return '<p class="prop-page-status">Esta publicación es tuya.</p>';
+    if (rented) return '<p class="prop-page-status">Esta vivienda ya está arrendada.</p>';
+    if (!st) return '';
+    var lines = [];
+    if (st.application) lines.push(APP_LABEL[st.application.status] || st.application.status);
+    if (st.visit) lines.push('Visita agendada para el ' + humanDate(st.visit.at) + (st.visit.time ? ' a las ' + st.visit.time : '') + '.');
+    if (!lines.length) return '';
+    return '<p class="prop-page-status">' + lines.map(esc).join(' ') + '</p>';
+  }
+
+  function actionsBlock(st, rented, mine) {
+    if (mine || rented) {
+      return '<div class="prop-page-actions"><a class="btn btn-ghost" href="vivienda.html">Ver otras viviendas</a></div>';
+    }
+    var canApply = !st || !st.application || st.application.status === 'app_rejected';
+    var html = '<div class="prop-page-actions">';
+    if (canApply) {
+      html += '<button type="button" class="btn btn-brand" id="prop-page-apply">Postular a esta vivienda</button>';
+    } else {
+      html += '<a class="btn btn-brand" href="negociacion.html">Ver mi postulación</a>';
+    }
+    html += (st && st.conversation)
+      ? '<a class="btn btn-ghost" href="mensajes.html?conv=' + encodeURIComponent(st.conversation.id) + '">Seguir la conversación</a>'
+      : '<button type="button" class="btn btn-ghost" id="prop-page-contact">Escribir al propietario</button>';
+    if (!st || !st.visit) {
+      html += '<button type="button" class="btn btn-ghost" id="prop-page-visit">Agendar visita</button>';
+    }
+    html += '<button type="button" class="btn btn-ghost" id="prop-page-save">'
+      + (st && st.saved ? 'Quitar de guardados' : 'Guardar') + '</button>';
+    return html + '</div>';
   }
 
   function safeReturnUrl(url) {
@@ -144,95 +211,93 @@
   }
 
   function requireAuthAction(action) {
-    var role = null;
-    try { role = localStorage.getItem('lofti-role'); } catch(e) {}
-    if (role) {
-      action();
-    } else {
-      var ret = safeReturnUrl(location.pathname + location.search);
-      var url = 'registro.html';
-      if (ret) url += '?return=' + encodeURIComponent(ret);
-      window.location.href = url;
-    }
+    if (SESSION && SESSION.role()) { action(); return; }
+    var ret = safeReturnUrl(location.pathname + location.search);
+    window.location.href = 'registro.html' + (ret ? '?return=' + encodeURIComponent(ret) : '');
   }
+
+  function toast(msg) { if (typeof loftiToast === 'function') loftiToast(msg, 3000); }
 
   function bindActions(d) {
     var applyBtn = document.getElementById('prop-page-apply');
+    var contactBtn = document.getElementById('prop-page-contact');
+    var visitBtn = document.getElementById('prop-page-visit');
+    var saveBtn = document.getElementById('prop-page-save');
+
+    if (saveBtn) {
+      saveBtn.addEventListener('click', function() {
+        if (!isDemo) { toast('Disponible al iniciar sesión.'); return; }
+        SERVICE.toggleSave(d.id);
+        renderProperty(d, true);
+      });
+    }
+
     if (applyBtn) {
       applyBtn.addEventListener('click', function() {
         requireAuthAction(function() {
-          if (!d.id) {
-            if (typeof loftiToast === 'function') loftiToast('Propiedad sin ID.');
+          if (isDemo) {
+            var r = SERVICE.createApplication(d.id);
+            if (!r.ok) { toast(r.error); return; }
+            toast('Postulación enviada.');
+            renderProperty(d, true);
             return;
           }
           applyBtn.disabled = true;
           fetch('/api/applications', {
-            method: 'POST',
-            credentials: 'include',
+            method: 'POST', credentials: 'include',
             headers: { 'Content-Type': 'application/json', 'x-csrf-token': _csrf() },
             body: JSON.stringify({ propertyId: d.id })
           })
           .then(function(r) { return r.json().then(function(b) { return { ok: r.ok, status: r.status, body: b }; }); })
           .then(function(res) {
-            if (res.ok) {
-              if (typeof loftiToast === 'function') loftiToast('Postulación enviada.');
-              var st = document.getElementById('prop-page-status');
-              if (st) { st.hidden = false; st.textContent = 'Postulación enviada. Estado: pendiente.'; }
-            } else if (res.status === 409) {
-              if (typeof loftiToast === 'function') loftiToast('Ya postulaste a esta propiedad.');
-            } else {
-              if (typeof loftiToast === 'function') loftiToast(res.body.error || 'Error al postular.');
-            }
+            if (res.ok) toast('Postulación enviada.');
+            else if (res.status === 409) toast('Ya postulaste a esta vivienda.');
+            else toast(res.body.error || 'No pudimos enviar la postulación.');
             applyBtn.disabled = false;
           })
-          .catch(function() {
-            if (typeof loftiToast === 'function') loftiToast('Error de conexión.');
-            applyBtn.disabled = false;
-          });
+          .catch(function() { toast('Sin conexión con el servidor.'); applyBtn.disabled = false; });
         });
       });
     }
 
-    var contactBtn = document.getElementById('prop-page-contact');
     if (contactBtn) {
       contactBtn.addEventListener('click', function() {
         requireAuthAction(function() {
-          if (!d.id) {
-            if (typeof loftiToast === 'function') loftiToast('Propiedad sin ID.');
+          var msg = prompt('Escribe tu mensaje al propietario:');
+          if (!msg || !msg.trim()) return;
+          if (isDemo) {
+            var r = SERVICE.openConversation(d.id, msg.trim());
+            if (!r.ok) { toast(r.error); return; }
+            window.location.href = 'mensajes.html?conv=' + encodeURIComponent(r.conversation.id);
             return;
           }
-          var msg = prompt('Escribe un mensaje al dueño:');
-          if (!msg || !msg.trim()) return;
           fetch('/api/conversations', {
-            method: 'POST',
-            credentials: 'include',
+            method: 'POST', credentials: 'include',
             headers: { 'Content-Type': 'application/json', 'x-csrf-token': _csrf() },
             body: JSON.stringify({ propertyId: d.id, message: msg.trim() })
           })
-          .then(function(r) { return r.json().then(function(b) { return { ok: r.ok, status: r.status, body: b }; }); })
-          .then(function(res) {
-            if (res.ok) {
-              if (typeof loftiToast === 'function') loftiToast('Mensaje enviado. Ve a Mensajes para continuar.');
-            } else if (res.status === 409) {
-              if (typeof loftiToast === 'function') loftiToast('Ya tienes una conversación. Ve a Mensajes.');
-            } else {
-              if (typeof loftiToast === 'function') loftiToast(res.body.error || 'Error al enviar.');
-            }
-          })
-          .catch(function() {
-            if (typeof loftiToast === 'function') loftiToast('Error de conexión.');
-          });
+          .then(function(r) { return r.json().then(function(b) { return { ok: r.ok, body: b }; }); })
+          .then(function(res) { toast(res.ok ? 'Mensaje enviado.' : (res.body.error || 'No pudimos enviar el mensaje.')); })
+          .catch(function() { toast('Sin conexión con el servidor.'); });
         });
       });
     }
 
-    var visitBtn = document.getElementById('prop-page-visit');
     if (visitBtn) {
       visitBtn.addEventListener('click', function() {
         requireAuthAction(function() {
-          if (typeof loftiToast === 'function') loftiToast('Las visitas se coordinan después de que tu postulación sea aceptada.');
+          if (!isDemo) { toast('Las visitas se coordinan desde tu panel.'); return; }
+          var date = prompt('¿Qué día quieres visitarla? (AAAA-MM-DD)');
+          if (!date) return;
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date.trim())) { toast('Usa el formato AAAA-MM-DD.'); return; }
+          var time = prompt('¿A qué hora? (HH:MM, opcional)') || '';
+          var r = SERVICE.requestVisit(d.id, date.trim(), time.trim());
+          if (!r.ok) { toast(r.error); return; }
+          toast('Visita solicitada. El propietario la confirmará.');
+          renderProperty(d, true);
         });
       });
     }
   }
+  start();
 })();

@@ -419,27 +419,32 @@
     var grid = el('dash-quick');
     if (!grid) return;
 
+    /* Solo lo que corresponde al momento de la cuenta. La barra superior ya
+       lleva la navegación completa: repetirla aquí no ayuda a nadie. §8 */
+    var housed = !!DEMO.contract || state.contracts.length > 0;
     var links;
     if (isOwner) {
-      links = [
-        { href: 'publicar.html', label: 'Publicar propiedad', ic: 'i-house' },
-        { href: 'mensajes.html', label: 'Chat', ic: 'i-doc' },
-        { href: 'negociacion.html', label: 'Negociaciones', ic: 'i-contract' },
-        { href: 'notificaciones.html', label: 'Notificaciones', ic: 'i-bell' },
-        { href: 'historial-pagos.html', label: 'Historial pagos', ic: 'i-pay' },
-        { href: 'reviews.html', label: 'Valoraciones', ic: 'i-ok' },
-        { href: 'reportar.html', label: 'Reportar problema', ic: 'i-warn' }
-      ];
+      links = housed
+        ? [
+            { href: 'historial-pagos.html', label: 'Ver cobros del mes', ic: 'i-pay' },
+            { href: 'negociacion.html', label: 'Revisar interesados', ic: 'i-contract' },
+            { href: 'publicar.html', label: 'Publicar otra propiedad', ic: 'i-house' }
+          ]
+        : [
+            { href: 'publicar.html', label: 'Publicar mi primera propiedad', ic: 'i-house' },
+            { href: 'como-funciona.html#dueños', label: 'Cómo funciona para propietarios', ic: 'i-doc' }
+          ];
     } else {
-      links = [
-        { href: 'vivienda.html', label: 'Explorar viviendas', ic: 'i-house' },
-        { href: 'mensajes.html', label: 'Chat', ic: 'i-doc' },
-        { href: 'companeros.html', label: 'Buscar compañero', ic: 'i-heart' },
-        { href: 'negociacion.html', label: 'Negociaciones', ic: 'i-contract' },
-        { href: 'notificaciones.html', label: 'Notificaciones', ic: 'i-bell' },
-        { href: 'guardados.html', label: 'Guardados', ic: 'i-heart' },
-        { href: 'reportar.html', label: 'Reportar problema', ic: 'i-warn' }
-      ];
+      links = housed
+        ? [
+            { href: 'historial-pagos.html', label: 'Pagar el arriendo', ic: 'i-pay' },
+            { href: 'reportar.html', label: 'Reportar un problema', ic: 'i-warn' },
+            { href: 'contratos.html', label: 'Ver mi contrato', ic: 'i-contract' }
+          ]
+        : [
+            { href: 'vivienda.html', label: 'Buscar vivienda', ic: 'i-house' },
+            { href: 'companeros.html', label: 'Buscar con quién compartir', ic: 'i-heart' }
+          ];
     }
 
     grid.innerHTML = links.map(function(l) {
@@ -469,6 +474,7 @@
       if (hasContracts) {
         tablist.innerHTML = tabBtn('contrato', 'Contrato', true)
           + tabBtn('pagos', 'Pagos', false)
+          + tabBtn('postulaciones', 'Postulaciones', false)
           + tabBtn('documentos', 'Documentos', false)
           + tabBtn('actividad', 'Actividad', false);
       } else {
@@ -502,7 +508,7 @@
     } else {
       card.innerHTML = emptyState('i-contract', 'Sin contrato activo',
         'Explora viviendas y postula para comenzar tu arriendo.',
-        { href: 'vivienda.html', label: 'Explorar viviendas' });
+        { href: 'vivienda.html', label: 'Buscar vivienda' });
     }
   }
 
@@ -558,7 +564,7 @@
         : 'Tu historial de pagos aparecerá aquí cuando tengas un contrato activo.',
       isOwner
         ? null
-        : { href: 'vivienda.html', label: 'Explorar viviendas' });
+        : { href: 'vivienda.html', label: 'Buscar vivienda' });
   }
 
   function renderDemoPayments(card) {
@@ -773,21 +779,68 @@
     card.innerHTML = '<div class="card-h"><h2 class="h3">Mi búsqueda</h2></div>'
       + emptyState('i-house', 'Encuentra tu próximo hogar',
         'Explora viviendas disponibles, guarda tus favoritas y postula cuando estés listo.',
-        { href: 'vivienda.html', label: 'Explorar viviendas' })
+        { href: 'vivienda.html', label: 'Buscar vivienda' })
       + '<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">'
       + '<a href="companeros.html" class="btn btn-ghost btn-sm">Buscar compañero</a>'
       + '<a href="perfil.html" class="btn btn-ghost btn-sm">Completar perfil</a>'
       + '</div>';
   }
 
+  var APP_STATE = {
+    app_draft:            { label: 'Borrador',          tone: '' },
+    app_sent:             { label: 'Enviada',           tone: '' },
+    app_reviewing:        { label: 'En revisión',       tone: '' },
+    app_info_requested:   { label: 'Falta información', tone: 'warn' },
+    app_accepted:         { label: 'Aceptada',          tone: 'ok' },
+    app_rejected:         { label: 'No prosperó',       tone: 'bad' }
+  };
+
   function renderApplicationsPanel() {
     var panel = el('panel-postulaciones');
     if (!panel) return;
     var card = panel.querySelector('.card') || panel;
 
-    card.innerHTML = emptyState('i-doc', 'Sin postulaciones',
-      'Cuando postules a una vivienda, verás el estado de tu postulación aquí.',
-      { href: 'vivienda.html', label: 'Explorar viviendas' });
+    if (!SERVICE || !SESSION || !SESSION.isDemo()) {
+      card.innerHTML = emptyState('i-doc', 'Todavía no has postulado',
+        'Cuando postules a una vivienda, el estado aparece aquí.',
+        { href: 'vivienda.html', label: 'Buscar vivienda' });
+      return;
+    }
+
+    var mine = SESSION.userId();
+    var apps = SERVICE.myApplications().filter(function (a) { return a.tenantId === mine; });
+
+    if (apps.length === 0) {
+      card.innerHTML = '<div class="card-h"><h2 class="h3">Mis postulaciones</h2></div>'
+        + emptyState('i-doc', 'Todavía no has postulado',
+          'Cuando postules a una vivienda, aquí sigues su estado paso a paso.',
+          { href: 'vivienda.html', label: 'Buscar vivienda' });
+      return;
+    }
+
+    apps.sort(function (a, b) { return b.updatedAt - a.updatedAt; });
+
+    var rows = apps.map(function (a) {
+      var prop = SERVICE.property(a.propertyId);
+      var st = APP_STATE[a.status] || { label: a.status, tone: '' };
+      var q = prop ? SERVICE.quote(prop.precio) : null;
+      return '<li class="dash-app-row">'
+        + '<div class="dash-app-main">'
+          + '<a href="propiedad.html?id=' + encodeURIComponent(a.propertyId) + '">'
+          + escapeHtml(prop ? prop.titulo : 'Vivienda ' + a.propertyId) + '</a>'
+          + '<span class="muted">' + escapeHtml(prop ? prop.comuna : '')
+          + (q ? ' · ' + fmt(q.tenantTotalClp) + '/mes con Lofti' : '') + '</span>'
+        + '</div>'
+        + '<span class="state' + (st.tone ? ' state--' + st.tone : '') + '">' + escapeHtml(st.label) + '</span>'
+        + (a.status === 'app_accepted'
+            ? '<a class="btn btn-brand btn-sm" href="negociacion.html">Ver condiciones</a>'
+            : '')
+        + '</li>';
+    }).join('');
+
+    card.innerHTML = '<div class="card-h"><h2 class="h3">Mis postulaciones</h2>'
+      + '<span class="muted">' + apps.length + (apps.length === 1 ? ' postulación' : ' postulaciones') + '</span></div>'
+      + '<ul class="dash-app-list">' + rows + '</ul>';
   }
 
   // ─── Tab setup ───
@@ -811,11 +864,11 @@
       if (target) target.hidden = false;
     }
 
-    // Create extra panels for tenant without contract before visibility setup
-    if (!isOwner && state.mode !== 'demo' && state.contracts.length === 0) {
-      ensurePanel('busqueda');
+    // Paneles extra del inquilino, antes de decidir cuál queda visible
+    if (!isOwner) {
+      var housedNow = !!DEMO.contract || state.contracts.length > 0;
+      if (!housedNow) { ensurePanel('busqueda'); renderSearchPanel(); }
       ensurePanel('postulaciones');
-      renderSearchPanel();
       renderApplicationsPanel();
     }
 
