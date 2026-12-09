@@ -332,7 +332,9 @@ router.get('/:id/condition-photos', requireAuth, async (req, res) => {
       prisma.conditionPhase.findMany({ where: { contractId: contract.id } })
     ]);
 
-    const porFase = {};
+    /* Quién es quien pregunta: el cliente no tiene por qué deducirlo, y si lo
+       dedujera mal mostraría la confirmación de la otra parte como propia. */
+    const porFase = { youAre: contract.tenantId === req.session.userId ? 'tenant' : 'owner' };
     for (const f of FASES) {
       const estado = phases.find(p => p.phase === f) || null;
       porFase[f] = {

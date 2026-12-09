@@ -168,6 +168,22 @@ demostración.
   del medidor, no de la hoja de estilos. El mismo error puede esconder un
   defecto real, no solo inventarlo, así que conviene tenerlo presente al
   releer cualquier medición de esta entrega.
+- Las rutas del estado del inmueble (`/api/contracts/:id/condition-photos`) se
+  probaron de extremo a extremo contra el servidor real, con sesión, CSRF y
+  subida multipart: una fotografía recién tomada no levanta señales; una con
+  etiqueta `Software` y fecha de hace cinco semanas levanta
+  `software-de-edicion` y `fecha-de-captura-lejana`; un PNG sin EXIF levanta
+  `sin-exif`; la salida se rechaza con el contrato solo firmado; un espacio
+  vacío se rechaza; cada parte confirma una vez y la segunda confirmación
+  cierra la etapa, que deja de aceptar fotografías; y un tercero recibe 403 al
+  ver, subir y confirmar. Los datos sembrados para la prueba se borraron.
+
+  Lo que **no** se probó: el camino real de `js/estado-inmueble.js`. La
+  página se sirve desde un servidor estático que no habla con el backend, y en
+  demostración `js/api.js` bloquea `/api/`, así que la rama que llama al
+  servidor está verificada por lectura y por las pruebas del servidor, no
+  ejecutada desde el navegador. Tampoco se probó la captura en un teléfono
+  real: el panel del navegador no tiene cámara.
 - Solo hay un inquilino jugable por dataset. Las otras personas que aparecen
   en las conversaciones no se pueden encarnar, así que sus lados del flujo se
   verificaron desde la capa de datos y no desde la pantalla.

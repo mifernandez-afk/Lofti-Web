@@ -9,15 +9,20 @@
  * suba la fotografía que quiera.
  *
  * Lo que sí sirve de respaldo lo hace el servidor: calcula el SHA-256 sobre
- * los bytes que recibió, les pone su propia hora y revisa el EXIF. Ver
- * `server/lib/photo-integrity.js`. En demostración no hay servidor, así que el
- * resguardo lo calcula este archivo y la pantalla lo dice.
+ * los bytes que recibió, les pone su propia hora y revisa el EXIF, y devuelve
+ * señales cuando algo no calza. Ver `server/lib/photo-integrity.js`.
+ *
+ * Dos caminos, nunca mezclados. En modo demostración todo pasa por
+ * `LOFTI_DEMO_SERVICE` y el resguardo lo calcula este archivo, lo que la
+ * pantalla declara: `js/api.js` bloquea cualquier llamada a `/api/` y esta
+ * página no usa el backend como respaldo de nada. Fuera de demostración no se
+ * calcula nada aquí: se envía el archivo y manda lo que diga el servidor.
  */
 (function () {
   var SERVICE = window.LOFTI_DEMO_SERVICE;
   var SESSION = window.LOFTI_SESSION;
   var root = document.getElementById('estado-root');
-  if (!root || !SERVICE || !SESSION) return;
+  if (!root || !SESSION) return;
 
   var FASES = [
     { k: 'entrada', t: 'Entrada', d: 'Cómo se entrega el inmueble al empezar el arriendo.' },
@@ -26,7 +31,9 @@
   var MAX_BYTES = 5 * 1024 * 1024;
   var MAX_POR_ESPACIO = 10;
 
-  var contrato = null;
+  var demo = !!SESSION.isDemo();
+  var contrato = null;      // { id, titulo, soyInquilino }
+  var estado = null;        // informe por fase, con la forma que devuelve el servidor
   var faseActiva = 'entrada';
 
   function esc(s) {
@@ -35,15 +42,70 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   function toast(m) { if (typeof loftiToast === 'function') loftiToast(m, 3500); }
-  function fecha(ms) {
-    if (!ms) return '';
-    var d = new Date(ms);
+
+  /* Demostración guarda milisegundos; el servidor devuelve ISO 8601. */
+  function fecha(v) {
+    if (!v) return '';
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return '';
     return d.toLocaleDateString('es-CL') + ' ' + d.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
   }
   function pesoKb(b) { return Math.round((b || 0) / 1024) + ' KB'; }
 
-  /** SHA-256 con la API del navegador. Necesita contexto seguro: en http sin
-      localhost no existe, y entonces se dice en pantalla en vez de inventar. */
+  function fallo(res) {
+    return res.json().catch(function () { return {}; }).then(function (b) {
+      throw new Error(b.error || 'No se pudo completar la operación.');
+    });
+  }
+
+  /* ── Datos ─────────────────────────────────────────────────────────── */
+
+  function cargarContrato() {
+    var id = parseInt(new URLSearchParams(location.search).get('contrato'), 10);
+
+    if (demo) {
+      var mios = SERVICE.myContracts();
+      var c = mios.filter(function (x) { return x.id === id; })[0]
+        || SERVICE.activeContract()
+        || mios.filter(function (x) { return x.status === 'contract_signed'; })[0];
+      if (!c) return Promise.resolve(null);
+      var yo = SERVICE.me();
+      var p = SERVICE.property && SERVICE.property(c.propertyId);
+      return Promise.resolve({
+        id: c.id,
+        titulo: (p && (p.titulo || [p.direccion, p.comuna].filter(Boolean).join(', '))) || c.address || 'el inmueble',
+        soyInquilino: c.tenantId === (yo && yo.id)
+      });
+    }
+
+    return fetch('/api/contracts').then(function (r) {
+      return r.ok ? r.json() : fallo(r);
+    }).then(function (lista) {
+      var c = (lista || []).filter(function (x) { return x.id === id; })[0]
+        || (lista || []).filter(function (x) { return x.status === 'active'; })[0]
+        || (lista || []).filter(function (x) { return x.status === 'signed'; })[0];
+      if (!c) return null;
+      /* soyInquilino lo confirma el informe con `youAre`: aquí es provisional. */
+      return { id: c.id, titulo: c.address || c.propertyTitle || 'el inmueble', soyInquilino: true };
+    });
+  }
+
+  function cargarInforme() {
+    if (demo) {
+      var r = SERVICE.conditionReport(contrato.id);
+      if (!r.ok) return Promise.reject(new Error(r.error));
+      return Promise.resolve(r);
+    }
+    return fetch('/api/contracts/' + encodeURIComponent(contrato.id) + '/condition-photos')
+      .then(function (r) { return r.ok ? r.json() : fallo(r); })
+      .then(function (rep) {
+        if (rep.youAre) contrato.soyInquilino = rep.youAre === 'tenant';
+        return rep;
+      });
+  }
+
+  /* Solo en demostración: sin servidor que lo haga, el resguardo lo calcula
+     el navegador. Vale como ensayo, y la pantalla lo dice. */
   function hashDe(buf) {
     if (!window.crypto || !window.crypto.subtle) return Promise.resolve(null);
     return window.crypto.subtle.digest('SHA-256', buf).then(function (h) {
@@ -65,39 +127,70 @@
         var bytes = new Uint8Array(buf);
         for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
         return {
-          name: file.name,
-          bytes: file.size,
-          sha256: sha,
+          name: file.name, bytes: file.size, sha256: sha,
           dataUrl: 'data:' + (file.type || 'image/jpeg') + ';base64,' + btoa(bin)
         };
       });
     });
   }
 
-  /* El contrato guarda el id de la propiedad, no su nombre. */
-  function nombreInmueble() {
-    var p = SERVICE.property && SERVICE.property(contrato.propertyId);
-    if (p) return p.titulo || [p.direccion, p.comuna].filter(Boolean).join(', ') || 'el inmueble';
-    return contrato.address || contrato.property || 'el inmueble';
+  function enviarFoto(file, espacio, nota) {
+    if (demo) {
+      return leerArchivo(file).then(function (item) {
+        var res = SERVICE.addConditionPhotos(contrato.id, faseActiva, espacio, nota, [item]);
+        if (!res.ok) throw new Error(res.error);
+        return res;
+      });
+    }
+    /* Se manda el archivo tal cual: el hash, la hora y el EXIF los saca el
+       servidor de los bytes que recibe, no de lo que diga esta página. */
+    var fd = new FormData();
+    fd.append('photos', file, file.name || 'foto.jpg');
+    fd.append('phase', faseActiva);
+    fd.append('room', espacio);
+    if (nota) fd.append('caption', nota);
+    return fetch('/api/contracts/' + encodeURIComponent(contrato.id) + '/condition-photos', {
+      method: 'POST', body: fd
+    }).then(function (r) { return r.ok ? r.json() : fallo(r); });
   }
 
+  function confirmarFase() {
+    if (demo) {
+      var res = SERVICE.confirmConditionPhase(contrato.id, faseActiva);
+      if (!res.ok) throw new Error(res.error);
+      return Promise.resolve(res);
+    }
+    return fetch('/api/contracts/' + encodeURIComponent(contrato.id)
+      + '/condition-photos/' + encodeURIComponent(faseActiva) + '/confirm', { method: 'POST' })
+      .then(function (r) { return r.ok ? r.json() : fallo(r); });
+  }
+
+  /* ── Pintado ───────────────────────────────────────────────────────── */
+
   function cabecera() {
-    var yo = SERVICE.me();
-    var soyInquilino = contrato.tenantId === (yo && yo.id);
-    return '<p class="muted">Contrato de <strong>' + esc(nombreInmueble()) + '</strong>. '
-      + 'Participas como <strong>' + (soyInquilino ? 'inquilino' : 'propietario') + '</strong>.</p>';
+    return '<p class="muted">Contrato de <strong>' + esc(contrato.titulo) + '</strong>. '
+      + 'Participas como <strong>' + (contrato.soyInquilino ? 'inquilino' : 'propietario') + '</strong>.</p>';
   }
 
   function aviso() {
+    var resguardo = demo
+      ? '<p><strong>Qué no comprueba.</strong> El botón abre la cámara en el teléfono, pero no '
+        + 'impide subir una fotografía antigua o editada: en el escritorio abre el selector de '
+        + 'archivos y en el teléfono la cámara es una sugerencia del navegador. La revisión del '
+        + 'origen de cada fotografía la hace el servidor, y en esta demostración no hay servidor: '
+        + 'el resguardo lo calcula tu propio navegador y vale como ensayo, no como respaldo.</p>'
+      : '<p><strong>Qué no comprueba.</strong> El botón abre la cámara en el teléfono, pero no '
+        + 'impide subir una fotografía antigua o editada: en el escritorio abre el selector de '
+        + 'archivos y en el teléfono la cámara es una sugerencia del navegador. Por eso el '
+        + 'servidor revisa además el origen de cada una y avisa cuando algo no calza, por '
+        + 'ejemplo si viene sin datos de cámara o con marcas de un programa de edición. Son '
+        + 'señales, no un veredicto: esos datos los escribe la cámara y se pueden editar.</p>';
+
     return '<div class="estado-aviso">'
       + '<p><strong>Qué queda registrado.</strong> Cada fotografía se guarda con un resguardo '
       + '(un SHA-256 de sus bytes) y la hora en que se recibió. Eso permite demostrar más '
       + 'adelante que una fotografía es la misma que se subió hoy, o que no lo es.</p>'
-      + '<p><strong>Qué no comprueba.</strong> El botón abre la cámara en el teléfono, pero no '
-      + 'impide subir una fotografía antigua o editada: en el escritorio abre el selector de '
-      + 'archivos y en el teléfono la cámara es una sugerencia del navegador. La revisión del '
-      + 'origen de cada fotografía la hace el servidor, y en esta demostración no hay servidor: '
-      + 'el resguardo lo calcula tu propio navegador y vale como ensayo, no como respaldo.</p>'
+      + resguardo
       + '<p>Cuando las dos partes confirmen una etapa, queda cerrada y no acepta más fotografías.</p>'
       + '</div>';
   }
@@ -105,23 +198,26 @@
   function pestanas() {
     var h = '<div class="estado-tabs" role="tablist">';
     FASES.forEach(function (f) {
-      var on = f.k === faseActiva;
       h += '<button type="button" role="tab" class="estado-tab" data-fase="' + f.k + '"'
-        + ' aria-selected="' + (on ? 'true' : 'false') + '">' + esc(f.t) + '</button>';
+        + ' aria-selected="' + (f.k === faseActiva ? 'true' : 'false') + '">' + esc(f.t) + '</button>';
     });
     return h + '</div>';
   }
 
   function tarjetaFoto(p) {
-    var senales = (p.signals || []).length
-      ? '<span class="estado-senal">' + esc((p.signals || []).join(', ')) + '</span>'
-      : '';
+    var extra = '';
+    if (p.camera) extra += '<span class="estado-meta">' + esc(p.camera) + '</span>';
+    if (p.capturedAt) extra += '<span class="estado-meta">capturada ' + esc(p.capturedAt) + '</span>';
+    var senales = (p.signals && p.signals.length)
+      ? '<span class="estado-senal">' + esc(p.signals.join(', ')) + '</span>' : '';
+
     return '<figure class="estado-foto">'
       + '<img src="' + esc(p.src || p.url) + '" alt="' + esc((p.room || '') + (p.caption ? ': ' + p.caption : '')) + '" loading="lazy">'
       + '<figcaption>'
       + '<strong>' + esc(p.room) + '</strong>'
       + (p.caption ? '<span>' + esc(p.caption) + '</span>' : '')
       + '<span class="estado-meta">' + esc(fecha(p.receivedAt)) + ' · ' + esc(pesoKb(p.bytes)) + '</span>'
+      + extra
       + (p.sha256
         ? '<span class="estado-hash" title="' + esc(p.sha256) + '">resguardo ' + esc(p.sha256.slice(0, 12)) + '…</span>'
         : '<span class="estado-meta">sin resguardo: el navegador no lo pudo calcular</span>')
@@ -154,16 +250,12 @@
         + '</div>';
     }
 
-    if (datos.photos.length) {
-      h += '<div class="estado-grid">' + datos.photos.map(tarjetaFoto).join('') + '</div>';
-    } else {
-      h += '<p class="muted">Todavía no hay fotografías de esta etapa.</p>';
-    }
+    h += datos.photos.length
+      ? '<div class="estado-grid">' + datos.photos.map(tarjetaFoto).join('') + '</div>'
+      : '<p class="muted">Todavía no hay fotografías de esta etapa.</p>';
 
-    var yo = SERVICE.me();
-    var soyInquilino = contrato.tenantId === (yo && yo.id);
-    var yoConfirme = soyInquilino ? datos.tenantConfirmedAt : datos.ownerConfirmedAt;
-    var otroConfirmo = soyInquilino ? datos.ownerConfirmedAt : datos.tenantConfirmedAt;
+    var yoConfirme = contrato.soyInquilino ? datos.tenantConfirmedAt : datos.ownerConfirmedAt;
+    var otroConfirmo = contrato.soyInquilino ? datos.ownerConfirmedAt : datos.tenantConfirmedAt;
 
     if (datos.photos.length && !datos.closed) {
       h += '<div class="estado-confirmar">'
@@ -177,10 +269,12 @@
   }
 
   function pintar() {
-    var r = SERVICE.conditionReport(contrato.id);
-    if (!r.ok) { root.innerHTML = '<p class="muted">' + esc(r.error) + '</p>'; return; }
-    root.innerHTML = cabecera() + aviso() + pestanas() + panel(faseActiva, r[faseActiva]);
+    root.innerHTML = cabecera() + aviso() + pestanas() + panel(faseActiva, estado[faseActiva]);
     enlazar();
+  }
+
+  function refrescar() {
+    return cargarInforme().then(function (rep) { estado = rep; pintar(); });
   }
 
   function enlazar() {
@@ -204,53 +298,51 @@
         if (!/^image\//.test(file.type)) { toast('Solo fotografías.'); return; }
         if (file.size > MAX_BYTES) { toast('La fotografía supera los 5 MB.'); return; }
 
-        var espacio = (document.getElementById('estado-espacio') || {}).value || '';
+        var espacio = ((document.getElementById('estado-espacio') || {}).value || '').trim();
         var nota = (document.getElementById('estado-nota') || {}).value || '';
-        var r = SERVICE.conditionReport(contrato.id);
-        var yaHay = r.ok ? r[faseActiva].photos.filter(function (p) { return p.room === espacio.trim(); }).length : 0;
+        var yaHay = estado[faseActiva].photos.filter(function (p) { return p.room === espacio; }).length;
         if (yaHay >= MAX_POR_ESPACIO) { toast('Ya hay ' + MAX_POR_ESPACIO + ' fotografías de ese espacio.'); return; }
 
         tomar.disabled = true;
-        leerArchivo(file).then(function (item) {
-          var res = SERVICE.addConditionPhotos(contrato.id, faseActiva, espacio, nota, [item]);
-          if (!res.ok) { toast(res.error); return; }
-          toast('Fotografía registrada.');
-          pintar();
-        }).catch(function (e) {
-          toast(e.message || 'No se pudo leer la fotografía.');
-        }).then(function () {
-          var t = document.getElementById('estado-tomar');
-          if (t) t.disabled = false;
-        });
+        enviarFoto(file, espacio, nota)
+          .then(function () { toast('Fotografía registrada.'); return refrescar(); })
+          .catch(function (e) {
+            toast(e.message || 'No se pudo registrar la fotografía.');
+            var t = document.getElementById('estado-tomar');
+            if (t) t.disabled = false;
+          });
       });
     }
 
     var conf = document.getElementById('estado-confirmar');
     if (conf) {
       conf.addEventListener('click', function () {
-        var res = SERVICE.confirmConditionPhase(contrato.id, faseActiva);
-        if (!res.ok) { toast(res.error); return; }
-        toast(res.closed ? 'Registro cerrado: confirmaron las dos partes.' : 'Confirmado. Falta la otra parte.');
-        pintar();
+        conf.disabled = true;
+        Promise.resolve().then(confirmarFase).then(function (res) {
+          toast(res.closed ? 'Registro cerrado: confirmaron las dos partes.' : 'Confirmado. Falta la otra parte.');
+          return refrescar();
+        }).catch(function (e) {
+          toast(e.message || 'No se pudo confirmar.');
+          var c = document.getElementById('estado-confirmar');
+          if (c) c.disabled = false;
+        });
       });
     }
   }
 
   function arrancar() {
-    var contratos = SERVICE.myContracts();
-    var id = parseInt(new URLSearchParams(location.search).get('contrato'), 10);
-    contrato = contratos.filter(function (c) { return c.id === id; })[0]
-      || SERVICE.activeContract()
-      || contratos.filter(function (c) { return c.status === 'contract_signed'; })[0]
-      || null;
-
-    if (!contrato) {
-      root.innerHTML = '<p class="muted">No hay un contrato al que asociar el estado del inmueble. '
-        + 'El registro de entrada se hace una vez firmado el contrato.</p>';
-      return;
-    }
-    if (contrato.status === 'active') faseActiva = 'entrada';
-    pintar();
+    if (demo && !SERVICE) return;
+    cargarContrato().then(function (c) {
+      if (!c) {
+        root.innerHTML = '<p class="muted">No hay un contrato al que asociar el estado del inmueble. '
+          + 'El registro de entrada se hace una vez firmado el contrato.</p>';
+        return;
+      }
+      contrato = c;
+      return refrescar();
+    }).catch(function (e) {
+      root.innerHTML = '<p class="muted">' + esc(e.message || 'No se pudo cargar el estado del inmueble.') + '</p>';
+    });
   }
 
   arrancar();
