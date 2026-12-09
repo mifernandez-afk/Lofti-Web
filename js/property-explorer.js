@@ -43,14 +43,14 @@
     error: null
   };
 
-  var leafletMap = null, markerLayer = null, markers = {}, mapReady = false;
-  var leafletCenter = [-33.4489, -70.6293];
-  var leafletLoading = false;
+  var map = null, markers = {}, mapReady = false;
+  /* MapLibre toma el centro como [lng, lat], al revés que Leaflet. */
+  var mapCenter = [-70.6293, -33.4489];
+  var mapLoading = false, mapStarted = false;
   var isPanningTo = false;
   var moveendTimer = null;
   var fetchTimer = null;
 
-  function geo(d) { return [Number(d.lat), Number(d.lng)]; }
 
   function savedView() {
     try { return localStorage.getItem(STORAGE_KEY) || 'list'; } catch (e) { return 'list'; }
@@ -169,10 +169,10 @@
 
   // --- Viewport filter for map sidebar ---
   function propertiesInBounds(list) {
-    if (!mapReady || !leafletMap) return list;
-    var bounds = leafletMap.getBounds();
+    if (!mapReady || !map) return list;
+    var bounds = map.getBounds();
     return list.filter(function (d) {
-      return d.lat && d.lng && bounds.contains(L.latLng(d.lat, d.lng));
+      return d.lat && d.lng && bounds.contains([d.lng, d.lat]);
     });
   }
 
@@ -270,57 +270,89 @@
     if (retryBtn) retryBtn.addEventListener('click', fetchProperties);
   }
 
-  // --- Leaflet ---
-  function loadLeaflet(callback) {
-    if (window.L) { callback(); return; }
-    if (leafletLoading) {
-      var id = setInterval(function () { if (window.L) { clearInterval(id); callback(); } }, 50);
+  // --- Mapa: MapLibre GL sobre teselas de OpenFreeMap (§29-§31) ---
+  /* La librería se sirve desde el propio dominio: ningún origen externo en
+     script-src. Solo las teselas salen a tiles.openfreemap.org. */
+  function loadMapLibre(callback) {
+    if (window.maplibregl) { callback(); return; }
+    if (mapLoading) {
+      var id = setInterval(function () {
+        if (window.maplibregl) { clearInterval(id); callback(); }
+      }, 50);
       return;
     }
-    leafletLoading = true;
-    if (!document.querySelector('link[href="css/leaflet.css"]')) {
+    mapLoading = true;
+
+    if (!document.querySelector('link[href="vendor/maplibre-gl.css"]')) {
       var lk = document.createElement('link');
-      lk.rel = 'stylesheet'; lk.href = 'css/leaflet.css';
+      lk.rel = 'stylesheet'; lk.href = 'vendor/maplibre-gl.css';
       document.head.appendChild(lk);
     }
-    var s = document.createElement('script');
-    s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-    s.integrity = 'sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH';
-    s.crossOrigin = 'anonymous';
-    s.onload = callback;
-    s.onerror = function () {
-      leafletLoading = false;
-      var el = $('exp-map');
-      if (el) el.textContent = 'No se pudo cargar el mapa. Revisa tu conexión a Internet.';
+
+    var sc = document.createElement('script');
+    sc.src = 'vendor/maplibre-gl.js';
+    sc.onload = callback;
+    sc.onerror = function () {
+      mapLoading = false; mapStarted = false;
+      mapFailed('No se pudo cargar el mapa.');
     };
-    document.head.appendChild(s);
+    document.head.appendChild(sc);
+  }
+
+  /* La lista es la vista principal: si el mapa falla, la búsqueda sigue. §32 */
+  function mapFailed(reason) {
+    hideMapLoading();
+    var el = $('exp-map');
+    if (!el) return;
+    el.innerHTML = '<div class="map-failed">'
+      + '<p><strong>' + esc(reason) + '</strong></p>'
+      + '<p>Puedes seguir buscando en la lista: están las mismas viviendas, con los mismos filtros.</p>'
+      + '<button type="button" class="btn btn-ghost btn-sm" id="map-to-list">Ver la lista</button>'
+      + '</div>';
+    var btn = document.getElementById('map-to-list');
+    if (btn) btn.addEventListener('click', function () { setView('list'); });
   }
 
   function initMap() {
     if (mapReady) return;
-    leafletMap = L.map('exp-map', { scrollWheelZoom: false, zoomControl: true }).setView(leafletCenter, 12);
-    var tl = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
-    }).addTo(leafletMap);
 
-    var note = document.createElement('div');
-    note.className = 'map-fallback';
-    note.hidden = true;
-    note.textContent = 'El mapa de calles se carga en el sitio web publicado. En esta vista previa se muestran solo las ubicaciones.';
-    document.getElementById('exp-map').appendChild(note);
-    tl.on('tileerror', function () { note.hidden = false; });
+    try {
+      map = new maplibregl.Map({
+        container: 'exp-map',
+        style: 'map/lofti-light.json',
+        center: mapCenter,
+        zoom: 11,
+        attributionControl: false,
+        scrollZoom: false,
+        /* Sin inclinación ni rotación: un plano de ciudad se lee derecho. */
+        pitchWithRotate: false,
+        dragRotate: false,
+        touchZoomRotate: false
+      });
+    } catch (e) {
+      mapStarted = false;
+      mapFailed('No se pudo iniciar el mapa.');
+      return;
+    }
 
-    markerLayer = L.layerGroup().addTo(leafletMap);
-    mapReady = true;
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    /* La atribución la arma MapLibre con el texto que exige OpenFreeMap. No se
+       traduce ni se reescribe: es la mención obligatoria, no copy nuestro. */
+    map.addControl(new maplibregl.AttributionControl({ compact: false }), 'bottom-right');
 
-    leafletMap.on('moveend', function () {
+    map.on('error', function (e) {
+      /* Un error de una tesela suelta no tumba el mapa; uno del estilo sí. */
+      if (e && e.sourceId) return;
+      mapFailed('El mapa no está disponible en este momento.');
+    });
+
+    map.on('moveend', function () {
       if (isPanningTo) { isPanningTo = false; }
       clearTimeout(moveendTimer);
-      moveendTimer = setTimeout(function () {
-        renderMapSidebar();
-      }, 200);
+      moveendTimer = setTimeout(renderMapSidebar, 200);
     });
+
+    mapReady = true;
   }
 
   function showMapLoading() {
@@ -340,47 +372,76 @@
   }
 
   function ensureMap() {
-    if (mapReady) return;
+    /* mapReady solo se enciende al final de initMap. Sin esta marca, dos
+       llamadas seguidas construyen dos mapas sobre el mismo contenedor y el
+       segundo nunca pide teselas. */
+    if (mapReady || mapStarted) return;
+    mapStarted = true;
     showMapLoading();
-    loadLeaflet(function () {
-      hideMapLoading();
+    loadMapLibre(function () {
       initMap();
-      syncMap(filtered());
-      fitPoints();
-      setTimeout(renderMapSidebar, 300);
+      if (!mapReady) return;
+      /* Los marcadores esperan al estilo: antes de load no hay dónde ponerlos.
+         Si el estilo ya terminó de cargar, 'load' no vuelve a dispararse. */
+      function paint() {
+        hideMapLoading();
+        syncMap(filtered());
+        fitPoints();
+        renderMapSidebar();
+      }
+      if (map.loaded()) paint(); else map.on('load', paint);
     });
   }
 
   function fitPoints() {
-    if (!mapReady) return;
+    if (!mapReady || !map) return;
     var list = filtered().filter(function (d) { return d.lat && d.lng; });
-    if (!list.length) { leafletMap.setView(leafletCenter, 12); renderMapSidebar(); return; }
-    leafletMap.fitBounds(L.latLngBounds(list.map(geo)).pad(.4), { maxZoom: 13, animate: false });
+    if (!list.length) { map.jumpTo({ center: mapCenter, zoom: 11 }); renderMapSidebar(); return; }
+
+    var b = new maplibregl.LngLatBounds([list[0].lng, list[0].lat], [list[0].lng, list[0].lat]);
+    list.forEach(function (d) { b.extend([d.lng, d.lat]); });
+
+    /* El encuadre depende del tamaño real del lienzo: en móvil, un margen fijo
+       de 64 px no cabe y el mapa termina lejos de las viviendas. */
+    map.resize();
+    var box = map.getContainer().getBoundingClientRect();
+    var pad = Math.max(16, Math.min(64, Math.floor(Math.min(box.width, box.height) * 0.12)));
+    map.fitBounds(b, { padding: pad, maxZoom: 14, animate: false });
   }
 
   function syncMap(list) {
     if (!mapReady) { ensureMap(); return; }
-    markerLayer.clearLayers();
+
+    Object.keys(markers).forEach(function (id) { markers[id].remove(); });
     markers = {};
+
     list.forEach(function (d) {
       if (!d.lat || !d.lng) return;
-      var sel = state.active === d.id;
-      var icon = L.divIcon({
-        html: '<span>' + fmtK(d.precio) + '</span>',
-        className: 'map-price-pin' + (sel ? ' active' : ''),
-        iconSize: [75, 34], iconAnchor: [37, 17]
-      });
       var zoneLabel = (TIPO_LABEL[d.tipo] || '') + ' en ' + d.comuna;
-      var mk = L.marker(geo(d), { icon: icon, title: zoneLabel, keyboard: true, alt: zoneLabel }).addTo(markerLayer);
-      mk.on('click', function () {
+
+      /* Un botón de verdad: se alcanza con el teclado y se anuncia. */
+      var pin = document.createElement('button');
+      pin.type = 'button';
+      pin.className = 'map-price-pin' + (state.active === d.id ? ' active' : '');
+      pin.textContent = fmtK(d.precio);
+      pin.title = zoneLabel;
+      pin.setAttribute('aria-label', zoneLabel + ', ' + fmt(d.precio) + ' al mes');
+
+      pin.addEventListener('click', function (e) {
+        e.stopPropagation();
         state.active = d.id;
+        updatePinStyles();
         renderMapSidebar();
         highlightSidebarCard(d.id);
         scrollSidebarToCard(d.id);
       });
-      markers[d.id] = mk;
+
+      markers[d.id] = new maplibregl.Marker({ element: pin })
+        .setLngLat([d.lng, d.lat])
+        .addTo(map);
     });
-    setTimeout(function () { leafletMap.invalidateSize(); }, 0);
+
+    map.resize();
   }
 
   function sidebarCardHTML(d) {
@@ -425,7 +486,7 @@
       el.addEventListener('click', function () {
         state.active = d.id;
         isPanningTo = true;
-        leafletMap.panTo(geo(d), { animate: true });
+        map.panTo([d.lng, d.lat], { animate: true });
         highlightSidebarCard(d.id);
         updatePinStyles();
         if (window.openProp) window.openProp(this.__lofti);
@@ -454,9 +515,8 @@
   function updatePinStyles() {
     Object.keys(markers).forEach(function (id) {
       var mk = markers[id];
-      var el = mk.getElement();
-      if (!el) return;
-      var pin = el.querySelector('.map-price-pin') || el;
+      var pin = mk.getElement();
+      if (!pin) return;
       if (Number(id) === state.active) {
         pin.classList.add('active');
       } else {
@@ -580,7 +640,7 @@
       setTimeout(function () {
         ensureMap();
         if (mapReady) {
-          leafletMap.invalidateSize();
+          map.resize();
           fitPoints();
           renderMapSidebar();
         }
@@ -690,7 +750,9 @@
     setView(preferred);
     fetchProperties();
 
-    loadLeaflet(function () {});
+    /* Precargar la librería solo si el mapa es la vista elegida: son 900 KB
+       que quien se queda en la lista no necesita. */
+    if (preferred === 'map') loadMapLibre(function () {});
   }
 
   if (!window.__loftiExplorerReady) {

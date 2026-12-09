@@ -15,7 +15,11 @@ Conecta arrendatarios y propietarios: búsqueda de vivienda, verificación de id
 
 - **Frontend**: HTML estático multi-página. Sin React, sin build system.
 - **Backend**: Node + Express + Prisma + SQLite en `server/`
-- **Mapa**: Leaflet (BSD-2) via CDN + OpenStreetMap tiles
+- **Mapa**: MapLibre GL JS 5.6.0 (BSD-3), alojado en `vendor/`, sobre teselas
+  vectoriales de OpenFreeMap. Estilo propio `map/lofti-light.json`, fork de
+  Positron. Único origen externo del sitio: `tiles.openfreemap.org`. Licencias y
+  atribución en `map/LICENCIAS.md`. OpenFreeMap no ofrece acuerdo de nivel de
+  servicio: el buscador funciona sin mapa y la lista es la vista principal.
 - **Fonts**: Google Fonts — Newsreader (display), Geist (sans/UI), Geist Mono (labels/data)
 - **Iconos**: Phosphor (MIT), solo de `img/lofti-editorial/`
 

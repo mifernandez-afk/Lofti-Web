@@ -602,12 +602,8 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
 
 
 #explorar .exp-map::before{display:none}
-  #explorar .exp-map .leaflet-container{font-family:var(--sans)}
-  #explorar .exp-map .leaflet-control-attribution{font-size:10px}
-  #explorar .map-price-pin{background:transparent;border:0}
-  #explorar .map-price-pin span{display:block;background:var(--brand);color:#fff;border:0;border-radius:8px;padding:5px 10px;box-shadow:0 2px 10px rgba(107,21,24,.3);font:600 11px/1.2 var(--mono);white-space:nowrap;text-align:center;transition:transform .15s,box-shadow .15s;position:relative}
-  #explorar .map-price-pin span::after{content:'';position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);border-left:6px solid transparent;border-right:6px solid transparent;border-top:6px solid var(--brand)}
-  #explorar .map-price-pin.active span{transform:scale(1.12);box-shadow:0 4px 16px rgba(107,21,24,.35)}
+  #explorar .exp-map .maplibregl-map{font-family:var(--sans)}
+  #explorar .exp-map .maplibregl-ctrl-attrib{font:400 11px var(--sans)}
   #explorar .map-ctrl{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
   #explorar .map-ctrl[hidden]{display:none!important}
   #explorar .map-ctrl .map-actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -904,7 +900,8 @@ body { background: var(--page-white); }
 /* ---------- V10 map layout ---------- */
 .map-layout {
   display: grid;
-  grid-template-columns: 1fr 440px;
+  /* 60 el mapa, 40 la lista. §31 */
+  grid-template-columns: 6fr 4fr;
   gap: 0;
   height: calc(100vh - 260px);
   min-height: 540px;
@@ -2886,3 +2883,66 @@ body.modal-open { overflow: hidden; }
 .fav-card-photo { height: 160px; position: relative; }
 .fav-card-photo .exp-img { width: 100%; height: 100%; object-fit: cover; }
 .exp-img--none { display: grid; place-items: center; background: var(--surface); color: var(--muted); }
+
+/* ── Mapa: MapLibre sobre teselas de OpenFreeMap (§29-§32) ─────────────── */
+.maplibregl-map { font-family: var(--sans); }
+.maplibregl-ctrl-attrib { font: 400 11px var(--sans); }
+.maplibregl-ctrl-attrib a { color: var(--muted); }
+.maplibregl-ctrl-group { border: 1px solid var(--line); box-shadow: none; }
+
+/* El pin es un botón: se alcanza con el teclado y se ve que lo está. */
+.map-price-pin {
+  display: block;
+  background: var(--brand);
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font: 600 .6875rem/1.2 var(--sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  position: relative;
+  transition: transform .15s, box-shadow .15s;
+  box-shadow: 0 2px 10px rgba(107, 21, 24, .3);
+}
+.map-price-pin::after {
+  content: '';
+  position: absolute;
+  bottom: -6px; left: 50%;
+  transform: translateX(-50%);
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 6px solid var(--brand);
+}
+.map-price-pin:hover { transform: scale(1.06); }
+.map-price-pin:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.map-price-pin.active {
+  transform: scale(1.12);
+  box-shadow: 0 4px 16px rgba(107, 21, 24, .35);
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-price-pin { transition: none; }
+  .map-price-pin:hover, .map-price-pin.active { transform: none; }
+}
+
+/* Si el mapa no carga, la búsqueda sigue en la lista. §32 */
+.map-failed {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 32px 24px;
+  text-align: center;
+  background: var(--surface);
+}
+.map-failed p { margin: 0; max-width: 46ch; color: var(--ink-2); font: 400 .9375rem/1.5 var(--sans); }
+/* En móvil la lista se vuelve un carrusel horizontal. Su ancho mínimo es la
+   suma de las tarjetas, y la columna 1fr crecía hasta ahí: 1920 px en una
+   pantalla de 375. El mapa, que comparte columna, salía fuera de cuadro. */
+.map-stage,
+.map-results,
+.map-results__scroll { min-width: 0; min-height: 0; }
+/* Heredaba el padding de 104px de las secciones y se comía el alto del mapa. */
+.map-layout { padding-block: 0; }
