@@ -299,7 +299,6 @@ section { padding: clamp(64px, 8vw, 104px) 0; }
   .sit-fig .ico { width: 48px; height: 48px; }
 }
 
-
 /* =========================================================
    15. Registro
    ========================================================= */
@@ -609,8 +608,6 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
   .kyc-head .kyc-demo{display:inline-block;margin-top:6px;font:600 11px var(--sans);letter-spacing:.04em;color:var(--warning);background:var(--warning-soft);border-radius:999px;padding:3px 10px}
   #pagos .pay-demo{display:inline-block;margin-bottom:12px;font:600 11px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--warning);background:var(--warning-soft);border-radius:999px;padding:4px 10px}
 
-
-
   #explorar .exp-map .maplibregl-map{font-family:var(--sans)}
   #explorar .exp-map .maplibregl-ctrl-attrib{font:400 11px var(--sans)}
   #explorar .map-ctrl{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
@@ -649,31 +646,14 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
 
   #explorar .map-fallback{position:absolute;left:12px;right:12px;bottom:12px;z-index:500;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 13px;font:400 13px/1.45 var(--sans);color:var(--ink-2);box-shadow:var(--shadow-pop)}
 
-.proc-modal{width:580px;max-width:100%}
-  .proc-head{padding:18px 24px 12px;border-bottom:1px solid var(--line)}
-  .proc-role{display:flex;gap:4px;background:var(--surface);border-radius:999px;padding:3px;width:fit-content;margin-bottom:14px}
-  .proc-role button{border:none;background:transparent;border-radius:999px;padding:6px 14px;font:600 12px var(--sans);color:var(--ink-2);cursor:pointer}
-  .proc-role button[aria-pressed="true"]{background:var(--brand);color: var(--on-accent)}
-  .proc-steps{list-style:none;display:flex;gap:6px;margin:0;padding:0}
-  .proc-steps li{flex:1;font:600 10px var(--sans);letter-spacing:.03em;text-transform:uppercase;color:var(--muted);text-align:center;padding-bottom:8px;border-bottom:2px solid var(--line)}
-  .proc-steps li.active{color:var(--brand);border-bottom-color:var(--brand)}
-  .proc-steps li.done{color:var(--success);border-bottom-color:var(--success)}
-  .proc-body{padding:20px 24px 24px;max-height:62vh;overflow:auto}
   .chat-who{font:600 12px var(--sans);color:var(--muted);margin:0 0 8px}
   .chat{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
   .bubble{max-width:82%;padding:9px 13px;border-radius:14px;font:400 14px/1.4 var(--sans)}
   .bubble.other{align-self:flex-start;background:var(--surface);color:var(--ink);border-bottom-left-radius:4px}
   .bubble.me{align-self:flex-end;background:var(--brand);color: var(--on-accent);border-bottom-right-radius:4px}
-  .proc-actions{display:flex;gap:10px;flex-wrap:wrap}
-  .proc-actions .btn{flex:1 1 auto}
-  .proc-note{font:400 13px/1.5 var(--sans);color:var(--muted);background:var(--surface);border-radius:10px;padding:12px 14px;margin:0 0 14px}
   .nego-row{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;font:400 14px var(--sans);color:var(--ink-2)}
   .nego-row b{font:600 16px var(--mono);color:var(--brand)}
   .nego-row.agreed{border-color:var(--brand);background:var(--brand-tint)}
-  .proc-contract{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px;background:var(--paper)}
-  .proc-contract h4{font:600 14px var(--mono);letter-spacing:.03em;text-align:center;margin:0 0 12px;color:var(--ink)}
-  .proc-contract p{font:400 13px/1.55 var(--sans);color:var(--ink-2);margin:0 0 7px}
-  .proc-contract mark{background:var(--brand-tint);color:var(--brand);font-weight:600;padding:0 3px;border-radius:3px}
   .sign-row{display:flex;gap:12px;margin-bottom:16px}
   .sign-card{flex:1;border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center;transition:all .2s}
   .sign-card.signed{border-color:var(--success);background:var(--success-soft)}
@@ -684,12 +664,6 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
   .pay2-row.sub{color:var(--muted);font-weight:400;font-size:13px}
   .pay2-row.total{font:600 16px var(--sans);border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
   .pay2-row.total b{color:var(--brand)}
-  .proc-back{border:none;background:none;font:500 13px var(--sans);color:var(--muted);cursor:pointer;padding:0;margin:0 0 12px}
-  .proc-back:hover{color:var(--ink)}
-  .proc-steps li.done{cursor:pointer}
-  .proc-steps li.done:hover{color:var(--brand)}
-  .proc-done{text-align:center;padding:8px 0}
-  .proc-done .big{width:52px;height:52px;border-radius:50%;background:var(--success);color: var(--on-accent);display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 12px}
   @media(max-width:520px){.sign-row{flex-direction:column}}
 
 /* --- Multi-page nav active state --- */
@@ -2089,9 +2063,6 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .pay2-row.total { border-top: 2px solid var(--line); padding-top: 12px; margin-top: 4px; font-weight: 600; }
 
 /* Proc-done (shared with process-flow) */
-.proc-done { text-align: center; padding: 24px 16px; }
-.proc-done .big { font-size: 2.5rem; margin-bottom: 8px; }
-.proc-note { font: 400 .875rem/1.5 var(--sans); color: var(--muted); margin: 0; }
 
 @media (max-width: 768px) {
   .neg-layout { grid-template-columns: 1fr; }

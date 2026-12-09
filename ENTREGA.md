@@ -53,7 +53,7 @@ ronda:
 | `008fd24` | R7 | Home rehecha. Textos al castellano de Chile. Enlaces del pie que no llevaban a ninguna parte. |
 | `1d787cf` | R8 | Sistema de componentes: dos niveles de elevación en vez de 64 sombras sueltas. Escala de espaciado. Cristal, rebotes y gradientes muertos fuera. |
 | `d875876` | R9 | Diez defectos encontrados recorriendo la aplicación. Detalle en `QA_ESCENARIOS.md`. |
-| (esta entrega) | R10 | Diecinueve defectos más, encontrados al armar los entregables. Abajo. |
+| (esta entrega) | R10 | Veinte defectos más, encontrados al armar los entregables. Abajo. |
 
 ### Encontrados al armar esta entrega (R10)
 
@@ -266,6 +266,33 @@ ronda:
     línea, así que es siempre clara aunque el sistema esté en oscuro.
     Y `registro.html` no tiene errores en línea: su validación vive en la
     caja de acceso de las páginas públicas.
+
+20. **Un modal entero que no se podía abrir, en seis páginas.** Apareció
+    midiendo el contraste: intenté abrirlo para medirlo y no se abría.
+    `js/process-flow.js` lo ocultaba con `display:none` en cuanto cargaba, y
+    la función que supuestamente lo abría, `window.openProceso`, no abría
+    nada: redirigía a `/negociacion`.
+
+    Al tirar del hilo, el archivo completo estaba muerto. Nadie llamaba a
+    `openProceso` —ni un `onclick`, ni otro script— y el `#demo-proceso` al
+    que se enganchaba no existe en ningún HTML. Las seis páginas cargaban un
+    script de diez líneas cuyo único efecto era esconder un modal que nadie
+    iba a ver.
+
+    Se quitó el conjunto: el marcado de las seis páginas, las seis etiquetas
+    `<script>`, el archivo `js/process-flow.js` y las veintiséis reglas
+    `.proc-*` de `styles.css`, que no usaba ningún otro marcado. Son 95
+    líneas menos y una petición HTTP menos por página.
+
+    Antes de borrar se comprobó cada clase y cada id uno por uno: `proc-ov`,
+    `proc-x`, `proc-head`, `proc-role`, `proc-stepbar`, `proc-body`,
+    `proc-steps`, `proc-modal`, `proc-contract` y `proc-done` no aparecían
+    en ninguna otra parte. `proc-contract` y `proc-done` ya no aparecían ni
+    siquiera en el marcado muerto: eran estilos para contenido que un
+    JavaScript anterior inyectaba y que ya no existe.
+
+    Un detalle del camino: el modal declaraba
+    `aria-labelledby="proc-h"` y no había ningún elemento con ese id.
 
 Además: `CLAUDE.md` decía que las tipografías venían de Google Fonts y que la
 familia de interfaz era Geist. Desde R2 están alojadas en `fonts/` y la
