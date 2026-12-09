@@ -476,3 +476,54 @@ test('no se puede postular ni escribir a la propiedad propia', () => {
   assert.equal(svc.createApplication(own.id).ok, false);
   assert.equal(svc.openConversation(own.id, 'hola').ok, false);
 });
+
+/* ── Pasarela: rechazo, reintento y contrato (§16 y §17) ──────────────── */
+
+test('un pago rechazado necesita volver a pendiente antes de aprobarse', () => {
+  const svc = freshActivity('INQUILINO');
+  const pending = svc.nextPayment(svc.activeContract().id);
+
+  assert.equal(svc.simulatePayment(pending.id, 'debit', 'rejected').ok, true);
+  assert.equal(svc.paymentsOf(svc.activeContract().id)
+    .find((p) => p.id === pending.id).status, 'payment_rejected');
+
+  /* El salto directo no existe en la máquina de estados. */
+  assert.equal(svc.simulatePayment(pending.id, 'debit', 'approved').ok, false);
+
+  assert.equal(svc.retryPayment(pending.id).ok, true);
+  const ok = svc.simulatePayment(pending.id, 'debit', 'approved');
+  assert.equal(ok.ok, true);
+  assert.equal(ok.payment.status, 'approved');
+  assert.ok(/^DEMO-\d{6}-\d{4}$/.test(ok.payment.receiptId));
+});
+
+test('el contrato pasa por aceptación antes de la firma', () => {
+  const svc = freshActivity('ARRENDADOR');
+  const neg = svc.myNegotiations().find((n) => n.status === 'agreement_pending');
+  assert.ok(neg, 'debe existir una negociación abierta');
+
+  svc.proposeTerms(neg.id, { startDate: '2027-04-01' });
+  svc.acceptTerms(neg.id);
+  SESSION.startFromCode('INQUILINO');
+  SERVICE.acceptTerms(neg.id);
+
+  const made = SERVICE.createContractFromNegotiation(neg.id);
+  assert.equal(made.ok, true);
+  const id = made.contract.id;
+
+  /* Firmar un borrador no se puede. */
+  assert.equal(SERVICE.signContractSimulated(id).ok, false);
+
+  SERVICE.setContractStatus(id, 'contract_in_review');
+  SERVICE.setContractStatus(id, 'contract_pending_acceptance');
+  SERVICE.acceptContract(id);
+  /* Con una sola aceptación tampoco. */
+  assert.equal(SERVICE.signContractSimulated(id).ok, false);
+
+  SESSION.startFromCode('ARRENDADOR');
+  SERVICE.acceptContract(id);
+  const signed = SERVICE.signContractSimulated(id);
+  assert.equal(signed.ok, true);
+  assert.equal(signed.contract.simulatedSignature, true);
+  assert.equal(SERVICE.property(signed.contract.propertyId).status, 'rented');
+});

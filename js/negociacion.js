@@ -1,794 +1,432 @@
 (function() {
   'use strict';
 
-  // ── Demo data (§79) — separated from logic ──
-  var role; try { role = localStorage.getItem('lofti-role'); } catch(e) {} role = role || 'inquilino';
-  var isOwner = role === 'propietario' || role === 'dueño';
+  var SESSION = window.LOFTI_SESSION;
+  var SERVICE = window.LOFTI_DEMO_SERVICE;
+  var isDemo = !!(SESSION && SESSION.isDemo() && SERVICE);
+  var isOwner = !!(SESSION && SESSION.isOwner());
 
-  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  var activeId = null;
 
-  var DEMO_CONVERSATIONS = [
-    {
-      id: 1,
-      otherName: isOwner ? 'Laura Reyes' : 'Valentina Munoz',
-      otherInitials: isOwner ? 'LR' : 'VM',
-      otherRole: isOwner ? 'Inquilina' : 'Propietaria',
-      property: 'Depto 2D 1B, Providencia',
-      status: 'negociando',
-      step: 1,
-      offer: 600000,
-      contractVersion: 1,
-      terms: {
-        renta:     { label: 'Renta mensual', value: 600000, type: 'money', locked: true, changed: false, acceptedByMe: true, acceptedByOther: true },
-        plazo:     { label: 'Plazo (meses)', value: 12, type: 'number', locked: false, changed: false, acceptedByMe: true, acceptedByOther: true },
-        garantia:  { label: 'Garantia (meses de renta)', value: 1, type: 'number', locked: false, changed: false, acceptedByMe: true, acceptedByOther: true },
-        gastos:    { label: 'Gastos comunes', value: 'Inquilino', type: 'select', options: ['Inquilino', 'Propietario', 'Compartido'], locked: false, changed: false, acceptedByMe: true, acceptedByOther: true },
-        mascotas:  { label: 'Mascotas', value: 'No permitidas', type: 'select', options: ['Permitidas', 'No permitidas', 'Consultar'], locked: true, changed: false, acceptedByMe: true, acceptedByOther: true },
-        inicio:    { label: 'Fecha inicio', value: '2027-02-01', type: 'date', locked: false, changed: false, acceptedByMe: true, acceptedByOther: true }
-      },
-      bothSigned: false,
-      messages: [
-        { from: 'other', text: 'Hola! Vi tu publicacion del depto en Providencia, me interesa mucho.', time: '14:30' },
-        { from: 'me', text: 'Hola! Si, esta disponible desde febrero. Pasa a visitarlo cuando quieras.', time: '14:35' },
-        { from: 'other', text: 'Genial, ya lo visite ayer. Me gusto bastante. La renta es $600.000?', time: '14:40' },
-        { from: 'me', text: 'Exacto, $600.000 mensuales mas gastos comunes.', time: '14:42' }
-      ]
-    },
-    {
-      id: 2,
-      otherName: isOwner ? 'Diego Soto' : 'Andres Pereira',
-      otherInitials: isOwner ? 'DS' : 'AP',
-      otherRole: isOwner ? 'Inquilino' : 'Propietario',
-      property: 'Casa 3D 2B, Nunoa',
-      status: 'acordado',
-      step: 2,
-      offer: 480000,
-      contractVersion: 1,
-      terms: {
-        renta:     { label: 'Renta mensual', value: 480000, type: 'money', locked: true, changed: false, acceptedByMe: true, acceptedByOther: true },
-        plazo:     { label: 'Plazo (meses)', value: 12, type: 'number', locked: false, changed: false, acceptedByMe: true, acceptedByOther: true },
-        garantia:  { label: 'Garantia (meses de renta)', value: 1, type: 'number', locked: false, changed: false, acceptedByMe: true, acceptedByOther: true },
-        gastos:    { label: 'Gastos comunes', value: 'Inquilino', type: 'select', options: ['Inquilino', 'Propietario', 'Compartido'], locked: false, changed: false, acceptedByMe: true, acceptedByOther: true },
-        mascotas:  { label: 'Mascotas', value: 'Permitidas', type: 'select', options: ['Permitidas', 'No permitidas', 'Consultar'], locked: false, changed: false, acceptedByMe: true, acceptedByOther: true },
-        inicio:    { label: 'Fecha inicio', value: '2027-01-15', type: 'date', locked: false, changed: false, acceptedByMe: true, acceptedByOther: true }
-      },
-      bothSigned: false,
-      messages: [
-        { from: 'other', text: 'Hola, estoy interesado en la casa de Nunoa.', time: '10:00' },
-        { from: 'me', text: 'Hola! Si, disponible. La renta es $500.000.', time: '10:15' },
-        { from: 'other', text: 'Me parece un poco alto. Podriamos llegar a $460.000?', time: '10:20' },
-        { from: 'me', text: 'Te propongo $480.000 y cerramos.', time: '10:25' },
-        { from: 'other', text: 'Dale, $480.000 me parece justo. Acepto!', time: '10:30' }
-      ]
-    },
-    {
-      id: 3,
-      otherName: isOwner ? 'Camila Rojas' : 'Felipe Araya',
-      otherInitials: isOwner ? 'CR' : 'FA',
-      otherRole: isOwner ? 'Inquilina' : 'Propietario',
-      property: 'Depto 1D 1B, Santiago Centro',
-      status: 'firmado',
-      step: 4,
-      offer: 350000,
-      contractVersion: 2,
-      terms: {
-        renta:     { label: 'Renta mensual', value: 350000, type: 'money', locked: true, changed: false, acceptedByMe: true, acceptedByOther: true },
-        plazo:     { label: 'Plazo (meses)', value: 6, type: 'number', locked: true, changed: false, acceptedByMe: true, acceptedByOther: true },
-        garantia:  { label: 'Garantia (meses de renta)', value: 1, type: 'number', locked: true, changed: false, acceptedByMe: true, acceptedByOther: true },
-        gastos:    { label: 'Gastos comunes', value: 'Compartido', type: 'select', options: ['Inquilino', 'Propietario', 'Compartido'], locked: true, changed: false, acceptedByMe: true, acceptedByOther: true },
-        mascotas:  { label: 'Mascotas', value: 'Permitidas', type: 'select', options: ['Permitidas', 'No permitidas', 'Consultar'], locked: true, changed: false, acceptedByMe: true, acceptedByOther: true },
-        inicio:    { label: 'Fecha inicio', value: '2027-01-01', type: 'date', locked: true, changed: false, acceptedByMe: true, acceptedByOther: true }
-      },
-      bothSigned: true,
-      messages: [
-        { from: 'other', text: 'Todo listo, ya firme el contrato!', time: '16:00' },
-        { from: 'me', text: 'Perfecto, yo tambien. Nos coordinamos para la entrega de llaves.', time: '16:05' }
-      ]
-    }
-  ];
-
-  // shortcut: no backend /api/negotiations route yet, use demo data directly. Add fetch when route exists.
-  function fetchNegotiations(callback) {
-    callback(DEMO_CONVERSATIONS, true);
-  }
-
-  // ── State ──
-  var CONVERSATIONS = DEMO_CONVERSATIONS;
-  var STEP_NAMES = ['Chat', 'Acuerdo', 'Contrato', 'Firma', 'Pago'];
-  var activeConv = null;
-  var currentStep = 0;
-  var isDemo = true;
-
-  // ── DOM refs ──
-  var sidebar = document.getElementById('neg-sidebar');
-  var convList = document.getElementById('neg-conv-list');
-  var mainArea = document.getElementById('neg-main');
-  var emptyState = document.getElementById('neg-empty');
-  var mainInfo = document.getElementById('neg-main-info');
-  var stepsBar = document.getElementById('neg-steps');
-  var roleBox = document.getElementById('neg-role');
-  var chatEl = document.getElementById('neg-chat');
-  var bodyEl = document.getElementById('neg-body');
-  var form = document.getElementById('neg-form');
-  var inputEl = document.getElementById('neg-input');
-  var backBtn = document.getElementById('neg-back');
-
-  // ── Helpers ──
+  function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
   function fmt(n) { return '$' + Math.round(n).toLocaleString('es-CL'); }
+  function el(id) { return document.getElementById(id); }
+  function toast(m) { if (typeof loftiToast === 'function') loftiToast(m, 3000); }
 
-  function fmtTermValue(term) {
-    if (term.type === 'money') return fmt(term.value);
-    if (term.type === 'date') {
-      var d = new Date(term.value + 'T12:00:00');
-      return d.toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
+  var MONTHS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  function humanDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+    if (!m) return '—';
+    return Number(m[3]) + ' ' + MONTHS[Number(m[2]) - 1] + ' ' + m[1];
+  }
+  function timeOf(ts) { var d = new Date(ts); return d.toTimeString().slice(0, 5); }
+
+  /* ── Un caso = una postulación y lo que vino después de ella ────────── */
+  function cases() {
+    var mine = SESSION.userId();
+    return SERVICE.myApplications().map(function (app) {
+      var neg = SERVICE.myNegotiations().filter(function (n) { return n.applicationId === app.id; })[0] || null;
+      var contract = neg
+        ? SERVICE.myContracts().filter(function (c) { return c.negotiationId === neg.id; })[0] || null
+        : null;
+      var prop = SERVICE.property(app.propertyId);
+      var otherId = app.tenantId === mine ? app.ownerId : app.tenantId;
+      var other = SERVICE.user(otherId) || { name: 'Lofti', initials: '?' };
+      /* Una misma propiedad puede tener varios interesados: la conversación
+         es la que incluye a la contraparte de ESTE caso, no la primera. */
+      var conv = SERVICE.myConversations().filter(function (c) {
+        return c.propertyId === app.propertyId && c.participants.indexOf(otherId) !== -1;
+      })[0] || null;
+      return { app: app, negotiation: neg, contract: contract, property: prop, other: other, conversation: conv };
+    }).sort(function (a, b) { return b.app.updatedAt - a.app.updatedAt; });
+  }
+
+  function current() {
+    var list = cases();
+    return list.filter(function (c) { return c.app.id === activeId; })[0] || null;
+  }
+
+  /* ── Paso actual del caso ───────────────────────────────────────────── */
+  var STEPS = ['Postulación', 'Condiciones', 'Contrato', 'Firma', 'Listo'];
+
+  function stepOf(c) {
+    if (c.contract) {
+      if (c.contract.status === 'active') return 5;
+      if (c.contract.status === 'contract_pending_signature') return 4;
+      return 3;
     }
-    if (term.type === 'number') return String(term.value);
-    return term.value;
+    if (c.negotiation) return 2;
+    return 1;
   }
 
-  function hasPendingChanges(conv) {
-    var keys = Object.keys(conv.terms);
-    for (var i = 0; i < keys.length; i++) {
-      if (conv.terms[keys[i]].changed) return true;
+  var APP_STATE = {
+    app_sent:           { label: 'Enviada',           tone: '' },
+    app_reviewing:      { label: 'En revisión',       tone: '' },
+    app_info_requested: { label: 'Falta información', tone: 'warn' },
+    app_accepted:       { label: 'Aceptada',          tone: 'ok' },
+    app_rejected:       { label: 'No prosperó',       tone: 'bad' }
+  };
+
+  function caseState(c) {
+    if (c.contract && c.contract.status === 'active') return { label: 'Arriendo vigente', tone: 'ok' };
+    if (c.contract) return { label: 'Contrato en curso', tone: '' };
+    if (c.negotiation) {
+      return c.negotiation.status === 'agreement_confirmed'
+        ? { label: 'Condiciones acordadas', tone: 'ok' }
+        : { label: 'Negociando condiciones', tone: '' };
     }
-    return false;
+    return APP_STATE[c.app.status] || { label: c.app.status, tone: '' };
   }
 
-  function pendingChangeCount(conv) {
-    var count = 0;
-    var keys = Object.keys(conv.terms);
-    for (var i = 0; i < keys.length; i++) {
-      if (conv.terms[keys[i]].changed) count++;
-    }
-    return count;
-  }
+  /* ── Lista lateral ──────────────────────────────────────────────────── */
+  function renderList() {
+    var list = el('neg-conv-list');
+    if (!list) return;
+    var items = cases();
 
-  function demoBanner() {
-    return isDemo ? '<div class="neg-demo-banner">DATOS DE DEMOSTRACION</div>' : '';
-  }
-
-  // ── Render: conversation list ──
-  function renderConvList() {
-    convList.innerHTML = CONVERSATIONS.map(function(c) {
-      var statusLabel = c.status === 'negociando' ? 'Negociando' : c.status === 'acordado' ? 'Acordado' : 'Firmado';
-      var statusClass = 'neg-status--' + c.status;
-      var stateClass = c.status === 'negociando' ? 'state warn' : 'state ok';
-      var active = activeConv && activeConv.id === c.id ? ' neg-conv-item--active' : '';
-      var lastMsg = c.messages[c.messages.length - 1];
-      var changeBadge = hasPendingChanges(c) ? ' <span class="neg-change-badge">' + pendingChangeCount(c) + ' cambio(s)</span>' : '';
-      return '<button type="button" class="neg-conv-item' + active + '" data-id="' + c.id + '">'
-        + '<div class="av">' + esc(c.otherInitials) + '</div>'
-        + '<div class="neg-conv-info">'
-        + '<div class="neg-conv-top">'
-        + '<strong>' + esc(c.otherName) + '</strong>'
-        + '<span class="neg-conv-status ' + statusClass + ' ' + stateClass + '">' + statusLabel + changeBadge + '</span>'
-        + '</div>'
-        + '<div class="neg-conv-prop">' + c.property + '</div>'
-        + '<div class="neg-conv-preview">' + lastMsg.text + '</div>'
-        + '</div></button>';
-    }).join('');
-
-    convList.querySelectorAll('.neg-conv-item').forEach(function(el) {
-      el.addEventListener('click', function() {
-        var id = parseInt(this.dataset.id, 10);
-        var conv = CONVERSATIONS.find(function(c) { return c.id === id; });
-        if (conv) openConversation(conv);
-      });
-    });
-  }
-
-  function openConversation(conv) {
-    activeConv = conv;
-    currentStep = conv.step;
-    sidebar.classList.add('neg-sidebar--hidden');
-    mainArea.style.display = 'flex';
-    emptyState.style.display = 'none';
-
-    mainInfo.innerHTML = '<div class="av av--sm">' + esc(conv.otherInitials) + '</div>'
-      + '<div><strong class="neg-info-name">' + esc(conv.otherName) + '</strong>'
-      + '<span class="neg-info-detail">' + esc(conv.otherRole) + ' · ' + esc(conv.property) + '</span></div>';
-
-    renderRoleBar();
-    renderSteps();
-    renderChat();
-    renderBody();
-    renderConvList();
-  }
-
-  function goBack() {
-    activeConv = null;
-    sidebar.classList.remove('neg-sidebar--hidden');
-    mainArea.style.display = '';
-    emptyState.style.display = '';
-    renderConvList();
-  }
-
-  function renderRoleBar() {
-    roleBox.innerHTML = '<button type="button" aria-pressed="' + (!isOwner) + '">Ver como inquilino</button>'
-      + '<button type="button" aria-pressed="' + (isOwner) + '">Ver como dueno</button>';
-    roleBox.children[0].addEventListener('click', function() {
-      try { localStorage.setItem('lofti-role', 'inquilino'); } catch(e) {}
-      location.reload();
-    });
-    roleBox.children[1].addEventListener('click', function() {
-      try { localStorage.setItem('lofti-role', 'propietario'); } catch(e) {}
-      location.reload();
-    });
-  }
-
-  function renderSteps() {
-    stepsBar.innerHTML = STEP_NAMES.map(function(name, i) {
-      var cls = i < currentStep ? 'done' : (i === currentStep ? 'active' : '');
-      var attrs = i < currentStep ? ' tabindex="0" role="button" data-step="' + i + '"' : '';
-      return '<li class="' + cls + '"' + attrs + '>' + name + '</li>';
-    }).join('');
-
-    stepsBar.querySelectorAll('[data-step]').forEach(function(li) {
-      function goStep() {
-        currentStep = parseInt(li.dataset.step, 10);
-        renderSteps();
-        renderBody();
-      }
-      li.addEventListener('click', goStep);
-      li.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goStep(); }
-      });
-    });
-  }
-
-  function renderChat() {
-    if (!activeConv) return;
-    chatEl.innerHTML = activeConv.messages.map(function(m) {
-      return '<div class="bubble ' + m.from + '">'
-        + '<span class="bubble-text">' + esc(m.text) + '</span>'
-        + '<span class="bubble-time">' + esc(m.time) + '</span>'
-        + '</div>';
-    }).join('');
-    chatEl.scrollTop = chatEl.scrollHeight;
-  }
-
-  function renderBody() {
-    if (!activeConv) return;
-    if (currentStep === 0) renderStepChat();
-    else if (currentStep === 1) renderStepAcuerdo();
-    else if (currentStep === 2) renderStepContrato();
-    else if (currentStep === 3) renderStepFirma();
-    else if (currentStep === 4) renderStepPago();
-  }
-
-  // ── Step 0: Chat ──
-  function renderStepChat() {
-    bodyEl.innerHTML = demoBanner()
-      + '<div class="neg-step-info">'
-      + '<p class="proc-note">Conversa con ' + activeConv.otherName + ' sobre la propiedad. Cuando esten listos, propongan las condiciones del arriendo.</p>'
-      + '<button type="button" class="btn btn-brand btn-full" id="neg-to-acuerdo">Proponer condiciones del arriendo</button>'
-      + '</div>';
-    document.getElementById('neg-to-acuerdo').addEventListener('click', function() {
-      currentStep = 1;
-      activeConv.step = 1;
-      renderSteps();
-      renderBody();
-    });
-  }
-
-  // ── Terms editor (shared by Acuerdo + Contrato) ──
-  function renderTermsEditor(readOnly) {
-    var terms = activeConv.terms;
-    var keys = Object.keys(terms);
-    var html = '';
-
-    if (hasPendingChanges(activeConv)) {
-      html += '<div class="neg-change-badge neg-changes-banner">'
-        + '<b>' + pendingChangeCount(activeConv) + ' cambio(s) pendiente(s) de aceptar</b></div>';
-    }
-
-    for (var i = 0; i < keys.length; i++) {
-      var key = keys[i];
-      var t = terms[key];
-      var lockedClass = (t.locked || readOnly) ? ' neg-term-row--locked' : '';
-      var changedClass = t.changed ? ' neg-contract-changed' : '';
-      var inputHtml = '';
-
-      if (readOnly || t.locked) {
-        inputHtml = '<span class="neg-term-input neg-term-input--readonly">' + fmtTermValue(t);
-        if (t.locked && !readOnly && isOwner) inputHtml += ' <span class="neg-lock-hint" title="No negociable">🔒</span>';
-        inputHtml += '</span>';
-      } else if (t.type === 'money') {
-        inputHtml = '<div class="neg-edit-row neg-edit-row--fill"><span class="neg-currency">$</span>'
-          + '<input type="text" class="neg-term-input neg-amount-input" data-key="' + key + '" aria-label="' + t.label + '" value="' + Math.round(t.value).toLocaleString('es-CL') + '"></div>';
-      } else if (t.type === 'select') {
-        inputHtml = '<select class="neg-term-input" data-key="' + key + '" aria-label="' + t.label + '">';
-        for (var j = 0; j < t.options.length; j++) {
-          inputHtml += '<option' + (t.options[j] === t.value ? ' selected' : '') + '>' + t.options[j] + '</option>';
-        }
-        inputHtml += '</select>';
-      } else if (t.type === 'date') {
-        inputHtml = '<input type="date" class="neg-term-input" data-key="' + key + '" aria-label="' + t.label + '" value="' + t.value + '">';
-      } else {
-        inputHtml = '<input type="number" class="neg-term-input" data-key="' + key + '" aria-label="' + t.label + '" value="' + t.value + '" min="1">';
-      }
-
-      var lockBtn = '';
-      if (isOwner && !readOnly && !activeConv.bothSigned) {
-        var lockActive = t.locked ? ' neg-term-lock--active' : '';
-        lockBtn = '<button type="button" class="neg-term-lock' + lockActive + '" data-lock="' + key + '" title="' + (t.locked ? 'No negociable (bloqueado)' : 'Negociable (desbloquear)') + '">' + (t.locked ? '🔒' : '🔓') + '</button>';
-      }
-
-      var statusBadge = '';
-      if (!readOnly && !isOwner) {
-        statusBadge = t.locked
-          ? '<span class="neg-term-badge neg-term-badge--locked">Fijado</span>'
-          : '<span class="neg-term-badge neg-term-badge--open">Negociable</span>';
-      }
-      html += '<div class="neg-term-row' + lockedClass + changedClass + '">'
-        + '<div class="neg-term-label-wrap"><span class="neg-term-label">' + t.label + '</span>' + statusBadge + '</div>'
-        + inputHtml
-        + lockBtn
-        + '</div>';
-    }
-
-    return html;
-  }
-
-  function bindTermEvents() {
-    document.querySelectorAll('.neg-term-input[data-key]').forEach(function(input) {
-      input.addEventListener('change', function() {
-        var key = this.dataset.key;
-        var t = activeConv.terms[key];
-        var newVal;
-        if (t.type === 'money') {
-          newVal = parseInt(this.value.replace(/\./g, '').replace(/,/g, ''), 10);
-          if (isNaN(newVal) || newVal < 1) return;
-        } else if (t.type === 'number') {
-          newVal = parseInt(this.value, 10);
-          if (isNaN(newVal) || newVal < 1) return;
-        } else if (t.type === 'date') {
-          newVal = this.value;
-        } else {
-          newVal = this.value;
-        }
-        if (newVal !== t.value) {
-          t.value = newVal;
-          t.changed = true;
-          t.acceptedByMe = true;
-          t.acceptedByOther = false;
-          if (key === 'renta') activeConv.offer = newVal;
-          activeConv.contractVersion = (activeConv.contractVersion || 1) + 1;
-          activeConv.messages.push({
-            from: 'me',
-            text: 'He modificado "' + t.label + '" a ' + fmtTermValue(t) + '. Revisa los cambios.',
-            time: new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })
-          });
-          if (isDemo && typeof loftiToast === 'function') {
-            loftiToast('Cambio registrado (demo). Requiere integracion backend.', 3000);
-          }
-          renderChat();
-          renderBody();
-          renderConvList();
-        }
-      });
-    });
-
-    document.querySelectorAll('[data-lock]').forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        var key = this.dataset.lock;
-        activeConv.terms[key].locked = !activeConv.terms[key].locked;
-        renderBody();
-      });
-    });
-  }
-
-  // ── Step 1: Acuerdo ──
-  function renderStepAcuerdo() {
-    bodyEl.innerHTML = demoBanner()
-      + '<div class="neg-step-info">'
-      + '<p class="proc-note">' + (isOwner
-        ? 'Define las condiciones del arriendo. Las marcadas con 🔒 no son negociables. Como dueno, puedes bloquear/desbloquear cada campo.'
-        : 'Revisa las condiciones propuestas.<br><span class="neg-legend-row"><span class="neg-term-badge neg-term-badge--open">Negociable</span> = puedes editar y proponer cambios</span><br><span class="neg-legend-row"><span class="neg-term-badge neg-term-badge--locked">Fijado</span> = condicion fija, no se puede modificar</span>') + '</p>'
-      + '<div class="neg-terms-list" id="neg-terms">' + renderTermsEditor(false) + '</div>'
-      + '<div id="neg-acuerdo-actions"></div>'
-      + '<div class="neg-cancel-bar">'
-      + '<button type="button" class="btn btn-ghost btn-sm" id="neg-cancel-acuerdo">Volver a chat</button>'
-      + '</div>'
-      + '</div>';
-
-    bindTermEvents();
-
-    var actsEl = document.getElementById('neg-acuerdo-actions');
-
-    if (activeConv.status === 'negociando') {
-      if (isOwner) {
-        actsEl.innerHTML = '<button type="button" class="btn btn-brand btn-full" id="neg-send-terms">Enviar condiciones al inquilino</button>'
-          + '<div class="neg-sim-box mt-sm">'
-          + '<button type="button" class="btn btn-ghost btn-sm" id="neg-sim-accept">Simular: inquilino acepta</button>'
-          + '</div>';
-        document.getElementById('neg-send-terms').addEventListener('click', function() {
-          activeConv.messages.push({
-            from: 'me',
-            text: 'He enviado las condiciones del arriendo: Renta ' + fmt(activeConv.offer) + '/mes, plazo ' + activeConv.terms.plazo.value + ' meses.',
-            time: new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })
-          });
-          renderChat();
-          this.textContent = 'Condiciones enviadas';
-          this.disabled = true;
-        });
-        document.getElementById('neg-sim-accept').addEventListener('click', function() {
-          var keys = Object.keys(activeConv.terms);
-          for (var i = 0; i < keys.length; i++) {
-            activeConv.terms[keys[i]].changed = false;
-            activeConv.terms[keys[i]].acceptedByMe = true;
-            activeConv.terms[keys[i]].acceptedByOther = true;
-          }
-          activeConv.status = 'acordado';
-          currentStep = 2;
-          activeConv.step = 2;
-          activeConv.messages.push({ from: 'other', text: 'Acepto todas las condiciones. Generemos el contrato!', time: new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }) });
-          renderChat();
-          renderSteps();
-          renderBody();
-          renderConvList();
-        });
-      } else {
-        var changesMade = hasPendingChanges(activeConv);
-        var changesCount = pendingChangeCount(activeConv);
-        actsEl.innerHTML = '<div class="neg-edit-actions">'
-          + '<button type="button" class="btn btn-brand" id="neg-accept-terms">Aceptar todas las condiciones</button>'
-          + '<button type="button" class="btn ' + (changesMade ? 'btn-accent' : 'btn-ghost') + '" id="neg-send-counter-terms"' + (!changesMade ? ' disabled title="Edita un campo negociable primero"' : '') + '>'
-          + (changesMade ? 'Enviar contraoferta (' + changesCount + ' cambio' + (changesCount > 1 ? 's' : '') + ')' : 'Edita un campo para contraoferta')
-          + '</button>'
-          + '</div>'
-          + (!changesMade ? '<p class="proc-note neg-hint">Modifica los campos marcados <b>Negociable</b> arriba para enviar una contrapropuesta.</p>' : '');
-        document.getElementById('neg-accept-terms').addEventListener('click', function() {
-          var keys = Object.keys(activeConv.terms);
-          for (var i = 0; i < keys.length; i++) {
-            activeConv.terms[keys[i]].changed = false;
-            activeConv.terms[keys[i]].acceptedByMe = true;
-            activeConv.terms[keys[i]].acceptedByOther = true;
-          }
-          activeConv.status = 'acordado';
-          currentStep = 2;
-          activeConv.step = 2;
-          activeConv.messages.push({ from: 'me', text: 'Acepto todas las condiciones!', time: new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }) });
-          renderChat();
-          renderSteps();
-          renderBody();
-          renderConvList();
-        });
-        var counterBtn = document.getElementById('neg-send-counter-terms');
-        if (counterBtn && !counterBtn.disabled) {
-          counterBtn.addEventListener('click', function() {
-            var changes = [];
-            var keys = Object.keys(activeConv.terms);
-            for (var i = 0; i < keys.length; i++) {
-              if (activeConv.terms[keys[i]].changed) changes.push(activeConv.terms[keys[i]].label + ': ' + fmtTermValue(activeConv.terms[keys[i]]));
-            }
-            activeConv.messages.push({
-              from: 'me',
-              text: 'Contraoferta enviada: ' + changes.join(', ') + '.',
-              time: new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })
-            });
-            activeConv.messages.push({
-              from: 'other',
-              text: 'Revisare los cambios propuestos.',
-              time: new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })
-            });
-            renderChat();
-            renderBody();
-          });
-        }
-      }
-    } else {
-      actsEl.innerHTML = '<div class="neg-proposal neg-proposal--agreed mt-sm">'
-        + '<div class="neg-proposal-header">'
-        + '<span class="neg-proposal-from">Acuerdo alcanzado</span>'
-        + '<span class="neg-proposal-amount">' + fmt(activeConv.offer) + '/mes</span>'
-        + '</div></div>'
-        + '<button type="button" class="btn btn-brand btn-full mt-sm" id="neg-to-contrato">Ver contrato</button>';
-      var tc = document.getElementById('neg-to-contrato');
-      if (tc) tc.addEventListener('click', function() { currentStep = 2; renderSteps(); renderBody(); });
-    }
-
-    document.getElementById('neg-cancel-acuerdo').addEventListener('click', function() {
-      currentStep = 0;
-      activeConv.step = 0;
-      activeConv.status = 'negociando';
-      renderSteps();
-      renderBody();
-    });
-  }
-
-  // ── Step 2: Contrato (§81-§82 versionado) ──
-  function renderStepContrato() {
-    var isSigned = activeConv.bothSigned;
-    var canEdit = !isSigned && activeConv.step < 4;
-    var t = activeConv.terms;
-    var rentaFmt = t.renta ? fmt(t.renta.value) : fmt(activeConv.offer);
-    var plazo = t.plazo ? t.plazo.value : 12;
-    var garantia = t.garantia ? t.garantia.value : 1;
-    var gastos = t.gastos ? t.gastos.value : 'Inquilino';
-    var mascotas = t.mascotas ? t.mascotas.value : 'No permitidas';
-    var inicio = t.inicio ? fmtTermValue(t.inicio) : '1 de febrero de 2027';
-    var version = activeConv.contractVersion || 1;
-
-    bodyEl.innerHTML = demoBanner()
-      + '<div class="neg-step-info">'
-      + (isSigned
-        ? '<div class="neg-locked-notice"><b>🔒 Contrato firmado</b><p>Este contrato fue firmado por ambas partes y no puede ser modificado.</p></div>'
-        : '<p class="proc-note">Revisa las condiciones del contrato. ' + (canEdit ? 'Puedes editar los campos negociables antes de firmar. Los cambios quedan destacados hasta que ambas partes acepten.' : '') + '</p>')
-      + '<div class="neg-contract-preview neg-contract-box">'
-      + '<div class="neg-contract-head">'
-      + '<img src="img/principal.png" alt="Lofti" class="neg-contract-logo">'
-      + '<h4 class="neg-contract-title">CONTRATO DE ARRIENDO HABITACIONAL</h4>'
-      + '<p class="neg-contract-subtitle">Generado a traves de Lofti · Modelo referencial · Version ' + version + '</p>'
-      + '</div>'
-      + '<p><b>PRIMERO: Inmueble.</b> Se da en arriendo el inmueble ubicado en <mark>' + activeConv.property + '</mark>, para uso exclusivamente habitacional.</p>'
-      + '<p' + (t.renta && t.renta.changed ? ' class="neg-contract-changed"' : '') + '><b>SEGUNDO: Renta.</b> La renta mensual de arriendo sera de <mark>' + rentaFmt + '</mark>, pagadera por mes anticipado dentro de los primeros 5 dias habiles de cada mes.' + (t.renta && t.renta.locked ? ' <span class="neg-lock-hint">🔒 No negociable</span>' : '') + (t.renta && t.renta.changed ? ' <span class="neg-change-badge">Modificado</span>' : '') + '</p>'
-      + '<p' + (t.plazo && t.plazo.changed ? ' class="neg-contract-changed"' : '') + '><b>TERCERO: Plazo.</b> El plazo del arriendo sera de <mark>' + plazo + ' meses</mark>, contados desde el <mark>' + inicio + '</mark>, renovable automaticamente por periodos iguales.' + (t.plazo && t.plazo.changed ? ' <span class="neg-change-badge">Modificado</span>' : '') + '</p>'
-      + '<p' + (t.garantia && t.garantia.changed ? ' class="neg-contract-changed"' : '') + '><b>CUARTO: Garantia.</b> El arrendatario entregara una garantia equivalente a <mark>' + garantia + ' mes(es) de renta (' + fmt(t.renta ? t.renta.value * garantia : activeConv.offer * garantia) + ')</mark>.'
-      + ' <em class="neg-garantia-nota">La garantia es un acuerdo directo entre propietario y arrendatario. Lofti no recauda, retiene ni administra garantias.</em>'
-      + (t.garantia && t.garantia.changed ? ' <span class="neg-change-badge">Modificado</span>' : '') + '</p>'
-      + '<p><b>QUINTO: IVA.</b> La renta de arriendo de inmueble con destino habitacional no esta afecta a IVA, siempre que el arrendador sea persona natural y el inmueble se destine exclusivamente a habitacion.</p>'
-      + '<p' + (t.gastos && t.gastos.changed ? ' class="neg-contract-changed"' : '') + '><b>SEXTO: Gastos comunes.</b> Los gastos comunes ordinarios seran de cargo del <mark>' + gastos + '</mark>.' + (t.gastos && t.gastos.changed ? ' <span class="neg-change-badge">Modificado</span>' : '') + '</p>'
-      + '<p' + (t.mascotas && t.mascotas.changed ? ' class="neg-contract-changed"' : '') + '><b>SEPTIMO: Mascotas.</b> <mark>' + mascotas + '</mark>.' + (t.mascotas && t.mascotas.locked ? ' <span class="neg-lock-hint">🔒 No negociable</span>' : '') + (t.mascotas && t.mascotas.changed ? ' <span class="neg-change-badge">Modificado</span>' : '') + '</p>'
-      + '<p><b>OCTAVO: Firma.</b> Firma electronica simple (Ley 19.799). Proveedor de firma pendiente de integracion.</p>'
-      + '<div class="neg-contract-footer">'
-      + '<p class="neg-contract-disclaimer">Este es un modelo referencial generado por Lofti. No constituye asesoria legal.</p>'
-      + '</div>'
-      + '</div>'
-      + '<div class="neg-btn-row"><button type="button" class="btn btn-ghost btn-sm" id="neg-download-contract">Descargar contrato (PDF)</button></div>'
-      + (canEdit ? '<div class="neg-terms-list mt-md" id="neg-terms"><p class="neg-edit-heading">Editar condiciones:</p>' + renderTermsEditor(false) + '</div>' : '')
-      + '<div class="mt-md" id="neg-contrato-actions"></div>'
-      + '<div class="neg-cancel-bar">'
-      + '<button type="button" class="btn btn-ghost btn-sm" id="neg-back-acuerdo">' + (isSigned ? 'Volver a resumen' : 'Volver a negociacion') + '</button>'
-      + '</div>'
-      + '</div>';
-
-    if (canEdit) bindTermEvents();
-
-    var dlBtn = document.getElementById('neg-download-contract');
-    if (dlBtn) dlBtn.addEventListener('click', function() { downloadContract(); });
-
-    var actsEl = document.getElementById('neg-contrato-actions');
-
-    if (hasPendingChanges(activeConv) && canEdit) {
-      actsEl.innerHTML = '<div class="neg-change-badge neg-changes-notice">'
-        + '<b>Hay cambios pendientes de aceptacion. Ambas partes deben aceptar antes de firmar.</b></div>'
-        + '<div class="neg-edit-actions mt-sm">'
-        + '<button type="button" class="btn btn-brand btn-sm" id="neg-accept-changes">Aceptar cambios</button>'
-        + '<button type="button" class="btn btn-ghost btn-sm" id="neg-sim-other-accept">Simular: otra parte acepta</button>'
-        + '</div>';
-
-      document.getElementById('neg-accept-changes').addEventListener('click', function() {
-        var keys = Object.keys(activeConv.terms);
-        for (var i = 0; i < keys.length; i++) {
-          activeConv.terms[keys[i]].acceptedByMe = true;
-        }
-        checkAllAccepted();
-        renderBody();
-      });
-      document.getElementById('neg-sim-other-accept').addEventListener('click', function() {
-        var keys = Object.keys(activeConv.terms);
-        for (var i = 0; i < keys.length; i++) {
-          activeConv.terms[keys[i]].acceptedByOther = true;
-        }
-        checkAllAccepted();
-        renderBody();
-        renderConvList();
-      });
-    } else if (!isSigned) {
-      actsEl.innerHTML = '<button type="button" class="btn btn-brand btn-full" id="neg-to-firma">Revisar y firmar</button>';
-      document.getElementById('neg-to-firma').addEventListener('click', function() {
-        currentStep = 3;
-        activeConv.step = 3;
-        renderSteps();
-        renderBody();
-      });
-    }
-
-    document.getElementById('neg-back-acuerdo').addEventListener('click', function() {
-      currentStep = isSigned ? 4 : 1;
-      renderSteps();
-      renderBody();
-    });
-  }
-
-  function checkAllAccepted() {
-    var keys = Object.keys(activeConv.terms);
-    for (var i = 0; i < keys.length; i++) {
-      var t = activeConv.terms[keys[i]];
-      if (t.acceptedByMe && t.acceptedByOther) {
-        t.changed = false;
-      }
-    }
-  }
-
-  function downloadContract() {
-    if (!activeConv) return;
-    var contractEl = document.querySelector('.neg-contract-preview');
-    if (!contractEl) return;
-    var w = window.open('', '_blank');
-    if (!w) return;
-    w.document.write('<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">'
-      + '<title>Contrato de Arriendo - Lofti</title>'
-      + '<style>'
-      + 'body{font-family:"Geist",system-ui,sans-serif;max-width:700px;margin:40px auto;padding:0 24px;color:#1F1B19;line-height:1.6}'
-      + 'h4{color:#6B1518;text-align:center;font-size:1.125rem;margin:0 0 12px}'
-      + 'p{margin:0 0 10px;font-size:.9375rem}'
-      + 'mark{background:rgba(174,164,50,.25);padding:1px 4px;border-radius:3px}'
-      + 'img{height:32px;display:block;margin:0 auto 8px}'
-      + '.neg-change-badge{display:none}'
-      + '.neg-garantia-nota{font-size:.8125rem;color:#6B625A}'
-      + '@media print{body{margin:20px}}'
-      + '</style></head><body>'
-      + contractEl.innerHTML
-      + '</body></html>');
-    w.document.close();
-    // Print dialog is UI-initiated, acceptable here
-    w.print();
-  }
-
-  // ── Step 3: Firma (§83 — NOT_CONFIGURED) ──
-  function renderStepFirma() {
-    if (hasPendingChanges(activeConv)) {
-      bodyEl.innerHTML = demoBanner()
-        + '<div class="neg-step-info">'
-        + '<div class="neg-locked-notice"><b>⚠ Cambios pendientes</b><p>Hay cambios en las condiciones que ambas partes deben aceptar antes de poder firmar.</p></div>'
-        + '<button type="button" class="btn btn-brand btn-full mt-md" id="neg-review-changes">Revisar cambios en contrato</button>'
-        + '<div class="neg-cancel-bar"><button type="button" class="btn btn-ghost btn-sm" id="neg-back-from-firma">Volver</button></div>'
-        + '</div>';
-      document.getElementById('neg-review-changes').addEventListener('click', function() { currentStep = 2; renderSteps(); renderBody(); });
-      document.getElementById('neg-back-from-firma').addEventListener('click', function() { currentStep = 2; renderSteps(); renderBody(); });
+    if (items.length === 0) {
+      list.innerHTML = '<div class="empty-state" style="padding:32px 16px">'
+        + '<h2 class="h3">' + (isOwner ? 'Todavía no hay interesados' : 'Todavía no has postulado') + '</h2>'
+        + '<p>' + (isOwner
+            ? 'Cuando alguien postule a una de tus propiedades, aparece aquí.'
+            : 'Cuando postules a una vivienda, aquí sigues cada paso del proceso.') + '</p>'
+        + '<a class="btn btn-brand btn-sm" href="' + (isOwner ? 'publicar.html' : 'vivienda.html') + '">'
+        + (isOwner ? 'Publicar propiedad' : 'Buscar vivienda') + '</a></div>';
       return;
     }
 
-    var youLabel = isOwner ? 'Tu (dueno)' : 'Tu (inquilino)';
-    var otherLabel = activeConv.otherName;
-    var signMe = false;
-    var signOther = false;
+    list.innerHTML = items.map(function (c) {
+      var st = caseState(c);
+      return '<button type="button" class="neg-conv-item' + (c.app.id === activeId ? ' neg-conv-item--active' : '')
+        + '" data-case="' + esc(c.app.id) + '">'
+        + '<div class="av">' + esc(c.other.initials || '?') + '</div>'
+        + '<div class="neg-conv-info">'
+          + '<div class="neg-conv-top"><strong>' + esc(c.other.name) + '</strong>'
+          + '<span class="state' + (st.tone ? ' state--' + st.tone : '') + '">' + esc(st.label) + '</span></div>'
+          + '<span class="muted">' + esc(c.property ? c.property.titulo : '') + '</span>'
+        + '</div></button>';
+    }).join('');
 
-    function paintFirma() {
-      bodyEl.innerHTML = demoBanner()
-        + '<div class="neg-step-info">'
-        + '<div class="neg-firma-notice">'
-        + '<b>⚠ Firma electronica pendiente de integracion</b>'
-        + '<p>La firma electronica requiere un proveedor certificado segun Ley 19.799. Esta funcionalidad se habilitara cuando el proveedor este integrado.</p>'
-        + '</div>'
-        + '<p class="proc-note">Ambas partes firman con firma simple. Una vez firmado, el contrato NO puede ser modificado.</p>'
-        + '<div class="neg-locked-notice"><b>⚠ Importante</b><p>Al firmar, todas las condiciones quedan definitivas. Revisa el contrato antes de firmar.</p></div>'
-        + '<div class="sign-row">'
-        + '<div class="sign-card' + (signMe ? ' signed' : '') + '"><b>' + youLabel + '</b><span class="st">' + (signMe ? '✓ Firmado' : 'Pendiente') + '</span></div>'
-        + '<div class="sign-card' + (signOther ? ' signed' : '') + '"><b>' + otherLabel + '</b><span class="st">' + (signOther ? '✓ Firmado' : 'Pendiente') + '</span></div>'
-        + '</div>'
-        + '<div id="neg-firma-actions"></div>'
-        + '<div class="neg-cancel-bar">'
-        + (signMe ? '' : '<button type="button" class="btn btn-ghost btn-sm" id="neg-back-review">Volver a revisar contrato</button>')
-        + '</div></div>';
-
-      var acts = document.getElementById('neg-firma-actions');
-      if (!signMe) {
-        acts.innerHTML = '<button type="button" class="btn btn-brand btn-full" id="neg-sign" disabled title="Firma electronica pendiente de integracion con proveedor certificado">Firmar con firma electronica (no disponible)</button>'
-          + '<div class="neg-sim-box mt-sm"><button type="button" class="btn btn-ghost btn-sm" id="neg-sim-sign-me">Simular firma propia (demo)</button></div>';
-        document.getElementById('neg-sim-sign-me').addEventListener('click', function() {
-          signMe = true;
-          if (typeof loftiToast === 'function') loftiToast('Firma simulada (demo). Requiere proveedor certificado.', 3000);
-          paintFirma();
-        });
-        var backReview = document.getElementById('neg-back-review');
-        if (backReview) backReview.addEventListener('click', function() { currentStep = 2; renderSteps(); renderBody(); });
-      } else if (!signOther) {
-        acts.innerHTML = '<p class="proc-note">Esperando firma de ' + otherLabel + '...</p>'
-          + '<div class="neg-sim-box mt-sm"><button type="button" class="btn btn-ghost btn-sm" id="neg-sim-sign">Simular firma contraparte (demo)</button></div>';
-        document.getElementById('neg-sim-sign').addEventListener('click', function() { signOther = true; paintFirma(); });
-      } else {
-        activeConv.bothSigned = true;
-        activeConv.status = 'firmado';
-        var keys = Object.keys(activeConv.terms);
-        for (var i = 0; i < keys.length; i++) {
-          activeConv.terms[keys[i]].locked = true;
-          activeConv.terms[keys[i]].changed = false;
-        }
-        acts.innerHTML = '<div class="proc-done"><div class="big">✓</div><b class="neg-done-title">Contrato firmado (simulacion demo)</b>'
-          + '<p class="proc-note mt-sm">En produccion, la firma requiere proveedor certificado (Ley 19.799). El contrato ya no puede ser modificado.</p></div>'
-          + '<button type="button" class="btn btn-brand btn-full mt-sm" id="neg-to-pago">Ir al primer pago</button>';
-        document.getElementById('neg-to-pago').addEventListener('click', function() {
-          currentStep = 4;
-          activeConv.step = 4;
-          renderSteps();
-          renderBody();
-          renderConvList();
-        });
-        renderConvList();
-      }
-    }
-    paintFirma();
-  }
-
-  // ── Step 4: Pago (§86-§88 — Venti NOT_CONFIGURED) ──
-  function renderStepPago() {
-    var amt = activeConv.offer;
-    var loftiFee = 10000;
-
-    // §86: Use quoteMonthly if available
-    var quote = null;
-    if (typeof window.quoteMonthly === 'function') {
-      try {
-        quote = window.quoteMonthly({ rentClp: amt, method: 'debit' });
-      } catch (e) { /* fallback below */ }
-    }
-
-    var tenantTotal = quote ? quote.tenantTotalClp : (amt + loftiFee);
-    var ownerNet = quote ? quote.ownerNetClp : (amt - loftiFee);
-    var ventiFee = quote ? quote.ventiFeeClp : 0;
-    var loftiTotal = quote ? quote.loftiFeeTotalClp : (loftiFee * 2);
-
-    if (!isOwner) {
-      bodyEl.innerHTML = demoBanner()
-        + '<div class="neg-step-info">'
-        + '<div class="neg-firma-notice">'
-        + '<b>⚠ Pasarela de pago pendiente de integracion</b>'
-        + '<p>La pasarela Venti no esta configurada. Los pagos quedaran en estado pendiente hasta que se integre el proveedor.</p>'
-        + '</div>'
-        + '<div class="neg-pago-detail">'
-        + '<div class="pay2-row"><span>Renta (primer mes)</span><b class="mono">' + fmt(amt) + '</b></div>'
-        + '<div class="pay2-row sub"><span>Cargo Lofti</span><span>' + fmt(loftiFee) + '</span></div>'
-        + '<div class="pay2-row total"><span>Total a pagar</span><b>' + fmt(tenantTotal) + '</b></div>'
-        + '</div>'
-        + '<div class="neg-garantia-box">'
-        + '<p><b>Garantia</b>: ' + fmt(amt * (activeConv.terms.garantia ? activeConv.terms.garantia.value : 1)) + '</p>'
-        + '<p class="neg-garantia-nota">La garantia es un acuerdo directo entre propietario y arrendatario. Lofti no recauda, retiene ni administra garantias.</p>'
-        + '</div>'
-        + '<button type="button" class="btn btn-brand btn-full" id="neg-pay" disabled title="Pasarela de pago pendiente de integracion">Pagar con Venti (no disponible)</button>'
-        + '<p class="proc-note mt-sm">El pago se habilitara cuando Venti este integrado.</p>'
-        + '<div class="neg-cancel-bar"><button type="button" class="btn btn-ghost btn-sm" id="neg-view-contract">Ver contrato firmado</button></div>'
-        + '</div>';
-      var vc = document.getElementById('neg-view-contract');
-      if (vc) vc.addEventListener('click', function() { currentStep = 2; renderSteps(); renderBody(); });
-    } else {
-      bodyEl.innerHTML = demoBanner()
-        + '<div class="neg-step-info">'
-        + '<div class="neg-firma-notice">'
-        + '<b>⚠ Pasarela de pago pendiente de integracion</b>'
-        + '<p>Venti no esta configurada. Los pagos se habilitaran cuando se integre la pasarela.</p>'
-        + '</div>'
-        + '<p class="proc-note">El inquilino paga dentro de Lofti. Venti procesa y te abona a tu cuenta.</p>'
-        + '<div class="neg-pago-detail">'
-        + '<div class="pay2-row"><span>Renta</span><b class="mono">' + fmt(amt) + '</b></div>'
-        + '<div class="pay2-row sub"><span>Cargo Lofti</span><span>-' + fmt(loftiFee) + '</span></div>'
-        + (ventiFee > 0 ? '<div class="pay2-row sub"><span>Comision Venti (estimada)</span><span>-' + fmt(ventiFee) + '</span></div>' : '')
-        + '<div class="pay2-row total"><span>Abono estimado a tu cuenta</span><b>' + fmt(ownerNet) + '</b></div>'
-        + '</div>'
-        + '<div class="neg-pago-detail mt-sm">'
-        + '<div class="pay2-row sub"><span>Ingreso Lofti por contrato</span><span>' + fmt(loftiTotal) + '/mes</span></div>'
-        + '</div>'
-        + '<p class="proc-note mt-sm">El pago se habilitara cuando Venti este integrado.</p>'
-        + '<div class="neg-cancel-bar"><button type="button" class="btn btn-ghost btn-sm" id="neg-view-contract2">Ver contrato firmado</button></div>'
-        + '</div>';
-      var vc2 = document.getElementById('neg-view-contract2');
-      if (vc2) vc2.addEventListener('click', function() { currentStep = 2; renderSteps(); renderBody(); });
-    }
-  }
-
-  // ── Chat form ──
-  if (form) {
-    form.addEventListener('submit', function(e) {
-      e.preventDefault();
-      var text = inputEl.value.trim();
-      if (!text || !activeConv) return;
-      activeConv.messages.push({ from: 'me', text: text, time: new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }) });
-      inputEl.value = '';
-      renderChat();
+    Array.prototype.forEach.call(list.querySelectorAll('.neg-conv-item'), function (btn) {
+      btn.addEventListener('click', function () { open(this.dataset.case); });
     });
   }
 
-  if (backBtn) {
-    backBtn.addEventListener('click', goBack);
+  function open(id) {
+    activeId = id;
+    var main = el('neg-main'), empty = el('neg-empty'), side = el('neg-sidebar');
+    if (main) main.classList.add('neg-main--open');
+    if (empty) empty.hidden = true;
+    if (side) side.classList.add('neg-sidebar--hidden');
+    render();
   }
 
-  // ── Init ──
-  if (convList) convList.innerHTML = '<div class="loading-placeholder" style="padding:2rem;text-align:center;color:var(--muted)">Cargando negociaciones...</div>';
-  fetchNegotiations(function(data, demo) {
-    CONVERSATIONS = data;
-    isDemo = demo;
-    renderConvList();
-  });
+  /* ── Cabecera, pasos y chat ─────────────────────────────────────────── */
+  function renderHeader(c) {
+    var info = el('neg-main-info');
+    if (!info) return;
+    info.innerHTML = '<strong>' + esc(c.other.name) + '</strong>'
+      + '<span class="msg-chat-sub">' + esc(c.property ? c.property.titulo : '') + '</span>';
+  }
+
+  function renderSteps(c) {
+    var ol = el('neg-steps');
+    if (!ol) return;
+    var step = stepOf(c);
+    /* .neg-steps ya numera con un contador CSS y dibuja la línea entre pasos. */
+    ol.innerHTML = STEPS.map(function (label, i) {
+      var n = i + 1;
+      var cls = n < step ? 'done' : (n === step ? 'active' : '');
+      return '<li class="' + cls + '"' + (n === step ? ' aria-current="step"' : '') + '>'
+        + esc(label) + '</li>';
+    }).join('');
+  }
+
+  function renderChat(c) {
+    var box = el('neg-chat');
+    if (!box) return;
+    if (!c.conversation) {
+      box.innerHTML = '<p class="muted" style="padding:12px">Todavía no hay mensajes sobre esta vivienda.</p>';
+      return;
+    }
+    var mine = SESSION.userId();
+    box.innerHTML = SERVICE.messagesOf(c.conversation.id).map(function (m) {
+      var me = m.from === mine;
+      return '<div class="msg-bubble ' + (me ? 'msg-bubble--me' : 'msg-bubble--other') + '">'
+        + (me ? '' : '<span class="msg-sender">' + esc((SERVICE.user(m.from) || {}).name) + '</span>')
+        + '<p>' + esc(m.body) + '</p>'
+        + '<span class="msg-time">' + timeOf(m.at) + '</span></div>';
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  /* ── Paso 1: la postulación ─────────────────────────────────────────── */
+  function stepApplication(c) {
+    var a = c.app;
+    var st = APP_STATE[a.status] || { label: a.status };
+    var html = '<section class="neg-block"><h3 class="h3">Postulación</h3>'
+      + '<p class="muted">Estado: ' + esc(st.label) + '.</p>'
+      + (a.note ? '<blockquote class="neg-note">' + esc(a.note) + '</blockquote>' : '');
+
+    if (a.status === 'app_rejected') {
+      return html + '<p>Esta postulación no prosperó. El caso queda cerrado.</p></section>';
+    }
+
+    if (isOwner) {
+      if (a.status === 'app_sent') {
+        html += '<div class="neg-actions"><button type="button" class="btn btn-brand" data-act="review">Abrir y revisar</button></div>';
+      } else if (a.status === 'app_reviewing' || a.status === 'app_info_requested') {
+        if (a.status === 'app_info_requested') {
+          html += '<p>Le pediste información adicional. Puedes seguir cuando responda.</p>'
+            + '<div class="neg-actions"><button type="button" class="btn btn-ghost" data-act="back-review">Volver a revisión</button></div>';
+        } else {
+          html += '<p>Decide con la información que tienes y lo que hayan conversado. '
+            + 'Lofti no entrega puntajes crediticios ni verificaciones de identidad.</p>'
+            + '<div class="neg-actions">'
+            + '<button type="button" class="btn btn-brand" data-act="accept">Aceptar postulación</button>'
+            + '<button type="button" class="btn btn-ghost" data-act="info">Pedir más información</button>'
+            + '<button type="button" class="btn btn-ghost" data-act="reject">Rechazar</button>'
+            + '</div>';
+        }
+      }
+    } else if (a.status === 'app_accepted') {
+      html += '<p>El propietario aceptó tu postulación. Sigue en las condiciones.</p>';
+    } else if (a.status === 'app_info_requested') {
+      html += '<p>El propietario te pidió más información. Respóndele por el chat.</p>';
+    } else {
+      html += '<p>El propietario todavía no resuelve tu postulación.</p>';
+    }
+    return html + '</section>';
+  }
+
+  /* ── Paso 2: las condiciones ────────────────────────────────────────── */
+  function stepTerms(c) {
+    var n = c.negotiation;
+    var mine = SESSION.userId();
+    var iAccepted = n.tenantId === mine ? !!n.tenantAcceptedAt : !!n.ownerAcceptedAt;
+    var otherAccepted = n.tenantId === mine ? !!n.ownerAcceptedAt : !!n.tenantAcceptedAt;
+    var q = SERVICE.quote(n.rentClp);
+    var locked = n.status !== 'agreement_pending';
+
+    var html = '<section class="neg-block"><h3 class="h3">Condiciones del arriendo</h3>'
+      + '<p class="muted">Propuesta ' + (n.revision || 0) + '. '
+      + 'Cambiar cualquier condición deja sin efecto las aceptaciones de ambas partes.</p>'
+      + '<form class="neg-terms" id="neg-terms">'
+        + field('rentClp', 'Renta mensual', 'number', n.rentClp, locked)
+        + field('depositClp', 'Garantía', 'number', n.depositClp, locked)
+        + field('startDate', 'Fecha de inicio', 'date', n.startDate || '', locked)
+        + field('months', 'Duración (meses)', 'number', n.months || 12, locked)
+      + '</form>'
+      + '<dl class="neg-quote">'
+        + '<dt>El inquilino paga cada mes</dt><dd>' + fmt(q.tenantTotalClp) + '</dd>'
+        + '<dt>El propietario recibe</dt><dd>' + fmt(q.ownerNetClp) + '</dd>'
+      + '</dl>'
+      + '<p class="muted small">Incluye $10.000 de Lofti a cada parte y '
+        + fmt(q.gatewayFeeClp) + ' de la pasarela de pago, que se descuentan de lo que recibe el propietario.</p>';
+
+    if (locked) {
+      html += '<p class="neg-ok">Ambas partes aceptaron estas condiciones'
+        + (c.contract ? ', y ya hay un contrato en curso.' : '.') + '</p>';
+      if (!c.contract) {
+        html += '<div class="neg-actions"><button type="button" class="btn btn-brand" data-act="make-contract">Generar contrato</button></div>';
+      }
+    } else {
+      html += '<p>' + (iAccepted ? 'Ya aceptaste.' : 'Todavía no aceptas.') + ' '
+        + (otherAccepted ? 'La otra parte aceptó.' : 'La otra parte todavía no acepta.') + '</p>'
+        + '<div class="neg-actions">'
+        + '<button type="button" class="btn btn-ghost" data-act="propose">Proponer estos cambios</button>'
+        + (iAccepted ? '' : '<button type="button" class="btn btn-brand" data-act="accept-terms">Aceptar condiciones</button>')
+        + '</div>';
+    }
+    return html + '</section>';
+  }
+
+  function field(name, label, type, value, disabled) {
+    return '<label class="neg-field"><span>' + esc(label) + '</span>'
+      + '<input type="' + type + '" name="' + name + '" value="' + esc(value) + '"'
+      + (disabled ? ' disabled' : '') + '></label>';
+  }
+
+  /* ── Paso 3 y 4: contrato y firma ───────────────────────────────────── */
+  var CONTRACT_STATE = {
+    contract_draft: 'Borrador',
+    contract_in_review: 'En revisión',
+    contract_changes_requested: 'Con cambios pedidos',
+    contract_pending_acceptance: 'Pendiente de aceptación',
+    contract_pending_signature: 'Pendiente de firma',
+    contract_signed: 'Firmado',
+    active: 'Vigente'
+  };
+
+  function stepContract(c) {
+    var k = c.contract;
+    var mine = SESSION.userId();
+    var iAccepted = k.tenantId === mine ? !!k.tenantAcceptedAt : !!k.ownerAcceptedAt;
+    var otherAccepted = k.tenantId === mine ? !!k.ownerAcceptedAt : !!k.tenantAcceptedAt;
+
+    var html = '<section class="neg-block"><h3 class="h3">Contrato</h3>'
+      + '<p class="demo-watermark-inline">DOCUMENTO DE DEMOSTRACIÓN — SIN VALIDEZ CONTRACTUAL NI TRIBUTARIA</p>'
+      + '<dl class="neg-quote">'
+        + '<dt>Estado</dt><dd>' + esc(CONTRACT_STATE[k.status] || k.status) + '</dd>'
+        + '<dt>Renta</dt><dd>' + fmt(k.rentClp) + '</dd>'
+        + '<dt>Garantía</dt><dd>' + fmt(k.depositClp) + '</dd>'
+        + '<dt>Desde</dt><dd>' + humanDate(k.startDate) + '</dd>'
+        + '<dt>Hasta</dt><dd>' + humanDate(k.endDate) + '</dd>'
+      + '</dl>'
+      + '<p class="muted small">Lofti no es parte de este contrato: lo firman propietario e inquilino. '
+        + 'Lofti tampoco recibe ni retiene la garantía.</p>';
+
+    if (k.status === 'contract_draft' || k.status === 'contract_in_review' || k.status === 'contract_changes_requested') {
+      html += '<p>El borrador todavía no está abierto a aceptación.</p>'
+        + '<div class="neg-actions"><button type="button" class="btn btn-brand" data-act="open-acceptance">Poner en aceptación</button></div>';
+    } else if (k.status === 'contract_pending_acceptance') {
+      html += '<p>' + (iAccepted ? 'Ya aceptaste el contrato.' : 'Todavía no aceptas el contrato.') + ' '
+        + (otherAccepted ? 'La otra parte aceptó.' : 'La otra parte todavía no acepta.') + '</p>'
+        + '<p class="muted small">Aceptar no es firmar. La firma es el paso siguiente.</p>'
+        + (iAccepted ? '' : '<div class="neg-actions"><button type="button" class="btn btn-brand" data-act="accept-contract">Aceptar contrato</button></div>');
+    } else if (k.status === 'contract_pending_signature') {
+      html += '<p>Ambas partes aceptaron. Falta la firma.</p>'
+        + '<p class="muted small">Esta firma es simulada. No hay proveedor de firma electrónica conectado '
+        + 'y el documento no tiene validez legal.</p>'
+        + '<div class="neg-actions"><button type="button" class="btn btn-brand" data-act="sign">Firmar (simulado)</button></div>';
+    } else if (k.status === 'active') {
+      html += '<p class="neg-ok">Contrato vigente desde el ' + humanDate(k.startDate) + '.</p>'
+        + '<div class="neg-actions"><a class="btn btn-ghost" href="historial-pagos.html">Ir a los pagos</a>'
+        + '<a class="btn btn-ghost" href="contratos.html">Ver documentos</a></div>';
+    }
+    return html + '</section>';
+  }
+
+  /* ── Cuerpo ─────────────────────────────────────────────────────────── */
+  function renderBody(c) {
+    var body = el('neg-body');
+    if (!body) return;
+    var html = stepApplication(c);
+    if (c.negotiation) html += stepTerms(c);
+    if (c.contract) html += stepContract(c);
+    body.innerHTML = html;
+    bindActions(c);
+  }
+
+  function render() {
+    var c = current();
+    if (!c) { renderList(); return; }
+    renderList();
+    renderHeader(c);
+    renderSteps(c);
+    renderChat(c);
+    renderBody(c);
+  }
+
+  /* ── Acciones ───────────────────────────────────────────────────────── */
+  function bindActions(c) {
+    var body = el('neg-body');
+    if (!body) return;
+    Array.prototype.forEach.call(body.querySelectorAll('[data-act]'), function (btn) {
+      btn.addEventListener('click', function () { act(this.dataset.act, c); });
+    });
+  }
+
+  function act(what, c) {
+    var r;
+    if (what === 'review')       r = SERVICE.setApplicationStatus(c.app.id, 'app_reviewing');
+    else if (what === 'back-review') r = SERVICE.setApplicationStatus(c.app.id, 'app_reviewing');
+    else if (what === 'accept')  r = SERVICE.setApplicationStatus(c.app.id, 'app_accepted');
+    else if (what === 'reject')  r = SERVICE.setApplicationStatus(c.app.id, 'app_rejected');
+    else if (what === 'info')    r = SERVICE.setApplicationStatus(c.app.id, 'app_info_requested');
+    else if (what === 'propose') r = propose(c);
+    else if (what === 'accept-terms') r = SERVICE.acceptTerms(c.negotiation.id);
+    else if (what === 'make-contract') r = SERVICE.createContractFromNegotiation(c.negotiation.id);
+    else if (what === 'open-acceptance') r = openAcceptance(c);
+    else if (what === 'accept-contract') r = SERVICE.acceptContract(c.contract.id);
+    else if (what === 'sign')    r = SERVICE.signContractSimulated(c.contract.id);
+    else return;
+
+    if (!r || !r.ok) { toast((r && r.error) || 'No se pudo completar la acción'); render(); return; }
+    if (what === 'propose' && r.invalidated) toast('Cambiaste una condición: las aceptaciones quedaron sin efecto.');
+    else if (what === 'sign') toast('Contrato de demostración firmado.');
+    render();
+  }
+
+  function propose(c) {
+    var form = el('neg-terms');
+    if (!form) return { ok: false, error: 'Formulario no disponible' };
+    var terms = {
+      rentClp: Number(form.rentClp.value),
+      depositClp: Number(form.depositClp.value),
+      startDate: form.startDate.value || null,
+      months: Number(form.months.value)
+    };
+    if (!terms.rentClp || terms.rentClp < 1) return { ok: false, error: 'La renta debe ser mayor que cero' };
+    if (!terms.months || terms.months < 1) return { ok: false, error: 'La duración debe ser de al menos un mes' };
+    if (!terms.startDate) return { ok: false, error: 'Falta la fecha de inicio' };
+    return SERVICE.proposeTerms(c.negotiation.id, terms);
+  }
+
+  /* El borrador llega a aceptación pasando por revisión: la máquina de
+     estados no admite saltos. */
+  function openAcceptance(c) {
+    var k = c.contract;
+    if (k.status === 'contract_changes_requested') {
+      var back = SERVICE.setContractStatus(k.id, 'contract_draft');
+      if (!back.ok) return back;
+    }
+    if (k.status !== 'contract_in_review') {
+      var up = SERVICE.setContractStatus(k.id, 'contract_in_review');
+      if (!up.ok) return up;
+    }
+    return SERVICE.setContractStatus(k.id, 'contract_pending_acceptance');
+  }
+
+  /* ── Chat ───────────────────────────────────────────────────────────── */
+  function setupChat() {
+    var form = el('neg-form'), input = el('neg-input');
+    if (!form || !input) return;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var c = current();
+      var text = input.value.trim();
+      if (!text || !c) return;
+      var r = c.conversation
+        ? SERVICE.sendMessage(c.conversation.id, text)
+        : SERVICE.openConversation(c.app.propertyId, text);
+      if (!r.ok) { toast(r.error); return; }
+      input.value = '';
+      render();
+      input.focus();
+    });
+  }
+
+  function setupBack() {
+    var back = el('neg-back');
+    if (!back) return;
+    back.addEventListener('click', function () {
+      var main = el('neg-main'), side = el('neg-sidebar');
+      if (main) main.classList.remove('neg-main--open');
+      if (side) side.classList.remove('neg-sidebar--hidden');
+    });
+  }
+
+  function init() {
+    if (!isDemo) {
+      var list = el('neg-conv-list');
+      if (list) {
+        list.innerHTML = '<div class="empty-state" style="padding:32px 16px">'
+          + '<h2 class="h3">Disponible al iniciar sesión</h2>'
+          + '<p>Las postulaciones y contratos se gestionan desde tu cuenta.</p></div>';
+      }
+      return;
+    }
+    renderList();
+    setupChat();
+    setupBack();
+
+    var items = cases();
+    var wanted = new URLSearchParams(location.search).get('caso');
+    var target = items.filter(function (c) { return c.app.id === wanted; })[0]
+      || (window.matchMedia('(min-width: 861px)').matches ? items[0] : null);
+    if (target) open(target.app.id);
+  }
+
+  init();
 })();

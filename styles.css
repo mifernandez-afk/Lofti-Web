@@ -2821,3 +2821,50 @@ input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="
 .state--ok { color: var(--success); }
 .state--warn { color: var(--warning); }
 .state--bad { color: var(--danger); }
+
+/* ---------- Negociación: pasos, condiciones y contrato ---------- */
+.neg-block { padding: 20px 0; border-top: 1px solid var(--line); }
+.neg-block:first-child { border-top: 0; padding-top: 0; }
+.neg-note { margin: 12px 0; padding: 12px 16px; background: var(--surface); border-left: 3px solid var(--line-strong); font-style: normal; }
+.neg-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.neg-terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 16px 0; }
+.neg-field { display: grid; gap: 4px; font: 500 .875rem/1.3 var(--sans); color: var(--ink-2); }
+.neg-field input { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font: 400 1rem/1.3 var(--sans); font-variant-numeric: tabular-nums; background: var(--paper); color: var(--ink); }
+.neg-field input:disabled { background: var(--surface); color: var(--muted); }
+.neg-quote { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; margin: 16px 0; }
+.neg-quote dt { font: 400 .9375rem/1.4 var(--sans); color: var(--muted); }
+.neg-quote dd { margin: 0; font: 600 .9375rem/1.4 var(--sans); font-variant-numeric: tabular-nums; text-align: right; }
+.neg-ok { color: var(--success); font-weight: 600; }
+.demo-watermark-inline { margin: 0 0 12px; padding: 8px 12px; border: 1px dashed var(--warning); border-radius: var(--r); background: rgba(164,90,18,.06); color: var(--warning); font: 600 .75rem/1.3 var(--sans); }
+.neg-conv-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+
+/* ---------- Negociación: una sola barra de desplazamiento ----------
+   El panel tenía alto fijo y su propio scroll dentro del scroll de la
+   página. La página manda; solo el hilo de mensajes se recorta. §36 */
+.neg-layout { min-height: 0; }
+.neg-main { height: auto; }
+.neg-content { overflow: visible; }
+.neg-chat { max-height: 340px; overflow-y: auto; }
+.neg-sidebar { position: sticky; top: 0; align-self: start; max-height: calc(100vh - 80px); overflow-y: auto; }
+.neg-empty[hidden] { display: none; }
+.msg-empty[hidden] { display: none; }
+
+/* ---------- Pasarela de pago de demostración (§17) ---------- */
+.modal-backdrop { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 24px; background: rgba(31,27,25,.45); overflow-y: auto; }
+body.modal-open { overflow: hidden; }
+.modal-panel { width: 100%; max-width: 560px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 24px; }
+.modal-close { position: absolute; top: 16px; right: 20px; background: none; border: 0; font-size: 1.75rem; line-height: 1; color: var(--muted); cursor: pointer; padding: 0 4px; }
+.modal-close:hover { color: var(--ink); }
+.gw-panel { position: relative; }
+.gw-head { padding-right: 32px; margin-bottom: 12px; }
+.gw-steps { display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; margin: 0 0 20px; padding: 0 0 16px; border-bottom: 1px solid var(--line); counter-reset: gw; }
+.gw-steps li { display: flex; align-items: center; gap: 6px; font: 500 .8125rem/1.3 var(--sans); color: var(--muted); }
+.gw-steps li::before { counter-increment: gw; content: counter(gw); display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line-strong); font: 600 .6875rem/1 var(--sans); font-variant-numeric: tabular-nums; }
+.gw-steps li.active { color: var(--brand); font-weight: 600; }
+.gw-steps li.active::before { background: var(--brand); border-color: var(--brand); color: #fff; }
+.gw-steps li.done { color: var(--ink-2); }
+.gw-steps li.done::before { content: '✓'; background: var(--success); border-color: var(--success); color: #fff; }
+.gw-field { border: 1px solid var(--line); border-radius: var(--r); padding: 16px; margin: 0 0 16px; }
+.gw-field legend { padding: 0 6px; font: 600 .875rem/1.3 var(--sans); color: var(--ink-2); }
+.gw-radio { display: flex; align-items: center; gap: 10px; padding: 8px 0; font: 400 .9375rem/1.4 var(--sans); cursor: pointer; }
+.gw-bad { color: var(--danger); font-weight: 600; }

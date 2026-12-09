@@ -1,209 +1,373 @@
 (function() {
   'use strict';
 
-  // ── Demo data ──
-  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  var SESSION = window.LOFTI_SESSION;
+  var SERVICE = window.LOFTI_DEMO_SERVICE;
+  var isDemo = !!(SESSION && SESSION.isDemo() && SERVICE);
+  var isOwner = !!(SESSION && SESSION.isOwner());
 
-  var DEMO_PAYMENTS = [
-    { date: '2025-12-01', concept: 'Arriendo diciembre', method: '', amount: 420000, status: 'pending', loftiFee: 10000 },
-    { date: '2025-11-01', concept: 'Arriendo noviembre', method: 'Tarjeta debito', amount: 420000, status: 'completed', loftiFee: 10000 },
-    { date: '2025-10-01', concept: 'Arriendo octubre', method: 'Tarjeta debito', amount: 420000, status: 'completed', loftiFee: 10000 },
-    { date: '2025-09-01', concept: 'Arriendo septiembre', method: 'Tarjeta debito', amount: 420000, status: 'completed', loftiFee: 10000 },
-    { date: '2025-08-01', concept: 'Arriendo agosto', method: 'Tarjeta debito', amount: 420000, status: 'completed', loftiFee: 10000 },
-    { date: '2025-07-01', concept: 'Arriendo julio', method: 'Tarjeta debito', amount: 420000, status: 'completed', loftiFee: 10000 },
-    { date: '2025-06-01', concept: 'Arriendo junio', method: 'Tarjeta debito', amount: 410000, status: 'completed', loftiFee: 10000 },
-    { date: '2025-05-01', concept: 'Gastos comunes mayo', method: 'Transferencia', amount: 45000, status: 'completed', loftiFee: 0 },
-    { date: '2025-05-01', concept: 'Arriendo mayo', method: 'Tarjeta debito', amount: 410000, status: 'completed', loftiFee: 10000 }
-  ];
-
-  // §88: Payment status labels
-  var STATUS_LABELS = {
-    pending: 'Pendiente', processing: 'Procesando', completed: 'Pagado',
-    failed: 'Fallido', refunded: 'Reembolsado'
-  };
-  var STATUS_CLASS = {
-    pending: 'pay-status--pendiente', processing: 'pay-status--procesando',
-    completed: 'pay-status--pagado', failed: 'pay-status--fallido',
-    refunded: 'pay-status--reembolsado'
-  };
-
-  var body = document.getElementById('pay-body');
-  var summaryEl = document.getElementById('pay-summary');
-  var filterYear = document.getElementById('pay-filter-year');
-  var filterStatus = document.getElementById('pay-filter-status');
-  var exportBtn = document.getElementById('pay-export');
-  var paginationEl = document.getElementById('pay-pagination');
-  var isDemo = true;
-  var payments = DEMO_PAYMENTS;
-  var currentPage = 1;
-  var pageSize = 10;
-
+  function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
   function fmt(n) { return '$' + Math.round(n).toLocaleString('es-CL'); }
+  function el(id) { return document.getElementById(id); }
+  function toast(m) { if (typeof loftiToast === 'function') loftiToast(m, 3000); }
 
-  function formatDate(d) {
-    var parts = d.split('-');
-    var months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-    return parts[2] + ' ' + months[parseInt(parts[1], 10) - 1] + ' ' + parts[0];
+  var MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  var MONTHS_SHORT = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+
+  function periodLabel(period) {
+    var m = /^(\d{4})-(\d{2})$/.exec(String(period || ''));
+    if (!m) return String(period || '');
+    return MONTHS[Number(m[2]) - 1] + ' ' + m[1];
+  }
+  function humanDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+    if (!m) return '—';
+    return Number(m[3]) + ' ' + MONTHS_SHORT[Number(m[2]) - 1] + ' ' + m[1];
   }
 
-  function fetchPayments(cb) {
-    fetch('/api/payments?pageSize=100', { credentials: 'same-origin' })
-      .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
-      .then(function(data) {
-        var items = (data.items || []).map(function(p) {
-          return {
-            date: p.periodYear + '-' + String(p.periodMonth).padStart(2, '0') + '-01',
-            concept: 'Arriendo ' + (['','enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][p.periodMonth] || ''),
-            method: p.paymentMethod === 'debit' ? 'Tarjeta debito' : p.paymentMethod === 'credit' ? 'Tarjeta credito' : '',
-            amount: p.rentClp,
-            status: p.status,
-            loftiFee: p.tenantFeeClp || 10000,
-            totalClp: p.totalClp,
-            idempotencyKey: p.idempotencyKey
-          };
-        });
-        cb(items, false);
-      })
-      .catch(function(err) {
-        console.error('Payments API error:', err);
-        if (typeof loftiToast === 'function') loftiToast('Error al cargar pagos. Verifica tu conexión.', 4000);
-        cb([], true);
-      });
+  /* El servicio guarda 'approved' al cerrar el período, no 'payment_approved':
+     ese último es solo la clave de transición de la máquina de estados. */
+  var APPROVED = 'approved';
+  var STATUS = {
+    payment_pending:  { label: 'Pendiente', cls: 'pay-status--pendiente' },
+    approved:         { label: 'Pagado',    cls: 'pay-status--pagado' },
+    payment_rejected: { label: 'Rechazado', cls: 'pay-status--fallido' }
+  };
+  var METHOD_LABEL = { debit: 'Tarjeta de débito', credit: 'Tarjeta de crédito' };
+
+  var body = el('pay-body');
+  var summaryEl = el('pay-summary');
+  var filterStatus = el('pay-filter-status');
+  var filterYear = el('pay-filter-year');
+  var exportBtn = el('pay-export');
+  var paginationEl = el('pay-pagination');
+
+  var payments = [];
+  var contract = null;
+
+  /* ── Datos ──────────────────────────────────────────────────────────── */
+  function load() {
+    if (!isDemo) {
+      payments = [];
+      render();
+      return;
+    }
+    contract = SERVICE.activeContract();
+    payments = contract ? SERVICE.paymentsOf(contract.id).slice().sort(function (a, b) {
+      return String(b.period).localeCompare(String(a.period));
+    }) : [];
+    render();
   }
 
-  function getFiltered() {
-    var year = filterYear ? filterYear.value : '2025';
+  function filtered() {
+    var year = filterYear ? filterYear.value : '';
     var status = filterStatus ? filterStatus.value : '';
-    return payments.filter(function(p) {
-      if (!p.date.startsWith(year)) return false;
+    return payments.filter(function (p) {
+      if (year && String(p.period).slice(0, 4) !== year) return false;
       if (status && p.status !== status) return false;
       return true;
-    }).sort(function(a, b) { return b.date.localeCompare(a.date); });
+    });
+  }
+
+  /* ── Tabla ──────────────────────────────────────────────────────────── */
+  function fillYears() {
+    if (!filterYear) return;
+    var years = [];
+    payments.forEach(function (p) {
+      var y = String(p.period).slice(0, 4);
+      if (y && years.indexOf(y) === -1) years.push(y);
+    });
+    years.sort().reverse();
+    var keep = filterYear.value;
+    filterYear.innerHTML = '<option value="">Todos los años</option>'
+      + years.map(function (y) { return '<option value="' + y + '">' + y + '</option>'; }).join('');
+    if (keep) filterYear.value = keep;
   }
 
   function render() {
-    var filtered = getFiltered();
-
-    // Summary
-    var totalPagado = 0;
-    var totalPendiente = 0;
-    var count = 0;
-    filtered.forEach(function(p) {
-      if (p.status === 'completed') { totalPagado += p.amount; count++; }
-      else if (p.status === 'pending') { totalPendiente += p.amount; }
-    });
+    fillYears();
+    var rows = filtered();
 
     if (summaryEl) {
-      summaryEl.innerHTML = '<div class="pay-summary-card"><strong>' + fmt(totalPagado) + '</strong><span>Total pagado</span></div>'
-        + '<div class="pay-summary-card"><strong>' + count + '</strong><span>Pagos realizados</span></div>'
-        + '<div class="pay-summary-card"><strong>' + fmt(totalPendiente) + '</strong><span>Pendiente</span></div>';
+      var paid = 0, pending = 0, count = 0;
+      payments.forEach(function (p) {
+        var q = SERVICE ? SERVICE.quote(p.rentClp, p.method) : null;
+        var amount = isOwner ? (q ? q.ownerNetClp : p.rentClp) : (q ? q.tenantTotalClp : p.rentClp);
+        if (p.status === APPROVED) { paid += amount; count++; }
+        else pending += amount;
+      });
+      summaryEl.innerHTML = card(fmt(paid), isOwner ? 'Recibido en total' : 'Pagado en total')
+        + card(String(count), count === 1 ? 'Mes liquidado' : 'Meses liquidados')
+        + card(fmt(pending), 'Pendiente');
     }
 
     if (!body) return;
 
-    // §91: Pagination
-    var totalPages = Math.ceil(filtered.length / pageSize);
-    if (currentPage > totalPages) currentPage = totalPages || 1;
-    var start = (currentPage - 1) * pageSize;
-    var paged = filtered.slice(start, start + pageSize);
-
-    if (paged.length === 0) {
-      body.innerHTML = '<tr><td colspan="6" style="padding:40px 16px">'
-        + '<div class="empty-state">'
-        + '<h2 class="h3">Sin historial de pagos</h2>'
-        + '<p>Cuando realices pagos, apareceran aqui.</p>'
+    if (rows.length === 0) {
+      body.innerHTML = '<tr><td colspan="6" style="padding:32px 16px">'
+        + '<div class="empty-state"><h2 class="h3">Todavía no hay pagos</h2>'
+        + '<p>' + (isOwner
+            ? 'Cuando un contrato esté vigente, aquí aparecen los cobros mes a mes.'
+            : 'Cuando tengas un contrato vigente, aquí aparece cada mes de arriendo.') + '</p>'
         + '</div></td></tr>';
       if (paginationEl) paginationEl.innerHTML = '';
       return;
     }
 
-    var demoLabel = isDemo ? ' <span class="pay-demo-tag">(demo)</span>' : '';
-
-    body.innerHTML = paged.map(function(p) {
-      var statusLabel = STATUS_LABELS[p.status] || p.status;
-      var statusCls = STATUS_CLASS[p.status] || '';
-      var total = p.totalClp || (p.amount + (p.loftiFee || 0));
+    body.innerHTML = rows.map(function (p) {
+      var st = STATUS[p.status] || { label: p.status, cls: '' };
+      var q = SERVICE.quote(p.rentClp, p.method);
+      var amount = isOwner ? q.ownerNetClp : q.tenantTotalClp;
+      var action = '';
+      if (!isOwner && (p.status === 'payment_pending' || p.status === 'payment_rejected')) {
+        action = '<button type="button" class="btn btn-brand btn-sm" data-pay="' + esc(p.id) + '">'
+          + (p.status === 'payment_rejected' ? 'Reintentar pago' : 'Pagar') + '</button>';
+      } else if (p.status === APPROVED) {
+        action = '<button type="button" class="pay-receipt-btn" data-receipt="' + esc(p.id) + '">Comprobante</button>';
+      }
       return '<tr>'
-        + '<td>' + formatDate(p.date) + '</td>'
-        + '<td>' + esc(p.concept) + demoLabel + '</td>'
-        + '<td>' + (p.method ? esc(p.method) : '—') + '</td>'
-        + '<td class="pay-amount">' + fmt(total) + '</td>'
-        + '<td><span class="pay-status ' + statusCls + '">' + statusLabel + '</span></td>'
-        + '<td>' + (p.status === 'completed' ? '<button type="button" class="pay-receipt-btn" data-date="' + p.date + '">Recibo</button>' : '') + '</td>'
+        + '<td>' + esc(humanDate(p.dueDate)) + '</td>'
+        + '<td>Arriendo ' + esc(periodLabel(p.period)) + '</td>'
+        + '<td>' + esc(p.method ? (METHOD_LABEL[p.method] || p.method) : '—') + '</td>'
+        /* Sin medio de pago elegido, la comisión de la pasarela todavía no
+           está determinada: el neto del propietario es una estimación. */
+        + '<td class="pay-amount">' + fmt(amount)
+          + ((isOwner && !p.method) ? ' <span class="muted small">estimado</span>' : '') + '</td>'
+        + '<td><span class="pay-status ' + st.cls + '">' + esc(st.label) + '</span></td>'
+        + '<td>' + action + '</td>'
         + '</tr>';
     }).join('');
 
-    body.querySelectorAll('.pay-receipt-btn').forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        var docs = window.loftiDocs;
-        var date = this.dataset.date;
-        if (docs) {
-          var p = payments.find(function(x) { return x.date === date && x.status === 'completed'; });
-          if (p) {
-            var receiptData = {
-              folio: p.idempotencyKey || (date.replace(/-/g, '') + '-PAG'),
-              period: p.concept,
-              property: p.property || '',
-              tenantName: p.tenantName || '',
-              rent: p.amount,
-              loftiFee: p.loftiFee || 10000,
-              paidDate: date,
-              ownerName: p.ownerName || '',
-              status: 'Pagado',
-              transactionRef: p.transactionRef || ''
-            };
-            docs.openViewer('Comprobante de Pago', 1, docs.paymentReceiptHTML(receiptData, isDemo));
-            return;
-          }
-        }
-        if (typeof loftiToast === 'function') {
-          loftiToast('Recibo de ' + date + (isDemo ? ' (demo)' : '') + '.', 3000);
-        }
-      });
+    Array.prototype.forEach.call(body.querySelectorAll('[data-pay]'), function (b) {
+      b.addEventListener('click', function () { openGateway(this.dataset.pay); });
     });
+    Array.prototype.forEach.call(body.querySelectorAll('[data-receipt]'), function (b) {
+      b.addEventListener('click', function () { showReceipt(this.dataset.receipt); });
+    });
+    if (paginationEl) paginationEl.innerHTML = '';
+  }
 
-    // Pagination controls
-    if (paginationEl && totalPages > 1) {
-      paginationEl.innerHTML = '<button type="button" class="exp-page-btn" id="pay-prev"' + (currentPage <= 1 ? ' disabled' : '') + '>&larr; Anterior</button>'
-        + '<span class="exp-page-info">Pagina ' + currentPage + ' de ' + totalPages + '</span>'
-        + '<button type="button" class="exp-page-btn" id="pay-next"' + (currentPage >= totalPages ? ' disabled' : '') + '>Siguiente &rarr;</button>';
-      var prev = document.getElementById('pay-prev');
-      var next = document.getElementById('pay-next');
-      if (prev) prev.addEventListener('click', function() { if (currentPage > 1) { currentPage--; render(); } });
-      if (next) next.addEventListener('click', function() { if (currentPage < totalPages) { currentPage++; render(); } });
-    } else if (paginationEl) {
-      paginationEl.innerHTML = '';
+  function card(value, label) {
+    return '<div class="pay-summary-card"><strong>' + esc(value) + '</strong><span>' + esc(label) + '</span></div>';
+  }
+
+  /* ── Pasarela de pago en cinco pasos (§17) ──────────────────────────────
+     Sin números de tarjeta, CVV, credenciales bancarias ni RUT. El
+     resultado lo elige quien prueba: nunca un temporizador que "aprueba"
+     solo. El adaptador real de Venti sigue en NOT_CONFIGURED. */
+
+  var GW_STEPS = ['Resumen', 'Medio de pago', 'Confirmación', 'Resultado', 'Comprobante'];
+  var gw = null;
+
+  function openGateway(paymentId) {
+    var p = payments.filter(function (x) { return x.id === paymentId; })[0];
+    if (!p) { toast('No encontramos ese período'); return; }
+    gw = { payment: p, step: 1, method: 'debit', outcome: null, result: null };
+    renderGateway();
+  }
+
+  function closeGateway() {
+    gw = null;
+    var host = el('pay-gateway');
+    if (host) host.remove();
+    document.body.classList.remove('modal-open');
+    load();
+  }
+
+  function gatewayHost() {
+    var host = el('pay-gateway');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'pay-gateway';
+      host.className = 'modal-backdrop';
+      host.setAttribute('role', 'dialog');
+      host.setAttribute('aria-modal', 'true');
+      host.setAttribute('aria-labelledby', 'pay-gw-title');
+      document.body.appendChild(host);
+      document.body.classList.add('modal-open');
+    }
+    return host;
+  }
+
+  function renderGateway() {
+    if (!gw) return;
+    var host = gatewayHost();
+    var p = gw.payment;
+    var q = SERVICE.quote(p.rentClp, gw.method);
+
+    var steps = '<ol class="gw-steps">' + GW_STEPS.map(function (label, i) {
+      var n = i + 1;
+      var cls = n < gw.step ? 'done' : (n === gw.step ? 'active' : '');
+      return '<li class="' + cls + '">' + esc(label) + '</li>';
+    }).join('') + '</ol>';
+
+    host.innerHTML = '<div class="modal-panel gw-panel">'
+      + '<div class="gw-head">'
+        + '<h2 class="h3" id="pay-gw-title">Pagar arriendo de ' + esc(periodLabel(p.period)) + '</h2>'
+        + '<button type="button" class="modal-close" id="gw-close" aria-label="Cerrar">&times;</button>'
+      + '</div>'
+      + '<p class="demo-watermark-inline">PAGO DE DEMOSTRACIÓN — NO SE MUEVE DINERO REAL</p>'
+      + steps
+      + '<div class="gw-body">' + gatewayStep(p, q) + '</div>'
+      + '</div>';
+
+    var close = el('gw-close');
+    if (close) close.addEventListener('click', closeGateway);
+    host.addEventListener('click', function (e) { if (e.target === host) closeGateway(); });
+
+    Array.prototype.forEach.call(host.querySelectorAll('[data-gw]'), function (b) {
+      b.addEventListener('click', function () { gatewayAction(this.dataset.gw); });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[name="gw-method"]'), function (r) {
+      r.addEventListener('change', function () { gw.method = this.value; renderGateway(); });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[name="gw-outcome"]'), function (r) {
+      r.addEventListener('change', function () { gw.outcome = this.value; });
+    });
+  }
+
+  function gatewayStep(p, q) {
+    if (gw.step === 1) {
+      return '<dl class="neg-quote">'
+          + '<dt>Arriendo de ' + esc(periodLabel(p.period)) + '</dt><dd>' + fmt(q.rentClp) + '</dd>'
+          + '<dt>Comisión Lofti</dt><dd>' + fmt(q.tenantFeeClp) + '</dd>'
+          + '<dt>Total a pagar</dt><dd>' + fmt(q.tenantTotalClp) + '</dd>'
+        + '</dl>'
+        + '<p class="muted small">Vence el ' + esc(humanDate(p.dueDate)) + '. '
+        + 'La garantía no pasa por Lofti y no se cobra aquí.</p>'
+        + '<div class="neg-actions"><button type="button" class="btn btn-brand" data-gw="next">Continuar</button></div>';
+    }
+
+    if (gw.step === 2) {
+      return '<fieldset class="gw-field"><legend>¿Con qué medio pagas?</legend>'
+          + radio('gw-method', 'debit', 'Tarjeta de débito', gw.method === 'debit')
+          + radio('gw-method', 'credit', 'Tarjeta de crédito', gw.method === 'credit')
+        + '</fieldset>'
+        + '<p class="muted small">Esta demostración no pide número de tarjeta, CVV, clave ni RUT. '
+        + 'La pasarela real no está conectada.</p>'
+        + '<dl class="neg-quote">'
+          + '<dt>Tú pagas</dt><dd>' + fmt(q.tenantTotalClp) + '</dd>'
+          + '<dt>Comisión de la pasarela, a cargo del propietario</dt><dd>' + fmt(q.gatewayFeeClp) + '</dd>'
+          + '<dt>El propietario recibe</dt><dd>' + fmt(q.ownerNetClp) + '</dd>'
+        + '</dl>'
+        + '<div class="neg-actions">'
+          + '<button type="button" class="btn btn-ghost" data-gw="back">Volver</button>'
+          + '<button type="button" class="btn btn-brand" data-gw="next">Continuar</button>'
+        + '</div>';
+    }
+
+    if (gw.step === 3) {
+      return '<p>Vas a pagar <strong>' + fmt(q.tenantTotalClp) + '</strong> con '
+        + esc(METHOD_LABEL[gw.method]) + ', por el arriendo de ' + esc(periodLabel(p.period)) + '.</p>'
+        + '<fieldset class="gw-field"><legend>Resultado que quieres probar</legend>'
+          + radio('gw-outcome', 'approved', 'La pasarela aprueba el pago', gw.outcome === 'approved')
+          + radio('gw-outcome', 'rejected', 'La pasarela rechaza el pago', gw.outcome === 'rejected')
+        + '</fieldset>'
+        + '<p class="muted small">Eliges el resultado a propósito: así puedes ver también el camino '
+        + 'del rechazo y el reintento. Ningún temporizador aprueba nada por su cuenta.</p>'
+        + '<div class="neg-actions">'
+          + '<button type="button" class="btn btn-ghost" data-gw="back">Volver</button>'
+          + '<button type="button" class="btn btn-brand" data-gw="submit">Confirmar pago</button>'
+        + '</div>';
+    }
+
+    if (gw.step === 4) {
+      var r = gw.result;
+      if (r && r.ok && r.payment.status === APPROVED) {
+        return '<p class="neg-ok">Pago aprobado.</p>'
+          + '<p>Quedó registrado el arriendo de ' + esc(periodLabel(p.period)) + '.</p>'
+          + '<div class="neg-actions"><button type="button" class="btn btn-brand" data-gw="next">Ver comprobante</button></div>';
+      }
+      return '<p class="gw-bad">La pasarela rechazó el pago.</p>'
+        + '<p>El período sigue pendiente. Puedes intentarlo otra vez con el mismo medio u otro.</p>'
+        + '<div class="neg-actions">'
+          + '<button type="button" class="btn btn-brand" data-gw="retry">Reintentar</button>'
+          + '<button type="button" class="btn btn-ghost" data-gw="close">Cerrar</button>'
+        + '</div>';
+    }
+
+    var paid = gw.result && gw.result.payment;
+    var pq = paid ? SERVICE.quote(paid.rentClp, paid.method) : q;
+    return '<dl class="neg-quote">'
+        + '<dt>Comprobante</dt><dd>' + esc(paid ? paid.receiptId : '—') + '</dd>'
+        + '<dt>Período</dt><dd>' + esc(periodLabel(p.period)) + '</dd>'
+        + '<dt>Medio</dt><dd>' + esc(METHOD_LABEL[paid ? paid.method : gw.method]) + '</dd>'
+        + '<dt>Pagaste</dt><dd>' + fmt(pq.tenantTotalClp) + '</dd>'
+        + '<dt>El propietario recibe</dt><dd>' + fmt(pq.ownerNetClp) + '</dd>'
+      + '</dl>'
+      + '<p class="demo-watermark-inline">DOCUMENTO DE DEMOSTRACIÓN — SIN VALIDEZ CONTRACTUAL NI TRIBUTARIA</p>'
+      + '<div class="neg-actions"><button type="button" class="btn btn-brand" data-gw="close">Listo</button></div>';
+  }
+
+  function radio(name, value, label, checked) {
+    var id = name + '-' + value;
+    return '<label class="gw-radio" for="' + id + '">'
+      + '<input type="radio" id="' + id + '" name="' + name + '" value="' + value + '"'
+      + (checked ? ' checked' : '') + '>'
+      + '<span>' + esc(label) + '</span></label>';
+  }
+
+  function gatewayAction(what) {
+    if (!gw) return;
+    if (what === 'close') { closeGateway(); return; }
+    if (what === 'back')  { gw.step = Math.max(1, gw.step - 1); renderGateway(); return; }
+    if (what === 'next')  { gw.step = Math.min(5, gw.step + 1); renderGateway(); return; }
+    if (what === 'retry') { gw.step = 2; gw.outcome = null; gw.result = null; renderGateway(); return; }
+
+    if (what === 'submit') {
+      if (!gw.outcome) { toast('Elige el resultado que quieres probar'); return; }
+      /* Un período rechazado vuelve a pendiente antes de reintentar: la
+         máquina de estados no va de rechazado a aprobado de un salto. */
+      if (gw.payment.status === 'payment_rejected') {
+        var back = SERVICE.retryPayment(gw.payment.id);
+        if (!back.ok) { toast(back.error); return; }
+      }
+      var r = SERVICE.simulatePayment(gw.payment.id, gw.method, gw.outcome);
+      if (!r.ok) { toast(r.error); return; }
+      gw.result = r;
+      gw.step = 4;
+      /* Releer: el servicio pudo abrir el período siguiente. */
+      load();
+      gw.payment = payments.filter(function (x) { return x.id === gw.payment.id; })[0] || gw.payment;
+      renderGateway();
     }
   }
 
-  if (filterYear) filterYear.addEventListener('change', function() { currentPage = 1; render(); });
-  if (filterStatus) filterStatus.addEventListener('change', function() { currentPage = 1; render(); });
+  /* ── Comprobante de un pago ya aprobado ─────────────────────────────── */
+  function showReceipt(paymentId) {
+    var p = payments.filter(function (x) { return x.id === paymentId; })[0];
+    if (!p) return;
+    gw = { payment: p, step: 5, method: p.method, outcome: 'approved', result: { ok: true, payment: p } };
+    renderGateway();
+  }
 
+  /* ── Exportar ───────────────────────────────────────────────────────── */
   if (exportBtn) {
-    exportBtn.addEventListener('click', function() {
-      var filtered = getFiltered();
-      var csv = 'Fecha,Concepto,Metodo,Monto,Estado\n';
-      filtered.forEach(function(p) {
-        csv += p.date + ',' + p.concept + ',' + p.method + ',' + p.amount + ',' + p.status + '\n';
+    exportBtn.addEventListener('click', function () {
+      var rows = filtered();
+      if (rows.length === 0) { toast('No hay pagos que exportar'); return; }
+      var csv = 'Periodo,Vence,Medio,Renta,Total inquilino,Neto propietario,Estado,Comprobante\n';
+      rows.forEach(function (p) {
+        var q = SERVICE.quote(p.rentClp, p.method);
+        csv += [p.period, p.dueDate, p.method || '', q.rentClp, q.tenantTotalClp,
+                q.ownerNetClp, p.status, p.receiptId || ''].join(',') + '\n';
       });
       var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url;
-      a.download = 'pagos-lofti-' + (filterYear ? filterYear.value : 'all') + '.csv';
+      a.download = 'pagos-lofti-demostracion.csv';
       a.click();
       URL.revokeObjectURL(url);
     });
   }
 
-  if (body) {
-    body.innerHTML = '<tr><td colspan="6"><div class="skeleton-row" aria-hidden="true"><div class="skeleton skeleton-circle"></div><div style="flex:1;display:flex;flex-direction:column;gap:8px"><div class="skeleton skeleton-line" style="width:70%"></div><div class="skeleton skeleton-line-short"></div></div></div>'
-      + '<div class="skeleton-row" aria-hidden="true"><div class="skeleton skeleton-circle"></div><div style="flex:1;display:flex;flex-direction:column;gap:8px"><div class="skeleton skeleton-line" style="width:50%"></div><div class="skeleton skeleton-line-short"></div></div></div></td></tr>';
-  }
+  if (filterYear) filterYear.addEventListener('change', render);
+  if (filterStatus) filterStatus.addEventListener('change', render);
 
-  fetchPayments(function(data, demo) {
-    payments = data;
-    isDemo = demo;
-    render();
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && gw) closeGateway();
   });
+
+  load();
 })();
