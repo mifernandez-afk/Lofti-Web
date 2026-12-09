@@ -9,6 +9,24 @@
 
   function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
+  /* Agrupa por espacio las fotografías del estado del inmueble, separando
+     entrada de salida, para que el inventario las muestre como documento. */
+  function roomsDesdeEstado(contractId) {
+    if (!SERVICE || typeof SERVICE.conditionReport !== 'function') return null;
+    var r = SERVICE.conditionReport(contractId);
+    if (!r || !r.ok) return null;
+    var rooms = [];
+    ['entrada', 'salida'].forEach(function (fase) {
+      (r[fase].photos || []).forEach(function (p) {
+        var nombre = (fase === 'entrada' ? 'Entrada — ' : 'Salida — ') + p.room;
+        var grupo = rooms.filter(function (x) { return x.name === nombre; })[0];
+        if (!grupo) { grupo = { name: nombre, photos: [] }; rooms.push(grupo); }
+        grupo.photos.push({ src: p.src, caption: p.caption || '' });
+      });
+    });
+    return rooms.length ? rooms : null;
+  }
+
   var DEMO_DELIVERY = {
     items: [
       { name: 'Llaves (juego principal)', status: 'bueno', statusLabel: 'Bueno', notes: '2 llaves entregadas' },
@@ -231,6 +249,8 @@
 
     if (isSigned) {
       html += '<button type="button" class="btn btn-ghost btn-sm" data-doc="delivery">Acta de entrega</button>'
+        /* El inventario es el documento; el estado es donde se fotografía. */
+        + '<a class="btn btn-ghost btn-sm" href="estado-inmueble.html?contrato=' + encodeURIComponent(c.id) + '">Fotografiar el estado</a>'
         + '<button type="button" class="btn btn-ghost btn-sm" data-doc="photos">Inventario fotográfico</button>'
         + '<button type="button" class="btn btn-ghost btn-sm" data-doc="guarantee">Registro de garantía</button>'
         + '<button type="button" class="btn btn-ghost btn-sm" data-doc="receipt">Comprobante de pago</button>';
@@ -321,9 +341,12 @@
 
       case 'photos':
         if (isDemo) {
-          var photoData = Object.assign({}, DEMO_PHOTOS, {
-            date: c.startDate, address: c.address || c.property
-          });
+          /* Si se fotografió el estado del inmueble, el inventario muestra esas
+             fotografías y no las del ejemplo: son las que firman las partes. */
+          var propias = roomsDesdeEstado(c.id);
+          var photoData = propias
+            ? { date: c.startDate, address: c.address || c.property, rooms: propias }
+            : Object.assign({}, DEMO_PHOTOS, { date: c.startDate, address: c.address || c.property });
           docs.openViewer('Inventario Fotográfico', 1, docs.photoInventoryHTML(photoData, true));
         } else if (c.photos) {
           docs.openViewer('Inventario Fotográfico', 1, docs.photoInventoryHTML(c.photos, false));

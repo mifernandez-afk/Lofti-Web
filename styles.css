@@ -2942,3 +2942,63 @@ body.modal-open { overflow: hidden; }
    botones hermanos no pueden venir de paletas distintas. §6 */
 .btn-outline-together { background: transparent; color: var(--match-ink); border-color: var(--accent-together); }
 .btn-outline-together:hover { background: var(--accent-together-soft); border-color: var(--match-ink); }
+
+/* --- Estado del inmueble: entrada y salida --- */
+
+.estado-aviso {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  padding: 16px 18px; margin: 20px 0;
+}
+.estado-aviso p { font: 400 13px/1.55 var(--sans); color: var(--ink-2); margin: 0 0 10px; }
+.estado-aviso p:last-child { margin-bottom: 0; }
+
+.estado-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+.estado-tab {
+  border: none; background: transparent; cursor: pointer;
+  font: 600 14px var(--sans); color: var(--muted);
+  padding: 10px 16px; border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.estado-tab:hover { color: var(--ink); }
+.estado-tab[aria-selected="true"] { color: var(--brand); border-bottom-color: var(--brand); }
+
+.estado-captura {
+  display: grid; gap: 8px; max-width: 460px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
+  padding: 16px 18px; margin: 16px 0 24px;
+}
+.estado-captura label { font: 600 12px var(--sans); color: var(--muted); letter-spacing: .03em; }
+.estado-captura input[type="text"] {
+  font: 400 14px var(--sans); color: var(--ink); background: var(--paper);
+  border: 1px solid var(--line-strong); border-radius: 8px; padding: 9px 12px;
+}
+.estado-captura input[type="text"]:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+.estado-captura .btn { margin-top: 6px; justify-content: center; }
+
+.estado-grid {
+  display: grid; gap: 14px; margin: 16px 0 24px;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+.estado-foto { margin: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--paper); }
+.estado-foto img { display: block; width: 100%; height: 150px; object-fit: cover; background: var(--surface); }
+.estado-foto figcaption { display: grid; gap: 3px; padding: 10px 12px 12px; }
+.estado-foto figcaption strong { font: 600 13px var(--sans); color: var(--ink); }
+.estado-foto figcaption span { font: 400 12px/1.4 var(--sans); color: var(--ink-2); }
+.estado-meta { color: var(--muted) !important; }
+.estado-hash { font-variant-numeric: tabular-nums; color: var(--muted) !important; word-break: break-all; }
+.estado-senal {
+  justify-self: start; margin-top: 4px; padding: 2px 8px; border-radius: 4px;
+  background: var(--brand-tint); color: var(--warning) !important; font-weight: 600;
+}
+
+.estado-cerrado {
+  font: 400 13px/1.5 var(--sans); color: var(--ink-2);
+  background: var(--surface); border-left: 3px solid var(--line-strong);
+  border-radius: 0 8px 8px 0; padding: 12px 14px; margin: 16px 0;
+}
+.estado-confirmar { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 8px; }
+.estado-confirmar p { font: 400 13px/1.5 var(--sans); color: var(--ink-2); margin: 0 0 12px; }
+
+@media (max-width: 520px) {
+  .estado-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .estado-captura { max-width: 100%; }
+}

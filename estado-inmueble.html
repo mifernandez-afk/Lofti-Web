@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script src="js/gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" href="img/img_0.png">
+<title>Estado del inmueble | Lofti</title>
+<meta name="description" content="Registro fotográfico del estado del inmueble al entregar y al devolver.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lofti">
+<meta property="og:title" content="Estado del inmueble | Lofti">
+<meta property="og:description" content="Registro fotográfico del estado del inmueble al entregar y al devolver.">
+<meta property="og:image" content="https://www.loftichile.cl/img/principal.png">
+<link rel="canonical" href="https://www.loftichile.cl/estado-inmueble.html">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://tiles.openfreemap.org; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'">
+<link rel="preload" href="fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a href="#main" class="skip-link">Ir al contenido</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-camera" viewBox="0 0 256 256"><path d="M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.66-3.56L100.28,48h55.43l13.63,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z"/></symbol>
+  </defs>
+</svg>
+
+<div id="site-header"></div>
+<script src="js/pricing.js" defer></script>
+<script src="js/demo-fixtures.js" defer></script>
+<script src="js/demo-state.js" defer></script>
+<script src="js/demo-session.js" defer></script>
+<script src="js/demo-service.js" defer></script>
+<script src="js/api.js" defer></script>
+<script src="js/toast.js" defer></script>
+<script src="js/site-nav.js?v=14" defer></script>
+
+<main id="main">
+  <section class="band">
+    <div class="shell">
+      <a href="contratos.html" class="prop-back">&larr; Volver a contratos</a>
+      <h1 class="h2">Estado del inmueble</h1>
+      <p class="muted">Fotografías de cómo se entrega y de cómo se devuelve. Las registran
+        las dos partes y quedan con la fecha en que se recibieron.</p>
+    </div>
+  </section>
+
+  <div class="shell">
+    <div id="estado-root"></div>
+  </div>
+
+  <div class="spacer-lg"></div>
+</main>
+
+<footer>
+  <div class="shell">
+    <div class="fgrid">
+      <div>
+        <a class="brand" href="index.html" aria-label="Lofti, volver arriba"><img class="logo" src="img/principal.png" alt="Lofti" width="74" height="30"></a>
+        <p class="mission">Encontrar hogar debería ser más fácil. Vivir juntos también.</p>
+      </div>
+      <div><h3 class="label">Navegación</h3><ul><li><a href="como-funciona.html">Qué es Lofti</a></li><li><a href="como-funciona.html#como-funciona">Cómo funciona</a></li><li><a href="companeros.html">Compatibilidad</a></li><li><a href="companeros.html#amigos">Buscar con amigos</a></li><li><a href="como-funciona.html#publicar">Para propietarios</a></li><li><a href="precios.html">Precios</a></li><li><a href="preguntas.html">Preguntas</a></li></ul></div>
+      <div><h3 class="label">Legal</h3><ul><li><a href="terminos.html">Términos y condiciones</a></li><li><a href="privacidad.html">Política de privacidad</a></li><li>Política de pagos y garantía <span class="soon">Próximamente</span></li></ul></div>
+      <div><h3 class="label">Contacto</h3><ul><li>soporte@lofti.cl</li><li>WhatsApp +56 9 XXXX XXXX</li><li><a href="https://instagram.com/lofti.cl">Instagram @lofti.cl</a></li></ul></div>
+    </div>
+  </div>
+  <img class="skyline" src="img/hero-city.webp" alt="Santiago de Chile, skyline con cordillera de los Andes" loading="lazy" width="2000" height="667">
+  <div class="legal shell"><span>© 2026 Lofti</span><span>Santiago de Chile</span></div>
+</footer>
+
+<script src="js/estado-inmueble.js" defer></script>
+</body>
+</html>

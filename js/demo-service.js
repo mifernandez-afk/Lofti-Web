@@ -416,6 +416,130 @@ var LOFTI_DEMO_SERVICE = (function () {
     return myContracts().filter(function (c) { return c.status === 'active'; })[0] || null;
   }
 
+  /* ── Estado del inmueble: entrada y salida ─────────────────────────────
+     Espejo de lo que hace el servidor en `server/routes/contracts.js`, con una
+     diferencia que la pantalla declara: aquí el resguardo lo calcula el propio
+     navegador, así que vale como ensayo, no como respaldo. El servidor es el
+     que examina el EXIF y firma la hora de recepción. */
+
+  var FASES = ['entrada', 'salida'];
+  var ESTADOS_POR_FASE = {
+    entrada: ['contract_signed', 'active'],
+    salida: ['active']
+  };
+
+  /* Los arreglos se crean al vuelo para no subir la versión del dataset y
+     borrarle a nadie la demostración que tenga a medio andar. */
+  function fotosEstado(d) { if (!d.conditionPhotos) d.conditionPhotos = []; return d.conditionPhotos; }
+  function fasesEstado(d) { if (!d.conditionPhases) d.conditionPhases = []; return d.conditionPhases; }
+
+  function faseCerrada(f) { return !!(f && f.tenantConfirmedAt && f.ownerConfirmedAt); }
+
+  function miContrato(d, contractId) {
+    var mine = S().userId();
+    var c = byId(d.contracts, contractId);
+    if (!c) return { error: 'Contrato no encontrado' };
+    if (c.tenantId !== mine && c.ownerId !== mine) return { error: 'El contrato no pertenece a esta cuenta' };
+    return { contract: c };
+  }
+
+  function conditionReport(contractId) {
+    var d = ds();
+    var r = miContrato(d, contractId);
+    if (r.error) return { ok: false, error: r.error };
+    var fotos = d.conditionPhotos || [];
+    var fases = d.conditionPhases || [];
+    var out = { ok: true };
+    FASES.forEach(function (f) {
+      var est = fases.filter(function (x) { return x.contractId === contractId && x.phase === f; })[0] || null;
+      out[f] = {
+        photos: fotos.filter(function (p) { return p.contractId === contractId && p.phase === f; }),
+        tenantConfirmedAt: est ? est.tenantConfirmedAt : null,
+        ownerConfirmedAt: est ? est.ownerConfirmedAt : null,
+        closed: faseCerrada(est),
+        canAdd: !faseCerrada(est) && ESTADOS_POR_FASE[f].indexOf(r.contract.status) >= 0
+      };
+    });
+    return out;
+  }
+
+  /* items: [{ dataUrl, name, bytes, sha256 }] — el hash lo calculó la página
+     con crypto.subtle sobre los bytes del archivo. */
+  function addConditionPhotos(contractId, phase, room, caption, items) {
+    return patch(function (d) {
+      var r = miContrato(d, contractId);
+      if (r.error) return { ok: false, error: r.error };
+      if (FASES.indexOf(phase) < 0) return { ok: false, error: 'La fase debe ser "entrada" o "salida"' };
+      room = String(room || '').trim();
+      if (!room) return { ok: false, error: 'Indica el espacio que fotografiaste' };
+      if (!items || !items.length) return { ok: false, error: 'No se recibieron fotografías' };
+      if (ESTADOS_POR_FASE[phase].indexOf(r.contract.status) < 0) {
+        return { ok: false, error: phase === 'entrada'
+          ? 'El estado de entrada se registra con el contrato firmado.'
+          : 'El estado de salida se registra con el arriendo en curso.' };
+      }
+
+      var fotos = fotosEstado(d), fases = fasesEstado(d);
+      var est = fases.filter(function (x) { return x.contractId === contractId && x.phase === phase; })[0];
+      if (faseCerrada(est)) {
+        return { ok: false, error: 'Las dos partes ya confirmaron este registro; no admite más fotografías.' };
+      }
+
+      var mine = S().userId();
+      var ahora = Date.now();
+      var maxId = fotos.reduce(function (m, p) { return Math.max(m, p.id); }, 0);
+      var creadas = items.map(function (it, i) {
+        var foto = {
+          id: maxId + 1 + i,
+          contractId: contractId,
+          phase: phase,
+          room: room,
+          caption: String(caption || '').trim() || null,
+          src: it.dataUrl,
+          name: it.name || null,
+          bytes: it.bytes || 0,
+          sha256: it.sha256 || null,
+          addedById: mine,
+          receivedAt: ahora
+        };
+        fotos.push(foto);
+        return foto;
+      });
+
+      if (!est) fases.push({ contractId: contractId, phase: phase, tenantConfirmedAt: null, ownerConfirmedAt: null });
+
+      var otra = r.contract.tenantId === mine ? r.contract.ownerId : r.contract.tenantId;
+      notify(otra, 'contract', 'Se agregaron fotografías al estado de ' + phase + ' del inmueble.');
+      return { ok: true, photos: creadas };
+    });
+  }
+
+  function confirmConditionPhase(contractId, phase) {
+    return patch(function (d) {
+      var r = miContrato(d, contractId);
+      if (r.error) return { ok: false, error: r.error };
+      if (FASES.indexOf(phase) < 0) return { ok: false, error: 'Fase no válida' };
+
+      var fases = fasesEstado(d);
+      var est = fases.filter(function (x) { return x.contractId === contractId && x.phase === phase; })[0];
+      if (!est) return { ok: false, error: 'Todavía no hay fotografías de esta fase' };
+      if (faseCerrada(est)) return { ok: false, error: 'Este registro ya está cerrado' };
+
+      var mine = S().userId();
+      var esInquilino = r.contract.tenantId === mine;
+      if (esInquilino ? est.tenantConfirmedAt : est.ownerConfirmedAt) {
+        return { ok: false, error: 'Ya confirmaste este registro' };
+      }
+      if (esInquilino) est.tenantConfirmedAt = Date.now(); else est.ownerConfirmedAt = Date.now();
+
+      var otra = esInquilino ? r.contract.ownerId : r.contract.tenantId;
+      notify(otra, 'contract', faseCerrada(est)
+        ? 'El estado de ' + phase + ' quedó confirmado por las dos partes.'
+        : 'La otra parte confirmó el estado de ' + phase + '. Falta tu confirmación.');
+      return { ok: true, phase: est, closed: faseCerrada(est) };
+    });
+  }
+
   function createContractFromNegotiation(negotiationId) {
     return patch(function (d) {
       var n = byId(d.negotiations, negotiationId);
@@ -722,6 +846,8 @@ var LOFTI_DEMO_SERVICE = (function () {
     myVisits: myVisits, requestVisit: requestVisit, setVisitStatus: setVisitStatus,
     myNegotiations: myNegotiations, proposeTerms: proposeTerms, acceptTerms: acceptTerms,
     myContracts: myContracts, activeContract: activeContract,
+    conditionReport: conditionReport, addConditionPhotos: addConditionPhotos,
+    confirmConditionPhase: confirmConditionPhase,
     createContractFromNegotiation: createContractFromNegotiation,
     setContractStatus: setContractStatus, acceptContract: acceptContract,
     signContractSimulated: signContractSimulated,

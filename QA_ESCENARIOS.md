@@ -158,6 +158,16 @@ demostración.
   fondo de la tarjeta y no los píxeles de la foto; los estados que dependen
   de datos que la demostración no produce; y `puerta.html`, que no carga
   `styles.css` y por eso es siempre clara.
+
+  Una advertencia sobre el método, aprendida midiendo `estado-inmueble.html`:
+  **hay que recargar la página en el modo que se va a medir, no cambiar el
+  modo con la página abierta.** Varias reglas llevan `transition: color`, y
+  una medición tomada mientras el color viaja de un modo al otro no es una
+  medición. Al cambiar en caliente, `.prop-back` dio 2,50 y después 3,13;
+  recargando da 6,03 en oscuro y 7,53 en claro. Los dos primeros números eran
+  del medidor, no de la hoja de estilos. El mismo error puede esconder un
+  defecto real, no solo inventarlo, así que conviene tenerlo presente al
+  releer cualquier medición de esta entrega.
 - Solo hay un inquilino jugable por dataset. Las otras personas que aparecen
   en las conversaciones no se pueden encarnar, así que sus lados del flujo se
   verificaron desde la capa de datos y no desde la pantalla.
