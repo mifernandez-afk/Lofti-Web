@@ -791,13 +791,18 @@
 
     props.forEach(function (p) {
       var st = PROP_STATE[p.status] || { label: p.status, cls: '', ic: 'i-house' };
-      var q = SERVICE.quote(p.precio || 0);
       var interested = SERVICE.applicationsForProperty(p.id).filter(function (a) {
         return a.status !== 'app_rejected';
       }).length;
 
       var meta = escapeHtml(p.comuna || 'Sin comuna');
-      if (p.precio) meta += ' · ' + fmt(p.precio) + '/mes · recibes ' + fmt(q.ownerNetClp);
+      /* Un borrador sin precio no se puede cotizar: quoteMonthly rechaza el 0
+         y la excepción se llevaba el panel entero. */
+      if (p.precio) {
+        meta += ' · ' + fmt(p.precio) + '/mes · recibes ' + fmt(SERVICE.quote(p.precio).ownerNetClp);
+      } else {
+        meta += ' · sin arriendo definido';
+      }
 
       var action = p.status === 'draft'
         ? '<a class="btn btn-ghost btn-sm" href="publicar.html?id=' + encodeURIComponent(p.id) + '">Terminar borrador</a>'
@@ -873,7 +878,7 @@
     var rows = apps.map(function (a) {
       var prop = SERVICE.property(a.propertyId);
       var st = APP_STATE[a.status] || { label: a.status, tone: '' };
-      var q = prop ? SERVICE.quote(prop.precio) : null;
+      var q = prop ? SERVICE.quoteOrNull(prop.precio) : null;
       return '<li class="dash-app-row">'
         + '<div class="dash-app-main">'
           + '<a href="propiedad.html?id=' + encodeURIComponent(a.propertyId) + '">'

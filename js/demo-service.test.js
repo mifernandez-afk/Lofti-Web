@@ -585,3 +585,16 @@ test('la mantención la abre el inquilino y la cierra el propietario', () => {
   assert.equal(seen.status, 'resolved');
   assert.equal(seen.replies.length, 1, 'la respuesta la ve la otra parte');
 });
+
+test('un borrador sin arriendo no se puede cotizar y no rompe la vista', function () {
+  freshActivity('ARRENDADOR');
+  var draft = SERVICE.createDraft({ titulo: 'Pieza en Ñuñoa', comuna: 'Ñuñoa' });
+
+  assert.equal(SERVICE.quoteOrNull(draft.precio), null, 'sin precio no hay cotización');
+  assert.equal(SERVICE.quoteOrNull(0), null);
+  assert.throws(function () { SERVICE.quote(0); }, /entero positivo/,
+    'quote sigue siendo estricta: es lo que protege los montos');
+
+  var q = SERVICE.quoteOrNull(450000);
+  assert.equal(q.tenantTotalClp, 460000);
+});

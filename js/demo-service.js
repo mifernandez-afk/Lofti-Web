@@ -41,6 +41,14 @@ var LOFTI_DEMO_SERVICE = (function () {
   /* ── Montos ────────────────────────────────────────────────────────
      Campos inequívocos: renta contractual, fee de cada parte, comisión de
      pasarela y neto del propietario. `rentClp` nunca significa "total pagado". */
+  /* Para una propiedad que todavía no tiene arriendo: null en vez de
+     excepción. quote() sigue siendo estricta, que es lo que protege los
+     montos; esto solo dice "aún no hay nada que cotizar". */
+  function quoteOrNull(rentClp, method) {
+    if (!rentClp || rentClp <= 0) return null;
+    return quote(rentClp, method);
+  }
+
   function quote(rentClp, method) {
     var q = window.quoteMonthly({ rentClp: rentClp, method: method || 'debit' });
     return {
@@ -676,6 +684,7 @@ var LOFTI_DEMO_SERVICE = (function () {
 
   return {
     quote: quote,
+    quoteOrNull: quoteOrNull,
     me: me, user: user, counterpart: counterpart,
     property: property, catalog: catalog, myProperties: myProperties,
     createDraft: createDraft, updateProperty: updateProperty,

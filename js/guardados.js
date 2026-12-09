@@ -43,7 +43,7 @@
     }
 
     container.innerHTML = '<div class="fav-grid">' + props.map(function (p) {
-      var q = SERVICE.quote(p.precio || 0);
+      var q = SERVICE.quoteOrNull(p.precio);
       var photo = (p.photos && p.photos[0])
         ? '<img class="exp-img" src="' + esc(p.photos[0]) + '" alt="" loading="lazy">'
         : '<div class="exp-img exp-img--none" aria-hidden="true"><svg class="i" width="32" height="32"><use href="#i-house"/></svg></div>';
@@ -54,9 +54,9 @@
           + '<h3>' + esc(p.titulo) + '</h3>'
           + '<p class="muted">' + esc(p.comuna) + ' · ' + esc(p.piezas) + 'D '
             + esc(p.banos) + 'B' + (p.m2 ? ' · ' + esc(p.m2) + ' m²' : '') + '</p>'
-          + '<div class="fav-card-price">' + fmt(p.precio) + ' /mes</div>'
+          + '<div class="fav-card-price">' + (p.precio ? fmt(p.precio) + ' /mes' : 'Sin arriendo definido') + '</div>'
           /* El total con Lofti, no solo la renta: es lo que se paga de verdad. */
-          + '<p class="muted small">Con Lofti pagas ' + fmt(q.tenantTotalClp) + ' al mes</p>'
+          + (q ? '<p class="muted small">Con Lofti pagas ' + fmt(q.tenantTotalClp) + ' al mes</p>' : '')
           + '<div class="fav-card-actions">'
             + '<a class="btn btn-brand btn-sm" href="propiedad.html?id=' + esc(p.id) + '" data-detail="' + esc(p.id) + '">Ver detalle</a>'
             + '<button type="button" class="fav-remove" data-remove="' + esc(p.id) + '">Quitar de guardados</button>'

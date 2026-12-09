@@ -13,7 +13,7 @@
 <meta property="og:description" content="Encuentra una persona compatible para compartir arriendo o invita a alguien que ya conoces.">
 <meta property="og:image" content="https://www.loftichile.cl/img/principal.png">
 <link rel="canonical" href="https://www.loftichile.cl/companeros.html">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'">
 <link rel="preload" href="fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="styles.css">
@@ -46,7 +46,7 @@
           </div>
           <h2>Quiero encontrar con quién arrendar</h2>
           <p>Responde algunas preguntas sobre tu forma de vivir y explora conexiones que tengan sentido para ti.</p>
-          <a href="registro.html?rol=inquilino" class="btn btn-brand">Comenzar encuesta</a>
+          <a href="registro.html?rol=inquilino" class="btn btn-together">Comenzar encuesta</a>
         </button>
 
         <button type="button" class="aj-path-card" id="path-invite" aria-expanded="false">
@@ -55,7 +55,7 @@
           </div>
           <h2>Ya tengo con quién arrendar</h2>
           <p>Invita a esa persona y organicen juntos la búsqueda y postulación.</p>
-          <a href="registro.html?rol=inquilino" class="btn btn-outline-brand">Invitar a alguien</a>
+          <a href="registro.html?rol=inquilino" class="btn btn-outline-together">Invitar a alguien</a>
         </button>
       </div>
 
@@ -259,8 +259,8 @@
       <h2 class="h2" id="cta-juntos">¿Listos para buscar hogar?</h2>
       <p>Encuentra alguien con quien arrendar o invita a la persona con quien ya quieres hacerlo.</p>
       <div class="lofti-cta__actions">
-        <a href="registro.html?rol=inquilino" class="btn btn-brand" id="cta-find">Comenzar encuesta</a>
-        <a href="registro.html?rol=inquilino" class="btn btn-outline-brand" id="cta-invite">Invitar a alguien</a>
+        <a href="registro.html?rol=inquilino" class="btn btn-together" id="cta-find">Comenzar encuesta</a>
+        <a href="registro.html?rol=inquilino" class="btn btn-outline-together" id="cta-invite">Invitar a alguien</a>
       </div>
     </div>
   </section>
@@ -286,7 +286,7 @@
     <div class="aj-survey-nav">
       <button type="button" class="btn btn-ghost-nav" id="survey-prev" disabled>Atrás</button>
       <button type="button" class="btn btn-ghost-nav" id="survey-save">Guardar y seguir después</button>
-      <button type="button" class="btn btn-brand" id="survey-next">Continuar</button>
+      <button type="button" class="btn btn-together" id="survey-next">Continuar</button>
     </div>
   </section>
 
@@ -300,8 +300,8 @@
     <div class="aj-match-cards" id="match-cards"></div>
 
     <div class="aj-results-actions">
-      <button type="button" class="btn btn-brand" id="results-save-profile">Guardar mi perfil</button>
-      <button type="button" class="btn btn-outline-brand" id="results-view-companions">Ver compañeros compatibles</button>
+      <button type="button" class="btn btn-together" id="results-save-profile">Guardar mi perfil</button>
+      <button type="button" class="btn btn-outline-together" id="results-view-companions">Ver compañeros compatibles</button>
       <button type="button" class="btn btn-ghost-nav" id="results-search">Buscar vivienda juntos</button>
     </div>
 
@@ -333,7 +333,7 @@
       <input type="text" id="invite-name" placeholder="Nombre de tu compañero/a" autocomplete="off">
       <label for="invite-email">Correo electrónico</label>
       <input type="email" id="invite-email" placeholder="correo@ejemplo.cl" autocomplete="off">
-      <button type="button" class="btn btn-brand" id="invite-send">Enviar invitación</button>
+      <button type="button" class="btn btn-together" id="invite-send">Enviar invitación</button>
       <p class="aj-invite-note">En la versión real se enviará un enlace temporal seguro. No se comparten datos sensibles en la invitación.</p>
     </div>
 
@@ -344,14 +344,14 @@
           <span class="aj-code-value" id="invite-code-value">---</span>
           <button type="button" class="btn btn-ghost-nav aj-code-copy" id="invite-code-copy">Copiar</button>
         </div>
-        <button type="button" class="btn btn-brand" id="invite-generate-code">Generar código</button>
+        <button type="button" class="btn btn-together" id="invite-generate-code">Generar código</button>
         <p class="aj-invite-note">Comparte este código con tu compañero/a para que se una a tu grupo de búsqueda.</p>
       </div>
       <div class="aj-invite-join-box">
         <label for="invite-join-input">¿Tienes un código de invitación?</label>
         <div class="aj-code-join-row">
           <input type="text" id="invite-join-input" placeholder="Ingresa el código" autocomplete="off" maxlength="8">
-          <button type="button" class="btn btn-outline-brand" id="invite-join-code">Unirme</button>
+          <button type="button" class="btn btn-outline-together" id="invite-join-code">Unirme</button>
         </div>
       </div>
     </div>
@@ -361,7 +361,7 @@
         <span class="label">Invitación enviada</span>
         <p id="invite-msg"></p>
         <div class="aj-invite-members" id="invite-members"></div>
-        <button type="button" class="btn btn-brand" id="invite-sim-accept">Simular aceptación (demo)</button>
+        <button type="button" class="btn btn-together" id="invite-sim-accept">Simular aceptación (demo)</button>
       </div>
     </div>
 
@@ -388,7 +388,7 @@
       </div>
       <div class="aj-joint-actions">
         <button type="button" class="btn btn-brand" id="joint-search">Buscar viviendas</button>
-        <button type="button" class="btn btn-outline-brand" id="joint-budget-calc">Calcular presupuesto grupal</button>
+        <button type="button" class="btn btn-outline-together" id="joint-budget-calc">Calcular presupuesto grupal</button>
       </div>
       <p class="aj-joint-note">Al encontrar una vivienda, podrán postular juntos. Cada persona tiene su contrato individual.</p>
     </div>
@@ -423,7 +423,7 @@
       <p class="aj-budget-note">Cálculo estimativo. Comisión Venti calculada sobre renta; confirmar condiciones reales con proveedor de pago.</p>
     </div>
 
-    <button type="button" class="btn btn-brand" id="budget-calculate">Calcular presupuesto</button>
+    <button type="button" class="btn btn-together" id="budget-calculate">Calcular presupuesto</button>
   </section>
 
   <!-- ─── §73: Ofrecer una pieza ─── -->
@@ -462,7 +462,7 @@
         <label for="offer-prefs">¿Qué buscas en un compañero/a?</label>
         <textarea id="offer-prefs" rows="2" placeholder="Preferencias de convivencia, horarios, etc."></textarea>
       </div>
-      <button type="button" class="btn btn-brand" id="offer-room-submit">Publicar pieza</button>
+      <button type="button" class="btn btn-together" id="offer-room-submit">Publicar pieza</button>
       <p class="aj-offer-note">En la versión real, esta publicación se guarda como propiedad tipo "Pieza o habitación" y aparece en el explorador de viviendas.</p>
     </div>
   </section>
@@ -479,19 +479,19 @@
         <div class="aj-replace-step-num">1</div>
         <h3>Notificar salida</h3>
         <p>Informa que tu compañero/a dejará la vivienda. Se registra la fecha de salida.</p>
-        <button type="button" class="btn btn-outline-brand aj-replace-action" data-step="notify">Notificar salida</button>
+        <button type="button" class="btn btn-outline-together aj-replace-action" data-step="notify">Notificar salida</button>
       </div>
       <div class="aj-replace-step-card">
         <div class="aj-replace-step-num">2</div>
         <h3>Publicar búsqueda</h3>
         <p>Crea una publicación para encontrar reemplazo. Aparece en el explorador y en Arrendar juntos.</p>
-        <button type="button" class="btn btn-outline-brand aj-replace-action" data-step="publish" disabled>Publicar búsqueda de reemplazo</button>
+        <button type="button" class="btn btn-outline-together aj-replace-action" data-step="publish" disabled>Publicar búsqueda de reemplazo</button>
       </div>
       <div class="aj-replace-step-card">
         <div class="aj-replace-step-num">3</div>
         <h3>Seleccionar reemplazo</h3>
         <p>Revisa postulantes, conversa con ellos y elige. El propietario aprueba al nuevo integrante.</p>
-        <button type="button" class="btn btn-outline-brand aj-replace-action" data-step="select" disabled>Seleccionar reemplazo</button>
+        <button type="button" class="btn btn-outline-together aj-replace-action" data-step="select" disabled>Seleccionar reemplazo</button>
       </div>
     </div>
 

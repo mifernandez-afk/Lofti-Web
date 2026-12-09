@@ -107,7 +107,7 @@
   function renderProperty(d, demoFlag) {
     var tipoText = TIPO_LABEL[d.tipo] || d.tipo || '';
     var st = myState(d);
-    var q = isDemo ? SERVICE.quote(d.precio) : null;
+    var q = isDemo ? SERVICE.quoteOrNull(d.precio) : null;
     var total = q ? q.tenantTotalClp : d.precio + 10000;
     var rented = d.status === 'rented';
     var mine = isDemo && d.ownerId === SESSION.userId();

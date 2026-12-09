@@ -160,7 +160,7 @@
     if (!reviewEl) return;
     var p = draftId ? SERVICE.property(draftId) : null;
     if (!p) { reviewEl.innerHTML = '<p class="muted">Completa los pasos anteriores.</p>'; return; }
-    var q = SERVICE.quote(p.precio || 0, 'debit');
+    var q = SERVICE.quoteOrNull(p.precio, 'debit');
     reviewEl.innerHTML = '<dl class="neg-quote">'
       + row('Título', p.titulo)
       + row('Tipo', p.tipo)
@@ -173,7 +173,7 @@
       + row('Gastos comunes', p.gastosComunes ? fmt(p.gastosComunes) : 'Sin indicar')
       + row('Disponible desde', humanDate(p.disponible))
       + row('Fotos', (p.photos && p.photos.length) ? String(p.photos.length) : 'Sin fotografías')
-      + row('Tú recibes', fmt(q.ownerNetClp))
+      + row('Tú recibes', q ? fmt(q.ownerNetClp) : 'Falta el arriendo')
       + '</dl>'
       + (p.descripcion ? '<blockquote class="neg-note">' + esc(p.descripcion) + '</blockquote>' : '');
   }
