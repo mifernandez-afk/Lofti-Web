@@ -682,10 +682,14 @@ var LOFTI_DEMO_SERVICE = (function () {
       .sort(function (a, b) { return b.at - a.at; });
   }
 
-  function markNotificationsRead() {
+  /* Sin id marca todas las mías. Con id, solo esa, y solo si es mía. */
+  function markNotificationsRead(id) {
     var mine = S().userId();
     return patch(function (d) {
-      d.notifications.forEach(function (n) { if (n.userId === mine) n.read = true; });
+      d.notifications.forEach(function (n) {
+        if (n.userId !== mine) return;
+        if (id === undefined || id === null || n.id === id) n.read = true;
+      });
     });
   }
 

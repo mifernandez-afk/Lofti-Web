@@ -1,4 +1,5 @@
 (function() {
+  var SERVICE = window.LOFTI_DEMO_SERVICE;
   var notifications = [];
   var currentFilter = 'all';
 
@@ -126,7 +127,19 @@
     });
   }
 
+  /* La forma que guarda el servicio no es la que pinta esta página. */
+  function adapt(n) {
+    return { id: n.id, type: n.kind, title: n.title, body: '',
+             read: !!n.read, createdAt: n.at };
+  }
+
+  function demoLoad() {
+    notifications = (SERVICE.myNotifications() || []).map(adapt);
+    render();
+  }
+
   async function markRead(id) {
+    if (SERVICE) { SERVICE.markNotificationsRead(id); demoLoad(); return; }
     try {
       var res = await fetch('/api/notifications/' + id + '/read', {
         method: 'PUT',
@@ -142,6 +155,12 @@
   }
 
   async function markAllRead() {
+    if (SERVICE) {
+      SERVICE.markNotificationsRead();
+      demoLoad();
+      if (typeof loftiToast === 'function') loftiToast('Todas las notificaciones marcadas como leidas.');
+      return;
+    }
     try {
       var res = await fetch('/api/notifications/read-all', {
         method: 'PUT',
@@ -182,6 +201,10 @@
       container.innerHTML = '<div class="skeleton-row" aria-hidden="true"><div class="skeleton skeleton-circle"></div><div style="flex:1;display:flex;flex-direction:column;gap:8px"><div class="skeleton skeleton-line" style="width:60%"></div><div class="skeleton skeleton-line-short"></div></div></div>'
         + '<div class="skeleton-row" aria-hidden="true"><div class="skeleton skeleton-circle"></div><div style="flex:1;display:flex;flex-direction:column;gap:8px"><div class="skeleton skeleton-line" style="width:80%"></div><div class="skeleton skeleton-line-short"></div></div></div>';
     }
+    /* En demostración no hay backend. Pedírselo dejaba la página en «Sin
+       notificaciones» mientras la campana de la navegación mostraba las que
+       sí existen en el dataset. §9.2 */
+    if (SERVICE) { demoLoad(); return; }
     try {
       var res = await fetch('/api/notifications', { credentials: 'include' });
       if (!res.ok) { render(); return; }

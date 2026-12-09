@@ -642,7 +642,6 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
   #situaciones .path-sub-t{font:600 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
   @media(max-width:640px){#situaciones .paths{grid-template-columns:1fr}}
 
-#explorar .exp-map .leaflet-container{background:var(--surface)}
   #explorar .map-fallback{position:absolute;left:12px;right:12px;bottom:12px;z-index:500;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 13px;font:400 13px/1.45 var(--sans);color:var(--ink-2);box-shadow:var(--shadow-pop)}
 
 .proc-modal{width:580px;max-width:100%}

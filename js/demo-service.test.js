@@ -665,3 +665,20 @@ test('una sesion inventada en localStorage no vale', function () {
   assert.equal(SESSION.role(), 'inquilino', 'la sesion legitima sigue valiendo');
   assert.equal(SESSION.isDemo(), true);
 });
+
+test('markNotificationsRead marca una sola cuando recibe un id', () => {
+  const S = freshActivity('INQUILINO');
+  const antes = S.myNotifications();
+  const sinLeer = antes.filter((n) => !n.read);
+  assert.ok(sinLeer.length >= 2, 'el escenario necesita al menos dos sin leer');
+
+  S.markNotificationsRead(sinLeer[0].id);
+
+  const despues = S.myNotifications();
+  const byId = (id) => despues.find((n) => n.id === id);
+  assert.equal(byId(sinLeer[0].id).read, true, 'la elegida queda leida');
+  assert.equal(byId(sinLeer[1].id).read, false, 'las demas no se tocan');
+
+  S.markNotificationsRead();
+  assert.equal(S.myNotifications().every((n) => n.read), true, 'sin id marca todas');
+});

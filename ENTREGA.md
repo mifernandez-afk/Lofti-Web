@@ -1,0 +1,181 @@
+# Lofti — Entrega del rediseño integral
+
+Rama: `rediseno-integral`. Base: `main` (`bd34fb7`).
+Diez commits, 64 archivos, +9.232 / −2.822 líneas.
+
+Este documento responde punto por punto a los quince entregables pedidos en
+el §41 del encargo. Dice dónde está cada uno y en qué estado quedó. Donde
+algo no se hizo, lo dice en lugar de darlo por hecho.
+
+---
+
+## Los quince entregables
+
+| # | Entregable | Dónde | Estado |
+|---|---|---|---|
+| 1 | Código corregido en una rama de trabajo | `rediseno-integral`, 10 commits | Entregado. Sin fusionar a `main` y sin desplegar. |
+| 2 | Archivos de estado demo centralizado | `js/demo-fixtures.js`, `js/demo-state.js`, `js/demo-session.js`, `js/demo-service.js` | Entregado. |
+| 3 | Experiencias INQUILINO, ARRENDADOR y DEMO | Códigos en `puerta.html`; recorridos en `QA_ESCENARIOS.md` | Entregado y recorrido en navegador. |
+| 4 | Comparación tipográfica renderizada | `lab-tipografia.html`; captura en `img/entrega/comparacion-tipografica.jpg` | Entregado. |
+| 5 | Comparación visual antes y después | `img/entrega/antes-*.jpg` y `despues-*.jpg` | Entregado. Cuatro pantallas. |
+| 6 | Nuevo mapa integrado | `map/`, `vendor/maplibre-gl.js`, `map/LICENCIAS.md` | Entregado. Viabilidad confirmada: MapLibre BSD-3 sobre OpenFreeMap. |
+| 7 | Capturas de las pantallas principales | `img/entrega/pantalla-*.jpg` y `despues-*.jpg` | Parcial: doce pantallas, no las 27 páginas. |
+| 8 | Capturas de escritorio y móvil | `img/entrega/*-1440.jpg` y `movil-*-390.jpg` | Parcial: tres pantallas en móvil. |
+| 9 | Informe de pruebas funcionales | `QA_ESCENARIOS.md`, escenarios A, B y C | Entregado. |
+| 10 | Informe de pruebas de seguridad | `QA_ESCENARIOS.md`, escenario D | Entregado, con el alcance acotado que allí se declara. |
+| 11 | Registro de errores y correcciones | Más abajo, y el detalle de la última ronda en `QA_ESCENARIOS.md` | Entregado. |
+| 12 | Lista de archivos modificados | Más abajo | Entregado. |
+| 13 | Actualización de documentación | `CLAUDE.md`, `map/LICENCIAS.md`, `fonts/LICENSES.md`, este archivo | Entregado. |
+| 14 | Limitaciones pendientes | Más abajo y en `QA_ESCENARIOS.md` | Entregado. |
+| 15 | Vista previa navegable | `npx serve . -p 8080` | Entregado. Local. Sin despliegue. |
+
+Siete y ocho quedan parciales a propósito: se capturaron las doce pantallas de
+los recorridos que se probaron, no las 27 páginas del sitio. Completarlas es
+trabajo mecánico y está pendiente.
+
+---
+
+## 11. Registro de errores y correcciones
+
+Cada commit lleva en su mensaje el detalle de lo que corrigió. Resumen por
+ronda:
+
+| Commit | Ronda | Qué corrigió |
+|---|---|---|
+| `1362d63` | R1 | Capa de datos demo centralizada. Tres códigos de acceso en vez de dos. `ARRENDATARIO` eliminado como código por ambiguo. |
+| `4ff8dc1` | R2 | Tipografía a Source Sans 3 alojada localmente. Navegación por rol. Color por función en vez de burdeos en todo. |
+| `f5298da` | R2 | Borde de acento que se salía de las esquinas redondeadas. Padding lateral del pie. |
+| `6216563` | R3 | Chat que no guardaba. Recorrido de postulación. Panel del inquilino con datos reales del dataset. |
+| `be9099d` | R4 | Interesados, negociación, contrato y pasarela, con los montos del §26. |
+| `4348186` | R5 | Publicación por pasos con guardado real. Propiedades del propietario. Mantención. |
+| `d00d068` | R6 | Mapa: Leaflet sobre teselas de terceros reemplazado por MapLibre sobre OpenFreeMap, con estilo propio. |
+| `008fd24` | R7 | Home rehecha. Textos al castellano de Chile. Enlaces del pie que no llevaban a ninguna parte. |
+| `1d787cf` | R8 | Sistema de componentes: dos niveles de elevación en vez de 64 sombras sueltas. Escala de espaciado. Cristal, rebotes y gradientes muertos fuera. |
+| `d875876` | R9 | Diez defectos encontrados recorriendo la aplicación. Detalle en `QA_ESCENARIOS.md`. |
+| (esta entrega) | R10 | Cuatro defectos más, encontrados al armar los entregables. Abajo. |
+
+### Encontrados al armar esta entrega (R10)
+
+1. **`contratos.html` no mostraba ningún contrato y acusaba un error de red.**
+   `js/contratos.js` seguía pidiendo `/api/contracts` al backend real. En
+   demostración esa llamada está bloqueada, así que la página mostraba «Sin
+   contratos» y el aviso «Error al cargar contratos. Verifica tu conexión.»
+   —con un contrato vigente en el dataset y el panel mostrándolo. Es el mismo
+   defecto de familia que el cierre de sesión de R9: código anterior al
+   rediseño que todavía hablaba con el servidor. Ahora lee del servicio demo.
+2. **Contrato inventado dentro de `js/contratos.js`.** El respaldo de esa
+   llamada era un contrato escrito a mano con RUT falsos
+   (`12.345.678-9`, `98.765.432-1`), nombres completos inventados y una renta
+   de $350.000 que no es la del dataset. Eliminado. Donde el dataset no tiene
+   RUT, ahora dice «No aplica (demostración)», como ya hacía el panel.
+3. **`notificaciones.html` decía «Sin notificaciones» con la campana
+   encendida.** Mismo origen: `js/notificaciones.js` pedía
+   `/api/notifications`, la llamada quedaba bloqueada y el `catch` pintaba la
+   lista vacía. La campana de la navegación sí lee del servicio demo, así que
+   mostraba el contador y la página lo desmentía. Ahora las dos leen de lo
+   mismo. `markNotificationsRead` acepta un id para marcar una sola.
+4. **`lab-tipografia.html` se apretaba a 1440 px.** Cuatro maquetas completas
+   en columnas de 360 px: la navegación se partía en tres líneas y los botones
+   se encimaban. No se comparaba tipografía, se comparaba un desarme. Ahora
+   son dos columnas de 720 px.
+
+Además: `CLAUDE.md` decía que las tipografías venían de Google Fonts y que la
+familia de interfaz era Geist. Desde R2 están alojadas en `fonts/` y la
+familia es Source Sans 3. También tenía `--muted` con un valor que ya no es el
+de `styles.css`. Corregido.
+
+### Los dos más graves de toda la revisión:
+
+1. **Una sola firma activaba el contrato de arriendo** (R9). El propietario
+   podía poner en marcha un arriendo sin que el inquilino firmara. Dos pruebas
+   existentes daban por buena esa conducta: afirmaban el defecto.
+2. **El cierre de sesión llamaba al backend real desde la demostración** (R9).
+   `gate.js` corre antes que `api.js` y su `fetch` esquivaba el bloqueo.
+   Contradice el §9.2: un código de acceso no debe tocar el servidor.
+
+---
+
+## 12. Archivos modificados
+
+64 archivos: 28 HTML (las 27 páginas del sitio más `lab-tipografia.html`), 19 JS, 5 CSS, 5 Markdown, 3 fuentes WOFF2, 3 JSON y una
+licencia en texto plano.
+
+**Archivos nuevos (18)**
+
+```
+QA_ESCENARIOS.md          css/fonts.css             fonts/LICENSES.md
+fonts/newsreader-latin.woff2                        fonts/source-sans-3-latin.woff2
+fonts/source-sans-3-latin-ext.woff2                 js/demo-fixtures.js
+js/demo-service.js        js/demo-service.test.js   js/demo-session.js
+js/gate.js                lab-tipografia.html       map/LICENCIAS.md
+map/README.md             map/lofti-light.json      vendor/MAPLIBRE-LICENSE.txt
+vendor/maplibre-gl.css    vendor/maplibre-gl.js
+```
+
+**Archivos eliminados (1)**
+
+```
+css/leaflet.css
+```
+
+**No se tocaron**, como pide el §3: `index_single_page_backup.html` y
+`public/index.html`.
+
+La lista completa con el tipo de cambio por archivo:
+
+```
+git diff --name-status main...rediseno-integral
+```
+
+---
+
+## 14. Limitaciones pendientes
+
+### Bloquean la operación comercial
+
+Ninguno se resuelve con código de interfaz:
+
+1. Integración real con Venti. El adaptador sigue en `NOT_CONFIGURED`.
+2. Verificación de identidad real.
+3. Firma electrónica con proveedor habilitado.
+4. Revisión jurídica de `terminos.html` y `privacidad.html`.
+5. Reemplazo de `MemoryStore` por Redis o PostgreSQL en el servidor.
+6. Protección CSRF en los formularios con estado.
+7. Recuperación de contraseña.
+8. CSP como cabecera HTTP además del `<meta>`, y SRI donde corresponda.
+
+### Quedaron abiertas en el rediseño
+
+- `subir-fotos.html` no está conectado al servicio: publicar un aviso no sube
+  fotografías.
+- 574 valores de espaciado siguen fuera de la escala de 4/8/12/16/24/32/48/64.
+  No se barrieron a máquina porque los valores comunes (10, 14, 20, 6 px)
+  quedan a igual distancia de dos pasos de la escala y moverlos a ciegas
+  cambiaría cientos de cajas sin poder verificarlas.
+- El modo oscuro no se revisó página por página.
+- No hay pruebas automatizadas de interfaz. Las 63 pruebas cubren la capa de
+  datos.
+- Solo hay un inquilino jugable por dataset. Las otras personas de las
+  conversaciones no se pueden encarnar.
+- `registro.html` tiene trece observaciones de diseño sin resolver.
+- Se revisaron los cinco archivos que llaman a `/api/`. Tres estaban
+  protegidos (`gate.js`, `site-nav.js`, `mensajes.js`, `propiedad-detail.js`)
+  y dos no (`contratos.js`, `notificaciones.js`); los dos quedaron corregidos.
+  `js/auth-registration.js` llama al backend de autenticación a propósito: es
+  el registro real y debe seguir siendo del servidor. Conviene comprobar qué
+  muestra ese formulario si alguien lo abre dentro de una sesión de
+  demostración.
+- Las capturas de los entregables 7 y 8 cubren las pantallas probadas, no las
+  28 páginas.
+
+---
+
+## Estado
+
+Lofti **no está lista para producción**. Mientras sigan abiertos los ocho
+bloqueos de arriba, ninguna de las tres experiencias de demostración —por bien
+que se comporten— habilita operación comercial.
+
+La rama no se fusionó a `main` y no se desplegó. Un push a `main` dispara el
+despliegue automático a `www.loftichile.cl`, así que esa decisión queda donde
+corresponde: en quien autoriza.

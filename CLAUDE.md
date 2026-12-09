@@ -20,7 +20,9 @@ Conecta arrendatarios y propietarios: búsqueda de vivienda, verificación de id
   Positron. Único origen externo del sitio: `tiles.openfreemap.org`. Licencias y
   atribución en `map/LICENCIAS.md`. OpenFreeMap no ofrece acuerdo de nivel de
   servicio: el buscador funciona sin mapa y la lista es la vista principal.
-- **Fonts**: Google Fonts — Newsreader (display), Geist (sans/UI), Geist Mono (labels/data)
+- **Fonts**: alojadas en `fonts/` (SIL OFL 1.1), no Google Fonts — Newsreader
+  (display) y Source Sans 3 (sans/UI). `--mono` apunta a `--sans`: no hay familia
+  monoespaciada. Detalle y origen en `fonts/LICENSES.md`.
 - **Iconos**: Phosphor (MIT), solo de `img/lofti-editorial/`
 
 ## Arquitectura de páginas
@@ -95,7 +97,7 @@ Reglas:
 --paper: #FFFFFF
 --ink: #1F1B19          /* tinta */
 --ink-2: #3D3632
---muted: #6B625A
+--muted: #5C5349
 --line: #E6DED4
 --line-strong: #D5CABD
 --success: #3F6B2A
@@ -149,7 +151,7 @@ function fmt(n) { return '$' + Math.round(n).toLocaleString('es-CL'); }
 ### Diseño y marca
 
 - **Fondos blancos obligatorios**
-- **Solo fonts**: Newsreader + Geist + Geist Mono
+- **Solo fonts**: Newsreader + Source Sans 3, servidas desde `fonts/`
 - **Solo colores token**: burgundy `#6B1518`, oliva `#AEA432`, celeste `#CEDAFF`, crema `#F6F1EA`, tinta `#1F1B19`
 - **Assets canon**: SOLO ilustraciones de `img/lofti-editorial/`
 - **No** reemplazar fotografías de inmuebles por caricaturas

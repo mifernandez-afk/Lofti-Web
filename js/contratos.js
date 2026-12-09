@@ -2,39 +2,12 @@
   'use strict';
 
   var docs = window.loftiDocs;
-  var role; try { role = localStorage.getItem('lofti-role'); } catch(e) {} role = role || 'inquilino';
+  var SERVICE = window.LOFTI_DEMO_SERVICE;
+  var SESSION = window.LOFTI_SESSION;
+  var role = (SESSION && SESSION.role()) || 'inquilino';
   var isOwner = role === 'propietario' || role === 'dueño';
 
   function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
-
-  var DEMO_CONTRACTS = [
-    {
-      id: 1, version: 2, status: 'active',
-      property: 'Depto 1D 1B, Santiago Centro',
-      address: 'Av. Libertador Bernardo O\'Higgins 1234, piso 5',
-      comuna: 'Santiago',
-      ownerName: 'Carolina Munoz Sepulveda', ownerRut: '12.345.678-9',
-      tenantName: 'Martin Soto Vergara', tenantRut: '98.765.432-1',
-      otherName: isOwner ? 'Martin Soto Vergara' : 'Carolina Munoz Sepulveda',
-      rent: 350000, durationMonths: 6, startDate: '2027-01-01',
-      depositMonths: 1, commonExpenses: 'Compartido', pets: 'Permitidas',
-      tenantSigned: true, ownerSigned: true,
-      createdAt: '2026-12-15T10:00:00Z'
-    },
-    {
-      id: 2, version: 1, status: 'draft',
-      property: 'Casa 3D 2B, Nunoa',
-      address: 'Calle Los Olmos 456',
-      comuna: 'Nunoa',
-      ownerName: 'Andres Pereira Diaz', ownerRut: '11.222.333-4',
-      tenantName: 'Diego Soto Fernandez', tenantRut: '55.666.777-8',
-      otherName: isOwner ? 'Diego Soto Fernandez' : 'Andres Pereira Diaz',
-      rent: 480000, durationMonths: 12, startDate: '2027-01-15',
-      depositMonths: 1, commonExpenses: 'Inquilino', pets: 'Permitidas',
-      tenantSigned: false, ownerSigned: false,
-      createdAt: '2026-12-01T14:00:00Z'
-    }
-  ];
 
   var DEMO_DELIVERY = {
     items: [
@@ -86,17 +59,75 @@
   var detailEl = document.getElementById('ctr-detail');
   var backBtn = document.getElementById('ctr-back');
   var isDemo = true;
-  var contracts = DEMO_CONTRACTS;
+  var contracts = [];
 
+  /* La forma que pinta esta página no es la que guarda el servicio. Esto
+     traduce una por otra. Lo que el dataset no tiene no se inventa: se dice
+     que no está definido. §3 */
+  function adapt(c) {
+    var prop = SERVICE.property(c.propertyId) || {};
+    var owner = SERVICE.user(c.ownerId) || {};
+    var tenant = SERVICE.user(c.tenantId) || {};
+    var mine = SERVICE.me();
+    var amOwner = mine && mine.id === c.ownerId;
+    var pays = SERVICE.paymentsOf(c.id) || [];
+    var paid = pays.filter(function (x) { return x.status === 'approved'; });
+    var last = paid.length ? paid[paid.length - 1] : null;
+    var q = last ? SERVICE.quote(last.rentClp, last.method) : null;
+    var sinRut = 'No aplica (demostración)';
+
+    return {
+      id: c.id,
+      version: c.revision || 1,
+      status: String(c.status).replace(/^contract_/, ''),
+      property: prop.titulo || 'Propiedad',
+      address: (prop.sector ? prop.sector + ', ' : '') + (prop.comuna || ''),
+      comuna: prop.comuna || '',
+      ownerName: owner.nombre || owner.name || 'Propietario',
+      ownerRut: sinRut,
+      tenantName: tenant.nombre || tenant.name || 'Inquilino',
+      tenantRut: sinRut,
+      otherName: amOwner ? (tenant.nombre || tenant.name) : (owner.nombre || owner.name),
+      rent: c.rentClp,
+      durationMonths: c.months,
+      startDate: c.startDate,
+      depositMonths: c.rentClp ? Math.round((c.depositClp || 0) / c.rentClp) : 0,
+      commonExpenses: prop.gastosComunes ? fmt(prop.gastosComunes) + ' al mes' : 'No definido en la demostración',
+      pets: 'No definido en la demostración',
+      createdAt: c.tenantAcceptedAt || null,
+      tenantSigned: !!(c.tenantSignedAt || c.signedAt),
+      ownerSigned: !!(c.ownerSignedAt || c.signedAt),
+      delivery: DEMO_DELIVERY,
+      photos: DEMO_PHOTOS,
+      guarantee: null,
+      lastPayment: last && q ? {
+        folio: last.receiptId, period: last.period,
+        property: prop.titulo, address: (prop.sector || '') + ', ' + (prop.comuna || ''),
+        tenantName: tenant.nombre || tenant.name,
+        rent: last.rentClp, loftiFee: q.tenantFeeClp,
+        paidDate: last.paidAt, ownerName: owner.nombre || owner.name,
+        status: 'Pagado'
+      } : null,
+      lastSettlement: last && q ? {
+        folio: last.receiptId, period: last.period, property: prop.titulo,
+        ownerName: owner.nombre || owner.name, ownerRut: sinRut,
+        rent: q.rentClp, loftiFeeOwner: q.ownerFeeClp,
+        ventiFee: q.gatewayFeeClp, date: last.paidAt
+      } : null
+    };
+  }
+
+  /* Sin red. En modo demostración no hay backend que consultar: pedírselo
+     solo mostraba «Error al cargar contratos» sobre una página vacía, con un
+     contrato vigente en el dataset. §9.2 */
   function fetchContracts(cb) {
-    fetch('/api/contracts', { credentials: 'same-origin' })
-      .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
-      .then(function(data) { cb(data, false); })
-      .catch(function(err) {
-        console.error('Contracts API error:', err);
-        if (typeof loftiToast === 'function') loftiToast('Error al cargar contratos. Verifica tu conexión.', 4000);
-        cb([], true);
-      });
+    if (!SERVICE) { cb([], true); return; }
+    try {
+      cb((SERVICE.myContracts() || []).map(adapt), true);
+    } catch (e) {
+      console.error('Contratos (demostración):', e);
+      cb([], true);
+    }
   }
 
   function renderList() {

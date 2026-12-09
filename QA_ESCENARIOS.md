@@ -64,7 +64,7 @@ el camino, en lugar de mostrar una tabla vacía.
 
 | Prueba | Resultado |
 |---|---|
-| Llamadas a `/api/` durante la demostración | 0 en todo el recorrido |
+| Llamadas a `/api/` durante la demostración | 0 en las páginas recorridas (ver corrección abajo) |
 | `fetch('/api/auth/login')` forzado a mano | `LoftiDemoBlocked` |
 | Editar una propiedad de otro dataset | «Propiedad no encontrada» |
 | Pagar, firmar o escribir en objetos ajenos | Rechazado por pertenencia |
@@ -72,6 +72,15 @@ el camino, en lugar de mostrar una tabla vacía.
 | Sesión falsificada con rol `admin` | Rechazada; vuelve a una sesión legítima |
 | Sesión falsificada con `mode: real` | Rechazada |
 | Sesión falsificada con dataset inventado | Rechazada |
+
+**Corrección posterior.** Esa fila decía «0 en todo el recorrido». Era cierta
+para las páginas que el recorrido tocó, pero el recorrido no tocó
+`contratos.html` ni `notificaciones.html`, y las dos sí llamaban al backend
+real. Las llamadas quedaban bloqueadas por `js/api.js`, así que ningún dato
+salió del navegador, pero el intento existía y dejaba las dos páginas vacías.
+Se corrigió al armar la entrega; está registrado en `ENTREGA.md` como R10. La
+afirmación correcta es: de los cinco archivos que llaman a `/api/`, tres
+estaban protegidos y dos no.
 
 La validación de la sesión **no es autenticación**. Es no creerle a un valor
 que cualquiera puede escribir en `localStorage`. El control de acceso real es
