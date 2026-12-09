@@ -53,7 +53,7 @@ ronda:
 | `008fd24` | R7 | Home rehecha. Textos al castellano de Chile. Enlaces del pie que no llevaban a ninguna parte. |
 | `1d787cf` | R8 | Sistema de componentes: dos niveles de elevación en vez de 64 sombras sueltas. Escala de espaciado. Cristal, rebotes y gradientes muertos fuera. |
 | `d875876` | R9 | Diez defectos encontrados recorriendo la aplicación. Detalle en `QA_ESCENARIOS.md`. |
-| (esta entrega) | R10 | Diez defectos más, encontrados al armar los entregables. Abajo. |
+| (esta entrega) | R10 | Once defectos más, encontrados al armar los entregables. Abajo. |
 
 ### Encontrados al armar esta entrega (R10)
 
@@ -125,6 +125,13 @@ ronda:
     `#site-header` como las demás. Sin sesión pinta los enlaces públicos, que
     es lo que corresponde: un 404 tiene que verse sin haber entrado por la
     puerta.
+
+12. **«✓ Verificado» en el perfil, sin verificación detrás.** La insignia
+    aparecía junto al nombre en las dos cuentas ficticias. Decía que una
+    comprobación de identidad ocurrió, cuando no existe el mecanismo que la
+    haría: la verificación real es el bloqueo 2 de la lista de
+    pre-producción. Fuera la insignia y fuera el campo `verified` que la
+    alimentaba.
 
 Además: `CLAUDE.md` decía que las tipografías venían de Google Fonts y que la
 familia de interfaz era Geist. Desde R2 están alojadas en `fonts/` y la
@@ -212,11 +219,14 @@ Ninguno se resuelve con código de interfaz:
   el registro real y debe seguir siendo del servidor. Conviene comprobar qué
   muestra ese formulario si alguien lo abre dentro de una sesión de
   demostración.
-- `perfil.html` muestra «✓ Verificado» junto al nombre. No hay verificación
-  de identidad: es el bloqueo 2 de la lista de pre-producción. La insignia
-  dice que una comprobación ocurrió cuando no existe el mecanismo que la
-  haría. No se tocó porque no estaba en el encargo de esta ronda, pero
-  conviene quitarla o cambiarla por «Sin verificar».
+- `registro.html` tiene la misma afirmación que se quitó del perfil, y algo
+  más: el modelo de contrato escribe «[Verificado por Lofti]» en el lugar de
+  la contraparte, y pone dos RUT inventados, `12.345.678-9` para Carlos Muñoz
+  Silva y el mismo número otra vez para María González Pérez. Son RUT con
+  forma válida dentro de un documento que parece un contrato. No se tocó: es
+  texto contractual y conviene decidirlo aparte.
+- `js/property-explorer.js` calcula `ownerVerified` a partir del catálogo,
+  pero nada lo consume. No se ve en pantalla; queda como campo muerto.
 - `demo.html` llama a `startDemo('arrendatario')` en el botón «Soy
   inquilino». La palabra `arrendatario` se había eliminado del vocabulario de
   roles. Aquí no rompe nada, porque es el estado del recorrido y no la sesión,
