@@ -346,9 +346,9 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
 .fgrid a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 /* Silueta de Santiago en lugar de la línea divisoria. En pantallas angostas se recorta a los costados y conserva el centro. */
 .skyline { display: block; width: 100%; height: auto; margin-top: 40px; max-height: 300px; object-fit: cover; object-position: center bottom; filter: saturate(1.4) contrast(1.08); mask-image: linear-gradient(to bottom, transparent, black 30%); -webkit-mask-image: linear-gradient(to bottom, transparent, black 30%); }
-/* padding-block, no el atajo: el padding-inline lo pone .shell y el atajo lo
-   borraba, dejando el texto pegado al borde en pantallas angostas. */
-.legal { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 0; padding-block: 14px; background: var(--paper); border-top: 1px solid var(--cobre); font-size: .9rem; color: var(--muted); position: relative; z-index: 2; }
+/* El padding lateral va aqui: .legal no siempre viene con .shell (demo.html)
+   y el texto quedaba pegado al borde en pantallas angostas. */
+.legal { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 0; padding: 16px var(--gutter); background: var(--paper); border-top: 1px solid var(--cobre); font-size: .9rem; color: var(--muted); position: relative; z-index: 2; }
 @media (max-width: 900px) { .fgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fgrid > div:first-child { grid-column: 1 / -1; } }
 @media (max-width: 420px) { .fgrid { grid-template-columns: minmax(0, 1fr); } }
 
@@ -2790,9 +2790,6 @@ input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="
 /* ---------- Rutas del home: color por función, no tres veces burdeos ----
    Una sola acción principal por contexto. Las otras dos son secundarias y
    su color las identifica. §6 y §33 */
-.v9-card--housing  { border-top: 3px solid var(--accent-housing); }
-.v9-card--together { border-top: 3px solid var(--accent-together); }
-.v9-card--owner    { border-top: 3px solid var(--accent-owner); }
 .btn-housing  { background: var(--accent-housing-soft); color: var(--home-ink); border-color: var(--accent-housing); }
 .btn-housing:hover  { background: var(--accent-housing); }
 .btn-together { background: var(--accent-together-soft); color: var(--match-ink); border-color: var(--accent-together); }
