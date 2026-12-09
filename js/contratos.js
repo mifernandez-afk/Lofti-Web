@@ -135,7 +135,7 @@
     detailEl.style.display = 'none';
     listEl.style.display = '';
 
-    var html = isDemo ? '<div class="doc-demo-mark">DATOS DE DEMOSTRACION</div>' : '';
+    var html = isDemo ? '<div class="doc-demo-mark">DATOS DE DEMOSTRACIÓN</div>' : '';
 
     if (contracts.length === 0) {
       html += '<div class="empty-state">'
@@ -185,7 +185,7 @@
     var cls = STATUS_CLASS[c.status] || '';
     var isSigned = c.tenantSigned && c.ownerSigned;
 
-    var html = isDemo ? '<div class="doc-demo-mark">DATOS DE DEMOSTRACION</div>' : '';
+    var html = isDemo ? '<div class="doc-demo-mark">DATOS DE DEMOSTRACIÓN</div>' : '';
     html += '<div class="ctr-detail-header">'
       + '<h2 class="h3">' + esc(c.property) + '</h2>'
       + '<span class="ctr-status ' + cls + '">' + esc(label) + ' · v' + c.version + '</span>'

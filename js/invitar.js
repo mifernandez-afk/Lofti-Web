@@ -63,7 +63,7 @@
       var code = generateCode();
       groupData = { name: name, budget: budget, comuna: comuna, code: code };
 
-      var link = location.origin + '/companeros.html?grupo=' + code;
+      var link = location.origin + '/companeros?grupo=' + code;
       if (linkInput) linkInput.value = link;
 
       step1.hidden = true;

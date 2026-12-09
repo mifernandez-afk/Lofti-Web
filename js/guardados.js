@@ -60,7 +60,7 @@
           /* El total con Lofti, no solo la renta: es lo que se paga de verdad. */
           + (q ? '<p class="muted small">Con Lofti pagas ' + fmt(q.tenantTotalClp) + ' al mes</p>' : '')
           + '<div class="fav-card-actions">'
-            + '<a class="btn btn-brand btn-sm" href="propiedad.html?id=' + esc(p.id) + '" data-detail="' + esc(p.id) + '">Ver detalle</a>'
+            + '<a class="btn btn-brand btn-sm" href="propiedad?id=' + esc(p.id) + '" data-detail="' + esc(p.id) + '">Ver detalle</a>'
             + '<button type="button" class="fav-remove" data-remove="' + esc(p.id) + '">Quitar de guardados</button>'
           + '</div>'
         + '</div></div>';

@@ -232,7 +232,7 @@
       /* Algunos servidores de desarrollo pierden la query: el id también va
          por localStorage, igual que desde el buscador. */
       try { localStorage.setItem('lofti-prop-detail', JSON.stringify({ id: draftId })); } catch (e) {}
-      window.location.href = 'propiedad.html?id=' + encodeURIComponent(draftId);
+      window.location.href = 'propiedad?id=' + encodeURIComponent(draftId);
     });
   }
 

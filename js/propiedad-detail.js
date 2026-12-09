@@ -194,7 +194,7 @@
       html += '<a class="btn btn-brand" href="negociacion.html">Ver mi postulación</a>';
     }
     html += (st && st.conversation)
-      ? '<a class="btn btn-ghost" href="mensajes.html?conv=' + encodeURIComponent(st.conversation.id) + '">Seguir la conversación</a>'
+      ? '<a class="btn btn-ghost" href="mensajes?conv=' + encodeURIComponent(st.conversation.id) + '">Seguir la conversación</a>'
       : '<button type="button" class="btn btn-ghost" id="prop-page-contact">Escribir al propietario</button>';
     if (!st || !st.visit) {
       html += '<button type="button" class="btn btn-ghost" id="prop-page-visit">Agendar visita</button>';
@@ -269,7 +269,7 @@
           if (isDemo) {
             var r = SERVICE.openConversation(d.id, msg.trim());
             if (!r.ok) { toast(r.error); return; }
-            window.location.href = 'mensajes.html?conv=' + encodeURIComponent(r.conversation.id);
+            window.location.href = 'mensajes?conv=' + encodeURIComponent(r.conversation.id);
             return;
           }
           fetch('/api/conversations', {

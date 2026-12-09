@@ -6,7 +6,7 @@
   var isDemo = !!(SESSION && SESSION.isDemo() && SERVICE);
   var isOwner = !!(SESSION && SESSION.isOwner());
 
-  var LABELS = { dano: 'Daño estructural', filtracion: 'Filtración o humedad', electrico: 'Problema eléctrico', reparacion: 'Reparación general', otro: 'Otro' };
+  var LABELS = { dano: 'Daño estructural', filtracion: 'Filtración o humedad', eléctrico: 'Problema eléctrico', reparacion: 'Reparación general', otro: 'Otro' };
   var ICONS = { dano: '#i-warning', filtracion: '#i-drop', electrico: '#i-plug', reparacion: '#i-wrench', otro: '#i-wrench' };
 
   var STATE = {

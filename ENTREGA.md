@@ -19,8 +19,8 @@ algo no se hizo, lo dice en lugar de darlo por hecho.
 | 4 | Comparación tipográfica renderizada | `lab-tipografia.html`; captura en `img/entrega/comparacion-tipografica.jpg` | Entregado. |
 | 5 | Comparación visual antes y después | `img/entrega/antes-*.jpg` y `despues-*.jpg` | Entregado. Cuatro pantallas. |
 | 6 | Nuevo mapa integrado | `map/`, `vendor/maplibre-gl.js`, `map/LICENCIAS.md` | Entregado. Viabilidad confirmada: MapLibre BSD-3 sobre OpenFreeMap. |
-| 7 | Capturas de las pantallas principales | `img/entrega/pantalla-*.jpg` y `despues-*.jpg` | Parcial: doce pantallas, no las 27 páginas. |
-| 8 | Capturas de escritorio y móvil | `img/entrega/*-1440.jpg` y `movil-*-390.jpg` | Parcial: tres pantallas en móvil. |
+| 7 | Capturas de las pantallas principales | `img/entrega/escritorio-*.jpg` | Completo: las 27 páginas, más el panel del propietario. |
+| 8 | Capturas de escritorio y móvil | `escritorio-*.jpg` a 1440 px y `movil-*.jpg` a 390 px | Completo: 28 y 28. |
 | 9 | Informe de pruebas funcionales | `QA_ESCENARIOS.md`, escenarios A, B y C | Entregado. |
 | 10 | Informe de pruebas de seguridad | `QA_ESCENARIOS.md`, escenario D | Entregado, con el alcance acotado que allí se declara. |
 | 11 | Registro de errores y correcciones | Más abajo, y el detalle de la última ronda en `QA_ESCENARIOS.md` | Entregado. |
@@ -29,9 +29,10 @@ algo no se hizo, lo dice en lugar de darlo por hecho.
 | 14 | Limitaciones pendientes | Más abajo y en `QA_ESCENARIOS.md` | Entregado. |
 | 15 | Vista previa navegable | `npx serve . -p 8080` | Entregado. Local. Sin despliegue. |
 
-Siete y ocho quedan parciales a propósito: se capturaron las doce pantallas de
-los recorridos que se probaron, no las 27 páginas del sitio. Completarlas es
-trabajo mecánico y está pendiente.
+Las 27 páginas del sitio quedan capturadas en las dos medidas, más el panel del
+propietario, que es una pantalla distinta de la del inquilino aunque comparta
+archivo. Son 56 capturas. Recorrerlas una por una no fue trámite: aparecieron
+cuatro defectos más, anotados abajo.
 
 ---
 
@@ -52,7 +53,7 @@ ronda:
 | `008fd24` | R7 | Home rehecha. Textos al castellano de Chile. Enlaces del pie que no llevaban a ninguna parte. |
 | `1d787cf` | R8 | Sistema de componentes: dos niveles de elevación en vez de 64 sombras sueltas. Escala de espaciado. Cristal, rebotes y gradientes muertos fuera. |
 | `d875876` | R9 | Diez defectos encontrados recorriendo la aplicación. Detalle en `QA_ESCENARIOS.md`. |
-| (esta entrega) | R10 | Cuatro defectos más, encontrados al armar los entregables. Abajo. |
+| (esta entrega) | R10 | Ocho defectos más, encontrados al armar los entregables. Abajo. |
 
 ### Encontrados al armar esta entrega (R10)
 
@@ -78,6 +79,30 @@ ronda:
    en columnas de 360 px: la navegación se partía en tres líneas y los botones
    se encimaban. No se comparaba tipografía, se comparaba un desarme. Ahora
    son dos columnas de 720 px.
+
+### Encontrados al capturar las 27 páginas
+
+5. **Los enlaces con `.html` y parámetro se rompían.** `propiedad.html?id=20`
+   terminaba en «No encontramos esta vivienda»: con `cleanUrls` activo el
+   servidor redirige a la ruta sin `.html` y el servidor de desarrollo pierde
+   la consulta en ese salto. Afectaba a la ficha de propiedad desde el panel,
+   desde Guardados y desde Publicar, y a los enlaces a registro, a mensajes y
+   a un grupo de Arrendar juntos. Ahora se enlaza directo a la ruta limpia:
+   un salto menos y funciona igual en los dos lados.
+6. **Fechas en formato de base de datos a la vista.** Las notificaciones
+   decían «Tu próximo pago vence el 2027-01-05» y «Visita agendada para el
+   2026-12-11». El resto del sitio escribe «5 de enero de 2027».
+7. **`reviews.html` mostraba cinco valoraciones inventadas sin decirlo.**
+   Nombres, textos, fechas, un promedio de 4,2 y una distribución de
+   estrellas, presentados como si fueran reales. El §3 autoriza datos
+   ficticios, pero etiquetados. Lleva la marca de demostración.
+8. **Tildes faltantes en texto visible, en nueve archivos.** «Dano
+   estructural», «Filtracion / humedad», «Problema electrico», «Escribe tu
+   valoracion», «revision juridica», «Este documento abordara», «La primera
+   sera la portada», «Marcar todo como leido», «podran votar». La ronda 9
+   había barrido el HTML con una lista de palabras; esta vez el barrido se
+   calibró con las palabras que el propio proyecto ya escribe bien, que es lo
+   que debió hacerse antes.
 
 Además: `CLAUDE.md` decía que las tipografías venían de Google Fonts y que la
 familia de interfaz era Geist. Desde R2 están alojadas en `fonts/` y la
@@ -165,8 +190,14 @@ Ninguno se resuelve con código de interfaz:
   el registro real y debe seguir siendo del servidor. Conviene comprobar qué
   muestra ese formulario si alguien lo abre dentro de una sesión de
   demostración.
-- Las capturas de los entregables 7 y 8 cubren las pantallas probadas, no las
-  28 páginas.
+- `404.html` no tiene el encabezado ni el logo que llevan las otras páginas:
+  solo texto centrado y el pie. Se ve como si le faltara algo.
+- `perfil.html` muestra un RUT inventado para la persona ficticia
+  (`19.876.543-2`). Está dentro de una cuenta marcada como demostración, pero
+  conviene decidir si debe aparecer en pantalla o si va como «No aplica
+  (demostración)», que es lo que ya hacen el panel y los contratos.
+- Las capturas son de una pasada por cada página, no de cada estado de cada
+  página: no están los modales, los formularios con error ni el modo oscuro.
 
 ---
 

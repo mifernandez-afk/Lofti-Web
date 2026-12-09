@@ -1,10 +1,10 @@
 (function() {
   var REVIEWS = [
-    { name: 'Camila R.', initials: 'CR', rating: 5, date: '2025-11-10', text: 'Excelente experiencia. El departamento estaba impecable y el dueno siempre respondio rapido. El proceso de contrato fue transparente y sin sorpresas.' },
-    { name: 'Diego M.', initials: 'DM', rating: 4, date: '2025-10-22', text: 'Muy buena ubicacion y el depa estaba bien mantenido. Le quito una estrella porque los gastos comunes subieron sin aviso previo.' },
-    { name: 'Valentina S.', initials: 'VS', rating: 5, date: '2025-09-15', text: 'Buscar arriendo con Lofti fue mucho mas facil que hacerlo por cuenta propia. Los documentos quedan todos en un lugar.' },
-    { name: 'Nicolas P.', initials: 'NP', rating: 3, date: '2025-08-03', text: 'El departamento estaba bien pero hubo demora en resolver una filtracion. Comunicacion con el dueno podria mejorar.' },
-    { name: 'Francisca L.', initials: 'FL', rating: 4, date: '2025-07-18', text: 'Linda propiedad, buena atencion. Me hubiera gustado tener mas fotos antes de visitar.' }
+    { name: 'Camila R.', initials: 'CR', rating: 5, date: '2025-11-10', text: 'Excelente experiencia. El departamento estaba impecable y el dueño siempre respondió rápido. El proceso de contrato fue transparente y sin sorpresas.' },
+    { name: 'Diego M.', initials: 'DM', rating: 4, date: '2025-10-22', text: 'Muy buena ubicación y el depa estaba bien mantenido. Le quito una estrella porque los gastos comunes subieron sin aviso previo.' },
+    { name: 'Valentina S.', initials: 'VS', rating: 5, date: '2025-09-15', text: 'Buscar arriendo con Lofti fue mucho más fácil que hacerlo por cuenta propia. Los documentos quedan todos en un lugar.' },
+    { name: 'Nicolas P.', initials: 'NP', rating: 3, date: '2025-08-03', text: 'El departamento estaba bien pero hubo demora en resolver una filtración. Comunicación con el dueño podría mejorar.' },
+    { name: 'Francisca L.', initials: 'FL', rating: 4, date: '2025-07-18', text: 'Linda propiedad, buena atención. Me hubiera gustado tener más fotos antes de visitar.' }
   ];
 
   var formStarsEl = document.getElementById('rev-form-stars');

@@ -26,6 +26,12 @@ var LOFTI_DEMO_FIXTURES = (function () {
   function firstOfMonth(base, n) { return new Date(base.getFullYear(), base.getMonth() + (n || 0), 1); }
   function ts(d) { return d.getTime(); }
 
+  /* iso() es para guardar; esto es para leer. Una notificación que dice
+     «vence el 2027-01-05» está mostrando el formato de la base de datos. */
+  function legible(d) {
+    return d.toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
   /* Imágenes marcadas como demostración: no son fotografías de inmuebles reales. */
   function photo(src) { return { src: src, demoPlaceholder: true }; }
 
@@ -259,9 +265,9 @@ var LOFTI_DEMO_FIXTURES = (function () {
       ],
       notifications: [
         { id: 'n-1', userId: 'u-tenant-1', kind: 'payment',
-          title: 'Tu próximo pago vence el ' + iso(nextDue), at: ts(addDays(now, -1)), read: false },
+          title: 'Tu próximo pago vence el ' + legible(nextDue), at: ts(addDays(now, -1)), read: false },
         { id: 'n-2', userId: 'u-tenant-1', kind: 'visit',
-          title: 'Visita agendada para el ' + iso(addDays(now, 3)) + ' a las 18:30', at: ts(addDays(now, -2)), read: false },
+          title: 'Visita agendada para el ' + legible(addDays(now, 3)) + ' a las 18:30', at: ts(addDays(now, -2)), read: false },
         { id: 'n-3', userId: 'u-tenant-1', kind: 'application',
           title: 'Tu postulación en Providencia está en revisión', at: ts(addDays(now, -3)), read: true },
         { id: 'n-4', userId: 'u-owner-1', kind: 'application',

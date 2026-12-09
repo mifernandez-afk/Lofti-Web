@@ -805,7 +805,7 @@
       }
 
       var action = p.status === 'draft'
-        ? '<a class="btn btn-ghost btn-sm" href="publicar.html?id=' + encodeURIComponent(p.id) + '">Terminar borrador</a>'
+        ? '<a class="btn btn-ghost btn-sm" href="publicar?id=' + encodeURIComponent(p.id) + '">Terminar borrador</a>'
         : (interested
             ? '<a class="btn btn-ghost btn-sm" href="negociacion.html">'
               + interested + (interested === 1 ? ' interesado' : ' interesados') + '</a>'
@@ -881,7 +881,7 @@
       var q = prop ? SERVICE.quoteOrNull(prop.precio) : null;
       return '<li class="dash-app-row">'
         + '<div class="dash-app-main">'
-          + '<a href="propiedad.html?id=' + encodeURIComponent(a.propertyId) + '">'
+          + '<a href="propiedad?id=' + encodeURIComponent(a.propertyId) + '">'
           + escapeHtml(prop ? prop.titulo : 'Vivienda ' + a.propertyId) + '</a>'
           + '<span class="muted">' + escapeHtml(prop ? prop.comuna : '')
           + (q ? ' · ' + fmt(q.tenantTotalClp) + '/mes con Lofti' : '') + '</span>'

@@ -69,7 +69,7 @@
 
     if (markAllBtn) {
       markAllBtn.disabled = unreadCount === 0;
-      markAllBtn.textContent = unreadCount > 0 ? 'Marcar todo como leido' : 'Todo leido';
+      markAllBtn.textContent = unreadCount > 0 ? 'Marcar todo como leído' : 'Todo leído';
     }
 
     var list = filtered();
@@ -113,7 +113,7 @@
           + '</div>'
           + (n.body ? '<p>' + esc(n.body) + '</p>' : '')
           + '</div>'
-          + (!n.read ? '<button type="button" class="notif-read-btn" data-read="' + n.id + '" aria-label="Marcar como leido"></button>' : '')
+          + (!n.read ? '<button type="button" class="notif-read-btn" data-read="' + n.id + '" aria-label="Marcar como leído"></button>' : '')
           + '</div>';
       });
     });
@@ -158,7 +158,7 @@
     if (SERVICE) {
       SERVICE.markNotificationsRead();
       demoLoad();
-      if (typeof loftiToast === 'function') loftiToast('Todas las notificaciones marcadas como leidas.');
+      if (typeof loftiToast === 'function') loftiToast('Todas las notificaciones marcadas como leídas.');
       return;
     }
     try {
@@ -170,7 +170,7 @@
       if (res.ok) {
         notifications.forEach(function(n) { n.read = true; });
         render();
-        if (typeof loftiToast === 'function') loftiToast('Todas las notificaciones marcadas como leidas.');
+        if (typeof loftiToast === 'function') loftiToast('Todas las notificaciones marcadas como leídas.');
       }
     } catch(e) {}
   }
