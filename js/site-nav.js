@@ -119,8 +119,8 @@
     });
     var infoMenu = el('div', { className: 'nav-drop-menu' });
     [
-      { href: 'como-funciona.html', label: 'Para arrendatarios' },
-      { href: 'como-funciona.html#dueños', label: 'Para propietarios' },
+      { href: 'como-funciona.html#arrendar', label: 'Para inquilinos' },
+      { href: 'como-funciona.html#publicar', label: 'Para propietarios' },
       { href: 'respaldo.html', label: 'Respaldo y seguridad' },
       { href: 'preguntas.html', label: 'Preguntas frecuentes' }
     ].forEach(function (it) {
@@ -374,8 +374,10 @@
       + '</div>'
       + '<div><h3 class="label">Plataforma</h3><ul>'
       + '<li><a href="como-funciona.html">Cómo funciona</a></li>'
-      + '<li><a href="como-funciona.html#dueños">Para propietarios</a></li>'
-      + '<li><a href="companeros.html">Para arrendatarios</a></li>'
+      + '<li><a href="como-funciona.html#publicar">Para propietarios</a></li>'
+      /* Apuntaba a companeros.html con la etiqueta equivocada: esa página es
+         Arrendar juntos, no la guía para quien arrienda. */
+      + '<li><a href="companeros.html">Arrendar juntos</a></li>'
       + '<li><a href="precios.html">Precios</a></li>'
       + '<li><a href="preguntas.html">Preguntas frecuentes</a></li>'
       + '</ul></div>'

@@ -56,13 +56,13 @@
 <script src="js/site-nav.js?v=14" defer></script>
 
 <main id="main">
-  <section class="v9-header shell">
+  <section class="v9-header shell" id="para-que">
     <p class="label">Paso a paso</p>
     <h1 class="h1">Así funciona un arriendo con Lofti</h1>
-    <p class="lead">Conoce los pasos para buscar o publicar una vivienda. Verás qué información se revisa y qué acuerdos se documentan antes de avanzar.</p>
+    <p class="lead">De la búsqueda a la firma, paso a paso: qué se revisa en cada uno, qué queda por escrito y en qué momento aparece el dinero.</p>
   </section>
 
-  <section class="shell flush-top">
+  <section class="shell flush-top" id="como-funciona">
     <div class="v9-tabs" role="tablist" aria-label="Tipo de recorrido">
       <button class="v9-tab active" role="tab" aria-selected="true" aria-controls="tab-arrendar" id="btn-arrendar" tabindex="0">Quiero arrendar</button>
       <button class="v9-tab" role="tab" aria-selected="false" aria-controls="tab-publicar" id="btn-publicar" tabindex="-1">Quiero publicar</button>
@@ -77,6 +77,18 @@
         document.getElementById(t.getAttribute('aria-controls')).hidden=false;
       }
       tabs.forEach(function(t){t.addEventListener('click',function(){activate(t);});});
+
+      /* El pie enlazaba a #dueños, un ancla que no existe. Ahora #publicar
+         abre la pestaña y el enlace lleva a donde dice. */
+      function fromHash(){
+        var want=location.hash==='#publicar'?1:(location.hash==='#arrendar'?0:-1);
+        if(want<0)return;
+        tabs.forEach(function(b,i){b.classList.remove('active');b.setAttribute('aria-selected','false');b.setAttribute('tabindex','-1');panels[i].hidden=true;});
+        tabs[want].classList.add('active');tabs[want].setAttribute('aria-selected','true');tabs[want].setAttribute('tabindex','0');
+        panels[want].hidden=false;
+      }
+      fromHash();
+      window.addEventListener('hashchange',fromHash);
       document.querySelector('.v9-tabs').addEventListener('keydown',function(e){
         var idx=Array.prototype.indexOf.call(tabs,document.activeElement);
         if(idx<0)return;
@@ -101,8 +113,8 @@
         <div id="tab-publicar" role="tabpanel" aria-labelledby="btn-publicar" hidden>
           <div class="v9-steps">
             <div class="v9-step"><strong>01&ensp;Publica tu propiedad</strong><p>Registra fotos, precio y reglas.</p></div>
-            <div class="v9-step"><strong>02&ensp;Revisa postulaciones</strong><p>Evalúa perfiles y elige al arrendatario.</p></div>
-            <div class="v9-step"><strong>03&ensp;Acuerda las condiciones</strong><p>Confirma condiciones con el arrendatario seleccionado.</p></div>
+            <div class="v9-step"><strong>02&ensp;Revisa postulaciones</strong><p>Revisa quién postuló y elige con quién seguir.</p></div>
+            <div class="v9-step"><strong>03&ensp;Acuerda las condiciones</strong><p>Pónganse de acuerdo en renta, fecha e inventario antes del contrato.</p></div>
             <div class="v9-step"><strong>04&ensp;Prepara el contrato</strong><p>Firma cuando el proveedor de firma esté habilitado.</p></div>
             <div class="v9-step"><strong>05&ensp;Coordina el cobro</strong><p>Cobro mensual descontando cargo Lofti y comisión Venti.</p></div>
           </div>
@@ -132,7 +144,7 @@
         <a class="brand" href="index.html" aria-label="Lofti, volver arriba"><img class="logo" src="img/principal.png" alt="Lofti" width="74" height="30"></a>
         <p class="mission">Encontrar hogar debería ser más fácil. Vivir juntos también.</p>
       </div>
-      <div><h3 class="label">Navegación</h3><ul><li><a href="#para-que">Qué es Lofti</a></li><li><a href="#como-funciona">Cómo funciona</a></li><li><a href="companeros.html">Compatibilidad</a></li><li><a href="companeros.html#amigos">Buscar con amigos</a></li><li><a href="#dueños">Para dueños</a></li><li><a href="precios.html">Precios</a></li><li><a href="preguntas.html">Preguntas</a></li></ul></div>
+      <div><h3 class="label">Navegación</h3><ul><li><a href="#para-que">Qué es Lofti</a></li><li><a href="#como-funciona">Cómo funciona</a></li><li><a href="companeros.html">Compatibilidad</a></li><li><a href="companeros.html#amigos">Buscar con amigos</a></li><li><a href="#publicar">Para propietarios</a></li><li><a href="precios.html">Precios</a></li><li><a href="preguntas.html">Preguntas</a></li></ul></div>
       <div><h3 class="label">Legal</h3><ul><li><a href="terminos.html">Términos y condiciones</a></li><li><a href="privacidad.html">Política de privacidad</a></li><li>Política de pagos y garantía <span class="soon">Próximamente</span></li></ul></div>
       <div><h3 class="label">Contacto</h3><ul><li>soporte@lofti.cl</li><li>WhatsApp +56 9 XXXX XXXX</li><li><a href="https://instagram.com/lofti.cl">Instagram @lofti.cl</a></li></ul></div>
     </div>
@@ -156,8 +168,8 @@
     <div class="kyc-head">
       <span class="label">Verificación de identidad</span>
       <span class="kyc-demo">Demostración · no ingreses datos reales</span>
-      <h2 id="kyc-h" class="h3">Verifícate para hablar con el dueño</h2>
-      <p id="kyc-sub">Antes de abrir el chat, Lofti verificará tu identidad. El dueño también pasará por verificación. Funcionalidad en desarrollo.</p>
+      <h2 id="kyc-h" class="h3">Verifica tu identidad para abrir el chat</h2>
+      <p id="kyc-sub">Antes de abrir el chat, Lofti verifica quién eres. El propietario pasa por lo mismo. Todavía no está conectado a un proveedor de verificación.</p>
     </div>
     <div class="kyc-body" id="kyc-body"></div>
   </div>

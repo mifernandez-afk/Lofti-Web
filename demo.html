@@ -57,7 +57,7 @@
       <div class="demo-role-pick" id="role-pick">
         <p class="demo-question">¿Desde qué perspectiva quieres empezar?</p>
         <div class="demo-btn-group">
-          <button type="button" class="btn btn-brand btn-lg" data-role="arrendatario" id="pick-arr">Soy arrendatario</button>
+          <button type="button" class="btn btn-brand btn-lg" data-role="arrendatario" id="pick-arr">Soy inquilino</button>
           <button type="button" class="btn btn-ghost btn-lg" data-role="propietario" id="pick-own">Soy propietario</button>
         </div>
       </div>
@@ -127,7 +127,7 @@
   }
 
   function renderSwitch() {
-    var other = state.role === 'arrendatario' ? 'propietario' : 'arrendatario';
+    var other = state.role === 'arrendatario' ? 'propietario' : 'inquilino';
     switchRole.innerHTML = '<button type="button" class="btn btn-ghost btn-sm" id="btn-switch">Cambiar a vista ' + esc(other) + '</button>';
     document.getElementById('btn-switch').onclick = function() {
       state.role = other;
@@ -173,7 +173,7 @@
       + '<h3 class="demo-heading">' + esc(p.title) + '</h3>'
       + '<p class="demo-meta">' + esc(p.commune) + ' · ' + p.area + ' m² · ' + esc(p.description) + '</p>'
       + '<p class="demo-price">' + fmt(p.rent) + '<small> /mes</small></p>'
-      + '<p class="demo-footnote-mt">+ ' + fmt(10000) + ' cargo Lofti arrendatario = <b>' + fmt(p.rent + 10000) + '</b> total mensual</p>'
+      + '<p class="demo-footnote-mt">+ ' + fmt(10000) + ' cargo Lofti inquilino = <b>' + fmt(p.rent + 10000) + '</b> total mensual</p>'
       + '</div>';
     actions.innerHTML = '';
     actions.appendChild(nav('Postular a esta vivienda', function() { currentStep = 1; render(); }));
@@ -305,10 +305,10 @@
       + '<p>Propiedad: ' + esc(state.property.title) + '</p>'
       + '<p>Renta: ' + fmt(a.rent) + '/mes · Inicio: ' + esc(a.startDate) + ' · Duración: ' + a.duration + ' meses</p>'
       + '<p>Garantía: ' + fmt(a.deposit) + ' (se acuerda y paga entre las partes)</p>'
-      + '<p>Cargo Lofti: $10.000/mes arrendatario + $10.000/mes arrendador</p>'
+      + '<p>Cargo Lofti: $10.000/mes al inquilino + $10.000/mes al propietario</p>'
       + '</div>'
       + '<div class="demo-btn-group demo-block">'
-      + '<div class="demo-sign-card"><b>Arrendatario</b><span class="demo-sign-status ' + (tenantDone ? 'ok' : '') + '">' + (tenantDone ? '✓ Aceptado' : 'Pendiente') + '</span></div>'
+      + '<div class="demo-sign-card"><b>Inquilino</b><span class="demo-sign-status ' + (tenantDone ? 'ok' : '') + '">' + (tenantDone ? '✓ Aceptado' : 'Pendiente') + '</span></div>'
       + '<div class="demo-sign-card"><b>Propietario</b><span class="demo-sign-status ' + (landlordDone ? 'ok' : '') + '">' + (landlordDone ? '✓ Aceptado' : 'Pendiente') + '</span></div>'
       + '</div>'
       + (bothDone ? '<p class="demo-success-text">Ambas partes confirmaron el borrador (demostración). <b>SIN VALIDEZ DE FIRMA.</b></p>' : '')
@@ -319,7 +319,7 @@
       var myRole = state.role;
       var myDone = myRole === 'arrendatario' ? tenantDone : landlordDone;
       if (!myDone) {
-        actions.appendChild(nav('Aceptar borrador como ' + (myRole === 'arrendatario' ? 'arrendatario' : 'propietario') + ' (demo)', function() {
+        actions.appendChild(nav('Aceptar borrador como ' + (myRole === 'arrendatario' ? 'inquilino' : 'propietario') + ' (demo)', function() {
           if (myRole === 'arrendatario') c.tenantAcceptedAt = new Date().toISOString();
           else c.landlordAcceptedAt = new Date().toISOString();
           LOFTI_DEMO.save(state);
@@ -328,7 +328,7 @@
       }
       var otherDone = myRole === 'arrendatario' ? landlordDone : tenantDone;
       if (!otherDone && myDone) {
-        var otherRole = myRole === 'arrendatario' ? 'propietario' : 'arrendatario';
+        var otherRole = myRole === 'arrendatario' ? 'propietario' : 'inquilino';
         actions.appendChild(nav('Simular aceptación del ' + otherRole + ' (demo)', function() {
           if (otherRole === 'arrendatario') c.tenantAcceptedAt = new Date().toISOString();
           else c.landlordAcceptedAt = new Date().toISOString();
@@ -357,7 +357,7 @@
     if (isArr) {
       desglose += '<div class="demo-block">'
         + '<div class="demo-row"><span>Renta (primer mes)</span><b>' + fmt(rent) + '</b></div>'
-        + '<div class="demo-row sub"><span>Cargo Lofti arrendatario</span><span>' + fmt(10000) + '</span></div>'
+        + '<div class="demo-row sub"><span>Cargo Lofti inquilino</span><span>' + fmt(10000) + '</span></div>'
         + '<div class="demo-row total"><span>Total a pagar</span><b>' + fmt(rent + 10000) + '</b></div>'
         + '<div class="demo-row sub"><span>Garantía (entre partes, fuera de Lofti)</span><span>' + fmt(state.agreement.deposit) + '</span></div>'
         + '</div>';
