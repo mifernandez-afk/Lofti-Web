@@ -159,6 +159,14 @@ h1{
   height:auto;
 }
 .puerta-change-btn{display:block;margin:12px auto 0;background:none;border:1px solid #e5e0da;border-radius:100px;padding:8px 20px;font:500 .8125rem/1 'Geist',system-ui,sans-serif;color:#6B1518;cursor:pointer}
+/* Selector de perfil del codigo DEMO: filas sobrias, sin tarjetas grandes */
+.picker{display:none;width:100%;max-width:460px;text-align:left;margin-top:4px}
+.picker h2{font:600 1.0625rem/1.35 'Geist',system-ui,sans-serif;margin-bottom:14px;color:var(--ink)}
+.picker-opt{display:block;width:100%;text-align:left;background:#fff;border:1px solid #e5e0da;border-radius:10px;padding:14px 16px;margin-bottom:10px;cursor:pointer;font:inherit}
+.picker-opt:hover{border-color:var(--brand)}
+.picker-opt b{display:block;font:600 .9375rem/1.3 'Geist',system-ui,sans-serif;color:var(--ink);margin-bottom:3px}
+.picker-opt span{font:400 .8125rem/1.45 'Geist',system-ui,sans-serif;color:#5C5349}
+
 @media(max-width:600px){
   .logo-wrap img{height:50px}
   .content{padding:16px 20px 8px;flex:1;justify-content:center}
@@ -179,6 +187,7 @@ h1{
     pointer-events:none;
   }
 }
+.sr-only-gate{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .skip-link{position:fixed;top:-100%;left:16px;z-index:999;padding:12px 16px;background:var(--brand);color:#fff;font:600 14px 'Geist',system-ui,sans-serif;text-decoration:none;border-radius:0 0 8px 8px}
 .skip-link:focus{top:0}
 </style>
@@ -201,61 +210,105 @@ h1{
     En desarrollo
   </div>
   <div class="gate-input" id="gate-input">
-    <label class="vh" for="code-input">Clave de acceso</label>
+    <label class="sr-only-gate" for="code-input">Clave de acceso</label>
     <input type="text" id="code-input" autocomplete="off" spellcheck="false" maxlength="20">
+  </div>
+  <div class="picker" id="picker">
+    <h2>¿Qué quieres hacer en Lofti?</h2>
+    <button type="button" class="picker-opt" data-role="inquilino">
+      <b>Estoy buscando una vivienda</b>
+      <span>Explora el catálogo, guarda propiedades, escribe a los propietarios y postula.</span>
+    </button>
+    <button type="button" class="picker-opt" data-role="propietario">
+      <b>Quiero publicar mi propiedad</b>
+      <span>Publica una vivienda y administra consultas, visitas y postulaciones.</span>
+    </button>
   </div>
 </main>
 <div class="skyline">
   <img src="img/hero-city.webp" alt="Santiago de Chile, skyline con cordillera de los Andes" width="2000" height="667">
 </div>
+<script src="js/pricing.js"></script>
+<script src="js/demo-fixtures.js"></script>
+<script src="js/demo-state.js"></script>
+<script src="js/demo-session.js"></script>
 <script>
+/**
+ * Puerta de acceso a la demostración.
+ *
+ * Los códigos no autentican: eligen una de las tres experiencias ficticias.
+ * El control de acceso real es responsabilidad del servidor.
+ */
 (function(){
   var btn = document.getElementById('secret-o');
   var badge = document.getElementById('badge-area');
   var wrap = document.getElementById('gate-input');
   var inp = document.getElementById('code-input');
-  var codes = {INQUILINO:'inquilino', ARRENDATARIO:'propietario'};
-
-  var existingRole = null;
+  var picker = document.getElementById('picker');
   var changeBtn = null;
-  try { existingRole = localStorage.getItem('lofti-role'); } catch(err) {}
-  if (existingRole) {
-    var roleLabel = existingRole === 'propietario' ? 'arrendatario' : 'inquilino';
-    badge.innerHTML = '<span class="dot"></span> Accediendo como ' + roleLabel;
-    var changeBtn = document.createElement('button');
-    changeBtn.textContent = 'Cambiar rol';
+
+  function returnUrl(){
+    var ret = '/';
+    try {
+      ret = sessionStorage.getItem('lofti-return') || '/';
+      sessionStorage.removeItem('lofti-return');
+    } catch(err) {}
+    return ret;
+  }
+
+  function showInput(){
+    badge.style.display = 'none';
+    picker.style.display = 'none';
+    if (changeBtn && changeBtn.parentNode) changeBtn.remove();
+    wrap.style.display = 'block';
+    inp.value = '';
+    inp.focus();
+  }
+
+  function showPicker(){
+    badge.style.display = 'none';
+    wrap.style.display = 'none';
+    if (changeBtn && changeBtn.parentNode) changeBtn.remove();
+    picker.style.display = 'block';
+    var first = picker.querySelector('.picker-opt');
+    if (first) first.focus();
+  }
+
+  function reject(){
+    inp.value = '';
+    inp.classList.add('shake');
+    setTimeout(function(){ inp.classList.remove('shake'); }, 400);
+  }
+
+  var session = LOFTI_SESSION.current();
+
+  /* Código DEMO ya ingresado pero sin perfil elegido: retomar la elección. */
+  if (session && !session.role) {
+    showPicker();
+  } else if (session && session.role) {
+    badge.innerHTML = '<span class="dot"></span> Accediendo como ' + LOFTI_SESSION.roleLabel();
+    changeBtn = document.createElement('button');
+    changeBtn.textContent = 'Cambiar de experiencia';
     changeBtn.className = 'puerta-change-btn';
-    changeBtn.addEventListener('click', function() {
-      try { localStorage.removeItem('lofti-role'); } catch(err) {}
-      badge.style.display = 'none';
-      changeBtn.remove();
-      wrap.style.display = 'block';
-      inp.focus();
-    });
+    changeBtn.addEventListener('click', showInput);
     badge.parentNode.insertBefore(changeBtn, wrap);
   }
 
-  btn.addEventListener('click', function(){
-    badge.style.display = 'none';
-    if (changeBtn && changeBtn.parentNode) changeBtn.remove();
-    wrap.style.display = 'block';
-    inp.focus();
-  });
+  btn.addEventListener('click', showInput);
 
   inp.addEventListener('keydown', function(e){
     if (e.key !== 'Enter') return;
-    var val = inp.value.trim();
-    var role = codes[val];
-    if (role) {
-      try { localStorage.setItem('lofti-role', role); } catch(err) {}
-      var ret = '/';
-      try { ret = sessionStorage.getItem('lofti-return') || '/'; sessionStorage.removeItem('lofti-return'); } catch(err) {}
-      window.location.href = ret;
-    } else {
-      inp.value = '';
-      inp.classList.add('shake');
-      setTimeout(function(){ inp.classList.remove('shake'); }, 400);
-    }
+    var started = LOFTI_SESSION.startFromCode(inp.value.trim());
+    if (!started) { reject(); return; }
+    if (!started.role) { showPicker(); return; }
+    window.location.href = returnUrl();
+  });
+
+  picker.addEventListener('click', function(e){
+    var opt = e.target.closest('.picker-opt');
+    if (!opt) return;
+    if (!LOFTI_SESSION.setRole(opt.getAttribute('data-role'))) return;
+    window.location.href = returnUrl();
   });
 })();
 </script>

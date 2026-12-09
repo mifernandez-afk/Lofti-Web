@@ -37,7 +37,7 @@
   // ── Demo watermark ──
   function demoBanner(docType) {
     var suffix = docType ? ' (' + esc(docType) + ')' : '';
-    return '<div class="doc-demo-mark">DOCUMENTO DE EJEMPLO' + suffix + ' — SIN VALIDEZ CONTRACTUAL NI TRIBUTARIA</div>';
+    return '<div class="doc-demo-mark">DOCUMENTO DE DEMOSTRACIÓN' + suffix + ' — SIN VALIDEZ CONTRACTUAL NI TRIBUTARIA</div>';
   }
 
   // ── Condition summary (key-value grid) ──

@@ -45,14 +45,9 @@
     e.preventDefault();
     fetch('/api/auth/logout', { method: 'POST' })
     .catch(function(){}).then(function() {
-      try {
-        var keys = [];
-        for (var j = 0; j < localStorage.length; j++) {
-          if (localStorage.key(j).indexOf('lofti') === 0) keys.push(localStorage.key(j));
-        }
-        keys.forEach(function(k) { localStorage.removeItem(k); });
-      } catch(x) {}
-      try { sessionStorage.clear(); } catch(x) {}
+      /* Lista explícita de claves. Nunca un barrido por prefijo: eso borraría
+         preferencias que no tienen nada que ver con la sesión. */
+      if (window.LOFTI_GATE) window.LOFTI_GATE.clearDemo();
       location.replace('/puerta.html');
     });
   }

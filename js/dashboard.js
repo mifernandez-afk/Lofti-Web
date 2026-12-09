@@ -4,12 +4,14 @@
   // ─── Constants ───
   var LOFTI_TENANT_FEE = 10000;
   var LOFTI_LANDLORD_FEE = 10000;
-  var DEMO_WATERMARK = 'DOCUMENTO DE EJEMPLO — SIN VALIDEZ CONTRACTUAL NI TRIBUTARIA';
+  var DEMO_WATERMARK = 'DOCUMENTO DE DEMOSTRACIÓN — SIN VALIDEZ CONTRACTUAL NI TRIBUTARIA';
   var DEMO_BADGE = 'DEMOSTRACIÓN — Datos ficticios';
 
-  // ─── Role detection ───
-  var role; try { role = localStorage.getItem('lofti-role'); } catch(e) {} role = role || 'inquilino';
-  var isOwner = role === 'propietario' || role === 'dueño';
+  // ─── Rol y modo: desde la sesión, no desde una bandera suelta ───
+  var SESSION = window.LOFTI_SESSION;
+  var SERVICE = window.LOFTI_DEMO_SERVICE;
+  var role = (SESSION && SESSION.role()) || 'inquilino';
+  var isOwner = role === 'propietario';
 
   // ─── State ───
   var state = {
@@ -22,44 +24,76 @@
     visits: []          // scheduled visits (future API)
   };
 
-  // ─── Demo data (isolated, only used when mode === 'demo') ───
-  var DEMO = {
-    user: isOwner
-      ? { name: 'Carolina Muñoz', initials: 'CM', role: 'Propietaria' }
-      : { name: 'Martín Soto', initials: 'MS', role: 'Inquilino' },
-    property: {
-      title: 'Depto 2D 1B, Santiago Centro',
-      address: 'Av. Libertador Bernardo O\'Higgins 1234, piso 8',
-      comuna: 'Santiago',
-      rent: 450000,
-      startDate: '2026-09-01',
-      endDate: '2027-08-31',
-      status: 'active'
-    },
-    payments: [
-      { month: 'Diciembre 2026', rentAmount: 460000, dueDate: '2026-12-05', status: 'pending' },
-      { month: 'Noviembre 2026', rentAmount: 460000, dueDate: '2026-11-05', status: 'paid', paidDate: '2026-11-04' },
-      { month: 'Octubre 2026', rentAmount: 460000, dueDate: '2026-10-05', status: 'paid', paidDate: '2026-10-05' },
-      { month: 'Septiembre 2026', rentAmount: 450000, dueDate: '2026-09-05', status: 'paid', paidDate: '2026-09-03' }
-    ],
-    docs: [
-      { name: 'Contrato de arriendo', type: 'PDF', date: '2026-09-01', icon: 'i-contract' },
-      { name: 'Acta de entrega', type: 'PDF', date: '2026-09-01', icon: 'i-key' },
-      { name: 'Registro de garantia', type: 'PDF', date: '2026-09-01', icon: 'i-shield' },
-      { name: 'Comprobante noviembre', type: 'PDF', date: '2026-11-05', icon: 'i-pay' },
-      { name: 'Comprobante octubre', type: 'PDF', date: '2026-10-05', icon: 'i-pay' },
-      { name: 'Liquidacion noviembre', type: 'PDF', date: '2026-11-05', icon: 'i-doc', ownerOnly: true },
-      { name: 'Liquidacion octubre', type: 'PDF', date: '2026-10-05', icon: 'i-doc', ownerOnly: true }
-    ],
-    activity: [
-      { text: 'Pago de noviembre recibido', date: '2026-11-04', type: 'ok' },
-      { text: 'Reajuste IPC aplicado: $450.000 a $460.000', date: '2026-10-15', type: 'warn' },
-      { text: 'Pago de octubre recibido', date: '2026-10-05', type: 'ok' },
-      { text: 'Contrato firmado por ambas partes', date: '2026-09-01', type: 'ok' },
-      { text: 'Verificación de identidad aprobada', date: '2026-08-28', type: 'ok' },
-      { text: 'Cuenta creada en Lofti', date: '2026-08-25', type: 'ok' }
-    ]
-  };
+  // ─── Datos demo: derivados del servicio demo, nunca duplicados aquí ───
+  // Campos inequívocos: rentClp es la renta contractual, nunca el total pagado.
+  var DEMO = { user: null, property: null, payments: [], docs: [], activity: [], contract: null };
+
+  var MONTH_NAMES = ['enero','febrero','marzo','abril','mayo','junio',
+                     'julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+  function periodLabel(period) {
+    var parts = String(period).split('-');
+    var name = MONTH_NAMES[parseInt(parts[1], 10) - 1] || '';
+    return name.charAt(0).toUpperCase() + name.slice(1) + ' ' + parts[0];
+  }
+
+  function buildDemo() {
+    var me = SERVICE.me();
+    var contract = SERVICE.activeContract();
+    var prop = contract ? SERVICE.property(contract.propertyId) : null;
+    var pays = contract ? SERVICE.paymentsOf(contract.id).slice().reverse() : [];
+
+    DEMO.contract = contract;
+    DEMO.user = {
+      name: me ? me.name : 'Tu cuenta',
+      initials: me ? me.initials : 'TU',
+      role: isOwner ? 'Propietario' : 'Inquilino'
+    };
+    DEMO.property = prop ? {
+      title: prop.titulo,
+      address: prop.sector || prop.comuna,
+      comuna: prop.comuna,
+      rent: contract.rentClp,
+      startDate: contract.startDate,
+      endDate: contract.endDate,
+      status: contract.status
+    } : null;
+    DEMO.payments = pays.map(function(p) {
+      return {
+        id: p.id,
+        month: periodLabel(p.period),
+        rentClp: p.rentClp,
+        dueDate: p.dueDate,
+        status: p.status === 'approved' ? 'paid' : (p.status === 'payment_rejected' ? 'rejected' : 'pending'),
+        paidDate: p.paidAt,
+        receiptId: p.receiptId,
+        method: p.method
+      };
+    });
+
+    DEMO.docs = [];
+    if (contract) {
+      DEMO.docs.push({ name: 'Contrato de arriendo', type: 'PDF', date: contract.startDate, icon: 'i-contract', kind: 'contract' });
+      DEMO.docs.push({ name: 'Acta de entrega', type: 'PDF', date: contract.startDate, icon: 'i-key', kind: 'handover' });
+      DEMO.docs.push({ name: 'Registro de garantía', type: 'PDF', date: contract.startDate, icon: 'i-shield', kind: 'deposit' });
+      DEMO.payments.filter(function(p) { return p.status === 'paid'; }).slice(0, 2).forEach(function(p) {
+        DEMO.docs.push({ name: 'Comprobante ' + p.month.toLowerCase(), type: 'PDF', date: p.paidDate,
+                         icon: 'i-pay', kind: 'receipt', payment: p });
+        DEMO.docs.push({ name: 'Liquidación ' + p.month.toLowerCase(), type: 'PDF', date: p.paidDate,
+                         icon: 'i-doc', kind: 'settlement', ownerOnly: true, payment: p });
+      });
+    }
+
+    DEMO.activity = SERVICE.myNotifications().slice(0, 8).map(function(n) {
+      var d = new Date(n.at);
+      var m = d.getMonth() + 1, day = d.getDate();
+      return {
+        text: n.title,
+        date: d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day,
+        type: n.kind === 'payment' ? 'ok' : 'info'
+      };
+    });
+  }
 
   // ─── Helpers ───
   function fmt(n) { return '$' + Math.round(n).toLocaleString('es-CL'); }
@@ -80,8 +114,9 @@
     return (db.getFullYear() - da.getFullYear()) * 12 + (db.getMonth() - da.getMonth());
   }
 
-  function tenantTotal(p) { return p.rentAmount + LOFTI_TENANT_FEE; }
-  function landlordNet(p) { return p.rentAmount - LOFTI_LANDLORD_FEE; }
+  // El total del inquilino se calcula sobre la renta contractual, una sola vez.
+  function tenantTotal(p) { return SERVICE.quote(p.rentClp, p.method || 'debit').tenantTotalClp; }
+  function landlordNet(p) { return SERVICE.quote(p.rentClp, p.method || 'debit').ownerNetClp; }
 
   function escapeHtml(str) {
     var d = document.createElement('div');
@@ -91,9 +126,21 @@
 
   function el(id) { return document.getElementById(id); }
 
+  function ownerName() {
+    var c = DEMO.contract;
+    var u = c ? SERVICE.user(c.ownerId) : null;
+    return u ? u.name : '—';
+  }
+
+  function tenantName() {
+    var c = DEMO.contract;
+    var u = c ? SERVICE.user(c.tenantId) : null;
+    return u ? u.name : '—';
+  }
+
   // ─── Demo watermark banner ───
   function renderDemoBanner() {
-    if (state.mode !== 'demo') return;
+    if (state.mode !== 'demo' && state.mode !== 'demo-blank') return;
     var existing = document.getElementById('dash-demo-banner');
     if (existing) return;
     var banner = document.createElement('div');
@@ -142,6 +189,17 @@
     state.mode = 'loading';
     renderLoading();
 
+    /* En modo demostración no se consulta el backend real: ni autenticación,
+       ni escrituras, ni respaldo ante error. §11.3 */
+    if (SESSION && SESSION.isDemo()) {
+      buildDemo();
+      /* Cuenta nueva: hay demostración, pero el usuario aún no tiene actividad.
+         Cae en los estados vacíos, que explican cómo empezar. §27 y §28 */
+      state.mode = DEMO.contract || (isOwner && SERVICE.myProperties().length) ? 'demo' : 'demo-blank';
+      renderDashboard();
+      return;
+    }
+
     var userP = fetchAPI('/api/auth/me').then(function(u) {
       state.user = u;
     }).catch(function() { state.user = null; });
@@ -153,19 +211,8 @@
       : Promise.resolve();
 
     Promise.all([userP, propsP]).then(function() {
-      var hasUser = state.user && state.user.id;
-      if (!hasUser) {
-        // API unavailable — check if demo was explicitly enabled
-        var demoFlag; try { demoFlag = localStorage.getItem('lofti.demo.v1'); } catch(e) {}
-        if (demoFlag === 'active') {
-          state.mode = 'demo';
-        } else {
-          // No API, no demo flag: show real empty state
-          state.mode = 'live';
-        }
-      } else {
-        state.mode = 'live';
-      }
+      /* Modo real: un fallo de la API nunca activa datos ficticios. */
+      state.mode = 'live';
       renderDashboard();
     });
   }
@@ -198,9 +245,7 @@
 
   // ─── Main render orchestrator ───
   function renderDashboard() {
-    if (state.mode === 'demo') {
-      renderDemoBanner();
-    }
+    renderDemoBanner();
     renderGreeting();
     renderStats();
     renderQuickActions();
@@ -218,6 +263,20 @@
     var av = el('dash-avatar');
     var nameEl = el('dash-name');
     var roleEl = el('dash-role-label');
+
+    if (state.mode === 'demo-blank') {
+      var nu = DEMO.user;
+      if (av) av.textContent = nu.initials;
+      if (nameEl) nameEl.textContent = isOwner ? 'Publica tu primera propiedad' : 'Empieza a buscar vivienda';
+      if (roleEl) roleEl.innerHTML = escapeHtml(nu.role)
+        + ' &middot; <a href="perfil.html" style="color:var(--brand)">Completar perfil</a>'
+        + '<br><span style="font-size:.8125rem;color:var(--muted)">'
+        + (isOwner
+            ? 'Agrega la información y las fotografías de tu vivienda para comenzar a recibir consultas.'
+            : 'Guarda las propiedades que te interesen y escribe a los propietarios desde aquí.')
+        + '</span>';
+      return;
+    }
 
     if (state.mode === 'demo') {
       var u = DEMO.user;
@@ -335,12 +394,12 @@
     var dueCls = nextPay ? dueDateCls(nextPay.dueDate) : '';
     var stats = isOwner ? [
       { label: 'Renta mensual', value: fmt(DEMO.property.rent), icon: 'i-house', cls: '' },
-      { label: 'Próximo cobro', value: nextPay ? nextPay.dueDate.slice(5) : '—', icon: 'i-clock', cls: dueCls },
+      { label: 'Próximo cobro', value: nextPay ? formatDate(nextPay.dueDate) : '—', icon: 'i-clock', cls: dueCls },
       { label: 'Estado contrato', value: statusDot('success') + 'Vigente', icon: 'i-contract', cls: 'stat-ok' },
       { label: 'Pagos recibidos', value: paid + '/' + DEMO.payments.length, icon: 'i-pay', cls: 'stat-ok', extra: progressBar(paid, DEMO.payments.length) }
     ] : [
       { label: 'Próximo pago', value: nextPay ? fmt(tenantTotal(nextPay)) : '—', icon: 'i-pay', cls: dueCls || 'stat-warn' },
-      { label: 'Vence', value: nextPay ? nextPay.dueDate.slice(5) : '—', icon: 'i-clock', cls: dueCls },
+      { label: 'Vence', value: nextPay ? formatDate(nextPay.dueDate) : '—', icon: 'i-clock', cls: dueCls },
       { label: 'Contrato', value: statusDot('success') + 'Vigente', icon: 'i-contract', cls: 'stat-ok' },
       { label: 'Documentos', value: DEMO.docs.length, icon: 'i-doc', cls: '' }
     ];
@@ -493,7 +552,7 @@
       return;
     }
 
-    card.innerHTML = emptyState('i-pay', 'Sin pagos registrados',
+    card.innerHTML = emptyState('i-pay', 'Todavía no tienes pagos',
       isOwner
         ? 'Los pagos de tus arrendatarios aparecerán aquí cuando haya contratos activos.'
         : 'Tu historial de pagos aparecerá aquí cuando tengas un contrato activo.',
@@ -509,14 +568,16 @@
       var total = tenantTotal(p);
       var statusHtml = p.status === 'paid'
         ? '<span class="state ok">' + icon('i-ok', 14) + ' Pagado</span>'
-        : '<span class="state warn">' + icon('i-warn', 14) + ' Pendiente</span>';
+        : (p.status === 'rejected'
+            ? '<span class="state miss">' + icon('i-warn', 14) + ' Rechazado</span>'
+            : '<span class="state warn">' + icon('i-warn', 14) + ' Pendiente</span>');
 
       html += '<div class="dash-pay-row">'
         + '<div class="ico">' + icon('i-pay') + '</div>'
         + '<div class="dash-pay-info">'
         + '<strong>' + escapeHtml(p.month) + '</strong>'
         + '<span class="muted">' + (p.status === 'paid' ? 'Pagado el ' + formatDate(p.paidDate) : 'Vence el ' + formatDate(p.dueDate)) + '</span>'
-        + '<span class="muted" style="font-size:.75rem">Arriendo ' + fmt(p.rentAmount) + ' + Lofti ' + fmt(LOFTI_TENANT_FEE) + '</span>'
+        + '<span class="muted" style="font-size:.75rem">Renta ' + fmt(p.rentClp) + ' + servicio Lofti ' + fmt(LOFTI_TENANT_FEE) + '</span>'
         + '</div>'
         + '<div class="dash-pay-right">'
         + '<span class="dash-pay-amount">' + fmt(total) + '</span>'
@@ -555,7 +616,7 @@
       return;
     }
 
-    card.innerHTML = emptyState('i-doc', 'Sin documentos',
+    card.innerHTML = emptyState('i-doc', 'Todavía no tienes documentos',
       'Tus documentos contractuales aparecerán aquí cuando tengas un contrato activo.',
       null);
   }
@@ -578,7 +639,7 @@
         + '<strong>' + escapeHtml(d.name) + '</strong>'
         + '<span class="muted">' + escapeHtml(d.type) + ' — ' + formatDate(d.date) + '</span>'
         + '</div>'
-        + '<button type="button" class="btn btn-ghost btn-sm dash-doc-dl" data-doc="' + escapeHtml(d.name) + '">Descargar</button>'
+        + '<button type="button" class="btn btn-ghost btn-sm dash-doc-dl" data-doc-index="' + visible.indexOf(d) + '">Descargar</button>'
         + '</div>';
     });
 
@@ -586,14 +647,14 @@
 
     card.querySelectorAll('.dash-doc-dl').forEach(function(btn) {
       btn.addEventListener('click', function() {
-        var docName = this.dataset.doc;
-        if (docName === 'Contrato de arriendo') downloadContractPDF();
-        else if (docName === 'Acta de entrega') downloadActaEntrega();
-        else if (docName === 'Registro de garantia') downloadComprobanteGarantia();
-        else if (docName === 'Comprobante noviembre') downloadBoleta('Noviembre 2026', 460000, '2026-11-04', '2026-1104-002');
-        else if (docName === 'Comprobante octubre') downloadBoleta('Octubre 2026', 460000, '2026-10-05', '2026-1005-001');
-        else if (docName === 'Liquidacion noviembre') downloadLiquidacion('Noviembre 2026', 460000, '2026-11-05', '2026-1105-LIQ-001');
-        else if (docName === 'Liquidacion octubre') downloadLiquidacion('Octubre 2026', 460000, '2026-10-05', '2026-1005-LIQ-001');
+        var d = visible[Number(this.dataset.docIndex)];
+        if (!d) return;
+        var pay = d.payment;
+        if (d.kind === 'contract') downloadContractPDF();
+        else if (d.kind === 'handover') downloadActaEntrega();
+        else if (d.kind === 'deposit') downloadComprobanteGarantia();
+        else if (d.kind === 'receipt') downloadBoleta(pay.month, pay.rentClp, pay.paidDate, pay.receiptId, pay.method);
+        else if (d.kind === 'settlement') downloadLiquidacion(pay.month, pay.rentClp, pay.paidDate, pay.receiptId, pay.method);
       });
     });
   }
@@ -608,7 +669,7 @@
       return;
     }
 
-    card.innerHTML = emptyState('i-clock', 'Sin actividad reciente',
+    card.innerHTML = emptyState('i-clock', 'Todavía no tienes actividad',
       'Tu actividad en Lofti aparecerá aquí a medida que uses la plataforma.',
       null);
   }
@@ -868,35 +929,35 @@
       folio: '2026-0901-001', date: p.startDate,
       amount: p.rent, months: 1, paymentMethod: 'Transferencia bancaria',
       property: p.title, address: p.address + ', ' + p.comuna,
-      ownerName: 'Carolina Munoz Sepulveda', ownerRut: '12.345.678-9',
-      tenantName: 'Martin Soto Vergara', tenantRut: '98.765.432-1'
+      ownerName: ownerName(), ownerRut: 'No aplica (demostración)',
+      tenantName: tenantName(), tenantRut: 'No aplica (demostración)'
     }, true));
   }
 
-  function downloadBoleta(month, rentAmount, paidDate, folio) {
+  function downloadBoleta(month, rentClp, paidDate, folio, method) {
     var docs = window.loftiDocs;
     if (!docs) return;
     var p = DEMO.property;
     docs.openViewer('Comprobante de Pago', 1, docs.paymentReceiptHTML({
       folio: folio, period: month,
       property: p.title, address: p.address + ', ' + p.comuna,
-      tenantName: 'Martin Soto Vergara',
-      rent: rentAmount, loftiFee: LOFTI_TENANT_FEE,
-      paidDate: paidDate, ownerName: 'Carolina Munoz Sepulveda',
+      tenantName: tenantName(),
+      rent: rentClp, loftiFee: SERVICE.quote(rentClp, method || 'debit').tenantFeeClp,
+      paidDate: paidDate, ownerName: ownerName(),
       status: 'Pagado'
     }, true));
   }
 
-  function downloadLiquidacion(month, rentAmount, date, folio) {
+  function downloadLiquidacion(month, rentClp, date, folio, method) {
     var docs = window.loftiDocs;
     if (!docs) return;
     var p = DEMO.property;
-    var ventiFee = Math.round(rentAmount * 0.013 * 1.19);
+    var q = SERVICE.quote(rentClp, method || 'debit');
     docs.openViewer('Liquidacion Propietario', 1, docs.landlordSettlementHTML({
       folio: folio, period: month, property: p.title,
-      ownerName: 'Carolina Munoz Sepulveda', ownerRut: '12.345.678-9',
-      rent: rentAmount, loftiFeeOwner: LOFTI_LANDLORD_FEE,
-      ventiFee: ventiFee, date: date
+      ownerName: ownerName(), ownerRut: 'No aplica (demostración)',
+      rent: q.rentClp, loftiFeeOwner: q.ownerFeeClp,
+      ventiFee: q.gatewayFeeClp, date: date
     }, true));
   }
 

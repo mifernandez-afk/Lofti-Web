@@ -2742,3 +2742,6 @@ input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="
   .pay-filters { flex-direction: column; align-items: stretch; }
   .neg-demo-banner { font-size: .6875rem; }
 }
+
+/* Propiedad sin fotografías propias: hueco explícito, nunca la foto de otra. */
+.sb-photo--empty { display: flex; align-items: center; justify-content: center; background: var(--surface); border: 1px dashed var(--line-strong); color: var(--muted); font-size: .75rem; text-align: center; }

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "test": "node --test js/pricing.test.js",
+    "test": "node --test js/pricing.test.js js/demo-service.test.js",
     "dev": "cd server && node --watch index.js",
     "preview": "npx serve . -p 8080",
     "build": "mkdir -p public/css public/js && cp -r img/* public/img/ && cp -r css/* public/css/ && cp -r js/* public/js/ && cp styles.css public/ && for f in *.html; do cp \"$f\" public/; done"

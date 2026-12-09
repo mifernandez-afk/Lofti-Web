@@ -1,0 +1,430 @@
+/**
+ * Pruebas de la capa demo: montos, pagos (débito, crédito, rechazo, reintento,
+ * idempotencia), persistencia compartida entre roles y aislamiento del escenario
+ * de cuenta nueva.
+ *
+ * Los módulos demo son IIFE de navegador. Se cargan en el ámbito global con un
+ * localStorage mínimo en memoria.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInThisContext } from 'node:vm';
+
+/* ── Entorno mínimo de navegador ─────────────────────────────────────── */
+const store = new Map();
+globalThis.localStorage = {
+  getItem: (k) => (store.has(k) ? store.get(k) : null),
+  setItem: (k, v) => { store.set(k, String(v)); },
+  removeItem: (k) => { store.delete(k); },
+  clear: () => store.clear(),
+  key: (i) => Array.from(store.keys())[i] ?? null,
+  get length() { return store.size; }
+};
+globalThis.window = globalThis;
+
+for (const f of ['pricing.js', 'demo-fixtures.js', 'demo-state.js', 'demo-session.js', 'demo-service.js']) {
+  runInThisContext(readFileSync(new URL(f, import.meta.url), 'utf8'), { filename: f });
+}
+
+const SESSION = globalThis.LOFTI_SESSION;
+const SERVICE = globalThis.LOFTI_DEMO_SERVICE;
+const STORE = globalThis.LOFTI_DEMO_STORE;
+
+/* Borra almacenamiento y caché en memoria: equivale a un navegador limpio. */
+function resetAll() {
+  STORE.clearCache();
+  store.clear();
+}
+
+function freshActivity(code) {
+  resetAll();
+  SESSION.startFromCode(code);
+  STORE.reset(SESSION.datasetId());
+  return SERVICE;
+}
+
+/* ── Códigos de acceso ───────────────────────────────────────────────── */
+test('INQUILINO abre inquilino con actividad', () => {
+  freshActivity('INQUILINO');
+  const s = SESSION.current();
+  assert.equal(s.role, 'inquilino');
+  assert.equal(s.scenario, 'activity');
+  assert.equal(s.userId, 'u-tenant-1');
+});
+
+test('ARRENDADOR abre propietario con actividad', () => {
+  freshActivity('ARRENDADOR');
+  const s = SESSION.current();
+  assert.equal(s.role, 'propietario');
+  assert.equal(s.scenario, 'activity');
+  assert.equal(s.userId, 'u-owner-1');
+});
+
+test('DEMO entra sin rol y queda en escenario vacío', () => {
+  resetAll();
+  SESSION.startFromCode('DEMO');
+  assert.equal(SESSION.needsRole(), true);
+  assert.equal(SESSION.scenario(), 'blank');
+  SESSION.setRole('inquilino');
+  assert.equal(SESSION.userId(), 'u-new-tenant');
+});
+
+test('ARRENDATARIO ya no es un código válido', () => {
+  assert.equal(SESSION.startFromCode('ARRENDATARIO'), null);
+  assert.equal(SESSION.startFromCode('inquilino'), null);
+});
+
+/* ── Montos del ejemplo de §26 ───────────────────────────────────────── */
+test('renta $450.000 con débito', () => {
+  const q = freshActivity('INQUILINO').quote(450000, 'debit');
+  assert.equal(q.rentClp, 450000);
+  assert.equal(q.tenantFeeClp, 10000);
+  assert.equal(q.tenantTotalClp, 460000);
+  assert.equal(q.ownerFeeClp, 10000);
+  assert.equal(q.gatewayFeeClp, 6962);
+  assert.equal(q.ownerNetClp, 433038);
+});
+
+test('renta $450.000 con crédito', () => {
+  const q = freshActivity('INQUILINO').quote(450000, 'credit');
+  assert.equal(q.tenantTotalClp, 460000);
+  assert.equal(q.gatewayFeeClp, 8568);
+  assert.equal(q.ownerNetClp, 431432);
+});
+
+/* ── Pagos ───────────────────────────────────────────────────────────── */
+test('pago rechazado, reintento y aprobación', () => {
+  const svc = freshActivity('INQUILINO');
+  const contract = svc.activeContract();
+  assert.ok(contract, 'el inquilino con actividad tiene contrato activo');
+
+  const pending = svc.nextPayment(contract.id);
+  assert.ok(pending);
+  assert.equal(pending.status, 'payment_pending');
+
+  const rejected = svc.simulatePayment(pending.id, 'debit', 'rejected');
+  assert.equal(rejected.ok, true);
+  assert.equal(rejected.approved, false);
+  assert.equal(rejected.payment.status, 'payment_rejected');
+  assert.equal(rejected.payment.attempts, 1);
+
+  const retried = svc.retryPayment(pending.id);
+  assert.equal(retried.ok, true);
+  assert.equal(retried.payment.status, 'payment_pending');
+
+  const approved = svc.simulatePayment(pending.id, 'debit', 'approved');
+  assert.equal(approved.approved, true);
+  assert.equal(approved.payment.status, 'approved');
+  assert.match(approved.payment.receiptId, /^DEMO-\d{6}-\d{4}$/);
+  assert.equal(approved.quote.ownerNetClp, 433038);
+});
+
+test('un período aprobado no se cobra dos veces', () => {
+  const svc = freshActivity('INQUILINO');
+  const contract = svc.activeContract();
+  const pending = svc.nextPayment(contract.id);
+  svc.simulatePayment(pending.id, 'debit', 'approved');
+  const again = svc.simulatePayment(pending.id, 'debit', 'approved');
+  assert.equal(again.ok, false);
+  assert.match(again.error, /ya está pagado/);
+});
+
+test('aprobar genera el siguiente período pendiente', () => {
+  const svc = freshActivity('INQUILINO');
+  const contract = svc.activeContract();
+  const first = svc.nextPayment(contract.id);
+  svc.simulatePayment(first.id, 'credit', 'approved');
+  const next = svc.nextPayment(contract.id);
+  assert.ok(next);
+  assert.notEqual(next.period, first.period);
+  assert.equal(next.status, 'payment_pending');
+});
+
+test('medio de pago y resultado inválidos se rechazan', () => {
+  const svc = freshActivity('INQUILINO');
+  const pending = svc.nextPayment(svc.activeContract().id);
+  assert.equal(svc.simulatePayment(pending.id, 'efectivo', 'approved').ok, false);
+  assert.equal(svc.simulatePayment(pending.id, 'debit', 'quizas').ok, false);
+});
+
+/* ── Dataset compartido entre roles ──────────────────────────────────── */
+test('el mensaje del inquilino llega al propietario al cambiar de rol', () => {
+  const svc = freshActivity('INQUILINO');
+  const conv = svc.myConversations().filter((c) => c.propertyId === 20)[0];
+  assert.ok(conv);
+  const sent = svc.sendMessage(conv.id, 'Confirmo el jueves a las 19:00.');
+  assert.equal(sent.ok, true);
+
+  SESSION.setRole('propietario');
+  assert.equal(SESSION.userId(), 'u-owner-1');
+  const ownerConv = svc.myConversations().filter((c) => c.id === conv.id)[0];
+  assert.ok(ownerConv, 'la conversación es visible para el propietario');
+  assert.ok(svc.unreadFor(ownerConv) >= 1, 'queda como no leído');
+  const last = svc.lastMessage(conv.id);
+  assert.equal(last.body, 'Confirmo el jueves a las 19:00.');
+  assert.equal(last.from, 'u-tenant-1');
+
+  const reply = svc.sendMessage(conv.id, 'Perfecto, confirmado.');
+  assert.equal(reply.ok, true);
+  SESSION.setRole('inquilino');
+  assert.equal(svc.lastMessage(conv.id).body, 'Perfecto, confirmado.');
+});
+
+test('el pago del inquilino aparece en la cuenta del propietario', () => {
+  const svc = freshActivity('INQUILINO');
+  const contract = svc.activeContract();
+  const pending = svc.nextPayment(contract.id);
+  svc.simulatePayment(pending.id, 'debit', 'approved');
+
+  SESSION.setRole('propietario');
+  const paid = svc.paymentsOf(contract.id).filter((p) => p.period === pending.period)[0];
+  assert.equal(paid.status, 'approved');
+  const settlement = svc.settlementFor(paid);
+  assert.equal(settlement.ownerNetClp, 433038);
+  assert.ok(svc.myNotifications().some((n) => n.kind === 'payment'));
+});
+
+test('la persistencia sobrevive a recargar la página', () => {
+  const svc = freshActivity('INQUILINO');
+  const conv = svc.myConversations()[0];
+  svc.sendMessage(conv.id, 'Mensaje que debe persistir.');
+  /* Simula recarga: se vacía la caché en memoria, no el almacenamiento. */
+  STORE.clearCache();
+  const raw = JSON.parse(localStorage.getItem(STORE.keyFor('ds-activity')));
+  assert.ok(raw.messages.some((m) => m.body === 'Mensaje que debe persistir.'));
+  assert.ok(SERVICE.messagesOf(conv.id).some((m) => m.body === 'Mensaje que debe persistir.'));
+});
+
+/* ── Aislamiento del escenario de cuenta nueva ───────────────────────── */
+test('la cuenta nueva no tiene actividad propia pero sí catálogo', () => {
+  resetAll();
+  SESSION.startFromCode('DEMO');
+  SESSION.setRole('inquilino');
+  assert.equal(SERVICE.myConversations().length, 0);
+  assert.equal(SERVICE.savedProperties().length, 0);
+  assert.equal(SERVICE.myApplications().length, 0);
+  assert.equal(SERVICE.myContracts().length, 0);
+  assert.equal(SERVICE.myPayments().length, 0);
+  assert.equal(SERVICE.activeContract(), null);
+  assert.ok(SERVICE.catalog().length >= 5, 'el catálogo sigue disponible');
+});
+
+test('la cuenta nueva de propietario no tiene propiedades propias', () => {
+  resetAll();
+  SESSION.startFromCode('DEMO');
+  SESSION.setRole('propietario');
+  assert.equal(SERVICE.myProperties().length, 0);
+});
+
+test('el escenario vacío y el escenario con actividad no se mezclan', () => {
+  resetAll();
+  SESSION.startFromCode('DEMO');
+  SESSION.setRole('inquilino');
+  const draftProp = SERVICE.catalog()[0];
+  SERVICE.toggleSave(draftProp.id);
+  assert.equal(SERVICE.savedProperties().length, 1);
+
+  SESSION.startFromCode('INQUILINO');
+  assert.equal(SESSION.datasetId(), 'ds-activity');
+  assert.equal(SERVICE.savedProperties().length, 2, 'el escenario con actividad conserva sus guardados');
+
+  SESSION.startFromCode('DEMO');
+  SESSION.setRole('inquilino');
+  assert.equal(SERVICE.savedProperties().length, 1, 'el escenario vacío conserva el suyo');
+});
+
+test('reiniciar un escenario no borra el otro', () => {
+  resetAll();
+  SESSION.startFromCode('DEMO');
+  SESSION.setRole('inquilino');
+  SERVICE.toggleSave(SERVICE.catalog()[0].id);
+
+  SESSION.startFromCode('INQUILINO');
+  SERVICE.toggleSave(SERVICE.catalog()[0].id);
+  const beforeReset = SERVICE.savedProperties().length;
+  SERVICE.resetScenario();
+  assert.equal(SERVICE.savedProperties().length, 2, 'vuelve a los guardados de fábrica');
+  assert.notEqual(beforeReset, 0);
+
+  SESSION.startFromCode('DEMO');
+  SESSION.setRole('inquilino');
+  assert.equal(SERVICE.savedProperties().length, 1, 'el escenario vacío quedó intacto');
+});
+
+/* ── Postulaciones y negociación ─────────────────────────────────────── */
+test('postular dos veces a la misma propiedad se rechaza', () => {
+  const svc = freshActivity('INQUILINO');
+  const target = svc.catalog().filter((p) => p.id === 2)[0];
+  const first = svc.createApplication(target.id, 'Me interesa.');
+  assert.equal(first.ok, true);
+  assert.equal(first.application.status, 'app_sent');
+  const second = svc.createApplication(target.id, 'Insisto.');
+  assert.equal(second.ok, false);
+});
+
+test('la postulación no salta de enviada a aceptada', () => {
+  const svc = freshActivity('ARRENDADOR');
+  const app = svc.applicationsForProperty(21).filter((a) => a.status === 'app_sent')[0];
+  assert.ok(app);
+  const jump = svc.setApplicationStatus(app.id, 'app_accepted');
+  assert.equal(jump.ok, false);
+  assert.match(jump.error, /Transición no permitida/);
+  assert.equal(svc.setApplicationStatus(app.id, 'app_reviewing').ok, true);
+  assert.equal(svc.setApplicationStatus(app.id, 'app_accepted').ok, true);
+});
+
+test('aceptar una postulación crea la negociación', () => {
+  const svc = freshActivity('ARRENDADOR');
+  const app = svc.applicationsForProperty(21).filter((a) => a.status === 'app_sent')[0];
+  svc.setApplicationStatus(app.id, 'app_reviewing');
+  svc.setApplicationStatus(app.id, 'app_accepted');
+  const neg = svc.myNegotiations().filter((n) => n.applicationId === app.id)[0];
+  assert.ok(neg);
+  assert.equal(neg.status, 'agreement_pending');
+  assert.equal(neg.rentClp, 390000);
+});
+
+test('cambiar una condición invalida las aceptaciones', () => {
+  const svc = freshActivity('INQUILINO');
+  const neg = svc.myNegotiations()[0];
+  svc.acceptTerms(neg.id);
+  SESSION.setRole('propietario');
+  const both = svc.acceptTerms(neg.id);
+  assert.equal(both.bothAccepted, true);
+  assert.equal(both.negotiation.status, 'agreement_confirmed');
+
+  const changed = svc.proposeTerms(neg.id, { rentClp: 430000 });
+  assert.equal(changed.invalidated, true);
+  assert.equal(changed.negotiation.tenantAcceptedAt, null);
+  assert.equal(changed.negotiation.ownerAcceptedAt, null);
+  assert.equal(changed.negotiation.status, 'agreement_pending');
+  assert.equal(changed.negotiation.revision, 1);
+});
+
+test('aceptar no es firmar', () => {
+  const svc = freshActivity('INQUILINO');
+  const neg = svc.myNegotiations()[0];
+  svc.acceptTerms(neg.id);
+  SESSION.setRole('propietario');
+  svc.acceptTerms(neg.id);
+  const created = svc.createContractFromNegotiation(neg.id);
+  assert.equal(created.ok, true);
+  const c = created.contract;
+  assert.equal(c.status, 'contract_draft');
+  assert.equal(svc.signContractSimulated(c.id).ok, false, 'no se puede firmar un borrador');
+  svc.setContractStatus(c.id, 'contract_in_review');
+  svc.setContractStatus(c.id, 'contract_pending_acceptance');
+  svc.acceptContract(c.id);
+  SESSION.setRole('inquilino');
+  const accepted = svc.acceptContract(c.id);
+  assert.equal(accepted.contract.status, 'contract_pending_signature');
+  const signed = svc.signContractSimulated(c.id);
+  assert.equal(signed.ok, true);
+  assert.equal(signed.contract.simulatedSignature, true);
+  assert.equal(signed.contract.status, 'active');
+  assert.ok(svc.nextPayment(c.id), 'el contrato firmado deja un pago pendiente');
+});
+
+/* ── Publicación ─────────────────────────────────────────────────────── */
+test('publicar un borrador incompleto se rechaza con el detalle', () => {
+  const svc = freshActivity('ARRENDADOR');
+  const draft = svc.myProperties().filter((p) => p.status === 'draft')[0];
+  assert.ok(draft);
+  const refused = svc.publishProperty(draft.id);
+  assert.equal(refused.ok, false);
+  assert.match(refused.error, /Falta completar/);
+  assert.equal(svc.property(draft.id).status, 'draft');
+});
+
+test('un borrador completo se publica y entra al catálogo', () => {
+  const svc = freshActivity('ARRENDADOR');
+  const draft = svc.createDraft({
+    titulo: 'Departamento 1D en Providencia', comuna: 'Providencia', tipo: 'departamento',
+    precio: 410000, piezas: 1, banos: 1, m2: 36, disponible: '2027-02-01'
+  });
+  const published = svc.publishProperty(draft.id);
+  assert.equal(published.ok, true);
+  assert.equal(published.property.status, 'published');
+  assert.ok(svc.catalog().some((p) => p.id === draft.id));
+});
+
+test('no se puede publicar la propiedad de otra cuenta', () => {
+  const svc = freshActivity('ARRENDADOR');
+  const other = svc.catalog().filter((p) => p.ownerId !== 'u-owner-1')[0];
+  const refused = svc.setPropertyStatus(other.id, 'paused');
+  assert.equal(refused.ok, false);
+  assert.match(refused.error, /no es de esta cuenta/);
+});
+
+/* ── Mantenimiento ───────────────────────────────────────────────────── */
+test('la solicitud de mantenimiento recorre sus estados', () => {
+  const svc = freshActivity('INQUILINO');
+  const contract = svc.activeContract();
+  const created = svc.createMaintenance(contract.id, 'Problema con el calefón', 'No calienta el agua.', 'gasfiteria');
+  assert.equal(created.ok, true);
+  assert.equal(created.request.status, 'received');
+
+  SESSION.setRole('propietario');
+  assert.ok(svc.myMaintenance().some((m) => m.id === created.request.id));
+  assert.equal(svc.replyMaintenance(created.request.id, 'Mando un técnico el lunes.').ok, true);
+  assert.equal(svc.setMaintenanceStatus(created.request.id, 'in_review').ok, true);
+  assert.equal(svc.setMaintenanceStatus(created.request.id, 'coordinating').ok, true);
+  assert.equal(svc.setMaintenanceStatus(created.request.id, 'resolved').ok, true);
+  assert.equal(svc.setMaintenanceStatus(created.request.id, 'in_review').ok, false);
+});
+
+/* ── Coherencia del dataset ──────────────────────────────────────────── */
+test('identificadores únicos y referencias válidas', () => {
+  const svc = freshActivity('INQUILINO');
+  const d = svc.dataset();
+  for (const key of ['users', 'properties', 'conversations', 'messages', 'applications',
+                     'visits', 'negotiations', 'contracts', 'payments', 'maintenance', 'notifications']) {
+    const ids = d[key].map((x) => x.id);
+    assert.equal(new Set(ids).size, ids.length, `ids duplicados en ${key}`);
+  }
+  const userIds = new Set(d.users.map((u) => u.id));
+  const propIds = new Set(d.properties.map((p) => p.id));
+  const convIds = new Set(d.conversations.map((c) => c.id));
+  const contractIds = new Set(d.contracts.map((c) => c.id));
+
+  d.properties.forEach((p) => assert.ok(userIds.has(p.ownerId), `propiedad ${p.id} sin propietario`));
+  d.conversations.forEach((c) => {
+    assert.ok(propIds.has(c.propertyId), `conversación ${c.id} sin propiedad`);
+    c.participants.forEach((u) => assert.ok(userIds.has(u), `participante ${u} inexistente`));
+  });
+  d.messages.forEach((m) => {
+    assert.ok(convIds.has(m.conversationId), `mensaje ${m.id} sin conversación`);
+    assert.ok(userIds.has(m.from), `mensaje ${m.id} sin autor`);
+  });
+  d.applications.forEach((a) => {
+    assert.ok(propIds.has(a.propertyId));
+    assert.ok(userIds.has(a.tenantId) && userIds.has(a.ownerId));
+  });
+  d.payments.forEach((p) => {
+    assert.ok(contractIds.has(p.contractId), `pago ${p.id} sin contrato`);
+    assert.ok(p.rentClp > 0, `pago ${p.id} sin renta`);
+  });
+  d.maintenance.forEach((m) => assert.ok(contractIds.has(m.contractId)));
+  d.negotiations.forEach((n) => assert.ok(propIds.has(n.propertyId)));
+});
+
+test('la propiedad arrendada no aparece en el catálogo', () => {
+  const svc = freshActivity('ARRENDADOR');
+  const rented = svc.property(20);
+  assert.equal(rented.status, 'rented');
+  assert.equal(svc.catalog().some((p) => p.id === 20), false);
+});
+
+test('no hay períodos de pago duplicados', () => {
+  const svc = freshActivity('INQUILINO');
+  const periods = svc.paymentsOf(svc.activeContract().id).map((p) => p.period);
+  assert.equal(new Set(periods).size, periods.length);
+});
+
+test('el historial de pagos tiene exactamente un período abierto', () => {
+  const svc = freshActivity('INQUILINO');
+  const open = svc.paymentsOf(svc.activeContract().id)
+    .filter((p) => p.status === 'payment_pending' || p.status === 'payment_rejected');
+  assert.equal(open.length, 1);
+});

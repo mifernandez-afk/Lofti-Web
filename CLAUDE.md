@@ -30,11 +30,54 @@ Conecta arrendatarios y propietarios: búsqueda de vivienda, verificación de id
 
 ## Sistema de acceso (gate)
 
-- Toda página tiene role gate: `if(!localStorage.getItem('lofti-role'))location.replace('/puerta')`
-- Códigos de acceso: solo `INQUILINO` y `ARRENDATARIO` (mayúsculas exactas, case-sensitive)
-- `INQUILINO` → rol `inquilino`, `ARRENDATARIO` → rol `propietario`
-- Rol guardado en `localStorage` como `lofti-role`
-- Salir: `?exit` en URL limpia rol y redirige a puerta
+El gate NO es autenticación. Solo elige una de las tres experiencias ficticias.
+El control de acceso real es y sigue siendo responsabilidad del servidor
+(`server/middleware/auth.js`).
+
+- Gate centralizado en `js/gate.js`, cargado de forma síncrona en `<head>` de cada
+  página privada. No duplicar el script en línea en cada HTML.
+- Códigos de acceso (mayúsculas exactas, case-sensitive):
+
+| Código | Rol | Escenario | Dataset |
+|---|---|---|---|
+| `INQUILINO` | inquilino | cuenta con actividad | `ds-activity` |
+| `ARRENDADOR` | propietario | cuenta con actividad | `ds-activity` |
+| `DEMO` | se elige en la puerta | cuenta nueva sin actividad | `ds-blank` |
+
+- `ARRENDATARIO` fue eliminado como código. Terminología: arrendatario e inquilino
+  son la misma persona (quien arrienda); arrendador y propietario también. En la
+  interfaz se usa «Inquilino» y «Propietario»; en documentos legales, la
+  terminología contractual.
+- Sesión en `localStorage` como `lofti.session.v1`:
+  `{ v, mode, role, scenario, datasetId, userId, startedAt }`.
+  `lofti-role` se mantiene en sincronía solo por compatibilidad.
+- Salir: `?exit` en URL borra una lista explícita de claves demo y redirige a
+  puerta. Nunca un barrido por prefijo `lofti*`.
+
+## Capa de datos demo
+
+Cuatro módulos IIFE, en este orden de carga (después de `js/pricing.js` y antes
+de `js/api.js`):
+
+1. `js/demo-fixtures.js` — datos ficticios iniciales, fechas relativas al momento
+   de inicialización. Fuente única del catálogo y de las historias demo.
+2. `js/demo-state.js` — `LOFTI_DEMO` (máquina de estados del recorrido de
+   `demo.html`, clave `lofti.demo.flow.v1`) y `LOFTI_DEMO_STORE` (datasets
+   versionados, claves `lofti.demo.<datasetId>.v2`).
+3. `js/demo-session.js` — `LOFTI_SESSION`: modo, rol, escenario, usuario, dataset.
+4. `js/demo-service.js` — `LOFTI_DEMO_SERVICE`: toda operación demo y los montos
+   vía `quoteMonthly`. Nunca duplicar cálculos económicos fuera de aquí.
+
+Reglas:
+
+- `INQUILINO` y `ARRENDADOR` comparten `ds-activity`. Lo que escribe uno lo ve el
+  otro al cambiar de rol, y persiste al recargar.
+- `ds-blank` está aislado: reiniciar un escenario no afecta al otro.
+- En modo demostración `js/api.js` bloquea TODA llamada a `/api/`. Ninguna página
+  debe usar el backend real como respaldo de una acción demo, ni mostrar datos
+  ficticios ante un error del servidor.
+- Un 401 del backend real no cierra una sesión de demostración.
+- Pruebas: `npm test` (incluye `js/demo-service.test.js`).
 
 ## Design tokens (CSS custom properties en `:root`)
 
@@ -93,6 +136,8 @@ function fmt(n) { return '$' + Math.round(n).toLocaleString('es-CL'); }
 - **NO** modificar `index_single_page_backup.html`
 - **NO** modificar `public/index.html` sin instrucción explícita
 - **NO** inventar propiedades, precios, testimonios, estadísticas ni funcionalidades
+  como si fueran reales. Sí se autorizan datos ficticios para las tres experiencias
+  demo, siempre etiquetados y aislados en `js/demo-fixtures.js`
 - **Nunca** almacenar keys o `.env` en entregables, commits, respuestas ni logs
 - **NO** usar `type="module"` en scripts — usar IIFE
 - **NO** usar `setTimeout` para confirmar pagos/verificación/status

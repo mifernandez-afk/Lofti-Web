@@ -11,7 +11,6 @@
     'Ñuñoa': 'var(--match-soft)', 'Santiago': 'var(--brand-soft)',
     'Macul': 'var(--home-soft)', 'La Florida': 'var(--match-soft)'
   };
-  var IMGS = ['img/ejemplo__requisitos_de_una_pie.webp', 'img/card.webp', 'img/ejemplo_de_publicaci_n.webp', 'img/img_15.webp'];
   var API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
     ? (window.location.port === '3000' ? '' : 'http://localhost:3000')
     : '';
@@ -20,16 +19,7 @@
   var COMUNAS = window.LOFTI_EXPLORER_COMUNAS || ['Providencia', 'Ñuñoa', 'Santiago', 'Las Condes', 'La Florida', 'Macul'];
   var STORAGE_KEY = 'lofti.propertyView';
 
-  var DEMO_DATA = [
-    { id: 1, titulo: 'Departamento luminoso en Providencia', comuna: 'Providencia', tipo: 'departamento', precio: 420000, piezas: 2, m2: 48, bano: '1 baño', banos: 1, lat: -33.432, lng: -70.614, demo: true },
-    { id: 2, titulo: 'Departamento en Ñuñoa, cerca del metro', comuna: 'Ñuñoa', tipo: 'departamento', precio: 380000, piezas: 2, m2: 52, bano: '1 baño', banos: 1, lat: -33.456, lng: -70.598, demo: true },
-    { id: 3, titulo: 'Casa familiar en Las Condes', comuna: 'Las Condes', tipo: 'casa', precio: 590000, piezas: 3, m2: 74, bano: '2 baños', banos: 2, lat: -33.414, lng: -70.575, demo: true },
-    { id: 4, titulo: 'Estudio en Santiago Centro', comuna: 'Santiago', tipo: 'estudio', precio: 270000, piezas: 1, m2: 34, bano: '1 baño', banos: 1, lat: -33.446, lng: -70.656, demo: true },
-    { id: 5, titulo: 'Casa con terraza en Macul', comuna: 'Macul', tipo: 'casa', precio: 450000, piezas: 3, m2: 68, bano: '2 baños', banos: 2, lat: -33.489, lng: -70.599, demo: true },
-    { id: 6, titulo: 'Habitación luminosa en Providencia', comuna: 'Providencia', tipo: 'habitacion', precio: 330000, piezas: 1, m2: 16, bano: 'baño compartido', banos: 1, lat: -33.429, lng: -70.610, demo: true },
-    { id: 7, titulo: 'Habitación amplia en Ñuñoa', comuna: 'Ñuñoa', tipo: 'habitacion', precio: 260000, piezas: 1, m2: 14, bano: 'baño privado', banos: 1, lat: -33.453, lng: -70.601, demo: true },
-    { id: 8, titulo: 'Departamento en Santiago, buen metro', comuna: 'Santiago', tipo: 'departamento', precio: 340000, piezas: 2, m2: 50, bano: '1 baño', banos: 1, lat: -33.449, lng: -70.651, demo: true }
-  ];
+  /* El catálogo de demostración vive en js/demo-fixtures.js. */
 
   var $ = function (id) { return document.getElementById(id); };
   var fmt = function (n) { return '$' + Math.round(n).toLocaleString('es-CL'); };
@@ -98,6 +88,19 @@
     state.error = null;
     renderLoading();
 
+    /* Modo demostración: catálogo del servicio demo, sin tocar el backend. */
+    if (window.LOFTI_SESSION && window.LOFTI_SESSION.isDemo()) {
+      state.isDemo = true;
+      state.loading = false;
+      DATA = filteredDemo();
+      state.total = DATA.length;
+      state.pages = 1;
+      state.page = 1;
+      showDemoBanner();
+      render();
+      return;
+    }
+
     var url = API_BASE + '/api/properties' + buildQueryString();
 
     fetch(url).then(function (r) {
@@ -112,20 +115,23 @@
       DATA = d.items.map(mapProp);
       render();
     }).catch(function (err) {
-      console.warn('Properties API unavailable, using demo data:', err);
-      state.isDemo = true;
+      /* Un error del servidor no se disfraza con datos ficticios. §11.3 */
+      console.warn('No se pudo cargar el catálogo:', err);
+      state.isDemo = false;
       state.loading = false;
-      DATA = filteredDemo();
-      state.total = DATA.length;
+      state.error = 'No se pudo cargar el catálogo de viviendas.';
+      DATA = [];
+      state.total = 0;
       state.pages = 1;
-      state.page = 1;
-      showDemoBanner();
       render();
     });
   }
 
+  /* Catálogo demo filtrado en memoria, desde el dataset compartido. */
   function filteredDemo() {
-    return DEMO_DATA.filter(function (d) {
+    var svc = window.LOFTI_DEMO_SERVICE;
+    var source = svc ? svc.catalog() : [];
+    return source.filter(function (d) {
       if (state.comuna && d.comuna !== state.comuna) return false;
       if (state.maxPrice && d.precio > state.maxPrice) return false;
       if (state.tipo && d.tipo !== state.tipo) return false;
@@ -134,6 +140,15 @@
       if (state.rooms >= 3 && d.piezas < 3) return false;
       if (state.rooms && state.rooms < 3 && d.piezas !== state.rooms) return false;
       return true;
+    }).map(function (d) {
+      return {
+        id: d.id, titulo: d.titulo, comuna: d.comuna, tipo: d.tipo, precio: d.precio,
+        piezas: d.piezas, m2: d.m2, banos: d.banos,
+        bano: d.banos === 1 ? '1 baño' : d.banos + ' baños',
+        lat: d.lat, lng: d.lng, desc: d.descripcion,
+        photos: (d.photos || []).map(function (ph) { return ph.src || ph; }),
+        demo: true
+      };
     });
   }
 
@@ -162,7 +177,12 @@
   }
 
   // --- Card HTML ---
-  window.LOFTI_IMG = function (d) { return IMGS[(d.id - 1) % IMGS.length]; };
+  /* Devuelve la primera foto propia, o null. Nunca la de otra propiedad. */
+  window.LOFTI_IMG = function (d) {
+    if (!d || !d.photos || !d.photos.length) return null;
+    var first = d.photos[0];
+    return first && first.src ? first.src : first;
+  };
 
   function showDemoBanner() {
     var grid = $('exp-list');
@@ -192,8 +212,8 @@
   function cardHTML(d) {
     var demoBadge = d.demo ? '<span class="exp-badge exp-badge--demo">Demo</span>' : '';
     var favCls = isFav(d.id) ? ' exp-fav--active' : '';
-    var photoSrc = (d.photos && d.photos.length) ? esc(d.photos[0]) : IMGS[(d.id - 1) % IMGS.length];
-    var noPhoto = (!d.photos || !d.photos.length) && !d.demo;
+    var photoSrc = (d.photos && d.photos.length) ? esc(d.photos[0].src || d.photos[0]) : null;
+    var noPhoto = !photoSrc;
     var totalEstimate = d.precio + 10000;
 
     var details = [];
@@ -203,7 +223,7 @@
 
     return '<div class="exp-photo" style="background:' + (TINT[d.comuna] || 'var(--surface)') + '">'
       + (noPhoto
-        ? '<div class="exp-no-photo"><svg width="32" height="32" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-house"/></svg><span>Sin foto</span></div>'
+        ? '<div class="exp-no-photo"><svg width="32" height="32" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-house"/></svg><span>Sin fotografías</span></div>'
         : '<img class="exp-img" src="' + photoSrc + '" alt="' + esc(d.titulo) + '" loading="lazy">')
       + (d.demo ? '<span class="exp-badge">Ejemplo</span>' : '') + demoBadge
       + '<button type="button" class="exp-fav' + favCls + '" data-fav="' + d.id + '" aria-label="Guardar propiedad">'
@@ -365,7 +385,10 @@
 
   function sidebarCardHTML(d) {
     var demoTag = d.demo ? ' <span class="sb-demo">(demo)</span>' : '';
-    return '<img class="sb-photo" src="' + IMGS[(d.id - 1) % IMGS.length] + '" alt="' + esc(d.titulo) + '" loading="lazy">'
+    var src = window.LOFTI_IMG(d);
+    return (src
+        ? '<img class="sb-photo" src="' + esc(src) + '" alt="' + esc(d.titulo) + '" loading="lazy">'
+        : '<div class="sb-photo sb-photo--empty"><span>Sin fotografías</span></div>')
       + '<div class="sb-body">'
       + '<span class="sb-title">' + esc(d.titulo) + demoTag + '</span>'
       + '<span class="sb-meta">' + d.piezas + ' dorm · ' + esc(d.bano) + ' · ' + d.m2 + ' m²</span>'

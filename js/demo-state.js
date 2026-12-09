@@ -1,10 +1,27 @@
-var LOFTI_DEMO = (function() {
-  var STORAGE_KEY = 'lofti.demo.v1';
+/**
+ * Lofti — Estado demo: persistencia, migración y máquina de estados.
+ *
+ * Expone dos cosas:
+ *   LOFTI_DEMO        máquina de estados del recorrido guiado de demo.html
+ *                     (clave `lofti.demo.flow.v1`)
+ *   LOFTI_DEMO_STORE  conjuntos de datos ficticios versionados y persistentes
+ *                     (claves `lofti.demo.<datasetId>.v2`)
+ *
+ * El escenario con actividad y el de cuenta nueva viven en claves distintas,
+ * de modo que reiniciar uno no afecta al otro.
+ */
+
+/* ── Máquina de estados ────────────────────────────────────────────── */
+var LOFTI_DEMO = (function () {
+  'use strict';
+  var STORAGE_KEY = 'lofti.demo.flow.v1';
+  var LEGACY_KEY = 'lofti.demo.v1';
 
   var TRANSITIONS = {
     'draft':           ['published'],
-    'published':       ['paused', 'closed'],
+    'published':       ['paused', 'closed', 'rented'],
     'paused':          ['published', 'closed'],
+    'rented':          ['published'],
     'closed':          [],
     'app_draft':       ['app_sent'],
     'app_sent':        ['app_reviewing'],
@@ -19,18 +36,28 @@ var LOFTI_DEMO = (function() {
     'contract_changes_requested': ['contract_draft'],
     'contract_pending_acceptance': ['contract_pending_signature', 'contract_in_review'],
     'contract_pending_signature': ['contract_signed'],
-    'contract_signed': ['payment_pending'],
+    'contract_signed': ['payment_pending', 'active'],
     'payment_pending': ['payment_approved', 'payment_rejected'],
     'payment_approved': ['active'],
     'payment_rejected': ['payment_pending'],
-    'active':          []
+    'active':          ['terminated'],
+    'terminated':      [],
+    /* Mantenimiento */
+    'received':        ['in_review', 'resolved'],
+    'in_review':       ['coordinating', 'resolved'],
+    'coordinating':    ['resolved'],
+    'resolved':        [],
+    /* Visitas */
+    'scheduled':       ['done', 'cancelled'],
+    'done':            [],
+    'cancelled':       []
   };
 
   function defaultState() {
     return {
       version: 1,
       id: 'DEMO-' + String(Date.now()).slice(-6),
-      role: 'arrendatario',
+      role: 'inquilino',
       property: {
         type: 'room',
         title: 'Pieza amoblada en Ñuñoa',
@@ -39,7 +66,7 @@ var LOFTI_DEMO = (function() {
         rooms: 1,
         area: 14,
         description: 'Pieza amoblada con cama, escritorio y closet. Baño compartido con 1 residente. Cocina completa, WiFi incluido.',
-        available: '2026-12-01',
+        available: null,
         status: 'draft'
       },
       application: { status: 'app_draft' },
@@ -47,49 +74,42 @@ var LOFTI_DEMO = (function() {
         status: 'agreement_pending',
         rent: 280000,
         deposit: 280000,
-        startDate: '2026-12-01',
+        startDate: null,
         duration: 12,
         revision: 0,
         tenantAcceptedAt: null,
         landlordAcceptedAt: null
       },
-      contract: {
-        status: 'contract_draft',
-        tenantAcceptedAt: null,
-        landlordAcceptedAt: null
-      },
-      payment: {
-        status: 'payment_pending',
-        method: 'debit',
-        simulatedReceiptId: null,
-        paidAt: null
-      }
+      contract: { status: 'contract_draft', tenantAcceptedAt: null, landlordAcceptedAt: null },
+      payment: { status: 'payment_pending', method: 'debit', simulatedReceiptId: null, paidAt: null }
     };
   }
 
   function load() {
     try {
+      /* La v1 compartía clave con la bandera que leía el dashboard. Se descarta. */
+      localStorage.removeItem(LEGACY_KEY);
       var raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         var s = JSON.parse(raw);
         if (s && s.version === 1) return s;
       }
-    } catch(e) {}
+    } catch (e) { /* almacenamiento no disponible */ }
     return defaultState();
   }
 
   function save(state) {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* noop */ }
   }
 
   function reset() {
-    try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* noop */ }
     return defaultState();
   }
 
   function canTransition(from, to) {
     var allowed = TRANSITIONS[from];
-    return allowed && allowed.indexOf(to) !== -1;
+    return !!allowed && allowed.indexOf(to) !== -1;
   }
 
   function transition(state, field, newStatus) {
@@ -111,13 +131,94 @@ var LOFTI_DEMO = (function() {
   }
 
   return {
-    load: load,
-    save: save,
-    reset: reset,
-    defaultState: defaultState,
-    canTransition: canTransition,
-    transition: transition,
+    STORAGE_KEY: STORAGE_KEY,
+    load: load, save: save, reset: reset, defaultState: defaultState,
+    canTransition: canTransition, transition: transition,
     invalidateAcceptances: invalidateAcceptances,
     TRANSITIONS: TRANSITIONS
   };
 })();
+
+/* ── Conjuntos de datos ficticios ──────────────────────────────────── */
+var LOFTI_DEMO_STORE = (function () {
+  'use strict';
+  var VERSION = 2;
+  var cache = {};
+
+  function keyFor(datasetId) { return 'lofti.demo.' + datasetId + '.v' + VERSION; }
+
+  function build(datasetId) {
+    if (!window.LOFTI_DEMO_FIXTURES) {
+      throw new Error('demo-fixtures.js debe cargarse antes de demo-state.js');
+    }
+    return window.LOFTI_DEMO_FIXTURES.build(datasetId, new Date());
+  }
+
+  function get(datasetId) {
+    if (!datasetId) return null;
+    if (cache[datasetId]) return cache[datasetId];
+    var ds = null;
+    try {
+      var raw = localStorage.getItem(keyFor(datasetId));
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.datasetId === datasetId) ds = parsed;
+      }
+    } catch (e) { /* almacenamiento no disponible o JSON inválido */ }
+    if (!ds) {
+      ds = build(datasetId);
+      save(datasetId, ds);
+    }
+    cache[datasetId] = ds;
+    return ds;
+  }
+
+  function save(datasetId, ds) {
+    cache[datasetId] = ds;
+    try { localStorage.setItem(keyFor(datasetId), JSON.stringify(ds)); } catch (e) { /* noop */ }
+    return ds;
+  }
+
+  /* Aplica un cambio y persiste. fn puede devolver un valor para el llamador. */
+  function patch(datasetId, fn) {
+    var ds = get(datasetId);
+    var out = fn(ds);
+    save(datasetId, ds);
+    return out === undefined ? ds : out;
+  }
+
+  function reset(datasetId) {
+    try { localStorage.removeItem(keyFor(datasetId)); } catch (e) { /* noop */ }
+    delete cache[datasetId];
+    return get(datasetId);
+  }
+
+  /* Borra solo las claves demo. Nunca toca sesión, preferencias ni datos reales. */
+  function clearAllDemoData() {
+    var ids = (window.LOFTI_DEMO_FIXTURES && window.LOFTI_DEMO_FIXTURES.DATASETS) || [];
+    ids.forEach(function (id) {
+      try { localStorage.removeItem(keyFor(id)); } catch (e) { /* noop */ }
+      delete cache[id];
+    });
+    try { localStorage.removeItem(LOFTI_DEMO.STORAGE_KEY); } catch (e) { /* noop */ }
+  }
+
+  /* Descarta la copia en memoria. El almacenamiento no se toca. */
+  function clearCache() { cache = {}; }
+
+  return {
+    VERSION: VERSION,
+    keyFor: keyFor,
+    clearCache: clearCache,
+    get: get,
+    save: save,
+    patch: patch,
+    reset: reset,
+    clearAllDemoData: clearAllDemoData
+  };
+})();
+
+if (typeof window !== 'undefined') {
+  window.LOFTI_DEMO = LOFTI_DEMO;
+  window.LOFTI_DEMO_STORE = LOFTI_DEMO_STORE;
+}
