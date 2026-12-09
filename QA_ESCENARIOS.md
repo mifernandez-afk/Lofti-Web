@@ -147,12 +147,17 @@ demostración.
   regresión que se vuelva a correr sola.
 - `subir-fotos.html` no está conectado al servicio: publicar un aviso no sube
   fotografías.
-- El modo oscuro se revisó midiendo el contraste de cada texto visible
-  contra su fondo real, en las 28 pantallas, los seis documentos generados,
-  la pasarela y el recorrido de `demo.html`. Ninguno queda bajo el mínimo de
-  WCAG 2.1 AA. Lo que no cubre: los estados que el recorrido no alcanza
-  (formularios con error, algunos modales) y el texto sobre fotografías,
-  donde la medición usa el fondo de la tarjeta y no los píxeles de la foto.
+- El contraste se midió en los dos modos, claro y oscuro, sobre el texto
+  renderizado: las 28 pantallas, los seis documentos generados, la pasarela
+  completa con su camino de rechazo y el reintento, los formularios con
+  error de cinco páginas, el modal de verificación de identidad, el de
+  negociación y el recorrido de `demo.html`. Ninguno queda bajo el mínimo de
+  WCAG 2.1 AA.
+
+  Lo que la medición no cubre: el texto sobre fotografías, donde se usa el
+  fondo de la tarjeta y no los píxeles de la foto; los estados que dependen
+  de datos que la demostración no produce; y `puerta.html`, que no carga
+  `styles.css` y por eso es siempre clara.
 - Solo hay un inquilino jugable por dataset. Las otras personas que aparecen
   en las conversaciones no se pueden encarnar, así que sus lados del flujo se
   verificaron desde la capa de datos y no desde la pantalla.

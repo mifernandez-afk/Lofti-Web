@@ -17,7 +17,7 @@
 
     var html='<ol class="kyc-steps">';
     STEPS.forEach(function(st){
-      html+='<li class="kyc-step"><span class="kyc-dot" style="background:var(--warning);color:#fff">⏳</span><div><b>'+st.t+'</b><small>'+st.d+'</small>'
+      html+='<li class="kyc-step"><span class="kyc-dot" style="background:var(--warning);color:var(--on-accent)">⏳</span><div><b>'+st.t+'</b><small>'+st.d+'</small>'
         +'<span style="display:inline-block;margin-top:6px;padding:2px 8px;border-radius:4px;font:500 12px var(--sans);background:var(--brand-tint);color:var(--warning)">Pendiente de integración</span>'
         +'</div></li>';
     });

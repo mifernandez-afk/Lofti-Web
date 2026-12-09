@@ -53,7 +53,7 @@ ronda:
 | `008fd24` | R7 | Home rehecha. Textos al castellano de Chile. Enlaces del pie que no llevaban a ninguna parte. |
 | `1d787cf` | R8 | Sistema de componentes: dos niveles de elevación en vez de 64 sombras sueltas. Escala de espaciado. Cristal, rebotes y gradientes muertos fuera. |
 | `d875876` | R9 | Diez defectos encontrados recorriendo la aplicación. Detalle en `QA_ESCENARIOS.md`. |
-| (esta entrega) | R10 | Diecisiete defectos más, encontrados al armar los entregables. Abajo. |
+| (esta entrega) | R10 | Diecinueve defectos más, encontrados al armar los entregables. Abajo. |
 
 ### Encontrados al armar esta entrega (R10)
 
@@ -233,6 +233,39 @@ ronda:
     Verificado en los dos modos: 28 pantallas, los seis documentos
     generados, el panel del contrato, la pasarela y el recorrido de
     `demo.html`, sin un solo fallo. Capturas en `img/entrega/oscuro-*.jpg`.
+
+19. **El punto de estado del modal de verificación, 2,55:1, y un verde que
+    fallaba en modo claro desde el principio.** La ronda anterior midió las
+    pantallas en reposo. Esta midió lo que solo aparece al equivocarse o al
+    abrir algo: formularios con error en cinco páginas, el modal de
+    verificación de identidad, el de negociación, el visor de documentos, la
+    pasarela entera y su camino de rechazo con el reintento.
+
+    Dos defectos. El primero: el punto de estado del modal de verificación
+    llevaba `background:var(--warning);color:#fff` **como estilo en línea**,
+    dentro de `js/kyc-modal.js`. El barrido anterior recorrió las hojas de
+    estilo y no los atributos `style` del JavaScript, así que ese quedó
+    fuera: 2,55:1 en oscuro.
+
+    El segundo apareció en modo claro, no en oscuro: `--done`, el verde de
+    «hecho», valía `#239B54`. Da 3,57:1 contra el blanco **en los dos
+    sentidos** —con texto blanco encima y como texto sobre blanco—, así que
+    «✓ Firmado (simulado)» no cumplía y nunca había cumplido. Ahora es
+    `#1B7A42`: 5,37:1 en ambos, el mismo verde un poco más hondo.
+
+    Y una corrección del instrumento: el medidor saltaba los textos de menos
+    de dos caracteres, de modo que los indicadores de un solo signo —el ✓,
+    el ⏳, el × — no se habían medido nunca. Con el umbral en uno apareció el
+    punto del modal. Por eso esta ronda rehízo las 28 pantallas además de
+    los estados nuevos: bajar el umbral invalidaba la medición anterior.
+
+    Tres cosas más, que no son defectos de contraste pero conviene saber.
+    `#proc-ov`, el modal de proceso, existe en seis páginas y
+    `js/process-flow.js` lo oculta al cargar: es marcado muerto.
+    `puerta.html` no carga `styles.css`, solo `fonts.css` y estilos en
+    línea, así que es siempre clara aunque el sistema esté en oscuro.
+    Y `registro.html` no tiene errores en línea: su validación vive en la
+    caja de acceso de las páginas públicas.
 
 Además: `CLAUDE.md` decía que las tipografías venían de Google Fonts y que la
 familia de interfaz era Geist. Desde R2 están alojadas en `fonts/` y la
