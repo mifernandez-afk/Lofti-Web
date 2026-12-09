@@ -89,7 +89,7 @@
 </footer>
 
 <script>
-(function() {
+document.addEventListener('DOMContentLoaded', function() {
   var esc = window._esc || function(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); };
   var fmt = function(n) { return '$' + Math.round(n).toLocaleString('es-CL'); };
   var state = LOFTI_DEMO.load();
@@ -450,7 +450,7 @@
   if (state && state.role && (state.application.status !== 'app_draft' || state.property.status !== 'draft')) {
     startDemo(state.role);
   }
-})();
+});
 </script>
 </body>
 </html>

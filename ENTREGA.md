@@ -53,7 +53,7 @@ ronda:
 | `008fd24` | R7 | Home rehecha. Textos al castellano de Chile. Enlaces del pie que no llevaban a ninguna parte. |
 | `1d787cf` | R8 | Sistema de componentes: dos niveles de elevación en vez de 64 sombras sueltas. Escala de espaciado. Cristal, rebotes y gradientes muertos fuera. |
 | `d875876` | R9 | Diez defectos encontrados recorriendo la aplicación. Detalle en `QA_ESCENARIOS.md`. |
-| (esta entrega) | R10 | Ocho defectos más, encontrados al armar los entregables. Abajo. |
+| (esta entrega) | R10 | Diez defectos más, encontrados al armar los entregables. Abajo. |
 
 ### Encontrados al armar esta entrega (R10)
 
@@ -103,6 +103,28 @@ ronda:
    había barrido el HTML con una lista de palabras; esta vez el barrido se
    calibró con las palabras que el propio proyecto ya escribe bien, que es lo
    que debió hacerse antes.
+
+### Encontrados al revisar las capturas
+
+9. **`demo.html` estaba rota entera.** El guion de la página se ejecutaba
+   antes que `js/demo-state.js`, que se carga con `defer`: `LOFTI_DEMO` no
+   existía todavía y el recorrido moría en su primera línea con
+   `ReferenceError`. Quedaban a la vista el título y los dos botones de
+   perfil, y nada más: ni los cinco pasos, ni la propiedad, ni los montos.
+   Se veía como una página terminada, y por eso la captura no delató nada.
+   Ahora el guion espera a `DOMContentLoaded`, que ocurre después de los
+   `defer`. `puerta.html` tiene un guion en línea parecido, pero ahí las
+   dependencias se cargan sin `defer` justo antes, así que no tenía el
+   problema.
+10. **Dos RUT inventados en `perfil.html`.** `19.876.543-2` para la persona
+    ficticia del inquilino y `12.345.678-9` para la del propietario. Son RUT
+    con forma válida que pueden pertenecer a alguien real. El panel y los
+    contratos ya decían «No aplica (demostración)»; ahora el perfil también.
+11. **`404.html` no llevaba encabezado.** Era la única de las 28 páginas sin
+    la navegación del sitio: texto centrado y el pie. Ahora monta
+    `#site-header` como las demás. Sin sesión pinta los enlaces públicos, que
+    es lo que corresponde: un 404 tiene que verse sin haber entrado por la
+    puerta.
 
 Además: `CLAUDE.md` decía que las tipografías venían de Google Fonts y que la
 familia de interfaz era Geist. Desde R2 están alojadas en `fonts/` y la
@@ -190,12 +212,15 @@ Ninguno se resuelve con código de interfaz:
   el registro real y debe seguir siendo del servidor. Conviene comprobar qué
   muestra ese formulario si alguien lo abre dentro de una sesión de
   demostración.
-- `404.html` no tiene el encabezado ni el logo que llevan las otras páginas:
-  solo texto centrado y el pie. Se ve como si le faltara algo.
-- `perfil.html` muestra un RUT inventado para la persona ficticia
-  (`19.876.543-2`). Está dentro de una cuenta marcada como demostración, pero
-  conviene decidir si debe aparecer en pantalla o si va como «No aplica
-  (demostración)», que es lo que ya hacen el panel y los contratos.
+- `perfil.html` muestra «✓ Verificado» junto al nombre. No hay verificación
+  de identidad: es el bloqueo 2 de la lista de pre-producción. La insignia
+  dice que una comprobación ocurrió cuando no existe el mecanismo que la
+  haría. No se tocó porque no estaba en el encargo de esta ronda, pero
+  conviene quitarla o cambiarla por «Sin verificar».
+- `demo.html` llama a `startDemo('arrendatario')` en el botón «Soy
+  inquilino». La palabra `arrendatario` se había eliminado del vocabulario de
+  roles. Aquí no rompe nada, porque es el estado del recorrido y no la sesión,
+  pero quedó un término que el resto del proyecto ya no usa.
 - Las capturas son de una pasada por cada página, no de cada estado de cada
   página: no están los modales, los formularios con error ni el modo oscuro.
 

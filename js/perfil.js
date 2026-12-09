@@ -3,8 +3,8 @@
   var isOwner = role === 'propietario' || role === 'dueño';
 
   var DEMO_USER = isOwner
-    ? { name: 'Carolina Muñoz', initials: 'CM', email: 'carolina.munoz@email.cl', phone: '+56 9 8765 4321', rut: '12.345.678-9', role: 'Propietaria', joined: '2026-06-15', verified: true }
-    : { name: 'Martín Soto', initials: 'MS', email: 'martin.soto@email.cl', phone: '+56 9 1234 5678', rut: '19.876.543-2', role: 'Inquilino', joined: '2026-08-25', verified: true };
+    ? { name: 'Carolina Muñoz', initials: 'CM', email: 'carolina.munoz@email.cl', phone: '+56 9 8765 4321', rut: 'No aplica (demostración)', role: 'Propietaria', joined: '2026-06-15', verified: true }
+    : { name: 'Martín Soto', initials: 'MS', email: 'martin.soto@email.cl', phone: '+56 9 1234 5678', rut: 'No aplica (demostración)', role: 'Inquilino', joined: '2026-08-25', verified: true };
 
   function icon(id, size) {
     return '<svg class="i" width="' + (size || 18) + '" height="' + (size || 18) + '" aria-hidden="true"><use href="#' + id + '"/></svg>';
