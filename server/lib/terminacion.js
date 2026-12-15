@@ -94,7 +94,7 @@ function papelSirve(exigido, real) {
  * Comprueba una transición completa y devuelve el motivo exacto del rechazo.
  * Nunca lanza: el llamador decide el código HTTP.
  */
-export function revisarTransicion({ solicitud, contrato, userId, hasta, evidencia }) {
+export function revisarTransicion({ solicitud, contrato, userId, hasta, evidencia, ultimoProponenteId }) {
   const papelActor = papel(solicitud, contrato, userId);
   if (!papelActor) return { ok: false, codigo: 403, error: 'No eres parte de este contrato.' };
 
@@ -113,6 +113,26 @@ export function revisarTransicion({ solicitud, contrato, userId, hasta, evidenci
       error: regla.quien === 'contraparte'
         ? 'Esta respuesta le corresponde a la otra parte, no a quien hizo la propuesta.'
         : 'Solo quien abrió la solicitud puede hacer esto.'
+    };
+  }
+
+  /* Quién aceptó no se deduce de quién abrió la solicitud.
+
+     Esta comprobación faltaba y dejaba un rodeo entero abierto. El camino
+     directo estaba cerrado: quien abría no podía aceptar su propia propuesta.
+     Pero tras una contrapropuesta de la otra parte, «iniciador» volvía a ser
+     quien abrió, de modo que podía contraproponer sobre la contrapropuesta
+     —permitido a cualquiera— y aceptarse a sí mismo. Resultado: un arriendo
+     terminado «de común acuerdo» que la otra parte nunca acordó, con una
+     bitácora que parecía una negociación normal.
+
+     Lo que manda es quién hizo la propuesta viva, no quién abrió el trámite.
+     Nadie acepta lo que él mismo propuso. */
+  if (hasta === 'acuerdo_pendiente_formalizacion'
+      && ultimoProponenteId != null && ultimoProponenteId === userId) {
+    return {
+      ok: false, codigo: 403,
+      error: 'Aceptar la propuesta que tú mismo hiciste no termina nada. Le toca a la otra parte.'
     };
   }
 

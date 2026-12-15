@@ -161,7 +161,7 @@
       + '</tbody></table>'
       + '<p class="' + (c.cuadra ? 'gar-cuadra' : 'gar-no-cuadra') + '">'
       + (c.cuadra
-        ? 'Las cuatro cubetas suman ' + esc(fmt(c.baseClp)) + ': la conciliación cuadra al peso.'
+        ? 'Devuelto, descontado, en disputa y pendiente suman ' + esc(fmt(c.baseClp)) + ': la conciliación cuadra al peso.'
         : 'La conciliación no cuadra: ' + esc(fmt(c.controlClp)) + ' frente a ' + esc(fmt(c.baseClp)) + '. Hay que revisarla antes de cerrar.')
       + '</p>'
       + (c.liberableClp

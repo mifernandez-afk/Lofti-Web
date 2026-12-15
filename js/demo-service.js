@@ -1146,6 +1146,11 @@ var LOFTI_DEMO_SERVICE = (function () {
 
   /* ── Reinicio del escenario activo ─────────────────────────────────── */
   function resetScenario() {
+    /* Las fotografías viven en IndexedDB, fuera del dataset. Sin esto, un
+       escenario reiniciado seguía mostrando las fotos de antes. */
+    if (window.LOFTI_FOTOS && window.LOFTI_FOTOS.disponible()) {
+      try { window.LOFTI_FOTOS.borrarDataset(S().datasetId()); } catch (e) { /* noop */ }
+    }
     return STORE().reset(S().datasetId());
   }
 

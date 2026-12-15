@@ -250,7 +250,7 @@
     if (isSigned) {
       html += '<button type="button" class="btn btn-ghost btn-sm" data-doc="delivery">Acta de entrega</button>'
         /* El inventario es el documento; el estado es donde se fotografía. */
-        + '<a class="btn btn-ghost btn-sm" href="estado-inmueble.html?contrato=' + encodeURIComponent(c.id) + '">Fotografiar el estado</a>'
+        + '<a class="btn btn-ghost btn-sm" href="estado-inmueble?contrato=' + encodeURIComponent(c.id) + '">Fotografiar el estado</a>'
         + '<button type="button" class="btn btn-ghost btn-sm" data-doc="photos">Inventario fotográfico</button>'
         + '<button type="button" class="btn btn-ghost btn-sm" data-doc="guarantee">Registro de garantía</button>'
         + '<button type="button" class="btn btn-ghost btn-sm" data-doc="receipt">Comprobante de pago</button>';

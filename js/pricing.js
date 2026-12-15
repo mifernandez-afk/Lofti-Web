@@ -257,33 +257,63 @@ function conciliarGarantia(ficha) {
   }
 
   var pretendidoClp = aceptadoClp + propuestoClp + disputadoClp;
-  /* Lo que el reclamo excede del saldo no se descuenta: se reclama aparte. */
+
+  /* Lo que el reclamo excede del saldo no se descuenta: se reclama aparte.
+
+     Antes las cubetas se publicaban sin recortar y el exceso se restaba del
+     control. El resultado era una pantalla que afirmaba «la conciliacion
+     cuadra al peso» encima de una tabla cuyas filas sumaban otra cosa: con
+     600.000 respaldados y un dano aceptado de 800.000, la fila del descuento
+     decia 800.000, la pretension adicional repetia los 200.000 y el control
+     daba 600.000 de todas formas. El exceso se contaba dos veces.
+
+     Ahora cada cubeta se recorta contra lo que queda del saldo, en el orden
+     en que las partes lo acordaron: primero lo aceptado, despues lo
+     propuesto, al final lo disputado. El orden importa y es deliberado: lo
+     que las dos partes ya pactaron tiene preferencia sobre lo que solo una
+     sostiene. El sobrante sale una sola vez, como pretension adicional. */
   var pretensionAdicionalClp = Math.max(0, pretendidoClp - baseClp);
-  var sinControversiaClp = Math.max(0, baseClp - Math.min(pretendidoClp, baseClp));
+
+  var resto = baseClp;
+  var aceptadoEnGarantiaClp = Math.min(aceptadoClp, resto); resto -= aceptadoEnGarantiaClp;
+  var propuestoEnGarantiaClp = Math.min(propuestoClp, resto); resto -= propuestoEnGarantiaClp;
+  var disputadoEnGarantiaClp = Math.min(disputadoClp, resto); resto -= disputadoEnGarantiaClp;
+
+  var sinControversiaClp = resto;
   var pendienteDeDevolucionClp = Math.max(0, sinControversiaClp - devueltoConfirmadoClp);
 
-  var controlClp = devueltoConfirmadoClp + aceptadoClp + propuestoClp
-    + disputadoClp + pendienteDeDevolucionClp - pretensionAdicionalClp;
+  /* Sin resta: las cinco cubetas publicadas tienen que dar el saldo por si
+     solas, o no cuadra y se dice. */
+  var controlClp = devueltoConfirmadoClp + aceptadoEnGarantiaClp + propuestoEnGarantiaClp
+    + disputadoEnGarantiaClp + pendienteDeDevolucionClp;
+  var cuadra = controlClp === baseClp;
 
   return {
     respaldadoClp: respaldadoClp,
     reajusteClp: reajusteClp,
     baseClp: baseClp,
-    /* Definitivo es solo lo aceptado: lo propuesto va aparte. */
-    descuentoDefinitivoClp: aceptadoClp,
-    descuentoPropuestoClp: propuestoClp,
-    disputadoClp: disputadoClp,
+    /* Definitivo es solo lo aceptado: lo propuesto va aparte. Las tres se
+       publican ya recortadas contra el saldo; lo que sobra esta en
+       pretensionAdicionalClp y en ningun otro sitio. */
+    descuentoDefinitivoClp: aceptadoEnGarantiaClp,
+    descuentoPropuestoClp: propuestoEnGarantiaClp,
+    disputadoClp: disputadoEnGarantiaClp,
+    /* Lo reclamado sin recortar, para quien necesite la cifra original. */
+    pretendidoClp: pretendidoClp,
     sinControversiaClp: sinControversiaClp,
     devueltoConfirmadoClp: devueltoConfirmadoClp,
     devueltoDeclaradoClp: devueltoDeclaradoClp,
     pendienteDeDevolucionClp: pendienteDeDevolucionClp,
     pretensionAdicionalClp: pretensionAdicionalClp,
     controlClp: controlClp,
-    cuadra: controlClp === baseClp,
+    cuadra: cuadra,
     /* Lo que hoy no tiene controversia y aun no se ha devuelto. No es una
        orden de pago ni una deuda exigible. */
     liberableClp: pendienteDeDevolucionClp,
-    resuelta: disputadoClp === 0 && propuestoClp === 0 && pendienteDeDevolucionClp === 0
+    /* Resuelta exige que ademas cuadre y que no quede nada reclamado por
+       fuera: una conciliacion que no cuadra no puede darse por cerrada. */
+    resuelta: cuadra && disputadoEnGarantiaClp === 0 && propuestoEnGarantiaClp === 0
+      && pendienteDeDevolucionClp === 0 && pretensionAdicionalClp === 0
   };
 }
 

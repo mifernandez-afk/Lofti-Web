@@ -140,9 +140,16 @@ router.post('/terminations/:id/transition', requireAuth, async (req, res) => {
   const { to, note, evidenceKind, evidenceRef, effectiveEndDate, restitutionDate } = req.body || {};
   const evidencia = { evidenceKind, evidenceRef, effectiveEndDate };
 
+  /* Quién hizo la propuesta que está viva ahora mismo. Sale de la bitácora,
+     que ya se carga ordenada por fecha, y no de quién abrió el trámite: tras
+     una contrapropuesta las posiciones se invierten. */
+  const ultimoProponenteId = [...(solicitud.events || [])]
+    .reverse()
+    .find((e) => e.toStatus === 'enviada' || e.toStatus === 'contrapropuesta')?.actorId;
+
   const revision = revisarTransicion({
     solicitud, contrato: solicitud.contract, userId: req.userId,
-    hasta: String(to || ''), evidencia
+    hasta: String(to || ''), evidencia, ultimoProponenteId
   });
   if (!revision.ok) {
     return res.status(revision.codigo).json({

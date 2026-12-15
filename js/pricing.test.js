@@ -462,3 +462,58 @@ test('un estado de descuento desconocido se rechaza', () => {
     respaldadoClp: -1, descuentos: [], devoluciones: []
   }));
 });
+
+/* La prueba que faltaba. La que habia solo pedia `disputadoClp <= 800000`, que
+   se cumple con 0, con 600.000 y con 800.000 por igual: no sujetaba nada. Por
+   eso la suite seguia en verde mientras la pantalla afirmaba que la
+   conciliacion cuadraba encima de una tabla que sumaba otra cosa. */
+test('las cubetas publicadas suman la base aunque el reclamo la exceda', () => {
+  const r = conciliarGarantia({
+    respaldadoClp: 600000,
+    descuentos: [{ concepto: 'Piso', montoClp: 800000, estado: 'aceptado' }],
+    devoluciones: []
+  });
+
+  /* Lo que cabe en la garantia se descuenta; lo que sobra se reclama aparte y
+     en ningun otro sitio. */
+  assert.equal(r.descuentoDefinitivoClp, 600000);
+  assert.equal(r.pretensionAdicionalClp, 200000);
+  assert.equal(r.pretendidoClp, 800000);
+
+  const cubetas = r.devueltoConfirmadoClp + r.descuentoDefinitivoClp
+    + r.descuentoPropuestoClp + r.disputadoClp + r.pendienteDeDevolucionClp;
+  assert.equal(cubetas, r.baseClp, 'la tabla tiene que sumar lo que dice el texto');
+  assert.equal(r.cuadra, true);
+
+  /* Con 200.000 todavia reclamados, esto no esta cerrado. */
+  assert.equal(r.resuelta, false);
+});
+
+test('el recorte respeta el orden: lo pactado antes que lo que sostiene una sola parte', () => {
+  const r = conciliarGarantia({
+    respaldadoClp: 100000,
+    descuentos: [
+      { montoClp: 80000, estado: 'aceptado' },
+      { montoClp: 50000, estado: 'propuesto' },
+      { montoClp: 40000, estado: 'objetado' }
+    ],
+    devoluciones: []
+  });
+  assert.equal(r.descuentoDefinitivoClp, 80000, 'lo aceptado entra entero');
+  assert.equal(r.descuentoPropuestoClp, 20000, 'lo propuesto entra solo hasta llenar');
+  assert.equal(r.disputadoClp, 0, 'ya no queda saldo para lo disputado');
+  assert.equal(r.pretensionAdicionalClp, 70000);
+  assert.equal(r.descuentoDefinitivoClp + r.descuentoPropuestoClp + r.disputadoClp
+    + r.pendienteDeDevolucionClp + r.devueltoConfirmadoClp, r.baseClp);
+});
+
+test('una conciliacion que no cuadra nunca se da por resuelta', () => {
+  const r = conciliarGarantia({
+    respaldadoClp: 600000,
+    descuentos: [],
+    /* Mas devuelto de lo que se entrego: algo esta mal registrado. */
+    devoluciones: [{ montoClp: 700000, confirmada: true }]
+  });
+  assert.equal(r.cuadra, false);
+  assert.equal(r.resuelta, false, 'no se cierra lo que no cuadra');
+});

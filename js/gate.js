@@ -22,6 +22,7 @@
     SESSION_KEY,
     LEGACY_ROLE_KEY,
     'lofti-prop-detail',
+    'lofti.propertyView',
     'lofti.demo.flow.v1',
     'lofti.demo.v1',
     'lofti.demo.ds-activity.v2',
@@ -32,11 +33,24 @@
     'lofti.demo.ds-blank.v4'
   ];
 
+  /* Las fotografías de la demostración no viven en localStorage sino en
+     IndexedDB (js/foto-store.js), así que borrar las claves de arriba las
+     dejaba intactas: al salir y volver a entrar seguían a la vista las de la
+     sesión anterior. Aquí se borra la base entera.
+
+     El nombre está escrito a mano porque este archivo corre de forma síncrona
+     en el <head>, antes que cualquier otro módulo, y no puede depender de
+     foto-store.js. Si ese nombre cambia, hay que cambiarlo aquí también. */
+  var FOTOS_DB = 'lofti-fotos';
+
   function clearDemo() {
     DEMO_KEYS.forEach(function (k) {
       try { localStorage.removeItem(k); } catch (e) { /* noop */ }
     });
     try { sessionStorage.clear(); } catch (e) { /* noop */ }
+    try {
+      if (window.indexedDB && indexedDB.deleteDatabase) indexedDB.deleteDatabase(FOTOS_DB);
+    } catch (e) { /* noop */ }
   }
 
   /* Solo la sesión. Los datos ficticios se conservan. */

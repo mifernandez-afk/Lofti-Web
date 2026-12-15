@@ -28,17 +28,37 @@ function facultadesHistoricas(contract, userId) {
  * equivalente histórico. Vigente = no revocada y dentro de fromDate/toDate.
  */
 export async function participacionesVigentes(contract, userId, hoy = new Date()) {
-  const partes = await prisma.contractParty.findMany({
-    where: { contractId: contract.id, userId, revokedAt: null }
-  });
+  /* Se piden TODAS las filas, revocadas incluidas, y el respaldo histórico se
+     decide con eso.
 
-  if (partes.length === 0) {
+     Antes la consulta filtraba `revokedAt: null` y la lista quedaba vacía al
+     revocar, de modo que se caía al respaldo histórico, que al titular le
+     devuelve canPay y canSign. Revocar a alguien le devolvía exactamente las
+     facultades que se le acababan de quitar, y seguía pagando y abriendo
+     términos. La asimetría lo delataba: una participación caducada por
+     `toDate` sí cerraba bien, porque ese filtro corre después.
+
+     El respaldo histórico es para contratos anteriores a las partes, es decir
+     para quien no tiene ninguna fila. Quien tiene una fila se rige por ella,
+     diga lo que diga. */
+  const todas = await prisma.contractParty.findMany({
+    where: { contractId: contract.id, userId }
+  });
+  return vigentesDe(todas, contract, userId, hoy);
+}
+
+/**
+ * La decisión, sin base de datos. Separada para poder probarla: es la regla
+ * que decide quién firma y quién paga, y antes no tenía ninguna prueba.
+ */
+export function vigentesDe(todas, contract, userId, hoy = new Date()) {
+  if (todas.length === 0) {
     const h = facultadesHistoricas(contract, userId);
     return h ? [h] : [];
   }
 
   const dia = hoy.toISOString().slice(0, 10);
-  return partes.filter((p) => p.fromDate <= dia && (!p.toDate || p.toDate >= dia));
+  return todas.filter((p) => !p.revokedAt && p.fromDate <= dia && (!p.toDate || p.toDate >= dia));
 }
 
 /** Cierto si alguna participación vigente concede la facultad pedida. */
