@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "test": "node --test js/pricing.test.js js/demo-service.test.js server/lib/photo-integrity.test.js server/tests/partes.test.mjs server/tests/terminacion.test.mjs",
+    "test": "node --test js/pricing.test.js js/fotos.test.js js/demo-service.test.js server/lib/photo-integrity.test.js server/tests/partes.test.mjs server/tests/terminacion.test.mjs",
     "dev": "cd server && node --watch index.js",
     "preview": "npx serve . -p 8080",
     "build": "node -e \"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true});fs.mkdirSync('dist');for(const x of ['img','css','js','fonts','vendor','map'])fs.cpSync(x,'dist/'+x,{recursive:true});fs.copyFileSync('styles.css','dist/styles.css');for(const f of fs.readdirSync('.').filter(f=>f.endsWith('.html')&&f!=='index_single_page_backup.html'))fs.copyFileSync(f,'dist/'+f)\""

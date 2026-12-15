@@ -111,6 +111,27 @@
     });
   }
 
+  /* Cambia los datos de una fotografía sin volver a pasar el Blob: se lee la
+     fila, se mezclan los cambios y se vuelve a guardar. Hace falta para elegir
+     la portada, que es un dato de la foto y no un archivo nuevo. */
+  function marcar(id, cambios) {
+    return abrir().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(ALMACEN, 'readwrite');
+        var st = tx.objectStore(ALMACEN);
+        var req = st.get(id);
+        req.onsuccess = function () {
+          var fila = req.result;
+          if (!fila) { db.close(); reject(new Error('FOTO_NO_ENCONTRADA')); return; }
+          st.put(Object.assign(fila, cambios || {}));
+        };
+        req.onerror = function () { db.close(); reject(req.error); };
+        tx.oncomplete = function () { db.close(); resolve(true); };
+        tx.onerror = function () { db.close(); reject(tx.error); };
+      });
+    });
+  }
+
   function borrar(id) {
     if (urls[id]) { URL.revokeObjectURL(urls[id]); delete urls[id]; }
     return conAlmacen('readwrite', function (st) { st.delete(id); });
@@ -147,6 +168,7 @@
     guardar: guardar,
     listar: listar,
     borrar: borrar,
+    marcar: marcar,
     borrarDataset: borrarDataset,
     revocarTodo: revocarTodo
   };

@@ -23,7 +23,7 @@ globalThis.localStorage = {
 };
 globalThis.window = globalThis;
 
-for (const f of ['pricing.js', 'demo-fixtures.js', 'demo-state.js', 'demo-session.js', 'demo-service.js']) {
+for (const f of ['pricing.js', 'fotos.js', 'demo-fixtures.js', 'demo-state.js', 'demo-session.js', 'demo-service.js']) {
   runInThisContext(readFileSync(new URL(f, import.meta.url), 'utf8'), { filename: f });
 }
 
@@ -355,10 +355,71 @@ test('un borrador completo se publica y entra al catálogo', () => {
     titulo: 'Departamento 1D en Providencia', comuna: 'Providencia', tipo: 'departamento',
     precio: 410000, piezas: 1, banos: 1, m2: 36, disponible: '2027-02-01'
   });
+  /* Un borrador con todos los datos pero sin fotografías ya no se publica. */
+  const sinFotos = svc.publishProperty(draft.id);
+  assert.equal(sinFotos.ok, false, 'un aviso sin fotografías no entra al catálogo');
+  assert.equal(sinFotos.faltanFotos, 5);
+  assert.ok(!svc.catalog().some((p) => p.id === draft.id));
+
+  svc.registrarFotosDeAviso(draft.id, fotosDe(5));
   const published = svc.publishProperty(draft.id);
   assert.equal(published.ok, true);
   assert.equal(published.property.status, 'published');
   assert.ok(svc.catalog().some((p) => p.id === draft.id));
+});
+
+const fotosDe = (n, portadas = 1) => Array.from({ length: n }, (_, i) => ({
+  id: 'f' + i, espacio: 'living', portada: i < portadas, tomadaEl: Date.now(), origen: 'captura-en-vivo'
+}));
+
+test('cuatro fotografías no bastan, y cinco sin portada tampoco', () => {
+  const svc = freshActivity('ARRENDADOR');
+  const draft = svc.createDraft({
+    titulo: 'Estudio en Ñuñoa', comuna: 'Ñuñoa', tipo: 'estudio',
+    precio: 320000, piezas: 1, banos: 1, m2: 28, disponible: '2027-03-01'
+  });
+
+  svc.registrarFotosDeAviso(draft.id, fotosDe(4));
+  const cuatro = svc.publishProperty(draft.id);
+  assert.equal(cuatro.ok, false);
+  assert.equal(cuatro.faltanFotos, 1);
+  assert.match(cuatro.error, /tienes 4 de 5/);
+
+  svc.registrarFotosDeAviso(draft.id, fotosDe(5, 0));
+  const sinPortada = svc.publishProperty(draft.id);
+  assert.equal(sinPortada.ok, false);
+  assert.match(sinPortada.error, /portada/);
+
+  svc.registrarFotosDeAviso(draft.id, fotosDe(5, 2));
+  const dosPortadas = svc.publishProperty(draft.id);
+  assert.equal(dosPortadas.ok, false);
+  assert.match(dosPortadas.error, /2 fotografías marcadas como portada/);
+
+  svc.registrarFotosDeAviso(draft.id, fotosDe(5));
+  assert.equal(svc.publishProperty(draft.id).ok, true);
+});
+
+test('las fotografías de un borrador no son las de otro', () => {
+  const svc = freshActivity('ARRENDADOR');
+  const a = svc.createDraft({ titulo: 'Piso A', comuna: 'Ñuñoa', tipo: 'departamento',
+    precio: 400000, piezas: 2, banos: 1, m2: 50, disponible: '2027-02-01' });
+  const b = svc.createDraft({ titulo: 'Piso B', comuna: 'Ñuñoa', tipo: 'departamento',
+    precio: 450000, piezas: 2, banos: 1, m2: 55, disponible: '2027-02-01' });
+
+  svc.registrarFotosDeAviso(a.id, fotosDe(5));
+  /* Antes las fotos vivían en una sola cubeta, 'aviso-nuevo', y publicar B
+     pasaba la validación con las fotografías de A. */
+  const bSinFotos = svc.publishProperty(b.id);
+  assert.equal(bSinFotos.ok, false, 'B no hereda las fotografías de A');
+  assert.equal(svc.publishProperty(a.id).ok, true);
+});
+
+test('nadie registra fotografías en la propiedad de otra cuenta', () => {
+  const svc = freshActivity('ARRENDADOR');
+  const ajena = svc.catalog().filter((p) => p.ownerId !== 'u-owner-1')[0];
+  const r = svc.registrarFotosDeAviso(ajena.id, fotosDe(5));
+  assert.equal(r.ok, false);
+  assert.match(r.error, /no es de esta cuenta/);
 });
 
 test('no se puede publicar la propiedad de otra cuenta', () => {
@@ -562,6 +623,12 @@ test('publicar exige los datos mínimos, no solo apretar el botón', () => {
   assert.equal(svc.publishProperty(draft.id).ok, false, 'falta la fecha de disponibilidad');
 
   svc.updateProperty(draft.id, { disponible: '2027-05-01' });
+  /* Con todos los datos sigue faltando lo que ve quien busca: las fotografías. */
+  const sinFotos = svc.publishProperty(draft.id);
+  assert.equal(sinFotos.ok, false);
+  assert.match(sinFotos.error, /fotograf/);
+
+  svc.registrarFotosDeAviso(draft.id, fotosDe(5));
   const ok = svc.publishProperty(draft.id);
   assert.equal(ok.ok, true);
   assert.equal(svc.property(draft.id).status, 'published');

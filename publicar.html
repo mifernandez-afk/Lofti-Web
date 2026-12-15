@@ -36,6 +36,7 @@
 <script src="js/demo-fixtures.js" defer></script>
 <script src="js/demo-state.js" defer></script>
 <script src="js/demo-session.js" defer></script>
+<script src="js/fotos.js" defer></script>
 <script src="js/demo-service.js" defer></script>
 <script src="js/api.js" defer></script>
 <script src="js/toast.js" defer></script>
@@ -150,7 +151,8 @@
           </div>
           <div class="prf-input-group">
             <span class="prf-label">Fotos</span>
-            <p class="muted small">No se suben archivos: las fotografías del aviso se toman con la cámara, en <a href="subir-fotos">Fotos de tu propiedad</a>. Si no tomas ninguna, el aviso queda sin fotografías y así se muestra.</p>
+            <p class="muted small">No se suben archivos: las fotografías del aviso se toman con la cámara, en <a id="pub-fotos-link" href="subir-fotos">Fotos de tu propiedad</a>. Hacen falta <strong>5</strong> y una de portada para publicar.</p>
+          <p class="muted small" id="pub-fotos-estado" role="status"></p>
           </div>
         </fieldset>
 

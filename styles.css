@@ -3292,3 +3292,56 @@ main, section, article { min-width: 0; }
   }
   .estacion:first-child::before { display: none; }
 }
+
+/* ═══════════════ V7-4: recorrido de fotografías por ambiente ═══════════════ */
+/* La galeria era una rejilla de miniaturas y ahora contiene dos bloques: el
+   recorrido de ambientes y la rejilla. Deja de ser rejilla ella misma, o sus
+   hijos se reparten en columnas y la fila de ambientes queda de canto. */
+.upload-gallery { display: block; }
+
+.upload-rooms {
+  list-style: none; margin: 0 0 18px; padding: 0;
+  display: flex; flex-wrap: wrap; gap: 8px;
+}
+.upload-room {
+  font: 500 .8125rem/1 var(--sans);
+  padding: 8px 12px; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--muted); background: var(--paper);
+}
+.upload-room.is-done {
+  border-color: var(--success); color: var(--success); background: var(--success-soft);
+}
+.upload-room.is-done::before { content: "✓ "; }
+.upload-room--opt { border-style: dashed; }
+.upload-room-opt { font-weight: 400; opacity: .75; }
+.upload-grid {
+  display: grid; gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+.upload-thumb { position: relative; min-width: 0; }
+.upload-thumb img {
+  width: 100%; aspect-ratio: 4 / 3; object-fit: cover;
+  border-radius: var(--r); border: 1px solid var(--line); display: block;
+}
+.upload-thumb--cover img { border: 2px solid var(--brand); }
+.upload-thumb-room {
+  position: absolute; left: 8px; top: 8px;
+  font: 500 .6875rem/1 var(--sans);
+  padding: 5px 8px; border-radius: 999px;
+  background: var(--badge-paper); color: var(--ink);
+}
+.upload-cover-badge {
+  position: absolute; right: 8px; top: 8px;
+  font: 600 .6875rem/1 var(--sans);
+  padding: 5px 8px; border-radius: 999px;
+  background: var(--brand); color: #fff;
+}
+.upload-thumb-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.upload-cover-btn, .upload-delete {
+  font: 500 .8125rem/1 var(--sans);
+  padding: 10px 12px; min-height: 40px;
+  border-radius: var(--r-sm); cursor: pointer;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+}
+.upload-cover-btn:hover { border-color: var(--brand); color: var(--brand); }
+.upload-delete:hover { border-color: var(--danger); color: var(--danger); }

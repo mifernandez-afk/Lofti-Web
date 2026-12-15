@@ -2,6 +2,7 @@ import { Router } from 'express';
 import prisma from '../lib/prisma.js';
 import { requireOwner } from '../middleware/auth.js';
 import { requirePropertyOwner } from '../middleware/resource.js';
+import { revisarFotosDeAviso, MINIMO_FOTOS } from '../../js/fotos-core.mjs';
 
 const router = Router();
 const PAGE_SIZE = 12;
@@ -151,13 +152,50 @@ router.post('/', requireOwner, async (req, res) => {
         description: description || null,
         lat: lat ? Number(lat) : null,
         lng: lng ? Number(lng) : null,
-        ownerId: req.userId
+        ownerId: req.userId,
+        /* Una propiedad recien creada no tiene fotografias, y sin fotografias
+           no puede estar en el listado: GET / filtra por available. Antes
+           nacia con available true y aparecia en el buscador vacia. Se publica
+           con POST /:id/publish, que comprueba la regla. */
+        available: false,
+        status: 'draft'
       }
     });
 
     res.status(201).json({ ...property, photos: JSON.parse(property.photos) });
   } catch (err) {
     console.error('Create property error:', err);
+    res.status(500).json({ error: 'Error interno' });
+  }
+});
+
+/* Publicar es un paso con su propia comprobacion, no un campo que se escribe.
+   La regla es la misma que aplica la demostracion: js/fotos-core.mjs. */
+router.post('/:id/publish', requireOwner, requirePropertyOwner, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const property = await prisma.property.findUnique({ where: { id } });
+    if (!property) return res.status(404).json({ error: 'Propiedad no encontrada' });
+
+    let fotos = [];
+    try { fotos = JSON.parse(property.photos); } catch { fotos = []; }
+
+    const revision = revisarFotosDeAviso(fotos);
+    if (!revision.ok) {
+      return res.status(422).json({
+        error: revision.error,
+        faltanFotos: revision.faltan,
+        minimo: MINIMO_FOTOS
+      });
+    }
+
+    const updated = await prisma.property.update({
+      where: { id },
+      data: { available: true, status: 'active' }
+    });
+    res.json({ ...updated, photos: JSON.parse(updated.photos) });
+  } catch (err) {
+    console.error('Publish property error:', err);
     res.status(500).json({ error: 'Error interno' });
   }
 });
@@ -184,7 +222,10 @@ router.put('/:id', requireOwner, requirePropertyOwner, async (req, res) => {
         ...(bathrooms != null && { bathrooms: Number(bathrooms) }),
         ...(area !== undefined && { area: area ? Number(area) : null }),
         ...(description !== undefined && { description }),
-        ...(available !== undefined && { available }),
+        /* `available: true` por PUT era la puerta de atras a la regla de
+           fotografias: dejaba el aviso en el listado sin pasar por publish.
+           Aqui solo se permite ocultar; publicar va por su ruta. */
+        ...(available === false && { available: false }),
         ...(lat !== undefined && { lat: lat ? Number(lat) : null }),
         ...(lng !== undefined && { lng: lng ? Number(lng) : null })
       }

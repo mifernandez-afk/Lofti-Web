@@ -129,11 +129,30 @@
     if (!draftId) {
       var created = SERVICE.createDraft(fields);
       draftId = created.id;
+      refrescarEnlaceDeFotos();
       return true;
     }
     var r = SERVICE.updateProperty(draftId, fields);
     if (!r.ok) { showError([r.error]); return false; }
     return true;
+  }
+
+  /* El enlace a las fotografías no puede ser fijo: la pantalla de fotos tiene
+     que saber de qué borrador son. Sin borrador todavía, se crea uno vacío al
+     pulsar, que es lo que hace falta para tener un identificador. */
+  function refrescarEnlaceDeFotos() {
+    var a = document.getElementById('pub-fotos-link');
+    var estado = document.getElementById('pub-fotos-estado');
+    if (a && draftId) a.href = 'subir-fotos?propiedad=' + encodeURIComponent(draftId);
+    if (!estado) return;
+    var p = draftId ? SERVICE.property(draftId) : null;
+    var n = p && Array.isArray(p.fotos) ? p.fotos.length : 0;
+    if (!draftId) { estado.textContent = ''; return; }
+    var reglas = window.LOFTI_FOTOS_REGLAS;
+    var r = reglas ? reglas.revisarFotosDeAviso(p ? p.fotos : []) : { ok: false, error: '' };
+    estado.textContent = r.ok
+      ? 'Tienes ' + n + ' fotografías y una portada elegida.'
+      : r.error;
   }
 
   function noteSaved() {
@@ -227,6 +246,12 @@
     pubBtn.addEventListener('click', function () {
       if (!draftId) { showError(['Todavía no hay un borrador que publicar.']); return; }
       var r = SERVICE.publishProperty(draftId);
+      if (!r.ok && r.faltanFotos !== undefined) {
+        /* No se queda en el error: se dice a dónde ir a resolverlo. */
+        showError([r.error + ' Tómalas en «Fotos de tu propiedad».']);
+        refrescarEnlaceDeFotos();
+        return;
+      }
       if (!r.ok) { showError([r.error]); return; }
       toast('Aviso publicado.');
       /* Algunos servidores de desarrollo pierden la query: el id también va
@@ -263,5 +288,8 @@
   }
 
   resume();
+  /* Al retomar un borrador el enlace tiene que apuntar ya a sus fotografías,
+     y el estado decir cuántas faltan sin tener que pulsar nada. */
+  refrescarEnlaceDeFotos();
   show(1);
 })();

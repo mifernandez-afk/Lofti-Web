@@ -125,6 +125,34 @@ var LOFTI_DEMO_SERVICE = (function () {
     });
   }
 
+  /* La relación entre un aviso y sus fotografías vive con la propiedad, no en
+     IndexedDB: los Blob se quedan allí, pero cuántas hay y cuál es la portada
+     tiene que estar donde se decide si el aviso se publica. */
+  function REGLAS() {
+    if (!window.LOFTI_FOTOS_REGLAS) {
+      throw new Error('Faltan las reglas de fotografías: carga js/fotos.js antes que js/demo-service.js');
+    }
+    return window.LOFTI_FOTOS_REGLAS;
+  }
+
+  function registrarFotosDeAviso(propertyId, lista) {
+    var p = property(propertyId);
+    if (!p) return { ok: false, error: 'Propiedad no encontrada' };
+    if (p.ownerId !== S().userId()) return { ok: false, error: 'La propiedad no es de esta cuenta' };
+    return patch(function () {
+      p.fotos = (Array.isArray(lista) ? lista : []).map(function (f) {
+        return {
+          id: String(f.id),
+          espacio: f.espacio || null,
+          portada: f.portada === true,
+          tomadaEl: f.tomadaEl || null,
+          origen: f.origen || null
+        };
+      });
+      return { ok: true, fotos: p.fotos.length };
+    });
+  }
+
   /* Valida antes de publicar: un botón que solo muestra "publicado" no sirve. */
   function publishProperty(id) {
     var p = property(id);
@@ -137,6 +165,11 @@ var LOFTI_DEMO_SERVICE = (function () {
     if (!p.piezas) missing.push('dormitorios');
     if (!p.disponible) missing.push('fecha de disponibilidad');
     if (missing.length) return { ok: false, error: 'Falta completar: ' + missing.join(', ') };
+
+    /* Antes se publicaba sin una sola fotografía. La regla es la misma que
+       aplica el servidor: js/fotos.js, espejo de js/fotos-core.mjs. */
+    var revision = REGLAS().revisarFotosDeAviso(p.fotos);
+    if (!revision.ok) return { ok: false, error: revision.error, faltanFotos: revision.faltan };
     if (!FLOW().canTransition(p.status, 'published')) {
       return { ok: false, error: 'Transición no permitida: ' + p.status + ' a published' };
     }
@@ -1161,6 +1194,7 @@ var LOFTI_DEMO_SERVICE = (function () {
     property: property, catalog: catalog, myProperties: myProperties,
     createDraft: createDraft, updateProperty: updateProperty,
     publishProperty: publishProperty, setPropertyStatus: setPropertyStatus,
+    registrarFotosDeAviso: registrarFotosDeAviso,
     fichaGarantia: fichaGarantia,
     informarEntregaGarantia: informarEntregaGarantia,
     confirmarRecepcionGarantia: confirmarRecepcionGarantia,
