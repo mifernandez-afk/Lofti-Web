@@ -95,8 +95,92 @@ function repartirMonto(totalClp, shares) {
   return partes.map(function (x) { return { partyId: x.partyId, amountClp: x.amountClp }; });
 }
 
+
+/* ── Saldo de una cuenta mensual ─────────────────────────────────────────
+   Saldo = devengado + ajustes firmados - aportes confirmados netos de reversas.
+
+   Tres distinciones que la version anterior no hacia y que cambian lo que ve
+   la persona:
+
+   - Un ajuste solo cuenta si esta firmado. Un descuento propuesto no reduce
+     una deuda.
+   - Un aporte en proceso reserva el importe y no lo declara pagado. Sin esa
+     separacion la pantalla dice «al dia» por una operacion que el proveedor
+     todavia no resolvio.
+   - Un aporte revertido deja de contar, pero su registro se conserva.
+
+   El concepto no se mezcla: cada cuenta es de un concepto (rent, lofti_fee,
+   common_expenses), de modo que la deuda del servicio nunca aparece sumada a
+   la renta adeudada. Quien quiera el total lo suma explicitamente. */
+
+const ESTADOS_APORTE = ['pending', 'processing', 'confirmed', 'failed', 'reversed'];
+
+function saldoDeCuenta(cuenta) {
+  var devengado = cuenta.accruedClp;
+  if (!Number.isSafeInteger(devengado)) {
+    throw new Error('El devengado debe ser un entero en CLP');
+  }
+
+  var ajustes = cuenta.adjustments || [];
+  var aportes = cuenta.contributions || [];
+
+  var ajustadoClp = 0;
+  for (var i = 0; i < ajustes.length; i++) {
+    var a = ajustes[i];
+    if (!Number.isSafeInteger(a.amountClp)) {
+      throw new Error('Importe de ajuste invalido');
+    }
+    /* Sin firma no mueve el saldo. */
+    if (a.signedAt) ajustadoClp += a.amountClp;
+  }
+
+  var confirmadoClp = 0;
+  var reservadoClp = 0;
+  for (var j = 0; j < aportes.length; j++) {
+    var p = aportes[j];
+    if (!Number.isSafeInteger(p.amountClp) || p.amountClp < 0) {
+      throw new Error('Importe de aporte invalido');
+    }
+    if (ESTADOS_APORTE.indexOf(p.status) < 0) {
+      throw new Error('Estado de aporte desconocido: ' + p.status);
+    }
+    if (p.status === 'confirmed') confirmadoClp += p.amountClp;
+    else if (p.status === 'processing') reservadoClp += p.amountClp;
+    /* pending, failed y reversed no mueven nada. pending todavia no salio;
+       failed y reversed dejan rastro pero no dinero. */
+  }
+
+  var exigibleClp = devengado + ajustadoClp;
+  return {
+    concept: cuenta.concept,
+    devengadoClp: devengado,
+    ajustadoClp: ajustadoClp,
+    exigibleClp: exigibleClp,
+    confirmadoClp: confirmadoClp,
+    reservadoClp: reservadoClp,
+    saldoClp: exigibleClp - confirmadoClp,
+    /* Lo que faltaria si lo reservado se confirma. Nunca se presenta como
+       pagado, solo sirve para no pedir dos veces el mismo dinero. */
+    saldoSiSeConfirmaClp: exigibleClp - confirmadoClp - reservadoClp
+  };
+}
+
+/* Cuanto se puede imputar todavia a una cuota, para rechazar un sobrepago
+   antes de escribirlo. Devuelve 0 cuando ya esta cubierta; nunca negativo. */
+function disponibleParaImputar(cuotaClp, yaImputadoClp) {
+  if (!Number.isSafeInteger(cuotaClp) || cuotaClp < 0) {
+    throw new Error('La cuota debe ser un entero no negativo en CLP');
+  }
+  if (!Number.isSafeInteger(yaImputadoClp) || yaImputadoClp < 0) {
+    throw new Error('Lo ya imputado debe ser un entero no negativo en CLP');
+  }
+  return Math.max(0, cuotaClp - yaImputadoClp);
+}
+
 if (typeof window !== 'undefined') {
   window.quoteMonthly = quoteMonthly;
   window.repartirMonto = repartirMonto;
+  window.saldoDeCuenta = saldoDeCuenta;
+  window.disponibleParaImputar = disponibleParaImputar;
 }
 

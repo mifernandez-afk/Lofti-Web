@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { quoteMonthly, repartirMonto } from './pricing-core.mjs';
+import { quoteMonthly, repartirMonto, saldoDeCuenta, disponibleParaImputar } from './pricing-core.mjs';
 
 test('débito $600.000', () => {
   const q = quoteMonthly({ rentClp: 600000, method: 'debit' });
@@ -210,4 +210,93 @@ test('una parte con proporcion cero recibe cero y no rompe la suma', () => {
     { partyId: 2, numerator: 0, denominator: 1 }
   ]);
   assert.deepEqual(r.map((x) => x.amountClp), [10000, 0]);
+});
+
+/* ── Saldo de una cuenta mensual ──────────────────────────────────────── */
+
+const cuenta = (extra) => Object.assign(
+  { concept: 'rent', accruedClp: 450000, adjustments: [], contributions: [] }, extra);
+
+test('sin aportes ni ajustes el saldo es lo devengado', () => {
+  const s = saldoDeCuenta(cuenta());
+  assert.equal(s.saldoClp, 450000);
+  assert.equal(s.confirmadoClp, 0);
+  assert.equal(s.reservadoClp, 0);
+});
+
+test('un aporte en proceso reserva y no declara pagado', () => {
+  const s = saldoDeCuenta(cuenta({
+    contributions: [{ amountClp: 450000, status: 'processing' }]
+  }));
+  assert.equal(s.confirmadoClp, 0, 'nada confirmado');
+  assert.equal(s.reservadoClp, 450000);
+  assert.equal(s.saldoClp, 450000, 'sigue debiendo mientras no se confirme');
+  assert.equal(s.saldoSiSeConfirmaClp, 0, 'pero no hay que volver a cobrarlo');
+});
+
+test('solo el aporte confirmado baja el saldo', () => {
+  const s = saldoDeCuenta(cuenta({
+    contributions: [
+      { amountClp: 200000, status: 'confirmed' },
+      { amountClp: 100000, status: 'pending' },
+      { amountClp: 100000, status: 'failed' },
+      { amountClp: 150000, status: 'reversed' }
+    ]
+  }));
+  assert.equal(s.confirmadoClp, 200000);
+  assert.equal(s.saldoClp, 250000, 'pendiente, fallido y revertido no pagan');
+});
+
+test('una reversa posterior devuelve la deuda', () => {
+  const pagada = saldoDeCuenta(cuenta({
+    contributions: [{ amountClp: 450000, status: 'confirmed' }]
+  }));
+  assert.equal(pagada.saldoClp, 0);
+  const revertida = saldoDeCuenta(cuenta({
+    contributions: [{ amountClp: 450000, status: 'reversed' }]
+  }));
+  assert.equal(revertida.saldoClp, 450000, 'el contracargo reabre el saldo');
+});
+
+test('un ajuste sin firmar no reduce la deuda', () => {
+  const propuesto = saldoDeCuenta(cuenta({
+    adjustments: [{ amountClp: -50000, signedAt: null }]
+  }));
+  assert.equal(propuesto.ajustadoClp, 0);
+  assert.equal(propuesto.saldoClp, 450000);
+
+  const firmado = saldoDeCuenta(cuenta({
+    adjustments: [{ amountClp: -50000, signedAt: new Date() }]
+  }));
+  assert.equal(firmado.ajustadoClp, -50000);
+  assert.equal(firmado.saldoClp, 400000);
+});
+
+test('la deuda de servicio no se mezcla con la renta', () => {
+  const renta = saldoDeCuenta(cuenta({ concept: 'rent', accruedClp: 450000 }));
+  const servicio = saldoDeCuenta(cuenta({ concept: 'lofti_fee', accruedClp: 10000 }));
+  assert.equal(renta.concept, 'rent');
+  assert.equal(servicio.concept, 'lofti_fee');
+  assert.equal(renta.saldoClp, 450000, 'la renta no absorbe la tarifa');
+  assert.equal(servicio.saldoClp, 10000);
+});
+
+test('estados de aporte desconocidos se rechazan en lugar de ignorarse', () => {
+  assert.throws(() => saldoDeCuenta(cuenta({
+    contributions: [{ amountClp: 1000, status: 'quien_sabe' }]
+  })), /Estado de aporte desconocido/);
+});
+
+test('importes invalidos se rechazan', () => {
+  assert.throws(() => saldoDeCuenta(cuenta({ accruedClp: 1.5 })), /entero/);
+  assert.throws(() => saldoDeCuenta(cuenta({
+    contributions: [{ amountClp: -1, status: 'confirmed' }]
+  })), /Importe de aporte invalido/);
+});
+
+test('lo disponible para imputar nunca es negativo', () => {
+  assert.equal(disponibleParaImputar(150000, 0), 150000);
+  assert.equal(disponibleParaImputar(150000, 150000), 0);
+  assert.equal(disponibleParaImputar(150000, 200000), 0, 'un sobrepago no deja hueco');
+  assert.throws(() => disponibleParaImputar(-1, 0), /no negativo/);
 });

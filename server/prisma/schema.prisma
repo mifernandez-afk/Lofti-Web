@@ -369,6 +369,7 @@ model ContractParty {
   signatures PartySignature[]
   shares     DistributionShare[]
   charges    AccountCharge[]
+  contributions Contribution[]
 
   @@unique([contractId, userId, role])
   @@index([contractId])
@@ -449,6 +450,7 @@ model MonthlyAccount {
 
   contract Contract        @relation(fields: [contractId], references: [id])
   charges  AccountCharge[]
+  adjustments AccountAdjustment[]
 
   @@unique([contractId, periodYear, periodMonth, concept])
   @@index([contractId, periodYear, periodMonth])
@@ -464,6 +466,96 @@ model AccountCharge {
 
   account MonthlyAccount @relation(fields: [accountId], references: [id])
   party   ContractParty  @relation(fields: [partyId], references: [id])
+  applications ContributionApplication[]
 
   @@unique([accountId, partyId])
+}
+
+/// Un aporte: dinero que una parte pone, con independencia de a que cuota se
+/// impute. Separa quien paga de quien debe, que es justo lo que el modelo
+/// anterior no distinguia. Un aporte puede tener varios intentos y aplicarse
+/// a varias cuotas.
+///
+/// Mientras esta en proceso reserva el importe y no se declara pagado: la
+/// diferencia entre reservado y confirmado evita que la pantalla diga «al
+/// dia» por una operacion que el proveedor todavia no resolvio.
+model Contribution {
+  id         Int    @id @default(autoincrement())
+  contractId Int
+  partyId    Int
+  amountClp  Int
+  /// debit | credit | transfer | external
+  method     String?
+  /// pending | processing | confirmed | failed | reversed
+  status     String @default("pending")
+  /// Idempotencia por orden: el mismo reintento no crea un segundo recibo.
+  idempotencyKey String @unique
+  confirmedAt DateTime?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  party        ContractParty             @relation(fields: [partyId], references: [id])
+  attempts     ContributionAttempt[]
+  applications ContributionApplication[]
+
+  @@index([contractId, status])
+}
+
+/// Cada intento ante el proveedor. Se conservan todos, tambien los rechazados:
+/// un rechazo es la prueba de que se intento pagar a tiempo.
+///
+/// providerEventId es unico para que un evento repetido o que llega tarde no
+/// se contabilice dos veces.
+model ContributionAttempt {
+  id             Int    @id @default(autoincrement())
+  contributionId Int
+  /// started | approved | rejected | unknown
+  status         String
+  providerRef    String?
+  providerEventId String? @unique
+  message        String?
+  occurredAt     DateTime @default(now())
+
+  contribution Contribution @relation(fields: [contributionId], references: [id])
+
+  @@index([contributionId])
+}
+
+/// Como se imputa un aporte confirmado a una cuota concreta. Un aporte puede
+/// cubrir varias cuotas y una cuota recibir varios aportes, pero el par no se
+/// repite: eso impide aplicar dos veces el mismo dinero.
+model ContributionApplication {
+  id             Int @id @default(autoincrement())
+  contributionId Int
+  chargeId       Int
+  amountClp      Int
+  appliedAt      DateTime @default(now())
+
+  contribution Contribution  @relation(fields: [contributionId], references: [id])
+  charge       AccountCharge @relation(fields: [chargeId], references: [id])
+
+  @@unique([contributionId, chargeId])
+}
+
+/// Ajuste, devolucion y reversa sobre una cuenta mensual. Un solo modelo con
+/// un tipo, en lugar de tres tablas casi iguales: los tres son un movimiento
+/// con signo, motivo y quien lo autorizo.
+///
+/// Solo cuenta para el saldo si esta firmado. Un ajuste propuesto no reduce
+/// una deuda.
+model AccountAdjustment {
+  id        Int    @id @default(autoincrement())
+  accountId Int
+  /// ajuste | devolucion | reversa
+  kind      String
+  /// Con signo: negativo reduce lo devengado.
+  amountClp Int
+  reason    String
+  authorizedById Int
+  signedAt  DateTime?
+  createdAt DateTime @default(now())
+
+  account MonthlyAccount @relation(fields: [accountId], references: [id])
+
+  @@index([accountId])
 }

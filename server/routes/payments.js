@@ -3,6 +3,7 @@ import prisma from '../lib/prisma.js';
 import { requireAuth } from '../middleware/auth.js';
 import { VentiStatus, createPayment } from '../lib/venti-adapter.js';
 import { quoteMonthly } from '../lib/pricing.js';
+import { puede, filtroContratosVisibles } from '../lib/partes.js';
 
 const router = Router();
 
@@ -14,7 +15,7 @@ router.get('/', requireAuth, async (req, res) => {
     const safePage = Math.max(1, Number(page) || 1);
     const safePageSize = Math.min(100, Math.max(1, Number(pageSize) || 20));
 
-    const where = { contract: { OR: [{ tenantId: userId }, { ownerId: userId }] } };
+    const where = { contract: filtroContratosVisibles(userId) };
     if (contractId) {
       const cid = Number(contractId);
       if (!Number.isFinite(cid)) return res.status(400).json({ error: 'contractId inválido' });
@@ -84,7 +85,7 @@ router.get('/:id', requireAuth, async (req, res) => {
     if (!payment) return res.status(404).json({ error: 'Pago no encontrado' });
 
     const userId = req.userId;
-    if (payment.contract.tenantId !== userId && payment.contract.ownerId !== userId) {
+    if (!(await puede(payment.contract, userId, 'canViewPayments'))) {
       return res.status(403).json({ error: 'No autorizado' });
     }
     res.json(payment);
@@ -120,9 +121,11 @@ router.post('/', requireAuth, async (req, res) => {
     var contract = await prisma.contract.findUnique({ where: { id: Number(contractId) } });
     if (!contract) return res.status(404).json({ error: 'Contrato no encontrado' });
 
-    // Step 4: Authorize — only tenant can initiate
-    if (contract.tenantId !== userId) {
-      return res.status(403).json({ error: 'Solo el arrendatario puede iniciar pagos' });
+    /* Paso 4: autorizar. Pagar es una facultad de la parte, no una propiedad
+       del contrato: un coarrendatario o un aportante autorizado tambien
+       pueden, y el titular historico sigue pudiendo mientras no se migre. */
+    if (!(await puede(contract, userId, 'canPay'))) {
+      return res.status(403).json({ error: 'No tienes autorizacion vigente para pagar este contrato' });
     }
 
     // Step 5: Validate obligation — contract must be active
@@ -194,6 +197,15 @@ router.post('/', requireAuth, async (req, res) => {
       });
     }
   } catch (err) {
+    /* Payment conserva su unico por contrato, mes y anio: un contrato no
+       devenga dos veces el mismo mes. Con varios pagadores eso se nota, y
+       antes salia como «Error interno». Hasta que las rutas usen la cuenta
+       mensual y los aportes, se dice lo que de verdad pasa. */
+    if (err && err.code === 'P2002') {
+      return res.status(409).json({
+        error: 'Ya existe un cobro para este contrato y periodo. El reparto entre varios pagadores todavia no esta disponible en esta ruta.'
+      });
+    }
     // Step 9: Log
     console.error('Create payment error:', err);
     res.status(500).json({ error: 'Error interno' });
