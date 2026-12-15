@@ -60,160 +60,32 @@
 
 <main id="main">
 
-  <!-- ── 1. Encabezado principal ────────────────────────────────────────────
-       El hero deja de estar congelado por decision de V7. Conserva el skyline
-       de Santiago y el gradiente; cambia el texto, las acciones y el reparto.
-       Antes el titular hablaba de Lofti; ahora habla de lo que le pasa a quien
-       llega. Las tres tarjetas identicas que competian entre si bajan a la
-       seccion siguiente, donde cada camino tiene su propia composicion.
-
-       ILUSTRACION PENDIENTE: la composicion urbana con los personajes
-       oficiales sobre el skyline. Se conserva el espacio; de momento va el
-       skyline solo. Detalle en ILUSTRACIONES_PENDIENTES.md -->
-  <section class="hero-v7" id="top" aria-labelledby="hero-title">
-    <div class="shell hero-v7-grid">
-      <div class="hero-v7-copy">
-        <h1 class="hero-v7-title" id="hero-title">Arrendar debería ser más fácil.</h1>
-        <p class="hero-v7-sub">Encuentra dónde vivir, con quién compartir y administra
-          tu arriendo desde un mismo lugar.</p>
-        <div class="hero-v7-actions">
-          <a class="btn btn-brand" href="vivienda" data-track="hero_buscar">Buscar vivienda</a>
-          <a class="btn btn-owner" href="publicar" data-track="hero_publicar">Publicar mi propiedad</a>
-        </div>
-        <p class="hero-v7-alt">
-          <a href="companeros" data-track="hero_juntos">Quiero arrendar con otras personas</a>
-        </p>
-      </div>
-      <div class="hero-v7-art">
-        <img class="hero-v7-img" src="img/hero-city.webp" width="1200" height="520"
-             alt="Santiago de Chile, skyline con la cordillera de los Andes al fondo"
-             loading="eager" fetchpriority="high" decoding="async">
-      </div>
-    </div>
-  </section>
-
-  <!-- ── 2. Tres caminos ───────────────────────────────────────────────────
-       Tres decisiones, no tres tarjetas iguales: cada una tiene su propia
-       composicion, su ilustracion y su peso. La primera es la mas frecuente y
-       ocupa el ancho entero. -->
-  <section class="caminos" aria-labelledby="caminos-title">
+  <section class="hero-center" id="top" aria-labelledby="hero-title">
     <div class="shell">
-      <h2 class="caminos-title" id="caminos-title">¿Por dónde empiezas?</h2>
+      <h1 class="hero-center-title" id="hero-title">Todo tu arriendo, en un solo lugar.</h1>
+      <p class="hero-center-sub">Lofti cobra el arriendo cada mes, deja por escrito lo que acuerdan y guarda los documentos donde las dos partes los encuentran.</p>
 
-      <article class="camino camino--ancho">
-        <div class="camino-txt">
-          <p class="camino-kicker">Busco dónde vivir</p>
-          <h3 class="camino-h">Departamentos, casas y piezas en Santiago.</h3>
-          <p class="camino-p">Filtra por comuna y por lo que de verdad puedes pagar al mes:
-            el total aparece con los gastos comunes incluidos, no después.</p>
-          <a class="btn btn-brand" href="vivienda">Explorar viviendas</a>
+      <div class="v9-cards v9-cards--3">
+        <div class="v9-card v9-card--housing">
+          <h3>Buscar arriendo</h3>
+          <p>Departamentos, casas y piezas en Santiago. Filtra por comuna y por lo que puedes pagar al mes, con el total a la vista.</p>
+          <a class="btn btn-brand" href="vivienda.html" data-track="hero_buscar">Ver viviendas</a>
         </div>
-        <img class="camino-ilu" src="img/lofti-editorial/mujer_con_maleta_y_celular.webp"
-             width="1120" height="1400" loading="lazy" decoding="async"
-             alt="Una mujer con una maleta revisa viviendas en su teléfono">
-      </article>
-
-      <div class="camino-par">
-        <article class="camino">
-          <img class="camino-ilu camino-ilu--ancha" src="img/como-funciona/01-busqueda-cafe.webp"
-               width="1024" height="438" loading="lazy" decoding="async"
-               alt="Tres amigos buscan departamento juntos desde un computador en una cafetería">
-          <div class="camino-txt">
-            <p class="camino-kicker">Quiero compartir</p>
-            <h3 class="camino-h">Primero conversen, después busquen.</h3>
-            <p class="camino-p">Horarios, visitas, orden y gastos. Lo que suele romper una
-              convivencia se habla antes, no el primer mes.</p>
-            <a class="btn btn-together" href="companeros">Encontrar compañeros</a>
-          </div>
-        </article>
-
-        <!-- ILUSTRACION PENDIENTE: Nono y Nona publicando una propiedad.
-             No se pone otra en su lugar: el elenco aprobado no se sustituye
-             por personajes que no son ellos. El espacio queda reservado. -->
-        <article class="camino camino--sin-ilu">
-          <div class="camino-txt">
-            <p class="camino-kicker">Tengo una propiedad</p>
-            <h3 class="camino-h">Publica, elige y cobra cada mes.</h3>
-            <p class="camino-p">Revisa quién postula, deja el acuerdo por escrito y recibe
-              el arriendo sin andar persiguiendo transferencias.</p>
-            <a class="btn btn-owner" href="publicar">Publicar mi propiedad</a>
-          </div>
-        </article>
+        <div class="v9-card v9-card--together">
+          <h3>Arrendar juntos</h3>
+          <p>¿Vas a compartir? Conversen antes los horarios, las visitas y los gastos, y busquen el lugar ya puestos de acuerdo.</p>
+          <a class="btn btn-together" href="companeros.html" data-track="hero_juntos">Empezar de a dos</a>
+        </div>
+        <div class="v9-card v9-card--owner">
+          <h3>Tengo una propiedad</h3>
+          <p>Publícala, revisa quién postula y cobra el arriendo cada mes sin andar persiguiendo transferencias.</p>
+          <a class="btn btn-owner" href="publicar.html" data-track="hero_publicar">Publicar la mía</a>
+        </div>
       </div>
     </div>
+    <img class="hero-center-img" src="img/hero-city.webp" alt="Santiago de Chile, skyline con cordillera de los Andes" loading="eager" width="1600" height="500">
   </section>
 
-  <!-- ── 3. Cómo funciona ──────────────────────────────────────────────────
-       Ocho estaciones. En escritorio avanzan en dos columnas; en celular se
-       convierten en una narrativa vertical con una linea que las une. -->
-  <section class="recorrido" aria-labelledby="recorrido-title">
-    <div class="shell">
-      <h2 class="recorrido-title" id="recorrido-title">De buscar a vivir, paso a paso</h2>
-      <p class="recorrido-sub">Ocho momentos. Lofti acompaña todos, y en ninguno es parte
-        del contrato de arriendo.</p>
-
-      <ol class="estaciones">
-        <li class="estacion">
-          <span class="estacion-n" aria-hidden="true">1</span>
-          <h3 class="estacion-h">Encuentra una vivienda</h3>
-          <p class="estacion-p">Busca por comuna y por el total mensual, con gastos comunes.</p>
-        </li>
-        <li class="estacion">
-          <span class="estacion-n" aria-hidden="true">2</span>
-          <h3 class="estacion-h">Conoce a la otra persona</h3>
-          <p class="estacion-p">Escriban por la plataforma. Queda registro de lo conversado.</p>
-        </li>
-        <li class="estacion">
-          <span class="estacion-n" aria-hidden="true">3</span>
-          <h3 class="estacion-h">Visita el departamento</h3>
-          <p class="estacion-p">Propongan día y hora, confirmen o reprogramen sin perderse mensajes.</p>
-        </li>
-        <li class="estacion estacion--con-ilu">
-          <span class="estacion-n" aria-hidden="true">4</span>
-          <h3 class="estacion-h">Acuerden las condiciones</h3>
-          <p class="estacion-p">Renta, plazo, garantía y quién paga qué. Por escrito antes de firmar.</p>
-          <img class="estacion-ilu" src="img/como-funciona/02-acuerdos-parque.webp"
-               width="1024" height="438" loading="lazy" decoding="async"
-               alt="Dos personas conversan las condiciones del arriendo en un parque">
-        </li>
-        <li class="estacion estacion--con-ilu">
-          <span class="estacion-n" aria-hidden="true">5</span>
-          <h3 class="estacion-h">Firmen digitalmente</h3>
-          <p class="estacion-p">El contrato lo firman propietario y arrendatario. Lofti no es parte.</p>
-          <img class="estacion-ilu" src="img/como-funciona/03-contrato-digital.webp"
-               width="1024" height="438" loading="lazy" decoding="async"
-               alt="Una pareja revisa su contrato digital en casa">
-        </li>
-        <li class="estacion estacion--con-ilu">
-          <span class="estacion-n" aria-hidden="true">6</span>
-          <h3 class="estacion-h">Registren la entrega</h3>
-          <p class="estacion-p">Fotografías de cada ambiente y acta de entrega, para que al salir
-            nadie discuta de memoria.</p>
-          <img class="estacion-ilu" src="img/lofti-editorial/entrega_de_llaves.webp"
-               width="1120" height="1400" loading="lazy" decoding="async"
-               alt="Entrega de llaves entre el propietario y quien llega a vivir">
-        </li>
-        <li class="estacion">
-          <span class="estacion-n" aria-hidden="true">7</span>
-          <h3 class="estacion-h">Administren el arriendo</h3>
-          <p class="estacion-p">El pago mensual, los comprobantes, las reparaciones y los documentos,
-            en un solo lugar.</p>
-        </li>
-        <li class="estacion estacion--con-ilu">
-          <span class="estacion-n" aria-hidden="true">8</span>
-          <h3 class="estacion-h">Disfruten su nuevo hogar</h3>
-          <p class="estacion-p">Que la parte administrativa deje de ocupar espacio.</p>
-          <img class="estacion-ilu" src="img/como-funciona/04-nuevo-hogar.webp"
-               width="1024" height="438" loading="lazy" decoding="async"
-               alt="Una familia instalada en el living de su nueva vivienda">
-        </li>
-      </ol>
-
-      <p class="recorrido-pie">
-        <a class="btn btn-ghost" href="como-funciona">Ver cómo funciona en detalle</a>
-      </p>
-    </div>
-  </section>
 
 </main>
 

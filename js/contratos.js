@@ -234,7 +234,8 @@
     // Party info
     html += '<div class="ctr-parties">'
       + '<div class="sign-card"><b>Propietario</b><span class="st">' + esc(c.ownerName) + '</span><span class="muted" style="font-size:12px">RUT ' + esc(c.ownerRut) + '</span></div>'
-      + '<div class="sign-card"><b>Arrendatario</b><span class="st">' + esc(c.tenantName) + '</span><span class="muted" style="font-size:12px">RUT ' + esc(c.tenantRut) + '</span></div>'
+      /* «Inquilino» en la interfaz; «arrendatario» queda para el documento. */
+      + '<div class="sign-card"><b>Inquilino</b><span class="st">' + esc(c.tenantName) + '</span><span class="muted" style="font-size:12px">RUT ' + esc(c.tenantRut) + '</span></div>'
       + '</div>';
 
     // Clause count
@@ -243,30 +244,55 @@
       + '<span>8 cláusulas en contrato v' + c.version + '</span>'
       + '</div>';
 
-    // Document actions
+    /* Antes eran siete pastillas iguales en fila: el contrato pesaba lo mismo
+       que la liquidación, y la fila envolvía en dos renglones sin decir qué
+       mirar primero. El contrato es la acción; lo demás son documentos que se
+       consultan, y van en una lista con su sitio. */
     html += '<div class="ctr-doc-actions">'
-      + '<button type="button" class="btn btn-brand btn-sm" data-doc="contract">Ver contrato</button>';
+      + '<button type="button" class="btn btn-brand" data-doc="contract">Ver contrato</button>';
 
     if (isSigned) {
-      html += '<button type="button" class="btn btn-ghost btn-sm" data-doc="delivery">Acta de entrega</button>'
-        /* El inventario es el documento; el estado es donde se fotografía. */
-        + '<a class="btn btn-ghost btn-sm" href="estado-inmueble?contrato=' + encodeURIComponent(c.id) + '">Fotografiar el estado</a>'
-        + '<button type="button" class="btn btn-ghost btn-sm" data-doc="photos">Inventario fotográfico</button>'
-        + '<button type="button" class="btn btn-ghost btn-sm" data-doc="guarantee">Registro de garantía</button>'
-        + '<button type="button" class="btn btn-ghost btn-sm" data-doc="receipt">Comprobante de pago</button>';
-      if (isOwner) {
-        html += '<button type="button" class="btn btn-ghost btn-sm" data-doc="settlement">Liquidación propietario</button>';
-      }
+      html += '<a class="btn btn-secondary" href="estado-inmueble?contrato='
+        + encodeURIComponent(c.id) + '">Fotografiar el estado</a>';
     }
     html += '</div>';
 
+    if (isSigned) {
+      html += '<div class="ctr-docs">'
+        + '<h3 class="ctr-docs-t">Documentos del contrato</h3>'
+        + '<ul class="ctr-docs-list">'
+        + '<li><button type="button" data-doc="delivery">Acta de entrega</button></li>'
+        /* El inventario es el documento; el estado es donde se fotografía. */
+        + '<li><button type="button" data-doc="photos">Inventario fotográfico</button></li>'
+        + '<li><button type="button" data-doc="guarantee">Registro de garantía</button></li>'
+        + '<li><button type="button" data-doc="receipt">Comprobante de pago</button></li>'
+        + (isOwner ? '<li><button type="button" data-doc="settlement">Liquidación del propietario</button></li>' : '')
+        + '</ul></div>';
+    }
+
     // Signature status
+    /* Antes eran dos tarjetones verdes con un «✓ Firmado (simulado)» dentro.
+       Es un dato de dos palabras por parte: una línea basta. Y «(simulado)»
+       es lenguaje de quien programa, no de quien arrienda: lo que hay que
+       decir es que la firma todavía no tiene valor legal, en esas palabras.
+       En la interfaz se dice «Inquilino», no «Arrendatario». */
+    function firmaDe(nombre, firmado) {
+      return '<li class="ctr-firma' + (firmado ? ' is-ok' : '') + '">'
+        + '<span class="ctr-firma-quien">' + nombre + '</span>'
+        + '<span class="ctr-firma-est">' + (firmado ? 'Firmado' : 'Sin firmar') + '</span>'
+        + '</li>';
+    }
+
     html += '<div class="ctr-sig-section mt-md">'
-      + '<h3 class="label">Estado de firma</h3>'
-      + '<div class="sign-row">'
-      + '<div class="sign-card' + (c.ownerSigned ? ' signed' : '') + '"><b>Propietario</b><span class="st">' + (c.ownerSigned ? '✓ Firmado (simulado)' : 'Pendiente') + '</span></div>'
-      + '<div class="sign-card' + (c.tenantSigned ? ' signed' : '') + '"><b>Arrendatario</b><span class="st">' + (c.tenantSigned ? '✓ Firmado (simulado)' : 'Pendiente') + '</span></div>'
-      + '</div>';
+      + '<h3 class="ctr-docs-t">Firmas</h3>'
+      + '<ul class="ctr-firmas">'
+      + firmaDe('Propietario', c.ownerSigned)
+      + firmaDe('Inquilino', c.tenantSigned)
+      + '</ul>'
+      + (isSigned
+          ? '<p class="ctr-firma-aviso">Firma de demostración: no tiene valor legal '
+            + 'mientras no se integre un proveedor certificado (Ley 19.799).</p>'
+          : '');
 
     if (!isSigned) {
       html += '<div class="neg-firma-notice mt-sm">'
@@ -277,14 +303,17 @@
     html += '</div>';
 
     // Next steps based on status
+    /* Estaban sin tildes («revision», «envia», «aceptacion») y en voz de
+       sistema. Y «dashboard» no es una palabra del sitio: la pantalla se
+       llama panel. */
     var nextSteps = {
-      draft: 'Propietario puede enviar contrato a revision.',
-      in_review: 'Propietario revisa condiciones y envia a aceptacion del arrendatario.',
-      pending_acceptance: 'Arrendatario debe aceptar condiciones o solicitar cambios.',
-      pending_signature: 'Contrato listo para firma. Ambas partes deben firmar.',
-      signed: 'Contrato firmado. Coordinar entrega de llaves y primer pago.',
-      active: 'Contrato vigente. Pagos se gestionan desde el dashboard.',
-      terminated: 'Contrato finalizado.',
+      draft: 'El propietario puede enviar el contrato a revisión.',
+      in_review: 'El propietario revisa las condiciones y las envía al inquilino.',
+      pending_acceptance: 'El inquilino acepta las condiciones o pide cambios.',
+      pending_signature: 'El contrato está listo. Faltan las dos firmas.',
+      signed: 'Contrato firmado. Queda coordinar la entrega de llaves y el primer pago.',
+      active: 'Contrato vigente. Los pagos se gestionan desde el panel.',
+      terminated: 'Contrato terminado.',
       cancelled: 'Contrato cancelado.'
     };
     var stepMsg = nextSteps[c.status] || '';

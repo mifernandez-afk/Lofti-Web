@@ -3459,3 +3459,116 @@ main, section, article { min-width: 0; }
     animation: none !important;
   }
 }
+
+/* ═══════════ V9-6: la pantalla del contrato deja de ser una fila de pastillas ═══════════ */
+/* Eran siete botones iguales envolviendo en dos renglones: el contrato pesaba
+   lo mismo que la liquidación. Ahora la acción va arriba y los documentos
+   abajo, en lista. */
+.ctr-doc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 24px; }
+.ctr-docs { margin: 0 0 24px; }
+.ctr-docs-t {
+  font: 600 .9375rem/1.3 var(--sans); color: var(--ink);
+  margin: 0 0 10px; text-transform: none; letter-spacing: 0;
+}
+.ctr-docs-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.ctr-docs-list li { border-bottom: 1px solid var(--line); }
+.ctr-docs-list button {
+  display: block; width: 100%; text-align: left;
+  padding: 14px 2px; min-height: 48px;
+  background: none; border: none; cursor: pointer;
+  font: 400 .9375rem/1.4 var(--sans); color: var(--ink);
+}
+.ctr-docs-list button:hover { color: var(--brand); }
+
+/* Dos palabras por parte, no dos tarjetones verdes. */
+.ctr-firmas { list-style: none; margin: 0 0 10px; padding: 0; border-top: 1px solid var(--line); }
+.ctr-firma {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+  padding: 12px 2px; border-bottom: 1px solid var(--line);
+}
+.ctr-firma-quien { font: 400 .9375rem/1.4 var(--sans); color: var(--ink); }
+/* El estado no depende solo del color: dice «Firmado» o «Sin firmar». */
+.ctr-firma-est { font: 500 .875rem/1.4 var(--sans); color: var(--muted); }
+.ctr-firma.is-ok .ctr-firma-est { color: var(--success); }
+.ctr-firma-aviso { font: 400 .8125rem/1.5 var(--sans); color: var(--muted); margin: 0; }
+
+/* ═══════════ V9-7: el comprobante, como un papel ═══════════ */
+/* Un pago del arriendo es lo que la gente guarda y reenvía meses después.
+   Estaba como una lista de campos más. El troquelado y el borde irregular
+   vienen del papel que sale de una impresora de tickets. */
+.lf-receipt {
+  max-width: 400px;
+  margin: 20px auto;
+  background: #FFFDF8;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: 0 10px 28px rgba(31, 27, 25, .09);
+  animation: lf-rc-sale 420ms cubic-bezier(.2,.7,.2,1) both;
+  overflow: hidden;
+}
+/* Sale desde arriba, como de la ranura. No espera ni confirma nada: cuando
+   esto se pinta, el pago ya estaba aprobado. */
+@keyframes lf-rc-sale {
+  from { opacity: 0; transform: translateY(-14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.lf-rc-head { padding: 24px 24px 18px; text-align: center; }
+.lf-rc-brand {
+  font: 600 1.0625rem/1 var(--display); color: var(--brand);
+  letter-spacing: .02em;
+}
+.lf-rc-title { font: 600 1.25rem/1.3 var(--sans); color: var(--ink); margin: 12px 0 4px; }
+.lf-rc-date { font: 400 .875rem/1.4 var(--sans); color: var(--muted); margin: 0; }
+
+/* El troquelado: dos muescas y una línea de puntos. */
+.lf-rc-tear {
+  position: relative; height: 1px; margin: 0 0 18px;
+  border-top: 1px dashed var(--line-strong);
+}
+.lf-rc-tear::before, .lf-rc-tear::after {
+  content: ""; position: absolute; top: -8px;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--surface);
+}
+.lf-rc-tear::before { left: -8px; }
+.lf-rc-tear::after { right: -8px; }
+
+.lf-rc-body { padding: 0 24px; }
+.lf-rc-line {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+  font: 400 .9375rem/1.6 var(--sans); color: var(--ink-2);
+}
+.lf-rc-share { color: var(--muted); font-size: .875rem; }
+/* Los montos alineados en columna: cifras tabulares, no monoespaciadas —
+   Geist Mono no se usa para dinero. */
+.lf-rc-amt { font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+
+.lf-rc-total {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+  margin: 18px 24px;
+  padding: 16px 0;
+  border-top: 1px dashed var(--line-strong);
+  border-bottom: 1px dashed var(--line-strong);
+  font: 600 1.0625rem/1.3 var(--sans); color: var(--ink);
+}
+.lf-rc-total strong { font-size: 1.25rem; }
+
+.lf-rc-foot { padding: 0 24px 24px; text-align: center; }
+.lf-rc-ref { font: 400 .8125rem/1.5 var(--sans); color: var(--muted); margin: 0; }
+/* El identificador de operación sí es un código: aquí Geist Mono está en su
+   sitio. */
+.lf-rc-code { font-family: var(--code); font-size: .8125rem; color: var(--ink-2); }
+.lf-rc-demo {
+  margin: 14px 0 0; padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  font: 600 .6875rem/1.4 var(--sans); letter-spacing: .06em;
+  color: var(--warning);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lf-receipt { animation: none; }
+}
+@media print {
+  .lf-receipt { box-shadow: none; border-color: #000; animation: none; }
+}

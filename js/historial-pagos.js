@@ -297,6 +297,26 @@
 
     var paid = gw.result && gw.result.payment;
     var pq = paid ? SERVICE.quote(paid.rentClp, paid.method) : q;
+
+    /* El comprobante en papel reemplaza a la lista de campos. Solo se pinta
+       si hay un pago aprobado de verdad: lofti-receipt.js devuelve cadena
+       vacía para cualquier otro estado, y entonces se cae a la lista. */
+    var papel = paid && window.LOFTI_RECEIPT
+      ? window.LOFTI_RECEIPT.render(paid, { titulo: propertyTitle() })
+      : '';
+
+    if (papel) {
+      return papel
+        /* Lo que el papel no dice, porque es del propietario y no de quien
+           paga, se queda fuera del comprobante. */
+        + '<p class="gw-owner-note muted">El propietario recibe '
+          + fmt(pq.ownerNetClp) + ' por este período.</p>'
+        + '<div class="neg-actions">'
+          + '<button type="button" class="btn btn-secondary" data-gw="print">Descargar comprobante</button>'
+          + '<button type="button" class="btn btn-brand" data-gw="close">Listo</button>'
+        + '</div>';
+    }
+
     return '<dl class="neg-quote">'
         + '<dt>Comprobante</dt><dd>' + esc(paid ? paid.receiptId : '—') + '</dd>'
         + '<dt>Período</dt><dd>' + esc(periodLabel(p.period)) + '</dd>'
@@ -316,9 +336,21 @@
       + '<span>' + esc(label) + '</span></label>';
   }
 
+  /* De qué vivienda es este pago. Sin contrato o sin propiedad se devuelve
+     vacío y el comprobante omite la línea, en vez de decir «undefined». */
+  function propertyTitle() {
+    if (!contract || !contract.propertyId || !SERVICE.property) return '';
+    var p = SERVICE.property(contract.propertyId);
+    return p && p.titulo ? p.titulo : '';
+  }
+
   function gatewayAction(what) {
     if (!gw) return;
     if (what === 'close') { closeGateway(); return; }
+    /* Imprimir es lo que el navegador ya sabe hacer, y el diálogo de impresión
+       deja guardar en PDF. Un generador de PDF propio sería otra dependencia
+       para el mismo resultado. El CSS de impresión está en el bloque V9-7. */
+    if (what === 'print') { window.print(); return; }
     if (what === 'back')  { gw.step = Math.max(1, gw.step - 1); renderGateway(); return; }
     if (what === 'next')  { gw.step = Math.min(5, gw.step + 1); renderGateway(); return; }
     if (what === 'retry') { gw.step = 2; gw.outcome = null; gw.result = null; renderGateway(); return; }
