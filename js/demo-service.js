@@ -495,7 +495,10 @@ var LOFTI_DEMO_SERVICE = (function () {
           phase: phase,
           room: room,
           caption: String(caption || '').trim() || null,
-          src: it.dataUrl,
+          /* Referencia al Blob en IndexedDB. Antes aqui iba la imagen entera
+             como data URL y el dataset no cabia en localStorage. */
+          fotoId: it.fotoId || null,
+          src: it.dataUrl || null,
           name: it.name || null,
           bytes: it.bytes || 0,
           sha256: it.sha256 || null,

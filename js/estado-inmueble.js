@@ -1,12 +1,14 @@
 /**
  * Estado del inmueble: fotografías de entrada y de salida.
  *
- * La cámara se abre con `capture` en el propio campo de archivo. Conviene
- * tener claro qué consigue eso y qué no: en el teléfono abre la cámara, que es
- * lo que queremos, pero en el escritorio el atributo se ignora y aparece el
- * selector de archivos, y hasta en el teléfono es una sugerencia y no una
- * restricción. Nada de lo que corra en el navegador de una persona impide que
- * suba la fotografía que quiera.
+ * La fotografía se captura en vivo con `getUserMedia`, nunca desde un
+ * archivo. Antes se usaba `<input type="file" capture="environment">`, que en
+ * el teléfono abre la cámara pero en el escritorio muestra el selector, y aun
+ * en el teléfono deja elegir de la galería: era una sugerencia, no una
+ * restricción. Ahora no hay campo de archivo en esta pantalla.
+ *
+ * Eso reduce el uso de imágenes antiguas o editadas; no lo impide. Ningún
+ * navegador puede garantizar la procedencia de los píxeles.
  *
  * Lo que sí sirve de respaldo lo hace el servidor: calcula el SHA-256 sobre
  * los bytes que recibió, les pone su propia hora y revisa el EXIF, y devuelve
@@ -95,7 +97,18 @@
     if (demo) {
       var r = SERVICE.conditionReport(contrato.id);
       if (!r.ok) return Promise.reject(new Error(r.error));
-      return Promise.resolve(r);
+      /* Las imagenes viven en IndexedDB; el dataset solo guarda su id. Se
+         resuelven a una URL temporal al pintar, y se revocan al salir. */
+      return LOFTI_FOTOS.listar(SESSION.datasetId(), recursoDemo()).then(function (guardadas) {
+        var porId = {};
+        guardadas.forEach(function (g) { porId[g.id] = g.url; });
+        FASES.forEach(function (f) {
+          (r[f.k].photos || []).forEach(function (p) {
+            if (p.fotoId && porId[p.fotoId]) p.url = porId[p.fotoId];
+          });
+        });
+        return r;
+      }).catch(function () { return r; });
     }
     return fetch('/api/contracts/' + encodeURIComponent(contrato.id) + '/condition-photos')
       .then(function (r) { return r.ok ? r.json() : fallo(r); })
@@ -116,19 +129,18 @@
     }).catch(function () { return null; });
   }
 
-  /* La demostración guarda la fotografía dentro de localStorage, que es chico.
-     Una foto de teléfono pesa varios MB y en base64 crece un tercio más: un
-     informe de un departamento completo pasaba del límite y las escrituras
-     dejaban de entrar. Se reduce antes de guardar. El camino real no pasa por
-     aquí: manda el archivo original al servidor. */
-  function reducir(file) {
+  /* Reduce el fotograma antes de guardarlo. En demostración, para que quepa
+     sin esfuerzo; en el camino real, solo si supera el límite del servidor,
+     porque ahí conviene mandar lo que salió de la cámara. No recorta, no
+     retoca y no aumenta resolución. */
+  function reducir(file, ladoMax) {
     return new Promise(function (resolve, reject) {
       var url = URL.createObjectURL(file);
       var img = new Image();
       img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('No se pudo abrir la fotografía.')); };
       img.onload = function () {
         URL.revokeObjectURL(url);
-        var escala = Math.min(1, LADO_MAX / Math.max(img.width, img.height));
+        var escala = Math.min(1, (ladoMax || LADO_MAX) / Math.max(img.width, img.height));
         var c = document.createElement('canvas');
         c.width = Math.max(1, Math.round(img.width * escala));
         c.height = Math.max(1, Math.round(img.height * escala));
@@ -141,27 +153,32 @@
     });
   }
 
-  function leerArchivo(file) {
-    return reducir(file).then(function (blob) {
-      return blob.arrayBuffer().then(function (buf) {
-      return hashDe(buf).then(function (sha) {
-        var bin = '';
-        var bytes = new Uint8Array(buf);
-        for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-        /* El resguardo es de los bytes que se guardan, que son los reducidos.
-           La pantalla ya dice que en demostración vale como ensayo. */
-        return {
-          name: file.name, bytes: blob.size, sha256: sha,
-          dataUrl: 'data:image/jpeg;base64,' + btoa(bin)
-        };
-      });
+  /* En demostración el Blob va a IndexedDB y el dataset guarda solo la
+     referencia. Antes iba como data URL dentro de localStorage, que es chico
+     y, al llenarse, tragaba el error y daba por guardado lo que se perdia. */
+  function guardarEnDemo(blob, espacio) {
+    return reducir(blob, LADO_MAX).then(function (chica) {
+      return chica.arrayBuffer().then(function (buf) {
+        return hashDe(buf).then(function (sha) {
+          var id = 'f-' + Date.now() + '-' + Math.round(Math.random() * 1e6);
+          return LOFTI_FOTOS.guardar(
+            SESSION.datasetId(), recursoDemo(), id, chica,
+            { room: espacio, sha256: sha }
+          ).then(function () {
+            /* El resguardo es de los bytes que se guardan, que son los
+               reducidos. La pantalla dice que en demostración es un ensayo. */
+            return { name: 'captura.jpg', bytes: chica.size, sha256: sha, fotoId: id };
+          });
+        });
       });
     });
   }
 
+  function recursoDemo() { return 'contrato-' + contrato.id; }
+
   function enviarFoto(file, espacio, nota) {
     if (demo) {
-      return leerArchivo(file).then(function (item) {
+      return guardarEnDemo(file, espacio).then(function (item) {
         var res = SERVICE.addConditionPhotos(contrato.id, faseActiva, espacio, nota, [item]);
         if (!res.ok) throw new Error(res.error);
         return res;
@@ -269,10 +286,9 @@
         + '<input type="text" id="estado-espacio" maxlength="80" placeholder="Living, cocina, dormitorio 1…" autocomplete="off">'
         + '<label for="estado-nota">Detalle (opcional)</label>'
         + '<input type="text" id="estado-nota" maxlength="300" placeholder="Marca en el muro junto a la ventana" autocomplete="off">'
-        + '<input type="file" id="estado-camara" accept="image/*" capture="environment" hidden>'
         + '<button type="button" class="btn btn-brand" id="estado-tomar">'
         + '<svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-camera"/></svg> Tomar fotografía</button>'
-        + '<p class="muted text-xs">En el teléfono se abre la cámara. En el computador, el selector de archivos.</p>'
+        + '<p class="muted text-xs">Se abre la cámara del aparato. No se puede subir una fotografía guardada.</p>'
         + '</div>';
     }
 
@@ -309,34 +325,14 @@
     });
 
     var tomar = document.getElementById('estado-tomar');
-    var camara = document.getElementById('estado-camara');
-    if (tomar && camara) {
+    if (tomar) {
       tomar.addEventListener('click', function () {
-        var espacio = (document.getElementById('estado-espacio') || {}).value || '';
-        if (!espacio.trim()) { toast('Escribe primero qué espacio vas a fotografiar.'); return; }
-        camara.click();
-      });
-
-      camara.addEventListener('change', function () {
-        var file = camara.files && camara.files[0];
-        camara.value = '';
-        if (!file) return;
-        if (!/^image\//.test(file.type)) { toast('Solo fotografías.'); return; }
-        if (file.size > MAX_BYTES) { toast('La fotografía supera los 5 MB.'); return; }
-
         var espacio = ((document.getElementById('estado-espacio') || {}).value || '').trim();
-        var nota = (document.getElementById('estado-nota') || {}).value || '';
+        if (!espacio) { toast('Escribe primero qué espacio vas a fotografiar.'); return; }
         var yaHay = estado[faseActiva].photos.filter(function (p) { return p.room === espacio; }).length;
         if (yaHay >= MAX_POR_ESPACIO) { toast('Ya hay ' + MAX_POR_ESPACIO + ' fotografías de ese espacio.'); return; }
-
-        tomar.disabled = true;
-        enviarFoto(file, espacio, nota)
-          .then(function () { toast('Fotografía registrada.'); return refrescar(); })
-          .catch(function (e) {
-            toast(e.message || 'No se pudo registrar la fotografía.');
-            var t = document.getElementById('estado-tomar');
-            if (t) t.disabled = false;
-          });
+        var nota = (document.getElementById('estado-nota') || {}).value || '';
+        abrirCamara(espacio, nota);
       });
     }
 
@@ -354,6 +350,136 @@
         });
       });
     }
+  }
+
+  /* ── Diálogo de cámara ──────────────────────────────────────────────
+     Estados: explicación, esperando permiso, lista, revisión, guardando y
+     error. No se guarda nada en el servidor ni en el navegador hasta que la
+     persona confirma, y si descarta no queda copia. */
+  function abrirCamara(espacio, nota) {
+    var ov = document.createElement('div');
+    ov.className = 'modal-ov estado-cam-ov';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-label', 'Tomar fotografía de ' + espacio);
+    ov.innerHTML =
+      '<div class="modal estado-cam">'
+      + '<h2 class="estado-cam-tit">' + esc(espacio) + '</h2>'
+      + '<p class="estado-cam-estado" id="cam-estado" role="status">Preparando la cámara…</p>'
+      + '<div class="estado-cam-vista">'
+      + '<video id="cam-video" playsinline muted aria-label="Vista de la cámara"></video>'
+      + '<img id="cam-previa" alt="Fotografía recién tomada" hidden>'
+      + '</div>'
+      + '<div class="estado-cam-botones">'
+      + '<button type="button" class="btn btn-brand" id="cam-disparar" disabled>Tomar</button>'
+      + '<button type="button" class="btn btn-brand" id="cam-usar" hidden>Usar foto</button>'
+      + '<button type="button" class="btn btn-ghost" id="cam-repetir" hidden>Repetir</button>'
+      + '<button type="button" class="btn btn-ghost" id="cam-cerrar">Cancelar</button>'
+      + '</div></div>';
+    document.body.appendChild(ov);
+
+    var vid = ov.querySelector('#cam-video');
+    var previa = ov.querySelector('#cam-previa');
+    var txt = ov.querySelector('#cam-estado');
+    var bDisparar = ov.querySelector('#cam-disparar');
+    var bUsar = ov.querySelector('#cam-usar');
+    var bRepetir = ov.querySelector('#cam-repetir');
+    var bCerrar = ov.querySelector('#cam-cerrar');
+
+    var tomada = null;   // { blob, width, height }
+    var urlPrevia = null;
+    var guardando = false;
+
+    function decir(m) { txt.textContent = m; }
+
+    var cam = window.LOFTI_CAMARA.crear(vid, {
+      onEstado: function (e) {
+        if (e === 'esperando-permiso') decir('Esperando tu permiso para usar la cámara…');
+        else if (e === 'lista') { decir('Encuadra el espacio y toma la fotografía.'); bDisparar.disabled = false; }
+        else if (e === 'interrumpida') { decir('La cámara se interrumpió.'); bDisparar.disabled = true; }
+      }
+    });
+
+    function limpiarPrevia() {
+      if (urlPrevia) { URL.revokeObjectURL(urlPrevia); urlPrevia = null; }
+      previa.removeAttribute('src');
+      previa.hidden = true;
+    }
+
+    function cerrar() {
+      cam.destruir();
+      limpiarPrevia();
+      tomada = null;
+      if (window._modalTrap) window._modalTrap.close(ov);
+      if (ov.parentNode) ov.parentNode.removeChild(ov);
+      var t = document.getElementById('estado-tomar');
+      if (t) t.focus();
+    }
+
+    function aRevision(foto) {
+      tomada = foto;
+      limpiarPrevia();
+      urlPrevia = URL.createObjectURL(foto.blob);
+      previa.src = urlPrevia;
+      previa.hidden = false;
+      vid.hidden = true;
+      bDisparar.hidden = true;
+      bUsar.hidden = false;
+      bRepetir.hidden = false;
+      decir('Revisa la fotografía. Si no se ve bien, repítela.');
+      bUsar.focus();
+    }
+
+    function aEncuadre() {
+      limpiarPrevia();
+      tomada = null;
+      vid.hidden = false;
+      bDisparar.hidden = false;
+      bUsar.hidden = true;
+      bRepetir.hidden = true;
+      bDisparar.disabled = !cam.estaLista();
+      decir(cam.estaLista() ? 'Encuadra el espacio y toma la fotografía.' : 'Preparando la cámara…');
+      bDisparar.focus();
+    }
+
+    bDisparar.addEventListener('click', function () {
+      bDisparar.disabled = true;
+      cam.capturar().then(aRevision).catch(function (e) {
+        decir(window.LOFTI_CAMARA.motivo(e));
+        bDisparar.disabled = !cam.estaLista();
+      });
+    });
+
+    bRepetir.addEventListener('click', aEncuadre);
+    bCerrar.addEventListener('click', function () { if (!guardando) cerrar(); });
+
+    bUsar.addEventListener('click', function () {
+      /* Dos toques seguidos no deben guardar dos veces. */
+      if (guardando || !tomada) return;
+      guardando = true;
+      bUsar.disabled = true;
+      bRepetir.disabled = true;
+      decir('Guardando…');
+      /* La cámara se apaga al pasar a guardar: no hace falta seguir
+         encendida y gasta batería. */
+      cam.cerrar();
+
+      enviarFoto(tomada.blob, espacio, nota)
+        .then(function () { cerrar(); toast('Fotografía registrada.'); return refrescar(); })
+        .catch(function (e) {
+          guardando = false;
+          bUsar.disabled = false;
+          bRepetir.disabled = false;
+          decir(e.message || 'No pudimos guardar la fotografía.');
+        });
+    });
+
+    if (window._modalTrap) window._modalTrap.open(ov, bCerrar);
+
+    cam.abrir().catch(function (e) {
+      decir(window.LOFTI_CAMARA.motivo(e));
+      bDisparar.hidden = true;
+    });
   }
 
   function arrancar() {
