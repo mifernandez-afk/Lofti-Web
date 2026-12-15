@@ -121,10 +121,25 @@
        qué esta pantalla no puede guardar nada. Antes salía aquí y la pantalla
        quedaba muda. */
     if (!RECURSO) { pintar(); return Promise.resolve(); }
+
+    /* Leer las fotografías es leer blobs de IndexedDB, y con cinco o más
+       imágenes de cámara se nota. La galería quedaba vacía mientras tanto, lo
+       que se lee como «no hay fotos». El cargador se retira sí o sí: también
+       si la lectura falla, porque un cargador eterno es peor que un error. */
+    var espera = window.LOFTI_CARGANDO
+      ? window.LOFTI_CARGANDO.mostrar(galeria, 'Buscando tus fotografías')
+      : null;
+
     return window.LOFTI_FOTOS.listar(datasetId(), RECURSO).then(function (lista) {
       fotos = lista.sort(function (a, b) { return (a.tomadaEl || 0) - (b.tomadaEl || 0); });
       sincronizarConElAviso();
       pintar();
+    })['catch'](function (e) {
+      galeria.innerHTML = '<p class="muted">No se pudieron leer las fotografías guardadas '
+        + 'en este navegador. Vuelve a abrir la página.</p>';
+      throw e;
+    })['finally'](function () {
+      if (espera) espera.quitar();
     });
   }
 

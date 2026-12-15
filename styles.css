@@ -3572,3 +3572,154 @@ main, section, article { min-width: 0; }
 @media print {
   .lf-receipt { box-shadow: none; border-color: #000; animation: none; }
 }
+
+/* ═══════════ V9-8: entrar, en dos columnas ═══════════ */
+/* Formulario a la izquierda, Santiago a la derecha. La fotografía no es
+   decoración de archivo: es la ciudad donde Lofti opera. */
+.entrar {
+  display: grid;
+  grid-template-columns: 1fr;
+  min-height: 100dvh;
+  background: var(--paper);
+}
+@media (min-width: 900px) {
+  .entrar { grid-template-columns: 1fr 1fr; }
+}
+
+.entrar-col {
+  display: flex; align-items: center; justify-content: center;
+  padding: 40px 24px;
+}
+.entrar-box { width: 100%; max-width: 420px; }
+
+.entrar-marca { display: inline-block; margin-bottom: 36px; }
+.entrar-marca .logo { height: 30px; width: auto; }
+
+.entrar-titulo {
+  font: 600 2rem/1.2 var(--sans); color: var(--ink);
+  letter-spacing: -.02em; margin: 0 0 8px;
+}
+.entrar-sub {
+  font: 400 1rem/1.5 var(--sans); color: var(--muted); margin: 0 0 32px;
+}
+
+.entrar-campos { display: grid; gap: 18px; margin-bottom: 28px; }
+.entrar-campo { display: grid; gap: 7px; }
+.entrar-label {
+  font: 500 .875rem/1.3 var(--sans); color: var(--ink-2);
+}
+/* Mismo tratamiento que .reg-input-demo en registro: se ve que es un campo,
+   se ve que no se escribe en él. */
+.entrar-demo {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md, 10px);
+  padding: 12px 14px;
+  font: 400 .9375rem/1.4 var(--sans);
+  color: var(--muted);
+}
+
+.entrar-aviso {
+  margin: 4px 0 0; padding: 14px 16px;
+  background: var(--brand-tint);
+  border-left: 3px solid var(--brand);
+  border-radius: 0 var(--r-md, 10px) var(--r-md, 10px) 0;
+  font: 400 .875rem/1.55 var(--sans); color: var(--ink-2);
+}
+.entrar-aviso strong { color: var(--brand); font-weight: 600; }
+
+.entrar-acciones { display: grid; gap: 10px; }
+@media (min-width: 420px) {
+  .entrar-acciones { grid-auto-flow: column; grid-auto-columns: 1fr; }
+}
+
+.entrar-pie {
+  margin: 28px 0 0;
+  font: 400 .875rem/1.5 var(--sans); color: var(--muted);
+}
+.entrar-pie a { color: var(--brand); }
+
+/* La fotografía solo aparece cuando hay sitio de sobra. */
+.entrar-foto { display: none; }
+@media (min-width: 900px) {
+  .entrar-foto {
+    display: block; position: relative; overflow: hidden;
+    background: var(--surface);
+  }
+  .entrar-foto img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .entrar-foto-pie {
+    position: absolute; left: 24px; bottom: 20px; margin: 0;
+    padding: 7px 14px; border-radius: 999px;
+    background: rgba(255, 255, 255, .92);
+    font: 500 .8125rem/1 var(--sans); color: var(--ink-2);
+  }
+}
+
+/* ═══════════ V9-9: el perfil, en dos columnas ═══════════ */
+/* Cinco tarjetas apiladas hacen que todo pese igual: los datos personales y
+   el cierre de cuenta ocupaban el mismo espacio y se leían igual. Con el
+   título y su descripción a la izquierda, se ve de un vistazo qué hay en
+   cada sección sin tener que leer los campos. */
+.prf-card-desc {
+  margin: 6px 0 0;
+  font: 400 .875rem/1.5 var(--sans);
+  color: var(--muted);
+}
+
+@media (min-width: 1000px) {
+  .prf-card {
+    display: grid;
+    grid-template-columns: minmax(200px, 270px) 1fr;
+    column-gap: 40px;
+    align-items: start;
+  }
+  /* La cabecera y su descripción ocupan la columna izquierda; los campos,
+     la derecha. El orden del HTML no cambia: solo dónde cae cada pieza. */
+  .prf-card .card-h {
+    grid-column: 1; grid-row: 1;
+    margin-bottom: 0;
+    flex-direction: column; align-items: flex-start; gap: 10px;
+  }
+  .prf-card .prf-card-desc { grid-column: 1; grid-row: 2; margin-top: 8px; }
+  .prf-card .prf-fields    { grid-column: 2; grid-row: 1 / span 2; }
+}
+
+/* ═══════════ V9-10: el cargador, las ventanas del edificio ═══════════ */
+/* El logotipo de Lofti lleva un edificio con ventanas olivas. Mientras se
+   espera, se encienden una a una. No mide nada: ocupa el espacio hasta que
+   el trabajo de verdad termina. */
+.lf-cargando {
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  padding: 40px 20px;
+}
+
+.lf-cargando-edificio {
+  display: grid;
+  grid-template-columns: repeat(3, 14px);
+  gap: 5px;
+  padding: 10px;
+  border: 2px solid var(--brand);
+  border-radius: 3px;
+}
+
+.lf-cargando-ventana {
+  width: 14px; height: 14px;
+  background: var(--line);
+  animation: lf-encender 1.6s ease-in-out infinite;
+}
+@keyframes lf-encender {
+  0%, 70%, 100% { background: var(--line); }
+  25%, 45%      { background: var(--match); }
+}
+
+.lf-cargando-texto {
+  margin: 0;
+  font: 400 .9375rem/1.4 var(--sans); color: var(--muted);
+}
+
+/* Sin movimiento: las ventanas quedan encendidas y quietas. */
+@media (prefers-reduced-motion: reduce) {
+  .lf-cargando-ventana { animation: none; background: var(--match); }
+}

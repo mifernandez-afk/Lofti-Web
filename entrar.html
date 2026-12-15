@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script src="js/gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F6F1EA">
+<link rel="icon" type="image/png" href="img/img_0.png">
+<title>Entrar | Lofti</title>
+<meta name="description" content="Entra a tu cuenta de Lofti para seguir tu arriendo, tus pagos y tus documentos.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lofti">
+<meta property="og:title" content="Entrar | Lofti">
+<meta property="og:description" content="Entra a tu cuenta de Lofti para seguir tu arriendo, tus pagos y tus documentos.">
+<meta property="og:image" content="https://www.loftichile.cl/img/principal.png">
+<link rel="canonical" href="https://www.loftichile.cl/entrar.html">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'">
+<link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a href="#main" class="skip-link">Ir al contenido</a>
+
+<main id="main" class="entrar">
+
+  <!-- Columna del formulario -->
+  <section class="entrar-col">
+    <div class="entrar-box">
+
+      <a class="entrar-marca" href="index.html">
+        <img class="logo" src="img/principal.png" alt="Lofti" width="74" height="30">
+      </a>
+
+      <h1 class="entrar-titulo">Entra a tu arriendo</h1>
+      <p class="entrar-sub">Tus pagos, tu contrato y tus documentos en un solo lugar.</p>
+
+      <!-- Los campos no aceptan texto a propósito. Lofti todavía no tiene
+           autenticación en el sitio público: el control de acceso real vive en
+           server/middleware/auth.js y aún no está conectado aquí. Un formulario
+           que acepte una contraseña y no la verifique es peor que no tenerlo,
+           porque enseña a la gente a escribir su clave donde no se comprueba. -->
+      <div class="entrar-campos" aria-describedby="entrar-aviso">
+
+        <div class="entrar-campo">
+          <span class="entrar-label">Correo</span>
+          <div class="entrar-demo">tu@correo.cl</div>
+        </div>
+
+        <div class="entrar-campo">
+          <span class="entrar-label">Contraseña</span>
+          <div class="entrar-demo">••••••••••</div>
+        </div>
+
+        <p class="entrar-aviso" id="entrar-aviso">
+          <strong>Esta pantalla todavía no inicia sesión.</strong>
+          Lofti está en construcción: la entrada con correo y contraseña se
+          habilita cuando el control de acceso del servidor esté conectado y
+          revisado. Mientras tanto, nada de lo que escribas aquí se enviaría a
+          ninguna parte.
+        </p>
+      </div>
+
+      <div class="entrar-acciones">
+        <a class="btn btn-brand" href="puerta.html">Ver la demostración</a>
+        <a class="btn btn-ghost" href="registro.html">Cómo será crear la cuenta</a>
+      </div>
+
+      <p class="entrar-pie">
+        ¿Quieres saber qué hace Lofti antes de entrar?
+        <a href="como-funciona.html">Cómo funciona</a>.
+      </p>
+
+    </div>
+  </section>
+
+  <!-- Columna de la fotografía. Santiago, que es donde Lofti opera; no una
+       fotografía de archivo de otra ciudad. Se oculta en pantallas angostas:
+       en un teléfono el formulario ocupa todo. -->
+  <aside class="entrar-foto" aria-hidden="true">
+    <img src="img/hero-santiago.webp" alt="" width="1600" height="1200" loading="lazy">
+    <p class="entrar-foto-pie">Santiago de Chile</p>
+  </aside>
+
+</main>
+
+</body>
+</html>
