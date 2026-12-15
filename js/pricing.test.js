@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { quoteMonthly, repartirMonto, saldoDeCuenta, disponibleParaImputar } from './pricing-core.mjs';
+import { quoteMonthly, repartirMonto, saldoDeCuenta, disponibleParaImputar, conciliarGarantia } from './pricing-core.mjs';
 
 test('débito $600.000', () => {
   const q = quoteMonthly({ rentClp: 600000, method: 'debit' });
@@ -336,4 +336,129 @@ test('los gastos comunes no cambian lo que recibe el propietario ni la comision 
 test('unos gastos comunes negativos o fraccionados se rechazan', () => {
   assert.throws(() => quoteMonthly({ rentClp: 420000, method: 'debit', gastosComunesClp: -1 }));
   assert.throws(() => quoteMonthly({ rentClp: 420000, method: 'debit', gastosComunesClp: 55000.5 }));
+});
+
+/* ── Conciliación de la garantía · capítulo 9.8 ───────────────────────────
+   Modelo A: Lofti guarda el registro, no el dinero. Estas pruebas fijan el
+   ejemplo del manual al peso, porque es el único control de que las cuatro
+   cubetas no se pisan entre sí. */
+
+test('9.8 antes de resolver: 450.000 sin controversia, 60.000 aceptados, 90.000 disputados', () => {
+  const r = conciliarGarantia({
+    respaldadoClp: 600000,
+    descuentos: [
+      { concepto: 'Pintura', montoClp: 60000, estado: 'aceptado' },
+      { concepto: 'Puerta', montoClp: 90000, estado: 'objetado' }
+    ],
+    devoluciones: []
+  });
+  assert.equal(r.sinControversiaClp, 450000);
+  assert.equal(r.descuentoDefinitivoClp, 60000);
+  assert.equal(r.disputadoClp, 90000);
+  assert.equal(r.cuadra, true, 'las cubetas suman el saldo respaldado');
+  assert.equal(r.resuelta, false);
+});
+
+test('9.8 con la devolución de 450.000 confirmada, el resto sigue sin resolver', () => {
+  const r = conciliarGarantia({
+    respaldadoClp: 600000,
+    descuentos: [
+      { montoClp: 60000, estado: 'aceptado' },
+      { montoClp: 90000, estado: 'objetado' }
+    ],
+    devoluciones: [{ montoClp: 450000, confirmada: true }]
+  });
+  assert.equal(r.devueltoConfirmadoClp, 450000);
+  assert.equal(r.pendienteDeDevolucionClp, 0);
+  assert.equal(r.disputadoClp, 90000);
+  assert.equal(r.resuelta, false, 'devolver lo no discutido no cierra la controversia');
+  assert.equal(r.cuadra, true);
+});
+
+test('9.8 cierre: 510.000 restituidos y 90.000 descontados', () => {
+  const r = conciliarGarantia({
+    respaldadoClp: 600000,
+    descuentos: [
+      { montoClp: 60000, estado: 'aceptado' },
+      { montoClp: 30000, estado: 'aceptado' }
+    ],
+    devoluciones: [
+      { montoClp: 450000, confirmada: true },
+      { montoClp: 60000, confirmada: true }
+    ]
+  });
+  assert.equal(r.devueltoConfirmadoClp, 510000, 'restituido');
+  assert.equal(r.descuentoDefinitivoClp, 90000, 'descontado');
+  assert.equal(r.devueltoConfirmadoClp + r.descuentoDefinitivoClp, 600000);
+  assert.equal(r.disputadoClp, 0);
+  assert.equal(r.pendienteDeDevolucionClp, 0);
+  assert.equal(r.cuadra, true);
+  assert.equal(r.resuelta, true);
+});
+
+test('un descuento propuesto no se cuenta dentro de los confirmados', () => {
+  const r = conciliarGarantia({
+    respaldadoClp: 600000,
+    descuentos: [{ montoClp: 150000, estado: 'propuesto' }],
+    devoluciones: []
+  });
+  assert.equal(r.descuentoDefinitivoClp, 0, 'proponer no descuenta');
+  assert.equal(r.descuentoPropuestoClp, 150000);
+  assert.equal(r.sinControversiaClp, 450000, 'lo propuesto no es «sin controversia» todavía');
+  assert.equal(r.cuadra, true);
+});
+
+test('un descuento retirado no suma en ninguna cubeta', () => {
+  const r = conciliarGarantia({
+    respaldadoClp: 600000,
+    descuentos: [{ montoClp: 150000, estado: 'retirado' }],
+    devoluciones: []
+  });
+  assert.equal(r.descuentoDefinitivoClp, 0);
+  assert.equal(r.descuentoPropuestoClp, 0);
+  assert.equal(r.disputadoClp, 0);
+  assert.equal(r.sinControversiaClp, 600000);
+  assert.equal(r.cuadra, true);
+});
+
+test('un comprobante sin constancia no cuenta como devuelto', () => {
+  const r = conciliarGarantia({
+    respaldadoClp: 600000,
+    descuentos: [],
+    devoluciones: [{ montoClp: 600000, confirmada: false }]
+  });
+  assert.equal(r.devueltoConfirmadoClp, 0, 'un comprobante individual no es confirmación bancaria');
+  assert.equal(r.devueltoDeclaradoClp, 600000);
+  assert.equal(r.pendienteDeDevolucionClp, 600000);
+  assert.equal(r.resuelta, false);
+});
+
+test('un daño mayor que la garantía no genera garantía negativa', () => {
+  const r = conciliarGarantia({
+    respaldadoClp: 600000,
+    descuentos: [{ montoClp: 800000, estado: 'objetado' }],
+    devoluciones: []
+  });
+  assert.equal(r.pretensionAdicionalClp, 200000, 'el exceso se reclama aparte');
+  assert.equal(r.sinControversiaClp, 0);
+  assert.ok(r.disputadoClp <= 800000);
+  assert.equal(r.cuadra, true, 'el control cuadra sin inventar un saldo negativo');
+});
+
+test('el reajuste va en línea separada, no mezclado con el respaldado', () => {
+  const r = conciliarGarantia({ respaldadoClp: 600000, reajusteClp: 12000, descuentos: [], devoluciones: [] });
+  assert.equal(r.respaldadoClp, 600000);
+  assert.equal(r.reajusteClp, 12000);
+  assert.equal(r.baseClp, 612000);
+  assert.equal(r.sinControversiaClp, 612000);
+  assert.equal(r.cuadra, true);
+});
+
+test('un estado de descuento desconocido se rechaza', () => {
+  assert.throws(() => conciliarGarantia({
+    respaldadoClp: 600000, descuentos: [{ montoClp: 1000, estado: 'resuelto' }], devoluciones: []
+  }));
+  assert.throws(() => conciliarGarantia({
+    respaldadoClp: -1, descuentos: [], devoluciones: []
+  }));
 });

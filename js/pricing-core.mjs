@@ -193,4 +193,99 @@ function disponibleParaImputar(cuotaClp, yaImputadoClp) {
   return Math.max(0, cuotaClp - yaImputadoClp);
 }
 
-export { repartirMonto, saldoDeCuenta, disponibleParaImputar };
+
+/* ── Conciliacion de la garantia (modelo A) ──────────────────────────────
+   «La garantia se entrega directamente al receptor pactado. Lofti guarda el
+   registro, no el dinero.» Esta funcion no mueve fondos ni puede moverlos:
+   solo cuadra lo que las partes declararon. La suma liberable que calcula NO
+   es una orden de pago.
+
+   Cuatro cubetas que nunca se mezclan: devuelto con constancia, descuento
+   definitivo, pendiente de devolver y en disputa. Su suma mas los reajustes
+   tiene que dar el saldo respaldado; si no da, se dice que no cuadra en lugar
+   de ajustar un numero para que calce.
+
+   Reglas que vienen del capitulo 9.8 y que aqui se cumplen al peso:
+   - Un descuento propuesto no se suma dentro de los confirmados.
+   - Mientras una propuesta sigue abierta, su monto no es «sin controversia».
+   - Nunca hay garantia negativa: lo que un dano reclamado exceda del saldo
+     sale como pretension adicional separada, no como cargo.
+   - Un comprobante individual no es confirmacion: solo cuenta como devuelto
+     lo que tiene constancia. */
+
+var ESTADOS_DESCUENTO = ['propuesto', 'aceptado', 'objetado', 'retirado'];
+
+function entero(valor, nombre) {
+  if (!Number.isSafeInteger(valor) || valor < 0) {
+    throw new Error(nombre + ' debe ser un entero no negativo en CLP');
+  }
+  return valor;
+}
+
+function conciliarGarantia(ficha) {
+  var f = ficha || {};
+  var respaldadoClp = entero(f.respaldadoClp, 'El saldo respaldado');
+  /* El reajuste va en linea separada, no sumado al respaldado. */
+  var reajusteClp = f.reajusteClp == null ? 0 : entero(f.reajusteClp, 'El reajuste');
+  var baseClp = respaldadoClp + reajusteClp;
+
+  var descuentos = f.descuentos || [];
+  var devoluciones = f.devoluciones || [];
+  if (!Array.isArray(descuentos) || !Array.isArray(devoluciones)) {
+    throw new Error('Los descuentos y las devoluciones deben ser listas');
+  }
+
+  var aceptadoClp = 0, propuestoClp = 0, disputadoClp = 0;
+  var i, d;
+  for (i = 0; i < descuentos.length; i++) {
+    d = descuentos[i];
+    if (ESTADOS_DESCUENTO.indexOf(d.estado) === -1) {
+      throw new Error('Estado de descuento desconocido: ' + d.estado);
+    }
+    entero(d.montoClp, 'El monto del descuento');
+    if (d.estado === 'aceptado') aceptadoClp += d.montoClp;
+    else if (d.estado === 'propuesto') propuestoClp += d.montoClp;
+    else if (d.estado === 'objetado') disputadoClp += d.montoClp;
+    /* «retirado» no suma en ninguna cubeta, a proposito. */
+  }
+
+  var devueltoConfirmadoClp = 0, devueltoDeclaradoClp = 0;
+  for (i = 0; i < devoluciones.length; i++) {
+    entero(devoluciones[i].montoClp, 'El monto de la devolucion');
+    /* Sin constancia externa queda declarado, no devuelto. */
+    if (devoluciones[i].confirmada === true) devueltoConfirmadoClp += devoluciones[i].montoClp;
+    else devueltoDeclaradoClp += devoluciones[i].montoClp;
+  }
+
+  var pretendidoClp = aceptadoClp + propuestoClp + disputadoClp;
+  /* Lo que el reclamo excede del saldo no se descuenta: se reclama aparte. */
+  var pretensionAdicionalClp = Math.max(0, pretendidoClp - baseClp);
+  var sinControversiaClp = Math.max(0, baseClp - Math.min(pretendidoClp, baseClp));
+  var pendienteDeDevolucionClp = Math.max(0, sinControversiaClp - devueltoConfirmadoClp);
+
+  var controlClp = devueltoConfirmadoClp + aceptadoClp + propuestoClp
+    + disputadoClp + pendienteDeDevolucionClp - pretensionAdicionalClp;
+
+  return {
+    respaldadoClp: respaldadoClp,
+    reajusteClp: reajusteClp,
+    baseClp: baseClp,
+    /* Definitivo es solo lo aceptado: lo propuesto va aparte. */
+    descuentoDefinitivoClp: aceptadoClp,
+    descuentoPropuestoClp: propuestoClp,
+    disputadoClp: disputadoClp,
+    sinControversiaClp: sinControversiaClp,
+    devueltoConfirmadoClp: devueltoConfirmadoClp,
+    devueltoDeclaradoClp: devueltoDeclaradoClp,
+    pendienteDeDevolucionClp: pendienteDeDevolucionClp,
+    pretensionAdicionalClp: pretensionAdicionalClp,
+    controlClp: controlClp,
+    cuadra: controlClp === baseClp,
+    /* Lo que hoy no tiene controversia y aun no se ha devuelto. No es una
+       orden de pago ni una deuda exigible. */
+    liberableClp: pendienteDeDevolucionClp,
+    resuelta: disputadoClp === 0 && propuestoClp === 0 && pendienteDeDevolucionClp === 0
+  };
+}
+
+export { repartirMonto, saldoDeCuenta, disponibleParaImputar, conciliarGarantia };

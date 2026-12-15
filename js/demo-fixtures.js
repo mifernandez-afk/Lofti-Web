@@ -261,6 +261,32 @@ var LOFTI_DEMO_FIXTURES = (function () {
           signedAt: ts(addDays(contractStart, -7)), demoDocument: true }
       ],
       payments: payments,
+      /* Garantia del contrato activo, modelo A: Lofti guarda el registro, no
+         el dinero. Arranca entregada y confirmada, sin descuentos, que es el
+         estado normal de un arriendo en curso. El ejemplo del capitulo 9.8
+         —$600.000 con descuentos discutidos— se arma desde la pantalla con
+         las mismas operaciones, no se deja precargado. */
+      guarantees: [
+        { id: 'g-1', contractId: 'c-1', propertyId: 20,
+          /* Quien aporta y quien recibe, por separado: no es lo mismo. */
+          aportantes: [{ userId: 'u-tenant-1', montoClp: 450000 }],
+          beneficiarioId: 'u-owner-1',
+          /* El beneficiario se da por verificado solo con identidad validada,
+             que no esta integrada. Hasta entonces, pendiente. */
+          beneficiarioVerificado: false,
+          moneda: 'CLP',
+          respaldadoClp: 450000,
+          reajusteClp: 0,
+          entrega: { declaradaEl: ts(addDays(contractStart, -5)), medio: 'transferencia',
+                     constancia: 'comprobante-demo-1', confirmadaEl: ts(addDays(contractStart, -4)) },
+          descuentos: [],
+          devoluciones: [],
+          eventos: [
+            { actorId: 'u-tenant-1', accion: 'informar_entrega', at: ts(addDays(contractStart, -5)) },
+            { actorId: 'u-owner-1', accion: 'confirmar_recepcion', at: ts(addDays(contractStart, -4)) }
+          ],
+          demo: true }
+      ],
       maintenance: [
         { id: 'm-1', contractId: 'c-1', propertyId: 20, tenantId: 'u-tenant-1', ownerId: 'u-owner-1',
           title: 'Filtración en el baño', category: 'gasfiteria', status: 'in_review',
@@ -306,6 +332,7 @@ var LOFTI_DEMO_FIXTURES = (function () {
       negotiations: [],
       contracts: [],
       payments: [],
+      guarantees: [],
       maintenance: [],
       notifications: [],
       activity: []

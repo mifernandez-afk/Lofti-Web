@@ -862,6 +862,213 @@ var LOFTI_DEMO_SERVICE = (function () {
     });
   }
 
+  /* ── Garantia · modelo A ─────────────────────────────────────────────
+     «La garantia se entrega directamente al receptor pactado. Lofti guarda el
+     registro, no el dinero.» Ninguna de estas operaciones mueve fondos ni
+     puede moverlos: registran lo que las partes declaran y dejan constancia
+     de quien lo declaro.
+
+     Los modelos B, C y D del capitulo 9 no existen aqui, ni desactivados ni
+     ocultos: no hay codigo que puedan activar. Las cuentas las hace
+     conciliarGarantia, que es la misma del nucleo. */
+
+  function garantiaDe(contractId) {
+    return (ds().guarantees || []).filter(function (g) { return g.contractId === contractId; })[0] || null;
+  }
+
+  /* Papel en ESTA garantia. Aportante y beneficiario no son lo mismo y no
+     pueden hacer lo mismo. */
+  function papelEnGarantia(g) {
+    var yo = S().userId();
+    if (g.beneficiarioId === yo) return 'beneficiario';
+    if ((g.aportantes || []).some(function (a) { return a.userId === yo; })) return 'aportante';
+    return null;
+  }
+
+  function fichaGarantia(contractId) {
+    var g = garantiaDe(contractId);
+    if (!g) return { ok: false, error: 'Este contrato no tiene garantía registrada' };
+    var papel = papelEnGarantia(g);
+    if (!papel) return { ok: false, error: 'Esta garantía no es de esta cuenta' };
+
+    var cuentas = window.conciliarGarantia({
+      respaldadoClp: g.respaldadoClp,
+      reajusteClp: g.reajusteClp || 0,
+      descuentos: g.descuentos || [],
+      devoluciones: g.devoluciones || []
+    });
+
+    return {
+      ok: true, guarantee: g, papel: papel, cuentas: cuentas,
+      /* Mientras falte identidad validada no se afirma que el receptor este
+         verificado: se dice que esta pendiente. */
+      beneficiarioVerificado: g.beneficiarioVerificado === true,
+      /* Dicho en voz alta en la respuesta, no solo en la pantalla. */
+      aviso: 'Lofti no recibe, retiene ni devuelve este dinero. Solo guarda el registro.'
+    };
+  }
+
+  function eventoGarantia(g, accion, detalle) {
+    g.eventos = g.eventos || [];
+    g.eventos.push({
+      actorId: S().userId(), accion: accion, at: Date.now(),
+      detalle: detalle == null ? null : String(detalle).slice(0, 300)
+    });
+    g.updatedAt = Date.now();
+  }
+
+  function soloPapel(g, exigido, queHace) {
+    var papel = papelEnGarantia(g);
+    if (!papel) return 'Esta garantía no es de esta cuenta';
+    if (papel !== exigido) {
+      return exigido === 'beneficiario'
+        ? 'Solo quien recibió la garantía puede ' + queHace + '.'
+        : 'Solo quien entregó la garantía puede ' + queHace + '.';
+    }
+    return null;
+  }
+
+  /* El aportante informa que entrego. Informar no es confirmar. */
+  function informarEntregaGarantia(contractId, datos) {
+    var d0 = datos || {};
+    return patch(function () {
+      var g = garantiaDe(contractId);
+      if (!g) return { ok: false, error: 'Este contrato no tiene garantía registrada' };
+      var mal = soloPapel(g, 'aportante', 'informar la entrega');
+      if (mal) return { ok: false, error: mal };
+      if (g.entrega && g.entrega.confirmadaEl) {
+        /* Nada de ediciones destructivas sobre lo ya confirmado. */
+        return { ok: false, error: 'La recepción ya está confirmada. Para rectificar hay que pedir revisión.' };
+      }
+      g.entrega = {
+        declaradaEl: Date.now(),
+        medio: String(d0.medio || '').slice(0, 60),
+        constancia: String(d0.constancia || '').slice(0, 200),
+        confirmadaEl: null
+      };
+      eventoGarantia(g, 'informar_entrega', d0.medio);
+      return { ok: true, guarantee: g };
+    });
+  }
+
+  /* El beneficiario confirma que recibio. Un comprobante no basta: lo que
+     cuenta es que quien recibe lo diga. */
+  function confirmarRecepcionGarantia(contractId) {
+    return patch(function () {
+      var g = garantiaDe(contractId);
+      if (!g) return { ok: false, error: 'Este contrato no tiene garantía registrada' };
+      var mal = soloPapel(g, 'beneficiario', 'confirmar la recepción');
+      if (mal) return { ok: false, error: mal };
+      if (!g.entrega || !g.entrega.declaradaEl) {
+        return { ok: false, error: 'Todavía nadie informó la entrega.' };
+      }
+      if (g.entrega.confirmadaEl) return { ok: false, error: 'Ya está confirmada.' };
+      g.entrega.confirmadaEl = Date.now();
+      eventoGarantia(g, 'confirmar_recepcion');
+      return { ok: true, guarantee: g };
+    });
+  }
+
+  function proponerDescuentoGarantia(contractId, concepto, montoClp, evidencia) {
+    return patch(function () {
+      var g = garantiaDe(contractId);
+      if (!g) return { ok: false, error: 'Este contrato no tiene garantía registrada' };
+      var mal = soloPapel(g, 'beneficiario', 'proponer un descuento');
+      if (mal) return { ok: false, error: mal };
+      if (!Number.isSafeInteger(montoClp) || montoClp <= 0) {
+        return { ok: false, error: 'El monto del descuento debe ser un entero positivo en CLP' };
+      }
+      if (!String(concepto || '').trim()) {
+        return { ok: false, error: 'Falta el concepto del descuento' };
+      }
+      g.descuentos = g.descuentos || [];
+      g.descuentos.push({
+        id: uid('gd'), concepto: String(concepto).trim().slice(0, 140),
+        montoClp: montoClp, estado: 'propuesto',
+        evidencia: String(evidencia || '').slice(0, 200),
+        propuestoEl: Date.now()
+      });
+      eventoGarantia(g, 'proponer_descuento', concepto + ' · ' + montoClp);
+      return { ok: true, guarantee: g };
+    });
+  }
+
+  /* El aportante acepta u objeta. Discrepar de un descuento no impide seguir
+     con el resto: por eso cada descuento lleva su propio estado. */
+  function responderDescuentoGarantia(contractId, descuentoId, respuesta) {
+    if (respuesta !== 'aceptado' && respuesta !== 'objetado') {
+      return { ok: false, error: 'La respuesta solo puede ser aceptar u objetar' };
+    }
+    return patch(function () {
+      var g = garantiaDe(contractId);
+      if (!g) return { ok: false, error: 'Este contrato no tiene garantía registrada' };
+      var mal = soloPapel(g, 'aportante', 'aceptar u objetar un descuento');
+      if (mal) return { ok: false, error: mal };
+      var dsc = (g.descuentos || []).filter(function (x) { return x.id === descuentoId; })[0];
+      if (!dsc) return { ok: false, error: 'Descuento no encontrado' };
+      if (dsc.estado !== 'propuesto') {
+        return { ok: false, error: 'Ese descuento ya fue respondido (' + dsc.estado + ').' };
+      }
+      dsc.estado = respuesta;
+      dsc.respondidoEl = Date.now();
+      eventoGarantia(g, respuesta === 'aceptado' ? 'aceptar_descuento' : 'objetar_descuento', dsc.concepto);
+      return { ok: true, guarantee: g };
+    });
+  }
+
+  /* Retirar un descuento propio. Sin esto, una objecion sustituida por un
+     acuerdo posterior se queda contada como disputa para siempre y la
+     garantia no puede cerrar nunca. Solo lo retira quien lo propuso, y se
+     retira el descuento entero: no se edita el monto encima. */
+  function retirarDescuentoGarantia(contractId, descuentoId) {
+    return patch(function () {
+      var g = garantiaDe(contractId);
+      if (!g) return { ok: false, error: 'Este contrato no tiene garantía registrada' };
+      var mal = soloPapel(g, 'beneficiario', 'retirar un descuento');
+      if (mal) return { ok: false, error: mal };
+      var dsc = (g.descuentos || []).filter(function (x) { return x.id === descuentoId; })[0];
+      if (!dsc) return { ok: false, error: 'Descuento no encontrado' };
+      if (dsc.estado === 'retirado') return { ok: false, error: 'Ese descuento ya está retirado.' };
+      if (dsc.estado === 'aceptado') {
+        /* Lo ya aceptado por la otra parte no se deshace de un lado solo. */
+        return { ok: false, error: 'Un descuento ya aceptado no se retira solo: hay que pedir revisión.' };
+      }
+      dsc.estado = 'retirado';
+      dsc.retiradoEl = Date.now();
+      eventoGarantia(g, 'retirar_descuento', dsc.concepto);
+      return { ok: true, guarantee: g };
+    });
+  }
+
+  /* Constancia de una devolucion hecha fuera de Lofti. Sin constancia queda
+     declarada, no devuelta: mostrar «Devuelta» por cargar un comprobante
+     seria afirmar algo que nadie acredito. */
+  function registrarDevolucionGarantia(contractId, montoClp, constancia, medio) {
+    return patch(function () {
+      var g = garantiaDe(contractId);
+      if (!g) return { ok: false, error: 'Este contrato no tiene garantía registrada' };
+      var mal = soloPapel(g, 'beneficiario', 'registrar una devolución');
+      if (mal) return { ok: false, error: mal };
+      if (!Number.isSafeInteger(montoClp) || montoClp <= 0) {
+        return { ok: false, error: 'El monto devuelto debe ser un entero positivo en CLP' };
+      }
+      var yaDevuelto = (g.devoluciones || []).reduce(function (a, x) { return a + x.montoClp; }, 0);
+      if (yaDevuelto + montoClp > g.respaldadoClp + (g.reajusteClp || 0)) {
+        return { ok: false, error: 'La suma de devoluciones superaría el saldo respaldado.' };
+      }
+      g.devoluciones = g.devoluciones || [];
+      g.devoluciones.push({
+        id: uid('gv'), montoClp: montoClp, medio: String(medio || '').slice(0, 60),
+        constancia: String(constancia || '').slice(0, 200),
+        /* Solo con constancia cuenta como devuelto. */
+        confirmada: !!String(constancia || '').trim(),
+        registradaEl: Date.now()
+      });
+      eventoGarantia(g, 'registrar_devolucion', montoClp);
+      return { ok: true, guarantee: g };
+    });
+  }
+
   /* ── Notificaciones ────────────────────────────────────────────────── */
   function notify(userId, kind, title) {
     var d = ds();
@@ -906,6 +1113,13 @@ var LOFTI_DEMO_SERVICE = (function () {
     property: property, catalog: catalog, myProperties: myProperties,
     createDraft: createDraft, updateProperty: updateProperty,
     publishProperty: publishProperty, setPropertyStatus: setPropertyStatus,
+    fichaGarantia: fichaGarantia,
+    informarEntregaGarantia: informarEntregaGarantia,
+    confirmarRecepcionGarantia: confirmarRecepcionGarantia,
+    proponerDescuentoGarantia: proponerDescuentoGarantia,
+    responderDescuentoGarantia: responderDescuentoGarantia,
+    retirarDescuentoGarantia: retirarDescuentoGarantia,
+    registrarDevolucionGarantia: registrarDevolucionGarantia,
     isSaved: isSaved, toggleSave: toggleSave, savedProperties: savedProperties,
     myConversations: myConversations, messagesOf: messagesOf, lastMessage: lastMessage,
     unreadFor: unreadFor, openConversation: openConversation, sendMessage: sendMessage,

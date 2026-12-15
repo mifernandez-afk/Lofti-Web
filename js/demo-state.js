@@ -153,8 +153,11 @@ var LOFTI_DEMO_STORE = (function () {
   /* v3: las fixtures ganaron publicadaEn. Un dataset v2 guardado antes del
      cambio no tiene ese campo, y el buscador ordenaba por nada sin decirlo.
      Subir la version descarta las copias viejas en vez de leer campos que no
-     estan. Cada cambio de forma de las fixtures sube este numero. */
-  var VERSION = 3;
+     estan. Cada cambio de forma de las fixtures sube este numero.
+
+     v4: las fixtures ganaron `guarantees`. Un dataset v3 no lo tiene y la
+     pantalla de garantia decia que el contrato no tenia ninguna. */
+  var VERSION = 4;
   var cache = {};
 
   function keyFor(datasetId) { return 'lofti.demo.' + datasetId + '.v' + VERSION; }

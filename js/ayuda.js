@@ -61,6 +61,8 @@
       titulo: 'Quiero cambiar o terminar el arriendo',
       cubre: 'Cambios, renovación, no renovación, salida anticipada, entrega y garantía.',
       destino: 'contratos',
+      /* La garantía tiene su propio registro y conviene llegar directo. */
+      extra: { href: 'garantia', texto: 'Ver el registro de la garantía' },
       compartido: true
     },
     {
@@ -89,8 +91,14 @@
       + '<p class="ayuda-op-c muted">' + esc(e.cubre) + '</p>'
       + '<p class="ayuda-op-v small">' + esc(quienLoVe(e)) + '</p>';
 
+    var extra = e.extra
+      ? '<p class="ayuda-op-x small"><a href="' + esc(e.extra.href) + '">' + esc(e.extra.texto) + '</a></p>'
+      : '';
+
     if (e.destino) {
-      return '<li class="ayuda-op"><a class="ayuda-op-link" href="' + esc(e.destino) + '">' + cuerpo + '</a></li>';
+      return '<li class="ayuda-op">'
+        + '<a class="ayuda-op-link" href="' + esc(e.destino) + '">' + cuerpo + '</a>'
+        + extra + '</li>';
     }
     /* Sin destino real no se finge un botón que lleve a ninguna parte. */
     return '<li class="ayuda-op ayuda-op--inerte">' + cuerpo

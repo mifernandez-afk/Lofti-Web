@@ -3096,3 +3096,50 @@ body.modal-open { overflow: hidden; }
   .ayuda-tabla td { display: block; border: 0; padding: 3px 0; }
   .ayuda-tabla td::before { content: attr(data-th) ": "; color: var(--muted); }
 }
+
+/* --- Garantía · modelo A --- */
+.gar-intro { padding-top: 28px; }
+.gar-aviso {
+  font: 500 .875rem/1.5 var(--sans);
+  color: var(--ink);
+  background: var(--brand-tint);
+  border: 1px solid var(--brand-soft);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin: 0 0 20px;
+  max-width: 70ch;
+}
+.gar-bloque {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  padding: 18px 20px;
+  margin: 0 0 16px;
+}
+.gar-dl { display: grid; grid-template-columns: minmax(10ch, 22ch) 1fr; gap: 6px 16px; margin: 0 0 14px; }
+.gar-dl dt { font: 500 .8125rem/1.5 var(--sans); color: var(--muted); }
+.gar-dl dd { font: 400 .875rem/1.5 var(--sans); margin: 0; }
+.gar-pendiente { color: var(--warning); font-weight: 500; }
+.gar-lista { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.gar-lista li { font: 400 .875rem/1.5 var(--sans); }
+.gar-tabla { width: 100%; border-collapse: collapse; margin: 0 0 12px; }
+.gar-tabla th,
+.gar-tabla td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); font: 400 .875rem/1.4 var(--sans); }
+.gar-tabla th { font-weight: 500; color: var(--ink-2); }
+.gar-monto { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.gar-cuadra { font: 500 .875rem/1.5 var(--sans); color: var(--success); margin: 0; }
+.gar-no-cuadra { font: 600 .875rem/1.5 var(--sans); color: var(--danger); margin: 0; }
+.gar-dsc { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+.gar-dsc--objetado { border-color: var(--warning); }
+.gar-dsc--retirado { opacity: .6; }
+.gar-dsc-c { font-weight: 500; }
+.gar-dsc-acc { display: flex; gap: 8px; margin-top: 8px; }
+.gar-form { display: grid; gap: 6px; max-width: 42ch; margin-top: 14px; }
+.gar-form label { font: 500 .8125rem/1.5 var(--sans); color: var(--muted); }
+.gar-form .btn { margin-top: 8px; justify-self: start; }
+.gar-eventos li { padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+@media (max-width: 560px) {
+  .gar-dl { grid-template-columns: 1fr; gap: 2px 0; }
+  .gar-dl dd { margin-bottom: 8px; }
+}
+.ayuda-op-x { margin: 0; padding: 0 18px 14px; }

@@ -758,3 +758,139 @@ test('si no cabe en el navegador, lo dice en lugar de perder la fotografia', () 
      ninguna de las dos tiene la fotografia que no se guardo. */
   assert.equal(svc.conditionReport(id).entrada.photos.length, 0, 'nada quedo a medias');
 });
+
+/* ── Garantía modelo A ───────────────────────────────────────────────────
+   Recorre el ejemplo del capítulo 9.8 con las operaciones reales, no solo
+   con la aritmética: quién puede hacer cada cosa importa tanto como que las
+   cifras cuadren. */
+
+test('la garantía recorre el ejemplo 9.8 y cierra en 510.000 y 90.000', () => {
+  const svc = freshActivity('INQUILINO');
+  const cid = svc.activeContract().id;
+
+  /* El dataset trae $450.000; el ejemplo del manual usa $600.000. */
+  const ds = svc.dataset();
+  ds.guarantees[0].respaldadoClp = 600000;
+  ds.guarantees[0].aportantes[0].montoClp = 600000;
+
+  let ficha = svc.fichaGarantia(cid);
+  assert.equal(ficha.ok, true);
+  assert.equal(ficha.papel, 'aportante', 'el inquilino aporta');
+  assert.equal(ficha.cuentas.sinControversiaClp, 600000);
+  assert.match(ficha.aviso, /no recibe, retiene ni devuelve/);
+
+  /* El aportante no propone descuentos sobre su propia garantía. */
+  const inquilinoPropone = svc.proponerDescuentoGarantia(cid, 'Pintura', 60000);
+  assert.equal(inquilinoPropone.ok, false);
+  assert.match(inquilinoPropone.error, /Solo quien recibió/);
+
+  SESSION.startFromCode('ARRENDADOR');
+  assert.equal(SERVICE.proponerDescuentoGarantia(cid, 'Pintura del living', 60000, 'foto-1').ok, true);
+  assert.equal(SERVICE.proponerDescuentoGarantia(cid, 'Puerta del dormitorio', 90000, 'foto-2').ok, true);
+
+  /* Proponer no descuenta: los $150.000 siguen fuera de lo confirmado. */
+  let vistaDueno = SERVICE.fichaGarantia(cid);
+  assert.equal(vistaDueno.cuentas.descuentoDefinitivoClp, 0);
+  assert.equal(vistaDueno.cuentas.descuentoPropuestoClp, 150000);
+  assert.equal(vistaDueno.cuentas.cuadra, true);
+
+  /* Y el beneficiario no se responde a sí mismo. */
+  const ids = vistaDueno.guarantee.descuentos.map((d) => d.id);
+  const duenoResponde = SERVICE.responderDescuentoGarantia(cid, ids[0], 'aceptado');
+  assert.equal(duenoResponde.ok, false);
+  assert.match(duenoResponde.error, /Solo quien entregó/);
+
+  SESSION.startFromCode('INQUILINO');
+  assert.equal(SERVICE.responderDescuentoGarantia(cid, ids[0], 'aceptado').ok, true);
+  assert.equal(SERVICE.responderDescuentoGarantia(cid, ids[1], 'objetado').ok, true);
+  /* Dos veces la misma respuesta no se registra dos veces. */
+  assert.equal(SERVICE.responderDescuentoGarantia(cid, ids[1], 'aceptado').ok, false);
+
+  ficha = SERVICE.fichaGarantia(cid);
+  assert.equal(ficha.cuentas.sinControversiaClp, 450000, 'sin controversia');
+  assert.equal(ficha.cuentas.descuentoDefinitivoClp, 60000, 'aceptados');
+  assert.equal(ficha.cuentas.disputadoClp, 90000, 'disputados');
+  assert.equal(ficha.cuentas.cuadra, true);
+
+  /* Devolución de lo no discutido, con constancia. */
+  SESSION.startFromCode('ARRENDADOR');
+  assert.equal(SERVICE.registrarDevolucionGarantia(cid, 450000, 'transferencia-8821', 'transferencia').ok, true);
+  ficha = SERVICE.fichaGarantia(cid);
+  assert.equal(ficha.cuentas.devueltoConfirmadoClp, 450000);
+  assert.equal(ficha.cuentas.resuelta, false, 'queda la controversia de 90.000');
+
+  /* Se aceptan $30.000 más de la controversia y se devuelven $60.000. */
+  assert.equal(SERVICE.proponerDescuentoGarantia(cid, 'Acuerdo sobre la puerta', 30000, 'acta').ok, true);
+  const vista2 = SERVICE.fichaGarantia(cid);
+  const nuevo = vista2.guarantee.descuentos.find((d) => d.estado === 'propuesto');
+  SESSION.startFromCode('INQUILINO');
+  assert.equal(SERVICE.responderDescuentoGarantia(cid, nuevo.id, 'aceptado').ok, true);
+  /* Y se retira la objeción original, que quedó sustituida por el acuerdo. */
+  const dsAhora = SERVICE.dataset().guarantees[0];
+  dsAhora.descuentos.find((d) => d.id === ids[1]).estado = 'retirado';
+
+  SESSION.startFromCode('ARRENDADOR');
+  assert.equal(SERVICE.registrarDevolucionGarantia(cid, 60000, 'transferencia-9140', 'transferencia').ok, true);
+
+  ficha = SERVICE.fichaGarantia(cid);
+  assert.equal(ficha.cuentas.devueltoConfirmadoClp, 510000, 'restituidos');
+  assert.equal(ficha.cuentas.descuentoDefinitivoClp, 90000, 'descontados');
+  assert.equal(ficha.cuentas.devueltoConfirmadoClp + ficha.cuentas.descuentoDefinitivoClp, 600000);
+  assert.equal(ficha.cuentas.disputadoClp, 0);
+  assert.equal(ficha.cuentas.cuadra, true);
+  assert.equal(ficha.cuentas.resuelta, true);
+});
+
+test('una devolución sin constancia no se muestra como devuelta', () => {
+  const svc = freshActivity('ARRENDADOR');
+  const cid = SERVICE.myContracts()[0].id;
+  assert.equal(SERVICE.registrarDevolucionGarantia(cid, 450000, '', 'efectivo').ok, true);
+  const ficha = SERVICE.fichaGarantia(cid);
+  assert.equal(ficha.cuentas.devueltoConfirmadoClp, 0);
+  assert.equal(ficha.cuentas.devueltoDeclaradoClp, 450000);
+  assert.equal(ficha.cuentas.resuelta, false);
+});
+
+test('las devoluciones no pueden superar el saldo respaldado', () => {
+  freshActivity('ARRENDADOR');
+  const cid = SERVICE.myContracts()[0].id;
+  assert.equal(SERVICE.registrarDevolucionGarantia(cid, 450000, 'c-1').ok, true);
+  const extra = SERVICE.registrarDevolucionGarantia(cid, 1000, 'c-2');
+  assert.equal(extra.ok, false);
+  assert.match(extra.error, /superaría el saldo respaldado/);
+});
+
+test('la recepción confirmada no se sobrescribe informando otra entrega', () => {
+  const svc = freshActivity('INQUILINO');
+  const cid = svc.activeContract().id;
+  const otra = svc.informarEntregaGarantia(cid, { medio: 'efectivo', constancia: 'x' });
+  assert.equal(otra.ok, false, 'lo confirmado no se edita');
+  assert.match(otra.error, /pedir revisión/);
+});
+
+test('el beneficiario no se da por verificado sin identidad validada', () => {
+  const svc = freshActivity('INQUILINO');
+  const ficha = svc.fichaGarantia(svc.activeContract().id);
+  assert.equal(ficha.beneficiarioVerificado, false);
+});
+
+test('un descuento aceptado no se retira de un lado solo', () => {
+  freshActivity('ARRENDADOR');
+  const cid = SERVICE.myContracts()[0].id;
+  assert.equal(SERVICE.proponerDescuentoGarantia(cid, 'Pintura', 60000, 'foto').ok, true);
+  const id = SERVICE.fichaGarantia(cid).guarantee.descuentos[0].id;
+
+  /* Mientras está propuesto, quien lo propuso lo retira. */
+  assert.equal(SERVICE.retirarDescuentoGarantia(cid, id).ok, true);
+  assert.equal(SERVICE.fichaGarantia(cid).cuentas.descuentoPropuestoClp, 0);
+
+  assert.equal(SERVICE.proponerDescuentoGarantia(cid, 'Puerta', 30000, 'acta').ok, true);
+  const id2 = SERVICE.fichaGarantia(cid).guarantee.descuentos.find((d) => d.estado === 'propuesto').id;
+  SESSION.startFromCode('INQUILINO');
+  assert.equal(SERVICE.responderDescuentoGarantia(cid, id2, 'aceptado').ok, true);
+
+  SESSION.startFromCode('ARRENDADOR');
+  const deshacer = SERVICE.retirarDescuentoGarantia(cid, id2);
+  assert.equal(deshacer.ok, false, 'lo pactado no se deshace unilateralmente');
+  assert.match(deshacer.error, /pedir revisión/);
+});
