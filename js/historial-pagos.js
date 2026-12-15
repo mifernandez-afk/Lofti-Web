@@ -126,15 +126,15 @@
         action = '<button type="button" class="pay-receipt-btn" data-receipt="' + esc(p.id) + '">Comprobante</button>';
       }
       return '<tr>'
-        + '<td>' + esc(humanDate(p.dueDate)) + '</td>'
-        + '<td>Arriendo ' + esc(periodLabel(p.period)) + '</td>'
-        + '<td>' + esc(p.method ? (METHOD_LABEL[p.method] || p.method) : '—') + '</td>'
+        + '<td>' + etiqueta('Fecha') + esc(humanDate(p.dueDate)) + '</td>'
+        + '<td class="pay-concepto">' + etiqueta('Concepto') + 'Arriendo ' + esc(periodLabel(p.period)) + '</td>'
+        + '<td>' + etiqueta('Método') + esc(p.method ? (METHOD_LABEL[p.method] || p.method) : '—') + '</td>'
         /* Sin medio de pago elegido, la comisión de la pasarela todavía no
            está determinada: el neto del propietario es una estimación. */
-        + '<td class="pay-amount">' + fmt(amount)
+        + '<td class="pay-amount">' + etiqueta('Monto') + fmt(amount)
           + ((isOwner && !p.method) ? ' <span class="muted small">estimado</span>' : '') + '</td>'
-        + '<td><span class="pay-status ' + st.cls + '">' + esc(st.label) + '</span></td>'
-        + '<td>' + action + '</td>'
+        + '<td>' + etiqueta('Estado') + '<span class="pay-status ' + st.cls + '">' + esc(st.label) + '</span></td>'
+        + '<td class="pay-accion">' + action + '</td>'
         + '</tr>';
     }).join('');
 
@@ -145,6 +145,15 @@
       b.addEventListener('click', function () { showReceipt(this.dataset.receipt); });
     });
     if (paginationEl) paginationEl.innerHTML = '';
+  }
+
+  /* En celular la tabla se convierte en fichas verticales. La cabecera deja
+     de verse, asi que cada celda lleva su etiqueta en el DOM y no en un
+     ::before: el contenido generado no lo anuncian todos los lectores de
+     pantalla. En escritorio la etiqueta va con display:none, que la saca del
+     arbol de accesibilidad y evita que se lea dos veces junto al <th>. */
+  function etiqueta(texto) {
+    return '<span class="pay-td-label">' + esc(texto) + '</span>';
   }
 
   function card(value, label) {

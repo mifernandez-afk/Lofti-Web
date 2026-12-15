@@ -105,7 +105,10 @@ Reglas:
 --danger: #A3261E
 ```
 
-Dark mode soportado via `prefers-color-scheme: dark` y atributo `data-theme`.
+**Sin modo oscuro.** `color-scheme: only light` en `:root` y
+`<meta name="color-scheme" content="light">` en cada página. Se quitaron los
+bloques `prefers-color-scheme: dark` y los de `[data-theme="dark"]`, que nadie
+activaba. Lofti es una experiencia clara en cualquier sistema operativo.
 
 ## Scripts clave
 
