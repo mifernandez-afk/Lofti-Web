@@ -15,7 +15,12 @@ const VALID_TRANSITIONS = {
   pending_acceptance: ['in_review', 'pending_signature', 'cancelled'],
   pending_signature: ['in_review', 'signed'],
   signed: ['active'],
-  active: ['terminated'],
+  /* `active → terminated` salio de aqui a proposito. Pasaba por el
+     controlador generico con rol «either»: una sola parte podia dejar un
+     arriendo vigente marcado como terminado, sin respaldo y sin rastro.
+     Terminar ahora pide via, parte autorizada y respaldo, y vive en
+     routes/terminaciones.js. */
+  active: [],
   terminated: [],
   cancelled: []
 };
@@ -33,7 +38,7 @@ const TRANSITION_ROLES = {
   'pending_signature->in_review': 'either',
   'pending_signature->signed': 'either',
   'signed->active': 'owner',
-  'active->terminated': 'either'
+  /* 'active->terminated' ya no se resuelve aqui: ver routes/terminaciones.js */
 };
 
 // List contracts for current user
@@ -201,6 +206,14 @@ router.patch('/:id/status', requireAuth, async (req, res) => {
 
     const allowed = VALID_TRANSITIONS[contract.status] || [];
     if (!allowed.includes(newStatus)) {
+      /* Quien venga del atajo viejo tiene que saber adonde ir. */
+      if (contract.status === 'active' && newStatus === 'terminated') {
+        return res.status(409).json({
+          error: 'Un arriendo vigente no se termina desde aquí.',
+          message: 'Abre una solicitud de término con su vía y su respaldo.',
+          route: `POST /api/contracts/${contract.id}/termination`
+        });
+      }
       return res.status(400).json({
         error: 'Transición no permitida',
         current: contract.status,

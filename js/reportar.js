@@ -10,18 +10,73 @@
   var ICONS = { dano: '#i-warning', filtracion: '#i-drop', electrico: '#i-plug', reparacion: '#i-wrench', otro: '#i-wrench' };
 
   var STATE = {
-    received:     { label: 'Recibida',     cls: 'abierto' },
-    in_review:    { label: 'En revisión',  cls: 'en-proceso' },
-    coordinating: { label: 'Coordinando',  cls: 'en-proceso' },
-    resolved:     { label: 'Resuelta',     cls: 'resuelto' }
+    received:          { label: 'Recibida',             cls: 'abierto' },
+    need_info:         { label: 'Necesitamos información', cls: 'abierto' },
+    visit_proposed:    { label: 'Visita propuesta',      cls: 'en-proceso' },
+    in_review:         { label: 'En revisión',           cls: 'en-proceso' },
+    coordinating:      { label: 'Coordinando',           cls: 'en-proceso' },
+    in_repair:         { label: 'En reparación',         cls: 'en-proceso' },
+    solution_proposed: { label: 'Solución propuesta',    cls: 'en-proceso' },
+    resolved:          { label: 'Resuelta',              cls: 'resuelto' },
+    reopened:          { label: 'Reabierta',             cls: 'abierto' }
   };
-  /* La máquina de estados manda: desde aquí solo se ofrece lo que admite. */
+
+  /* La máquina de estados manda, y además cada estado tiene su dueño: quien
+     debe arreglar propone, y quien reportó confirma o reabre. Por eso esta
+     tabla lleva `papel`: ofrecer un botón que el servicio va a rechazar es
+     peor que no ofrecerlo. */
   var NEXT = {
-    received:     [{ to: 'in_review',    label: 'Marcar en revisión' }, { to: 'resolved', label: 'Marcar resuelta' }],
-    in_review:    [{ to: 'coordinating', label: 'Coordinando arreglo' }, { to: 'resolved', label: 'Marcar resuelta' }],
-    coordinating: [{ to: 'resolved',     label: 'Marcar resuelta' }],
-    resolved:     []
+    received: [
+      { to: 'need_info',         label: 'Pedir más información', papel: 'responsable' },
+      { to: 'visit_proposed',    label: 'Proponer una visita',   papel: 'responsable' },
+      { to: 'in_repair',         label: 'En reparación',         papel: 'responsable' }
+    ],
+    need_info: [
+      { to: 'visit_proposed',    label: 'Proponer una visita',   papel: 'responsable' },
+      { to: 'in_repair',         label: 'En reparación',         papel: 'responsable' }
+    ],
+    visit_proposed: [
+      { to: 'visit_proposed',    label: 'Proponer otro horario', papel: 'responsable' },
+      { to: 'in_repair',         label: 'En reparación',         papel: 'responsable' }
+    ],
+    in_review: [
+      { to: 'coordinating',      label: 'Coordinando arreglo',   papel: 'responsable' },
+      { to: 'in_repair',         label: 'En reparación',         papel: 'responsable' }
+    ],
+    coordinating: [
+      { to: 'in_repair',         label: 'En reparación',         papel: 'responsable' }
+    ],
+    in_repair: [
+      { to: 'solution_proposed', label: 'Proponer solución',     papel: 'responsable' },
+      { to: 'need_info',         label: 'Pedir más información', papel: 'responsable' }
+    ],
+    solution_proposed: [
+      { to: 'resolved',          label: 'Confirmar que quedó resuelto', papel: 'reportante' },
+      { to: 'reopened',          label: 'Sigue el problema',            papel: 'reportante' }
+    ],
+    resolved: [
+      { to: 'reopened',          label: 'Volvió a pasar',        papel: 'reportante' }
+    ],
+    reopened: [
+      { to: 'visit_proposed',    label: 'Proponer una visita',   papel: 'responsable' },
+      { to: 'in_repair',         label: 'En reparación',         papel: 'responsable' }
+    ]
   };
+
+  /* Papel en ESTE caso, no el rol global: el dueño de otra vivienda no es
+     responsable de esta. */
+  function papelEnCaso(m) {
+    var yo = SESSION && SESSION.userId();
+    if (!m || !yo) return null;
+    if (m.ownerId === yo) return 'responsable';
+    if (m.tenantId === yo) return 'reportante';
+    return null;
+  }
+
+  function accionesDe(m) {
+    var papel = papelEnCaso(m);
+    return (NEXT[m.status] || []).filter(function (a) { return a.papel === papel; });
+  }
 
   var form = document.getElementById('rep-form');
   var catsEl = document.getElementById('rep-categories');
@@ -105,13 +160,61 @@
     });
   }
 
+  /* ── Elegir vivienda ────────────────────────────────────────────────
+     La demo limitaba esto a activeContract(), que devuelve el primero. */
+  function contratosVigentes() {
+    if (!isDemo || typeof SERVICE.myContracts !== 'function') return [];
+    return SERVICE.myContracts().filter(function (c) {
+      return c.status === 'active' || c.status === 'signed';
+    });
+  }
+
+  function contratoElegido() {
+    var cs = contratosVigentes();
+    if (cs.length === 0) return null;
+    if (cs.length === 1) return cs[0];
+    var sel = document.getElementById('rep-contrato');
+    var id = sel && sel.value;
+    if (!id) return null;
+    return cs.filter(function (c) { return String(c.id) === String(id); })[0] || null;
+  }
+
+  function pintarContratos() {
+    var grupo = document.getElementById('rep-contrato-grupo');
+    var sel = document.getElementById('rep-contrato');
+    if (!grupo || !sel) return;
+    var cs = contratosVigentes();
+    if (cs.length < 2) { grupo.hidden = true; return; }
+    grupo.hidden = false;
+    /* Primera opción vacía: nada preseleccionado. */
+    sel.innerHTML = '<option value="">Elige una vivienda</option>'
+      + cs.map(function (c) {
+        var p = SERVICE.property(c.propertyId) || {};
+        /* Dirección parcial, comuna y período, para distinguirlas. */
+        var sector = p.sector ? p.sector + ' · ' : '';
+        return '<option value="' + esc(c.id) + '">'
+          + esc(sector + (p.comuna || '') + ' · desde ' + (c.startDate || '').slice(0, 7))
+          + '</option>';
+      }).join('');
+  }
+
   if (form) {
     form.addEventListener('submit', function(e) {
       e.preventDefault();
       if (!isDemo) { toast('Disponible al iniciar sesión.'); return; }
 
-      var contract = SERVICE.activeContract();
-      if (!contract) { toast('Necesitas un contrato vigente para reportar un problema.'); return; }
+      /* Antes tomaba el primer contrato activo sin preguntar. Con mas de uno
+         eso manda el problema a la vivienda equivocada, asi que hay que
+         elegir y no se preselecciona ninguno. */
+      var contract = contratoElegido();
+      if (!contract) {
+        toast(contratosVigentes().length > 1
+          ? 'Elige de qué vivienda es el problema.'
+          : 'Necesitas un contrato vigente para reportar un problema.');
+        var sel = document.getElementById('rep-contrato');
+        if (sel) sel.focus();
+        return;
+      }
 
       clearFieldError(titleInput);
       clearFieldError(descInput);
@@ -122,8 +225,7 @@
       if (!title) { showFieldError(titleInput, 'Escribe un resumen en una línea'); titleInput.focus(); return; }
       if (!desc) { showFieldError(descInput, 'Describe el problema'); descInput.focus(); return; }
 
-      var body = desc + '\n\nUrgencia declarada: ' + selectedUrg + '.';
-      var r = SERVICE.createMaintenance(contract.id, title, body, selectedCat);
+      var r = SERVICE.createMaintenance(contract.id, title, desc, selectedCat, selectedUrg);
       if (!r.ok) { toast(r.error); return; }
 
       form.reset();
@@ -167,7 +269,7 @@
           + '<span class="muted">' + esc(stamp(r.at)) + '</span><br>' + esc(r.body) + '</li>';
       }).join('');
 
-      var actions = (NEXT[m.status] || []).map(function (a) {
+      var actions = accionesDe(m).map(function (a) {
         return '<button type="button" class="btn btn-ghost btn-sm" data-status="' + esc(m.id) + '" data-to="' + a.to + '">'
           + esc(a.label) + '</button>';
       }).join('');
@@ -181,6 +283,10 @@
             + '<span class="rep-item-status rep-item-status--' + st.cls + '">' + esc(st.label) + '</span>'
           + '</div>'
           + '<p class="rep-item-desc">' + esc(m.description) + '</p>'
+          /* La urgencia es lo que declaró quien reportó. No promete nada
+             sobre cuándo se atiende. */
+          + (m.urgency ? '<p class="rep-item-urg muted small">Urgencia declarada: '
+              + esc(m.urgency) + ' · no implica un plazo de atención</p>' : '')
           + '<span class="muted small">' + esc(LABELS[m.category] || m.category) + ' · '
             + esc(prop ? prop.titulo : '') + ' · con ' + esc(other.name || '') + ' · ' + esc(stamp(m.createdAt)) + '</span>'
           + (replies ? '<ul class="rep-replies">' + replies + '</ul>' : '')
@@ -227,4 +333,5 @@
   }
 
   renderHistory();
+  pintarContratos();
 })();

@@ -382,8 +382,18 @@ test('la solicitud de mantenimiento recorre sus estados', () => {
   assert.equal(svc.replyMaintenance(created.request.id, 'Mando un técnico el lunes.').ok, true);
   assert.equal(svc.setMaintenanceStatus(created.request.id, 'in_review').ok, true);
   assert.equal(svc.setMaintenanceStatus(created.request.id, 'coordinating').ok, true);
+  assert.equal(svc.setMaintenanceStatus(created.request.id, 'solution_proposed').ok, true);
+
+  /* El propietario propone la solución; no la da por buena él mismo. */
+  const cierraElDueno = svc.setMaintenanceStatus(created.request.id, 'resolved');
+  assert.equal(cierraElDueno.ok, false, 'quien arregla no confirma su propio arreglo');
+  assert.match(cierraElDueno.error, /reportó/);
+
+  SESSION.setRole('inquilino');
   assert.equal(svc.setMaintenanceStatus(created.request.id, 'resolved').ok, true);
   assert.equal(svc.setMaintenanceStatus(created.request.id, 'in_review').ok, false);
+  /* Un arreglo que no duró se reabre en el mismo hilo. */
+  assert.equal(svc.setMaintenanceStatus(created.request.id, 'reopened').ok, true);
 });
 
 /* ── Coherencia del dataset ──────────────────────────────────────────── */
@@ -582,17 +592,38 @@ test('la mantención la abre el inquilino y la cierra el propietario', () => {
   const mine = SERVICE.myMaintenance().find((m) => m.id === made.request.id);
   assert.ok(mine, 'el propietario ve la solicitud de su inquilino');
 
-  /* El salto directo a resuelta sí existe; coordinando a recibida no. */
   assert.equal(SERVICE.setMaintenanceStatus(mine.id, 'in_review').ok, true);
   assert.equal(SERVICE.setMaintenanceStatus(mine.id, 'received').ok, false);
 
   assert.equal(SERVICE.replyMaintenance(mine.id, 'Mando al gásfiter el jueves.').ok, true);
-  assert.equal(SERVICE.setMaintenanceStatus(mine.id, 'resolved').ok, true);
+  assert.equal(SERVICE.setMaintenanceStatus(mine.id, 'solution_proposed').ok, true);
 
   SESSION.startFromCode('INQUILINO');
   const seen = SERVICE.myMaintenance().find((m) => m.id === made.request.id);
-  assert.equal(seen.status, 'resolved');
+  assert.equal(seen.status, 'solution_proposed');
   assert.equal(seen.replies.length, 1, 'la respuesta la ve la otra parte');
+  /* Cierra quien reportó, que es quien sabe si quedó resuelto. */
+  assert.equal(SERVICE.setMaintenanceStatus(seen.id, 'resolved').ok, true);
+});
+
+test('el estado de un caso no lo cambia quien no es parte de el', () => {
+  const svc = freshActivity('INQUILINO');
+  const made = svc.createMaintenance(svc.activeContract().id,
+    'Enchufe suelto en la cocina', 'Chispea al conectar.', 'electricidad');
+  assert.equal(made.ok, true);
+
+  /* Un tercero con el id a mano no cambia nada: antes esta funcion no
+     comprobaba ninguna relacion con el caso. */
+  const caso = svc.dataset().maintenance.find((m) => m.id === made.request.id);
+  const tenantReal = caso.tenantId;
+  const ownerReal = caso.ownerId;
+  caso.tenantId = 'u-nadie';
+  caso.ownerId = 'u-tampoco';
+  const ajeno = svc.setMaintenanceStatus(made.request.id, 'solution_proposed');
+  assert.equal(ajeno.ok, false);
+  assert.match(ajeno.error, /no es de esta cuenta/);
+  caso.tenantId = tenantReal;
+  caso.ownerId = ownerReal;
 });
 
 test('un borrador sin arriendo no se puede cotizar y no rompe la vista', function () {

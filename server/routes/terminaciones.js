@@ -1,0 +1,209 @@
+/**
+ * Término del arriendo. Las reglas están en lib/terminacion.js; aquí solo se
+ * leen, se escribe y se responde.
+ *
+ * El controlador genérico de estados ya no acepta `active → terminated`. Para
+ * terminar hay que pasar por estas rutas, que exigen vía, parte autorizada y
+ * respaldo, y dejan bitácora de cada paso.
+ */
+import express from 'express';
+import prisma from '../lib/prisma.js';
+import { requireAuth } from '../middleware/auth.js';
+import { puede } from '../lib/partes.js';
+import { VIAS, revisarTransicion, papel } from '../lib/terminacion.js';
+
+const router = express.Router();
+
+/* Las dos partes ven la solicitud; actuar sobre ella pide además la facultad
+   de comprometer el contrato. */
+async function cargar(req, res) {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) { res.status(400).json({ error: 'id inválido' }); return null; }
+  const solicitud = await prisma.terminationRequest.findUnique({
+    where: { id },
+    include: { contract: true, events: { orderBy: { at: 'asc' } } }
+  });
+  if (!solicitud) { res.status(404).json({ error: 'Solicitud no encontrada' }); return null; }
+  if (!papel(solicitud, solicitud.contract, req.userId)) {
+    res.status(403).json({ error: 'No autorizado' });
+    return null;
+  }
+  return solicitud;
+}
+
+function registrar(tx, solicitud, req, accion, desde, hasta, extra = {}) {
+  return tx.terminationEvent.create({
+    data: {
+      requestId: solicitud.id, actorId: req.userId, action: accion,
+      fromStatus: desde, toStatus: hasta,
+      note: extra.note ? String(extra.note).slice(0, 500) : null,
+      /* Referencia, no el documento: los antecedentes sensibles no se copian
+         a la bitácora. */
+      evidenceRef: extra.evidenceRef || null
+    }
+  });
+}
+
+/* Abrir una solicitud. El contrato NO cambia de estado. */
+router.post('/contracts/:id/termination', requireAuth, async (req, res) => {
+  const contractId = Number(req.params.id);
+  if (!Number.isInteger(contractId)) return res.status(400).json({ error: 'id inválido' });
+
+  const { via, reason, proposedEndDate, idempotencyKey } = req.body || {};
+  if (!VIAS[via]) {
+    return res.status(400).json({ error: 'Vía de término no válida', vias: Object.keys(VIAS) });
+  }
+
+  try {
+    const contrato = await prisma.contract.findUnique({ where: { id: contractId } });
+    if (!contrato) return res.status(404).json({ error: 'Contrato no encontrado' });
+    if (!(await puede(contrato, req.userId, 'canSign'))) {
+      return res.status(403).json({ error: 'No tienes facultad para pedir el término de este contrato.' });
+    }
+    /* Un contrato ya terminado o cancelado no se vuelve a terminar. */
+    if (contrato.status !== 'active' && contrato.status !== 'signed') {
+      return res.status(409).json({
+        error: 'Solo un contrato firmado o vigente admite una solicitud de término.',
+        current: contrato.status
+      });
+    }
+
+    const abierta = await prisma.terminationRequest.findFirst({
+      where: {
+        contractId: contractId,
+        status: { notIn: ['retirada', 'rechazada', 'formalizada'] }
+      }
+    });
+    if (abierta) {
+      /* Antes de abrir un segundo caso igual, seguir el que ya existe. */
+      return res.status(409).json({
+        error: 'Ya hay una solicitud de término abierta para este contrato.',
+        requestId: abierta.id, status: abierta.status
+      });
+    }
+
+    const creada = await prisma.$transaction(async (tx) => {
+      const s = await tx.terminationRequest.create({
+        data: {
+          contractId: contractId, contractVersion: contrato.version,
+          initiatorId: req.userId, via: via, status: 'enviada',
+          reason: reason ? String(reason).slice(0, 2000) : null,
+          proposedEndDate: proposedEndDate || null,
+          idempotencyKey: idempotencyKey || null
+        }
+      });
+      await registrar(tx, s, req, 'abrir', null, 'enviada', { note: reason });
+      return s;
+    });
+
+    res.status(201).json({
+      request: creada,
+      via: VIAS[via],
+      contractStatus: contrato.status,
+      aviso: 'Esta solicitud no termina el contrato. El arriendo sigue vigente mientras se revisa.'
+    });
+  } catch (err) {
+    if (err && err.code === 'P2002') {
+      return res.status(409).json({ error: 'Esta solicitud ya fue registrada.' });
+    }
+    console.error('Termination create error:', err);
+    res.status(500).json({ error: 'Error interno' });
+  }
+});
+
+router.get('/contracts/:id/termination', requireAuth, async (req, res) => {
+  const contractId = Number(req.params.id);
+  if (!Number.isInteger(contractId)) return res.status(400).json({ error: 'id inválido' });
+  try {
+    const contrato = await prisma.contract.findUnique({ where: { id: contractId } });
+    if (!contrato) return res.status(404).json({ error: 'Contrato no encontrado' });
+    if (contrato.tenantId !== req.userId && contrato.ownerId !== req.userId) {
+      return res.status(403).json({ error: 'No autorizado' });
+    }
+    const items = await prisma.terminationRequest.findMany({
+      where: { contractId: contractId },
+      include: { events: { orderBy: { at: 'asc' } } },
+      orderBy: { id: 'desc' }
+    });
+    res.json({ items, vias: VIAS, contractStatus: contrato.status });
+  } catch (err) {
+    console.error('Termination list error:', err);
+    res.status(500).json({ error: 'Error interno' });
+  }
+});
+
+/* Un solo sitio para cambiar de estado: la tabla de transiciones decide. */
+router.post('/terminations/:id/transition', requireAuth, async (req, res) => {
+  const solicitud = await cargar(req, res);
+  if (!solicitud) return;
+
+  const { to, note, evidenceKind, evidenceRef, effectiveEndDate, restitutionDate } = req.body || {};
+  const evidencia = { evidenceKind, evidenceRef, effectiveEndDate };
+
+  const revision = revisarTransicion({
+    solicitud, contrato: solicitud.contract, userId: req.userId,
+    hasta: String(to || ''), evidencia
+  });
+  if (!revision.ok) {
+    return res.status(revision.codigo).json({
+      error: revision.error,
+      respaldoRequerido: revision.respaldoRequerido,
+      siguiente: revision.siguiente
+    });
+  }
+
+  try {
+    const salida = await prisma.$transaction(async (tx) => {
+      /* Releer dentro de la transacción: entre la revisión y la escritura la
+         otra parte pudo responder. */
+      const vigente = await tx.terminationRequest.findUnique({ where: { id: solicitud.id } });
+      if (vigente.status !== solicitud.status) {
+        const e = new Error('CAMBIO_CONCURRENTE');
+        e.estadoVigente = vigente.status;
+        throw e;
+      }
+
+      const datos = {
+        status: to,
+        proposedEndDate: req.body.proposedEndDate || vigente.proposedEndDate,
+        restitutionDate: restitutionDate || vigente.restitutionDate
+      };
+      if (revision.regla.efecto === 'termina') {
+        datos.effectiveEndDate = effectiveEndDate;
+        datos.evidenceKind = evidenceKind;
+        datos.evidenceRef = evidenceRef;
+      }
+
+      const actualizada = await tx.terminationRequest.update({
+        where: { id: solicitud.id }, data: datos
+      });
+      await registrar(tx, solicitud, req, 'transicion', vigente.status, to, { note, evidenceRef });
+
+      let contrato = solicitud.contract;
+      if (revision.regla.efecto === 'termina') {
+        /* El único punto del sistema que termina un arriendo. */
+        contrato = await tx.contract.update({
+          where: { id: solicitud.contractId }, data: { status: 'terminated' }
+        });
+      }
+      return { request: actualizada, contract: contrato };
+    });
+
+    res.json(Object.assign(salida, {
+      aviso: revision.regla.efecto === 'termina'
+        ? 'Término registrado. La restitución del inmueble y el saldo se revisan por separado.'
+        : 'El contrato sigue vigente: esta respuesta no lo termina.'
+    }));
+  } catch (err) {
+    if (err && err.message === 'CAMBIO_CONCURRENTE') {
+      return res.status(409).json({
+        error: 'La otra parte respondió mientras tanto. Vuelve a leer la solicitud antes de decidir.',
+        estadoVigente: err.estadoVigente
+      });
+    }
+    console.error('Termination transition error:', err);
+    res.status(500).json({ error: 'Error interno' });
+  }
+});
+
+export default router;

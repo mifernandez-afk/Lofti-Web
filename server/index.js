@@ -10,6 +10,7 @@ import authRoutes from './routes/auth.js';
 import propertyRoutes from './routes/properties.js';
 import negotiationRoutes from './routes/negotiations.js';
 import contractRoutes from './routes/contracts.js';
+import terminationRoutes from './routes/terminaciones.js';
 import paymentRoutes from './routes/payments.js';
 import applicationRoutes from './routes/applications.js';
 import visitRoutes from './routes/visits.js';
@@ -91,6 +92,10 @@ app.use('/api/conversations', conversationRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/negotiations', negotiationRoutes);
 app.use('/api/contracts', contractRoutes);
+/* Las rutas de término cuelgan de /api porque cubren dos recursos:
+   /api/contracts/:id/termination y /api/terminations/:id/transition. Van
+   después de contractRoutes para no taparle ninguna ruta. */
+app.use('/api', terminationRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/uploads', uploadRoutes);
 

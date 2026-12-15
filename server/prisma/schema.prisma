@@ -228,6 +228,65 @@ model Contract {
   signatures      PartySignature[]
   plans           DistributionPlan[]
   accounts        MonthlyAccount[]
+  terminations    TerminationRequest[]
+}
+
+/// Solicitud de término. Vive aparte de Contract.status a propósito: proponer
+/// una salida no termina nada. El contrato sigue `active` mientras la
+/// solicitud se negocia, y solo un término efectivo acreditado —con vía y
+/// respaldo— cambia el estado jurídico. Antes esto era un PATCH
+/// `active → terminated` que cualquiera de las dos partes podía mandar por su
+/// cuenta, sin respaldo y sin dejar rastro de quién ni por qué.
+model TerminationRequest {
+  id             Int      @id @default(autoincrement())
+  contractId     Int
+  /// Versión firmada sobre la que se pide el término. Si el contrato cambia,
+  /// la solicitud queda para revisión en lugar de aplicarse a otro texto.
+  contractVersion Int
+  initiatorId    Int
+  /// mutuo_acuerdo | aviso_no_renovacion | anticipado_clausula | registro_externo
+  via            String
+  /// borrador | enviada | contrapropuesta | acuerdo_pendiente_formalizacion |
+  /// formalizada | retirada | rechazada | revision_necesaria
+  status         String   @default("borrador")
+  reason         String?
+  /// Fecha que se propone. No es la fecha efectiva ni la de restitución.
+  proposedEndDate String?
+  /// Fecha de término acreditada. Mientras sea null no hay término.
+  effectiveEndDate String?
+  /// Entrega material del inmueble: independiente del término y del saldo.
+  restitutionDate String?
+  /// Qué acredita el término: acta, resolución, constancia externa.
+  evidenceKind   String?
+  evidenceRef    String?
+  /// Para que dos decisiones simultáneas no se pisen.
+  idempotencyKey String?  @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  contract  Contract            @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  events    TerminationEvent[]
+
+  @@index([contractId, status])
+}
+
+/// Bitácora de la solicitud. Guarda quién hizo qué y cuándo, y una referencia
+/// a la evidencia, nunca el documento: los antecedentes sensibles no se
+/// duplican en un registro de eventos.
+model TerminationEvent {
+  id          Int      @id @default(autoincrement())
+  requestId   Int
+  actorId     Int
+  action      String
+  fromStatus  String?
+  toStatus    String?
+  note        String?
+  evidenceRef String?
+  at          DateTime @default(now())
+
+  request TerminationRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId, at])
 }
 
 // ─── Estado del inmueble: fotografías de entrada y de salida ───

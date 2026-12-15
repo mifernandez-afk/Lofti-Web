@@ -42,11 +42,19 @@ var LOFTI_DEMO = (function () {
     'payment_rejected': ['payment_pending'],
     'active':          ['terminated'],
     'terminated':      [],
-    /* Mantenimiento */
-    'received':        ['in_review', 'resolved'],
-    'in_review':       ['coordinating', 'resolved'],
-    'coordinating':    ['resolved'],
-    'resolved':        [],
+    /* Mantenimiento. «resolved» ya no es terminal: un arreglo que no duro
+       tiene que poder reabrirse, y antes la unica salida era abrir otro caso
+       y perder el hilo. Tampoco se salta de «received» a «resolved»: quien
+       reporta es quien confirma que quedo resuelto. */
+    'received':        ['need_info', 'visit_proposed', 'in_review', 'in_repair', 'solution_proposed'],
+    'need_info':       ['received', 'visit_proposed', 'in_repair', 'solution_proposed'],
+    'visit_proposed':  ['need_info', 'visit_proposed', 'in_repair', 'solution_proposed'],
+    'in_review':       ['coordinating', 'in_repair', 'solution_proposed'],
+    'coordinating':    ['in_repair', 'solution_proposed'],
+    'in_repair':       ['solution_proposed', 'need_info'],
+    'solution_proposed': ['resolved', 'reopened'],
+    'resolved':        ['reopened'],
+    'reopened':        ['need_info', 'visit_proposed', 'in_repair', 'solution_proposed'],
     /* Visitas */
     'scheduled':       ['done', 'cancelled'],
     'done':            [],

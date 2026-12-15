@@ -762,7 +762,12 @@ var LOFTI_DEMO_SERVICE = (function () {
       .sort(function (a, b) { return b.createdAt - a.createdAt; });
   }
 
-  function createMaintenance(contractId, title, description, category) {
+  var URGENCIAS = ['baja', 'media', 'alta'];
+
+  /* La urgencia es un campo, no texto pegado al final de la descripcion: asi
+     se puede filtrar, ordenar y, sobre todo, distinguir la urgencia que
+     declara quien reporta de la atencion que nadie ha garantizado. */
+  function createMaintenance(contractId, title, description, category, urgency) {
     title = String(title || '').trim();
     if (!title) return { ok: false, error: 'Falta el título de la solicitud' };
     return patch(function (d) {
@@ -773,6 +778,7 @@ var LOFTI_DEMO_SERVICE = (function () {
         id: uid('m'), contractId: c.id, propertyId: c.propertyId,
         tenantId: c.tenantId, ownerId: c.ownerId, title: title,
         category: category || 'otro', status: 'received',
+        urgency: URGENCIAS.indexOf(urgency) !== -1 ? urgency : 'media',
         description: String(description || ''), attachments: [],
         createdAt: Date.now(), updatedAt: Date.now(), replies: []
       };
@@ -800,13 +806,56 @@ var LOFTI_DEMO_SERVICE = (function () {
     });
   }
 
+  /* Quien puede llevar cada estado. Antes no habia ninguna comprobacion: con
+     el id a mano, cualquier cuenta cambiaba el estado de cualquier caso, y el
+     propietario podia dar por resuelto su propio arreglo sin que el inquilino
+     dijera nada.
+
+     El reparto: quien debe arreglar propone y avanza el trabajo; quien
+     reporto confirma que quedo resuelto, o lo reabre. */
+  var ESTADO_LO_LLEVA = {
+    need_info: 'responsable',
+    visit_proposed: 'responsable',
+    in_review: 'responsable',
+    coordinating: 'responsable',
+    in_repair: 'responsable',
+    solution_proposed: 'responsable',
+    received: 'cualquiera',
+    resolved: 'reportante',
+    reopened: 'reportante'
+  };
+
+  /* Papel del actor EN ESTE CASO, no su rol global: el propietario de otra
+     vivienda no es responsable de esta. */
+  function papelEnCaso(m) {
+    var yo = S().userId();
+    if (m.ownerId === yo) return 'responsable';
+    if (m.tenantId === yo) return 'reportante';
+    return null;
+  }
+
   function setMaintenanceStatus(requestId, status) {
     return patch(function (d) {
       var m = byId(d.maintenance, requestId);
       if (!m) return { ok: false, error: 'Solicitud no encontrada' };
+
+      var papel = papelEnCaso(m);
+      if (!papel) return { ok: false, error: 'Esta solicitud no es de esta cuenta' };
+
       if (!FLOW().canTransition(m.status, status)) {
         return { ok: false, error: 'Transición no permitida: ' + m.status + ' a ' + status };
       }
+
+      var exigido = ESTADO_LO_LLEVA[status];
+      if (exigido && exigido !== 'cualquiera' && exigido !== papel) {
+        return {
+          ok: false,
+          error: exigido === 'reportante'
+            ? 'Solo quien reportó el problema puede darlo por resuelto o reabrirlo.'
+            : 'Solo quien debe resolverlo puede llevar la solicitud a ese estado.'
+        };
+      }
+
       m.status = status;
       m.updatedAt = Date.now();
       return { ok: true, request: m };
