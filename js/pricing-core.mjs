@@ -27,13 +27,42 @@ export function quoteMonthly(opts) {
     throw new Error('La renta debe ser un entero positivo en CLP');
   if (method !== 'debit' && method !== 'credit')
     throw new Error('Medio de pago inválido');
-  var rate = method === 'debit' ? debitRate : creditRate;
+
+  /* Las tarifas y las tasas tampoco se daban por buenas: no se comprobaba
+     ninguna. Una tarifa en texto («5000») concatenaba en vez de sumar y
+     devolvia "6000005000"; una negativa rompia el modelo de negocio sin
+     avisar; un NaN se propagaba a todos los totales. Hoy todos los llamadores
+     usan los valores por omision, asi que nada de esto se ve en pantalla: es
+     una trampa puesta para el proximo que pase un parametro. */
+  if (!Number.isSafeInteger(tenantFeeClp) || tenantFeeClp < 0)
+    throw new Error('La tarifa del arrendatario debe ser un entero no negativo en CLP');
+  if (!Number.isSafeInteger(landlordFeeClp) || landlordFeeClp < 0)
+    throw new Error('La tarifa del propietario debe ser un entero no negativo en CLP');
+  if (!Number.isFinite(vat) || vat < 0 || vat > 1)
+    throw new Error('El IVA debe ser una fraccion entre 0 y 1');
+  var rateBruta = method === 'debit' ? debitRate : creditRate;
+  if (!Number.isFinite(rateBruta) || rateBruta < 0 || rateBruta > 1)
+    throw new Error('La tasa de la comision debe ser una fraccion entre 0 y 1');
+
+  var rate = rateBruta;
   var ventiFeeClp = Math.round(rentClp * rate * (1 + vat));
+
+  /* La renta pasa la validacion y aun asi el propietario puede quedar en
+     negativo: con una renta de 1 peso, la tarifa fija de 10.000 mas la
+     comision dejan -9.999. No se inventa un minimo; se dice que el cobro no
+     cabe en la renta y se deja la cifra a la vista. */
+  var ownerNetClp = rentClp - landlordFeeClp - ventiFeeClp;
+  var tenantTotalClp = rentClp + tenantFeeClp;
+  if (!Number.isSafeInteger(tenantTotalClp))
+    throw new Error('El total del arrendatario se sale del rango entero seguro');
   return {
-    tenantTotalClp: rentClp + tenantFeeClp,
+    tenantTotalClp: tenantTotalClp,
     gastosComunesClp: gastosComunesClp,
-    tenantTotalConGcClp: gastosComunesClp === null ? null : rentClp + tenantFeeClp + gastosComunesClp,
-    ownerNetClp: rentClp - landlordFeeClp - ventiFeeClp,
+    tenantTotalConGcClp: gastosComunesClp === null ? null : tenantTotalClp + gastosComunesClp,
+    ownerNetClp: ownerNetClp,
+    /* Cierto cuando el cobro no cabe en la renta: quien lo muestre no debe
+       presentar un neto negativo como si fuera un abono. */
+    cobroNoCabeEnLaRenta: ownerNetClp < 0,
     ventiFeeClp: ventiFeeClp,
     loftiFeeTotalClp: tenantFeeClp + landlordFeeClp,
     warnings: ['Ejemplo: comisión Venti calculada sobre renta; confirmar base y condiciones reales',

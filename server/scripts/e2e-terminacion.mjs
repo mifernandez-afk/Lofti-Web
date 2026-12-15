@@ -79,11 +79,44 @@ try {
   });
   comprobar('un mutuo acuerdo no se formaliza sin aceptación', saltar.s === 409, `${saltar.s} ${saltar.b?.error}`);
 
-  // 5. la contraparte sí puede aceptar
-  const aceptar = await pedir(prop2, 'POST', `/terminations/${solId}/transition`, {
-    to: 'acuerdo_pendiente_formalizacion', note: 'De acuerdo con la fecha'
+  // 4b. el rodeo: contrapropuesta de la otra parte, contrapropuesta encima y
+  //      autoaceptacion. El camino directo ya estaba cerrado; este no lo
+  //      estaba, y terminaba el arriendo por una sola voluntad.
+  const contraOtro = await pedir(prop2, 'POST', `/terminations/${solId}/transition`, {
+    to: 'contrapropuesta', proposedEndDate: '2027-03-31'
   });
-  comprobar('la contraparte acepta', aceptar.s === 200, `${aceptar.s} ${aceptar.b?.error || ''}`);
+  comprobar('la otra parte puede contraproponer', contraOtro.s === 200, `${contraOtro.s} ${contraOtro.b?.error || ''}`);
+
+  const contraPropio = await pedir(inq, 'POST', `/terminations/${solId}/transition`, {
+    to: 'contrapropuesta', proposedEndDate: '2027-04-30'
+  });
+  comprobar('el iniciador puede contraproponer encima', contraPropio.s === 200, `${contraPropio.s} ${contraPropio.b?.error || ''}`);
+
+  const autoAceptarRodeo = await pedir(inq, 'POST', `/terminations/${solId}/transition`, {
+    to: 'acuerdo_pendiente_formalizacion'
+  });
+  comprobar('el rodeo tampoco deja aceptarse a si mismo', autoAceptarRodeo.s === 403,
+    `${autoAceptarRodeo.s} ${autoAceptarRodeo.b?.error || ''}`);
+
+  // 4c. el respaldo tiene que ser el de la via, no cualquiera
+  const aceptarReal = await pedir(prop2, 'POST', `/terminations/${solId}/transition`, {
+    to: 'acuerdo_pendiente_formalizacion'
+  });
+  comprobar('la otra parte acepta la contrapropuesta', aceptarReal.s === 200, `${aceptarReal.s} ${aceptarReal.b?.error || ''}`);
+
+  const respaldoAjeno = await pedir(inq, 'POST', `/terminations/${solId}/transition`, {
+    to: 'formalizada', evidenceKind: 'constancia_de_aviso', evidenceRef: 'carta', effectiveEndDate: '2027-04-30'
+  });
+  comprobar('un mutuo acuerdo no se acredita con una constancia de aviso', respaldoAjeno.s === 422,
+    `${respaldoAjeno.s} ${respaldoAjeno.b?.error || ''}`);
+
+  const fechaInventada = await pedir(inq, 'POST', `/terminations/${solId}/transition`, {
+    to: 'formalizada', evidenceKind: 'acuerdo', evidenceRef: 'acta', effectiveEndDate: 'cualquier cosa'
+  });
+  comprobar('la fecha de termino tiene que ser una fecha real', fechaInventada.s === 422,
+    `${fechaInventada.s} ${fechaInventada.b?.error || ''}`);
+
+  // 5. aceptar no termina nada por si solo (la aceptacion ocurrio en 4c)
   const trasAceptar = await prisma.contract.findUnique({ where: { id: contrato.id } });
   comprobar('aceptar tampoco termina el contrato', trasAceptar.status === 'active', trasAceptar.status);
 
@@ -93,13 +126,13 @@ try {
 
   // 7. formalizar sin fecha efectiva
   const sinFecha = await pedir(prop2, 'POST', `/terminations/${solId}/transition`, {
-    to: 'formalizada', evidenceKind: 'acta', evidenceRef: 'acta-42'
+    to: 'formalizada', evidenceKind: 'acuerdo', evidenceRef: 'acta-42'
   });
   comprobar('formalizar sin fecha acreditada se rechaza', sinFecha.s === 422, `${sinFecha.s} ${sinFecha.b?.error}`);
 
   // 8. con respaldo y fecha, termina
   const formalizar = await pedir(prop2, 'POST', `/terminations/${solId}/transition`, {
-    to: 'formalizada', evidenceKind: 'acta', evidenceRef: 'acta-42',
+    to: 'formalizada', evidenceKind: 'acuerdo', evidenceRef: 'acta-42',
     effectiveEndDate: '2027-02-28', restitutionDate: '2027-03-02'
   });
   comprobar('con respaldo y fecha, el término se registra', formalizar.s === 200, `${formalizar.s} ${formalizar.b?.error || ''}`);
@@ -108,7 +141,12 @@ try {
   const sol = await prisma.terminationRequest.findUnique({ where: { id: solId }, include: { events: true } });
   comprobar('restitución distinta del término', sol.restitutionDate === '2027-03-02' && sol.effectiveEndDate === '2027-02-28',
     `${sol.effectiveEndDate} / ${sol.restitutionDate}`);
-  comprobar('la bitácora guarda cada paso', sol.events.length === 3, `${sol.events.length} eventos`);
+  /* abrir, contrapropuesta, contrapropuesta, aceptar, formalizar: cinco pasos,
+     cada uno con su actor. Lo que importa no es el numero sino que ninguno se
+     pierda y que cada uno diga quien lo hizo. */
+  comprobar('la bitácora guarda cada paso', sol.events.length === 5, `${sol.events.length} eventos`);
+  comprobar('cada paso dice quien lo hizo', sol.events.every((e) => e.actorId != null),
+    sol.events.map((e) => `${e.toStatus}:${e.actorId}`).join(' '));
 
   // 9. un tercero no ve nada
   const users3 = await prisma.user.findMany({ skip: 2, take: 1, orderBy: { id: 'asc' } });

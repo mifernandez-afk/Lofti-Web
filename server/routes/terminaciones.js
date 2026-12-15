@@ -21,7 +21,9 @@ async function cargar(req, res) {
   if (!Number.isInteger(id)) { res.status(400).json({ error: 'id inválido' }); return null; }
   const solicitud = await prisma.terminationRequest.findUnique({
     where: { id },
-    include: { contract: true, events: { orderBy: { at: 'asc' } } }
+    /* Por id y no por `at`: dos eventos del mismo milisegundo quedaban en
+       orden indefinido, y de ahí sale quién hizo la propuesta viva. */
+    include: { contract: true, events: { orderBy: { id: 'asc' } } }
   });
   if (!solicitud) { res.status(404).json({ error: 'Solicitud no encontrada' }); return null; }
   if (!papel(solicitud, solicitud.contract, req.userId)) {
@@ -68,21 +70,26 @@ router.post('/contracts/:id/termination', requireAuth, async (req, res) => {
       });
     }
 
-    const abierta = await prisma.terminationRequest.findFirst({
-      where: {
-        contractId: contractId,
-        status: { notIn: ['retirada', 'rechazada', 'formalizada'] }
-      }
-    });
-    if (abierta) {
-      /* Antes de abrir un segundo caso igual, seguir el que ya existe. */
-      return res.status(409).json({
-        error: 'Ya hay una solicitud de término abierta para este contrato.',
-        requestId: abierta.id, status: abierta.status
-      });
-    }
-
     const creada = await prisma.$transaction(async (tx) => {
+      /* La comprobación va DENTRO de la transacción. Fuera, dos peticiones
+         simultáneas veían las dos que no había ninguna abierta y creaban dos,
+         cada una formalizable por separado: dos términos del mismo arriendo
+         con fechas y respaldos distintos. El índice de schema.prisma no es
+         único, así que la base no lo impedía. */
+      const abierta = await tx.terminationRequest.findFirst({
+        where: {
+          contractId: contractId,
+          status: { notIn: ['retirada', 'rechazada', 'formalizada'] }
+        }
+      });
+      if (abierta) {
+        /* Antes de abrir un segundo caso igual, seguir el que ya existe. */
+        const e = new Error('YA_ABIERTA');
+        e.requestId = abierta.id;
+        e.estado = abierta.status;
+        throw e;
+      }
+
       const s = await tx.terminationRequest.create({
         data: {
           contractId: contractId, contractVersion: contrato.version,
@@ -103,6 +110,12 @@ router.post('/contracts/:id/termination', requireAuth, async (req, res) => {
       aviso: 'Esta solicitud no termina el contrato. El arriendo sigue vigente mientras se revisa.'
     });
   } catch (err) {
+    if (err && err.message === 'YA_ABIERTA') {
+      return res.status(409).json({
+        error: 'Ya hay una solicitud de término abierta para este contrato.',
+        requestId: err.requestId, status: err.estado
+      });
+    }
     if (err && err.code === 'P2002') {
       return res.status(409).json({ error: 'Esta solicitud ya fue registrada.' });
     }
@@ -122,7 +135,7 @@ router.get('/contracts/:id/termination', requireAuth, async (req, res) => {
     }
     const items = await prisma.terminationRequest.findMany({
       where: { contractId: contractId },
-      include: { events: { orderBy: { at: 'asc' } } },
+      include: { events: { orderBy: { id: 'asc' } } },
       orderBy: { id: 'desc' }
     });
     res.json({ items, vias: VIAS, contractStatus: contrato.status });
@@ -147,6 +160,21 @@ router.post('/terminations/:id/transition', requireAuth, async (req, res) => {
     .reverse()
     .find((e) => e.toStatus === 'enviada' || e.toStatus === 'contrapropuesta')?.actorId;
 
+  /* Leer la solicitud pide ser parte; moverla pide además la facultad de
+     comprometer el contrato.
+
+     `papel()` mira tenantId/ownerId directamente y no consulta las partes, así
+     que alguien a quien se le negó canSign no podía ABRIR un término pero sí
+     podía formalizar el que abriera el otro, que es justo el paso que termina
+     el arriendo. Y un representante con canSign que no fuera el titular podía
+     abrirlo y luego quedaba fuera. La misma facultad que exige crear se exige
+     ahora para cada transición. */
+  if (!(await puede(solicitud.contract, req.userId, 'canSign'))) {
+    return res.status(403).json({
+      error: 'No tienes facultad para comprometer este contrato.'
+    });
+  }
+
   const revision = revisarTransicion({
     solicitud, contrato: solicitud.contract, userId: req.userId,
     hasta: String(to || ''), evidencia, ultimoProponenteId
@@ -170,10 +198,33 @@ router.post('/terminations/:id/transition', requireAuth, async (req, res) => {
         throw e;
       }
 
+      /* El estado del contrato solo se comprobaba al crear la solicitud. Entre
+         aquella comprobación y este momento pueden pasar semanas: el contrato
+         pudo terminarse o cancelarse por otra vía. Terminar lo ya terminado
+         dejaría dos registros de término contradictorios. */
+      const contratoVigente = await tx.contract.findUnique({ where: { id: solicitud.contractId } });
+      if (revision.regla.efecto === 'termina'
+          && contratoVigente.status !== 'active' && contratoVigente.status !== 'signed') {
+        const e = new Error('CONTRATO_NO_VIGENTE');
+        e.estadoContrato = contratoVigente.status;
+        throw e;
+      }
+
+      /* Las fechas solo cambian donde hay una propuesta nueva. Antes cualquier
+         transición las reescribía, de modo que quien «aceptaba» podía cambiar
+         al vuelo la fecha que decía estar aceptando, y la bitácora no dejaba
+         rastro del cambio. */
+      const esPropuesta = to === 'enviada' || to === 'contrapropuesta';
       const datos = {
         status: to,
-        proposedEndDate: req.body.proposedEndDate || vigente.proposedEndDate,
-        restitutionDate: restitutionDate || vigente.restitutionDate
+        proposedEndDate: esPropuesta
+          ? (req.body.proposedEndDate || vigente.proposedEndDate)
+          : vigente.proposedEndDate,
+        /* La restitución es distinta: no es lo que se propone, sino un hecho
+           del término, y llega con la formalización. Se admite también ahí. */
+        restitutionDate: (esPropuesta || revision.regla.efecto === 'termina')
+          ? (restitutionDate || vigente.restitutionDate)
+          : vigente.restitutionDate
       };
       if (revision.regla.efecto === 'termina') {
         datos.effectiveEndDate = effectiveEndDate;
@@ -202,6 +253,12 @@ router.post('/terminations/:id/transition', requireAuth, async (req, res) => {
         : 'El contrato sigue vigente: esta respuesta no lo termina.'
     }));
   } catch (err) {
+    if (err && err.message === 'CONTRATO_NO_VIGENTE') {
+      return res.status(409).json({
+        error: 'Este contrato ya no está vigente: no se puede registrar su término.',
+        contractStatus: err.estadoContrato
+      });
+    }
     if (err && err.message === 'CAMBIO_CONCURRENTE') {
       return res.status(409).json({
         error: 'La otra parte respondió mientras tanto. Vuelve a leer la solicitud antes de decidir.',

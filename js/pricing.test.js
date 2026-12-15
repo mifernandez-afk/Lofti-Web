@@ -517,3 +517,34 @@ test('una conciliacion que no cuadra nunca se da por resuelta', () => {
   assert.equal(r.cuadra, false);
   assert.equal(r.resuelta, false, 'no se cierra lo que no cuadra');
 });
+
+test('las tarifas y las tasas no se dan por buenas', () => {
+  const base = { rentClp: 600000, method: 'debit' };
+
+  /* Una tarifa en texto concatenaba en vez de sumar: "6000005000". */
+  assert.throws(() => quoteMonthly({ ...base, tenantFeeClp: '5000' }), /tarifa del arrendatario/);
+  assert.throws(() => quoteMonthly({ ...base, tenantFeeClp: 10000.5 }), /tarifa del arrendatario/);
+  /* Una tarifa negativa rompía el modelo de negocio sin avisar. */
+  assert.throws(() => quoteMonthly({ ...base, tenantFeeClp: -50000 }), /tarifa del arrendatario/);
+  assert.throws(() => quoteMonthly({ ...base, landlordFeeClp: -1 }), /tarifa del propietario/);
+
+  assert.throws(() => quoteMonthly({ ...base, vat: NaN }), /IVA/);
+  assert.throws(() => quoteMonthly({ ...base, vat: 2 }), /IVA/);
+  assert.throws(() => quoteMonthly({ ...base, debitRate: Infinity }), /tasa de la comision/);
+  assert.throws(() => quoteMonthly({ ...base, creditRate: -0.1, method: 'credit' }), /tasa de la comision/);
+});
+
+test('un total fuera del rango entero seguro se rechaza, no se redondea solo', () => {
+  assert.throws(() => quoteMonthly({ rentClp: Number.MAX_SAFE_INTEGER, method: 'debit' }),
+    /rango entero seguro/);
+});
+
+test('cuando el cobro no cabe en la renta, se dice', () => {
+  const r = quoteMonthly({ rentClp: 1, method: 'debit' });
+  assert.equal(r.ownerNetClp, -9999);
+  assert.equal(r.cobroNoCabeEnLaRenta, true, 'no se presenta un neto negativo como si fuera normal');
+
+  const normal = quoteMonthly({ rentClp: 600000, method: 'debit' });
+  assert.equal(normal.cobroNoCabeEnLaRenta, false);
+  assert.equal(normal.loftiFeeTotalClp, 20000, 'el modelo de negocio no cambia');
+});

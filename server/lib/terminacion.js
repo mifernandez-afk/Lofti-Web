@@ -62,8 +62,13 @@ const TRANSICIONES = {
   'enviada->acuerdo_pendiente_formalizacion':     { quien: 'contraparte', respaldo: false, efecto: 'ninguno' },
   'enviada->rechazada':                           { quien: 'contraparte', respaldo: false, efecto: 'ninguno' },
   'enviada->retirada':                            { quien: 'iniciador', respaldo: false, efecto: 'ninguno' },
-  'contrapropuesta->acuerdo_pendiente_formalizacion': { quien: 'iniciador', respaldo: false, efecto: 'ninguno' },
-  'contrapropuesta->rechazada':                   { quien: 'iniciador', respaldo: false, efecto: 'ninguno' },
+  /* «cualquiera» aquí no afloja nada: quien acepta lo decide la comprobación
+     de autoría en revisarTransicion, que exige no haber hecho la propuesta
+     viva. Con «iniciador» había un punto muerto: si la última contrapropuesta
+     era del iniciador, él no podía aceptarla por ser suya y la otra parte
+     tampoco por no ser el iniciador. La negociación quedaba sin salida. */
+  'contrapropuesta->acuerdo_pendiente_formalizacion': { quien: 'cualquiera', respaldo: false, efecto: 'ninguno' },
+  'contrapropuesta->rechazada':                   { quien: 'cualquiera', respaldo: false, efecto: 'ninguno' },
   'contrapropuesta->contrapropuesta':             { quien: 'cualquiera', respaldo: false, efecto: 'ninguno' },
   'contrapropuesta->retirada':                    { quien: 'iniciador', respaldo: false, efecto: 'ninguno' },
   /* El único paso que toca el estado del contrato, y pide respaldo. */
@@ -75,6 +80,14 @@ const TRANSICIONES = {
 
 export function transicionPermitida(desde, hasta) {
   return TRANSICIONES[desde + '->' + hasta] || null;
+}
+
+/* Fecha de calendario real, no solo con forma de fecha: «2026-02-31» tiene el
+   formato correcto y no existe. */
+export function esFecha(valor) {
+  if (typeof valor !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
+  const d = new Date(valor + 'T00:00:00Z');
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === valor;
 }
 
 /** Papel del actor en la solicitud: quien la abrió o la otra parte. */
@@ -154,10 +167,36 @@ export function revisarTransicion({ solicitud, contrato, userId, hasta, evidenci
         respaldoRequerido: via.respaldo
       };
     }
+
+    /* El respaldo era solo una comprobación de que los campos no venían
+       vacíos: cualquier cadena servía. Un término por no renovación se
+       acreditaba con un «acuerdo» que nadie firmó, y la fecha de término
+       podía ser literalmente «cualquier cosa». Cada vía exige el suyo. */
+    if (evidencia.evidenceKind !== via.respaldo) {
+      return {
+        ok: false, codigo: 422,
+        error: `Esta vía se acredita con «${via.respaldo}», no con «${evidencia.evidenceKind}».`,
+        respaldoRequerido: via.respaldo
+      };
+    }
+
     if (!evidencia.effectiveEndDate) {
       return {
         ok: false, codigo: 422,
         error: 'Falta la fecha de término acreditada. No se deduce de la fecha propuesta.'
+      };
+    }
+    if (!esFecha(evidencia.effectiveEndDate)) {
+      return {
+        ok: false, codigo: 422,
+        error: 'La fecha de término tiene que ser una fecha real, en formato AAAA-MM-DD.'
+      };
+    }
+    /* Un arriendo no puede terminar antes de empezar. */
+    if (contrato && contrato.startDate && evidencia.effectiveEndDate < contrato.startDate) {
+      return {
+        ok: false, codigo: 422,
+        error: 'La fecha de término no puede ser anterior al inicio del arriendo.'
       };
     }
   }

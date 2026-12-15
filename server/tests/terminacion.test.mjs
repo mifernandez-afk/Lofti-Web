@@ -73,3 +73,49 @@ test('quien no es parte del contrato no toca nada', () => {
   assert.equal(r.ok, false);
   assert.equal(r.codigo, 403);
 });
+
+test('cada vía exige su propio respaldo, no cualquiera', () => {
+  /* Un término por no renovación no se acredita con un «acuerdo». */
+  const malo = revisarTransicion({
+    solicitud: { via: 'aviso_no_renovacion', status: 'enviada', initiatorId: INICIADOR, contractVersion: 1 },
+    contrato, userId: INICIADOR, hasta: 'formalizada',
+    evidencia: { evidenceKind: 'acuerdo', evidenceRef: 'r', effectiveEndDate: '2026-06-30' },
+    ultimoProponenteId: INICIADOR
+  });
+  assert.equal(malo.ok, false);
+  assert.equal(malo.codigo, 422);
+  assert.equal(malo.respaldoRequerido, 'constancia_de_aviso');
+
+  const bueno = revisarTransicion({
+    solicitud: { via: 'aviso_no_renovacion', status: 'enviada', initiatorId: INICIADOR, contractVersion: 1 },
+    contrato, userId: INICIADOR, hasta: 'formalizada',
+    evidencia: { evidenceKind: 'constancia_de_aviso', evidenceRef: 'carta-certificada-9', effectiveEndDate: '2026-06-30' },
+    ultimoProponenteId: INICIADOR
+  });
+  assert.equal(bueno.ok, true);
+});
+
+test('la fecha de término tiene que ser una fecha real', () => {
+  for (const fecha of ['cualquier cosa', '2026-02-31', '30-06-2026', '']) {
+    const r = revisarTransicion({
+      solicitud: { via: 'aviso_no_renovacion', status: 'enviada', initiatorId: INICIADOR, contractVersion: 1 },
+      contrato, userId: INICIADOR, hasta: 'formalizada',
+      evidencia: { evidenceKind: 'constancia_de_aviso', evidenceRef: 'r', effectiveEndDate: fecha },
+      ultimoProponenteId: INICIADOR
+    });
+    assert.equal(r.ok, false, `«${fecha}» no debería valer como fecha`);
+    assert.equal(r.codigo, 422);
+  }
+});
+
+test('el término no puede ser anterior al inicio del arriendo', () => {
+  const r = revisarTransicion({
+    solicitud: { via: 'aviso_no_renovacion', status: 'enviada', initiatorId: INICIADOR, contractVersion: 1 },
+    contrato: { ...contrato, startDate: '2026-01-01' },
+    userId: INICIADOR, hasta: 'formalizada',
+    evidencia: { evidenceKind: 'constancia_de_aviso', evidenceRef: 'r', effectiveEndDate: '2025-12-01' },
+    ultimoProponenteId: INICIADOR
+  });
+  assert.equal(r.ok, false);
+  assert.equal(r.codigo, 422);
+});
