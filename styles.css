@@ -3143,3 +3143,18 @@ body.modal-open { overflow: hidden; }
   .gar-dl dd { margin-bottom: 8px; }
 }
 .ayuda-op-x { margin: 0; padding: 0 18px 14px; }
+
+/* El atributo `hidden` lo pisaba cualquier clase que fijara `display`. En los
+   botones .btn (display: flex) eso dejaba «Usar foto» y «Repetir» a la vista
+   desde el principio, incluso con la cámara caída. El navegador aplica
+   `[hidden] { display: none }` con la especificidad más baja que hay, así que
+   una sola clase le gana. Esta regla lo devuelve a lo que el atributo
+   significa en todo el sitio. */
+[hidden] { display: none !important; }
+
+/* Excepción deliberada: al imprimir el panel se muestra completo, con pestañas
+   y todo. La regla de arriba es posterior a la de @media print del archivo, así
+   que hay que repetirla aquí o la impresión saldría en blanco. */
+@media print {
+  .dash-panel[hidden] { display: block !important; }
+}

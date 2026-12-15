@@ -45,18 +45,16 @@
     <div class="shell">
       <a href="publicar.html" class="prop-back">&larr; Volver a publicar</a>
       <h1 class="h2">Fotos de tu propiedad</h1>
-      <p class="muted">Sube hasta 10 fotos. La primera será la portada del aviso.</p>
+      <p class="muted">Hasta 10 fotografías, tomadas con la cámara. La primera será la portada del aviso.</p>
     </div>
   </section>
 
   <div class="shell">
     <!-- Upload zone -->
-    <div class="upload-zone" id="upload-zone" tabindex="0" role="button" aria-label="Subir fotos: arrastra o haz clic para seleccionar archivos">
-      <svg class="i" width="40" height="40" aria-hidden="true"><use href="#i-upload"/></svg>
-      <p><strong>Arrastra tus fotos acá</strong></p>
-      <p class="muted">o haz clic para seleccionar archivos</p>
-      <p class="muted text-xs">JPG o PNG, hasta 5 MB cada una</p>
-      <input type="file" id="upload-input" accept="image/jpeg,image/png" multiple hidden>
+    <div class="upload-zone" id="upload-zone" tabindex="0" role="button" aria-label="Tomar una fotografía del aviso con la cámara">
+      <svg class="i" width="40" height="40" aria-hidden="true"><use href="#i-camera"/></svg>
+      <p><strong>Toma una fotografía</strong></p>
+      <p class="muted">Se abre la cámara de este aparato. No se admiten archivos de la galería.</p>
     </div>
 
     <!-- Photo gallery -->
@@ -84,6 +82,9 @@
   <div class="legal shell"><span>© 2026 Lofti</span><span>Santiago de Chile</span></div>
 </footer>
 
+<script src="js/foto-store.js" defer></script>
+<script src="js/camara.js" defer></script>
+<script src="js/camara-dialogo.js" defer></script>
 <script src="js/subir-fotos.js" defer></script>
 </body>
 </html>

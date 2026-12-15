@@ -894,3 +894,25 @@ test('un descuento aceptado no se retira de un lado solo', () => {
   assert.equal(deshacer.ok, false, 'lo pactado no se deshace unilateralmente');
   assert.match(deshacer.error, /pedir revisión/);
 });
+
+test('una incidencia de pago queda registrada y rechaza datos incompletos', () => {
+  freshActivity('INQUILINO');
+
+  assert.equal(SERVICE.registrarIncidenciaDePago({ obligacion: '  ', importeClp: 1000, fecha: '2026-03-05' }).ok, false);
+  assert.equal(SERVICE.registrarIncidenciaDePago({ obligacion: 'Renta', importeClp: 0, fecha: '2026-03-05' }).ok, false);
+  assert.equal(SERVICE.registrarIncidenciaDePago({ obligacion: 'Renta', importeClp: 1000.5, fecha: '2026-03-05' }).ok, false);
+  assert.equal(SERVICE.registrarIncidenciaDePago({ obligacion: 'Renta', importeClp: 1000 }).ok, false);
+
+  const r = SERVICE.registrarIncidenciaDePago({
+    supuesto: 'rechazo', obligacion: 'Renta de marzo',
+    importeClp: 520000, fecha: '2026-03-05', evidencia: 'transferencia rechazada'
+  });
+  assert.equal(r.ok, true);
+  /* Queda registrada, no gestionada: nadie prometió revisarla. */
+  assert.equal(r.incident.estado, 'registrado');
+  assert.equal(SERVICE.incidenciasDePago().length, 1);
+
+  /* El propietario no ve las incidencias que registró el inquilino. */
+  SESSION.startFromCode('ARRENDADOR');
+  assert.equal(SERVICE.incidenciasDePago().length, 0);
+});

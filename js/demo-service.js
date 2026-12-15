@@ -1016,6 +1016,49 @@ var LOFTI_DEMO_SERVICE = (function () {
     });
   }
 
+  /* Incidencias de pago del art. 23 de la Ley 18.101 y supuestos vecinos.
+     Es un registro, no una gestión: Lofti no recibe la renta, no suspende
+     plazos y no da por acreditada una negativa del arrendador. */
+  function registrarIncidenciaDePago(datos) {
+    return patch(function (d) {
+      var c = (myContracts() || [])[0];
+      if (!c) return { ok: false, error: 'No tienes un arriendo vigente.' };
+
+      var obligacion = String((datos && datos.obligacion) || '').trim();
+      if (!obligacion) return { ok: false, error: 'Dinos qué debías pagar.' };
+
+      var importe = datos && datos.importeClp;
+      if (!Number.isSafeInteger(importe) || importe <= 0) {
+        return { ok: false, error: 'El importe debe ser un número de pesos.' };
+      }
+      if (!datos.fecha) return { ok: false, error: 'Dinos cuándo intentaste pagar.' };
+
+      d.paymentIncidents = d.paymentIncidents || [];
+      var inc = {
+        id: uid('pi'),
+        contractId: c.id,
+        reportedById: S().userId(),
+        supuesto: String((datos.supuesto || '')).slice(0, 40),
+        obligacion: obligacion.slice(0, 140),
+        importeClp: importe,
+        fecha: String(datos.fecha).slice(0, 10),
+        evidencia: String(datos.evidencia || '').trim().slice(0, 200) || null,
+        /* Sin soporte conectado no se promete revisión por nadie. */
+        estado: 'registrado',
+        registradoEl: Date.now()
+      };
+      d.paymentIncidents.push(inc);
+      return { ok: true, incident: inc };
+    });
+  }
+
+  function incidenciasDePago() {
+    var d = ds();
+    return (d.paymentIncidents || []).filter(function (i) {
+      return i.reportedById === S().userId();
+    });
+  }
+
   /* Retirar un descuento propio. Sin esto, una objecion sustituida por un
      acuerdo posterior se queda contada como disputa para siempre y la
      garantia no puede cerrar nunca. Solo lo retira quien lo propuso, y se
@@ -1118,6 +1161,8 @@ var LOFTI_DEMO_SERVICE = (function () {
     confirmarRecepcionGarantia: confirmarRecepcionGarantia,
     proponerDescuentoGarantia: proponerDescuentoGarantia,
     responderDescuentoGarantia: responderDescuentoGarantia,
+    registrarIncidenciaDePago: registrarIncidenciaDePago,
+    incidenciasDePago: incidenciasDePago,
     retirarDescuentoGarantia: retirarDescuentoGarantia,
     registrarDevolucionGarantia: registrarDevolucionGarantia,
     isSaved: isSaved, toggleSave: toggleSave, savedProperties: savedProperties,

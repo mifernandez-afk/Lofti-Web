@@ -1,103 +1,116 @@
-(function() {
-  var MAX_PHOTOS = 10;
-  var MAX_SIZE = 5 * 1024 * 1024;
-  var photos = [];
+/**
+ * Fotografías del aviso, tomadas en vivo.
+ *
+ * Antes esta pantalla recibía archivos: clic, arrastre y selector del sistema.
+ * Eso permitía publicar una vivienda con fotografías de otra, de un catálogo o
+ * de hace cinco años, y era la última superficie inmobiliaria de Lofti que lo
+ * permitía. Ahora el único origen es un fotograma de la cámara del aparato.
+ *
+ * Lo que esto consigue y lo que no. Reduce el uso de imágenes antiguas o
+ * ajenas. No lo impide: un navegador ordinario no puede acreditar la
+ * procedencia de los píxeles. Por eso la pantalla no promete «sin IA»,
+ * «original garantizado», «inmueble verificado» ni «foto tomada hoy». Quien
+ * controla la evidencia es el servidor, y todavía no lo hace.
+ *
+ * Las fotografías se guardan como Blob en IndexedDB, por dataset, igual que en
+ * el estado del inmueble. No se guardan como data URL dentro de localStorage:
+ * eso reventaba la cuota y la pantalla decía que había guardado.
+ */
+(function () {
+  'use strict';
 
-  var zone = document.getElementById('upload-zone');
-  var input = document.getElementById('upload-input');
-  var gallery = document.getElementById('upload-gallery');
-  var countEl = document.getElementById('upload-count');
+  var MAX_FOTOS = 10;
 
-  if (!zone || !input || !gallery) return;
+  var zona = document.getElementById('upload-zone');
+  var galeria = document.getElementById('upload-gallery');
+  var cuenta = document.getElementById('upload-count');
+  if (!zona || !galeria) return;
 
-  zone.addEventListener('click', function() { input.click(); });
-  zone.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+  var SESSION = window.LOFTI_SESSION;
+  var fotos = [];
 
-  zone.addEventListener('dragover', function(e) {
-    e.preventDefault();
-    zone.classList.add('upload-zone--drag');
-  });
-  zone.addEventListener('dragleave', function() {
-    zone.classList.remove('upload-zone--drag');
-  });
-  zone.addEventListener('drop', function(e) {
-    e.preventDefault();
-    zone.classList.remove('upload-zone--drag');
-    handleFiles(e.dataTransfer.files);
-  });
+  function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
+  function toast(m) { if (typeof loftiToast === 'function') loftiToast(m, 3500); }
+  function datasetId() { return SESSION && SESSION.isDemo() ? SESSION.datasetId() : 'sin-sesion'; }
+  var RECURSO = 'aviso-nuevo';
 
-  input.addEventListener('change', function() {
-    handleFiles(input.files);
-    input.value = '';
-  });
+  /* Identificador de la fotografía. crypto.getRandomValues, no Math.random:
+     no es un token de seguridad, pero no cuesta nada hacerlo bien. */
+  function nuevoId() {
+    var a = new Uint32Array(2);
+    crypto.getRandomValues(a);
+    return 'f-' + a[0].toString(36) + a[1].toString(36);
+  }
 
-  function handleFiles(files) {
-    for (var i = 0; i < files.length; i++) {
-      if (photos.length >= MAX_PHOTOS) {
-        loftiToast('Máximo ' + MAX_PHOTOS + ' fotos permitidas.');
-        break;
-      }
-      var file = files[i];
-      if (!file.type.match(/^image\/(jpeg|png)$/)) {
-        loftiToast(file.name + ': solo se permiten JPG o PNG.');
-        continue;
-      }
-      if (file.size > MAX_SIZE) {
-        loftiToast(file.name + ': excede el máximo de 5 MB.');
-        continue;
-      }
-      addPhoto(file);
+  function refrescar() {
+    if (!window.LOFTI_FOTOS || !window.LOFTI_FOTOS.disponible()) {
+      galeria.innerHTML = '<p class="muted">Este navegador no puede guardar fotografías en la demostración.</p>';
+      return Promise.resolve();
     }
+    return window.LOFTI_FOTOS.listar(datasetId(), RECURSO).then(function (lista) {
+      fotos = lista.sort(function (a, b) { return (a.tomadaEl || 0) - (b.tomadaEl || 0); });
+      pintar();
+    });
   }
 
-  function addPhoto(file) {
-    var reader = new FileReader();
-    reader.onload = function(e) {
-      photos.push({ name: file.name, url: e.target.result, cover: photos.length === 0 });
-      renderGallery();
-    };
-    reader.readAsDataURL(file);
-  }
+  function pintar() {
+    if (cuenta) cuenta.textContent = fotos.length ? fotos.length + ' de ' + MAX_FOTOS + ' fotografías' : '';
 
-  function renderGallery() {
-    if (countEl) countEl.textContent = photos.length + ' de ' + MAX_PHOTOS + ' fotos';
-
-    if (photos.length === 0) {
-      gallery.innerHTML = '';
-      if (countEl) countEl.textContent = '';
+    if (!fotos.length) {
+      galeria.innerHTML = '';
       return;
     }
 
-    var html = '';
-    photos.forEach(function(p, idx) {
-      var safeName = String(p.name).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-      html += '<div class="upload-thumb' + (p.cover ? ' upload-thumb--cover' : '') + '" data-idx="' + idx + '">'
-        + '<img src="' + p.url + '" alt="' + safeName + '">'
-        + (p.cover ? '<span class="upload-cover-badge"><svg class="i" width="12" height="12" aria-hidden="true"><use href="#i-star"/></svg> Portada</span>' : '')
+    galeria.innerHTML = fotos.map(function (f, i) {
+      var portada = i === 0;
+      return '<div class="upload-thumb' + (portada ? ' upload-thumb--cover' : '') + '">'
+        + '<img src="' + esc(f.url) + '" alt="' + esc(f.espacio || 'Fotografía del aviso') + '">'
+        + (portada ? '<span class="upload-cover-badge">Portada</span>' : '')
         + '<div class="upload-thumb-actions">'
-        + (p.cover ? '' : '<button type="button" class="upload-set-cover" data-cover="' + idx + '" title="Usar como portada"><svg class="i" width="14" height="14" aria-hidden="true"><use href="#i-star"/></svg></button>')
-        + '<button type="button" class="upload-delete" data-del="' + idx + '" title="Eliminar foto"><svg class="i" width="14" height="14" aria-hidden="true"><use href="#i-trash"/></svg></button>'
+        + '<button type="button" class="upload-delete" data-del="' + esc(f.id) + '">Eliminar</button>'
         + '</div></div>';
-    });
-    gallery.innerHTML = html;
+    }).join('');
 
-    gallery.querySelectorAll('.upload-delete').forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        var idx = parseInt(this.dataset.del, 10);
-        var wasCover = photos[idx].cover;
-        photos.splice(idx, 1);
-        if (wasCover && photos.length > 0) photos[0].cover = true;
-        renderGallery();
-      });
-    });
-
-    gallery.querySelectorAll('.upload-set-cover').forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        var idx = parseInt(this.dataset.cover, 10);
-        photos.forEach(function(p) { p.cover = false; });
-        photos[idx].cover = true;
-        renderGallery();
+    galeria.querySelectorAll('[data-del]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        window.LOFTI_FOTOS.borrar(b.dataset.del)
+          .then(refrescar)
+          .then(function () { toast('Fotografía eliminada.'); })
+          .catch(function () { toast('No pudimos eliminar la fotografía.'); });
       });
     });
   }
+
+  function guardar(blob) {
+    if (fotos.length >= MAX_FOTOS) {
+      return Promise.reject(new Error('Ya tienes ' + MAX_FOTOS + ' fotografías.'));
+    }
+    return window.LOFTI_FOTOS.guardar(datasetId(), RECURSO, nuevoId(), blob, {
+      tomadaEl: Date.now(),
+      /* De la cámara de este aparato, en esta sesión. No dice más que eso. */
+      origen: 'captura-en-vivo'
+    }).then(refrescar).then(function () { toast('Fotografía tomada.'); })
+      .catch(function (e) {
+        throw new Error(e && e.message === 'SIN_ESPACIO'
+          ? 'No queda espacio en este navegador para más fotografías.'
+          : 'No pudimos guardar la fotografía.');
+      });
+  }
+
+  function tomar() {
+    if (!window.LOFTI_CAMARA_DIALOGO) { toast('La cámara no está disponible.'); return; }
+    if (fotos.length >= MAX_FOTOS) { toast('Ya tienes ' + MAX_FOTOS + ' fotografías.'); return; }
+    window.LOFTI_CAMARA_DIALOGO.abrir({
+      titulo: 'Fotografía del aviso',
+      volverA: zona,
+      onGuardar: guardar
+    });
+  }
+
+  zona.addEventListener('click', tomar);
+  zona.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tomar(); }
+  });
+
+  refrescar();
 })();

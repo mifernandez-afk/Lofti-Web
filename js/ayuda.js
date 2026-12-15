@@ -57,6 +57,16 @@
       compartido: true
     },
     {
+      id: 'pago',
+      titulo: 'Quise pagar y no pude',
+      cubre: 'Te rechazaron la renta, no te dan recibo, cambió la cuenta o el banco no confirma.',
+      destino: 'pago-rechazado',
+      compartido: false,
+      /* Ni «lo ve la otra parte» ni «solo Lofti»: queda en el expediente del
+         arriendo, que es cosa tuya. Por eso esta entrada trae su propio texto. */
+      ve: 'Queda en el expediente de tu arriendo. No se envía a nadie ni abre una gestión.'
+    },
+    {
       id: 'termino',
       titulo: 'Quiero cambiar o terminar el arriendo',
       cubre: 'Cambios, renovación, no renovación, salida anticipada, entrega y garantía.',
@@ -77,6 +87,7 @@
   ];
 
   function quienLoVe(entrada) {
+    if (entrada.ve) return entrada.ve;
     if (entrada.compartido) {
       return 'Lo que escribas y las fotografías que adjuntes los verá la otra parte del contrato.';
     }

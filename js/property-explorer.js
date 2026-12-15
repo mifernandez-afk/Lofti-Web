@@ -83,6 +83,7 @@
   }
 
   function fetchProperties() {
+    escribirURL();
     clearTimeout(fetchTimer);
     state.loading = true;
     state.error = null;
@@ -197,6 +198,100 @@
   function debouncedFetch() {
     clearTimeout(fetchTimer);
     fetchTimer = setTimeout(fetchProperties, 150);
+  }
+
+  /* ── El estado de la búsqueda, en la URL ────────────────────────────
+     Antes los filtros solo vivían en memoria: compartir el enlace de una
+     búsqueda mandaba a la otra persona al listado completo, y recargar la
+     página perdía todo lo escogido. Ahora la barra de direcciones es el
+     estado, así que un enlace reproduce la misma búsqueda.
+
+     Se escribe con replaceState, no pushState: cada filtro no debe dejar una
+     entrada en el historial, porque entonces «atrás» exige deshacer filtro a
+     filtro para salir de la página. */
+
+  var CLAVES = {
+    comuna: 'comuna', tipo: 'tipo', maxPrice: 'precio',
+    rooms: 'dorm', banos: 'banos', sort: 'orden', view: 'vista', page: 'pagina'
+  };
+
+  var VISTAS = ['list', 'map'];
+
+  /* Los órdenes válidos se leen del propio selector, no de una lista escrita
+     aquí: escribirla a mano ya se desincronizó una vez del HTML. */
+  function ordenesValidos() {
+    var el = $('exp-sort');
+    if (!el) return [];
+    return [].slice.call(el.options).map(function (o) { return o.value; });
+  }
+
+  function enteroPositivo(v) {
+    var n = parseInt(v, 10);
+    return Number.isSafeInteger(n) && n > 0 ? n : 0;
+  }
+
+  function leerURL() {
+    var q = new URLSearchParams(location.search);
+
+    /* Solo se acepta lo que el explorador ya sabe mostrar. Un parámetro
+       inventado no debe dejar la pantalla en un estado imposible. */
+    var comuna = q.get(CLAVES.comuna);
+    if (comuna && COMUNAS.indexOf(comuna) !== -1) state.comuna = comuna;
+
+    var tipo = q.get(CLAVES.tipo);
+    if (tipo && Object.prototype.hasOwnProperty.call(TIPO_LABEL, tipo)) state.tipo = tipo;
+
+    state.maxPrice = enteroPositivo(q.get(CLAVES.maxPrice));
+    state.rooms = enteroPositivo(q.get(CLAVES.rooms));
+    state.banos = enteroPositivo(q.get(CLAVES.banos));
+
+    var orden = q.get(CLAVES.sort);
+    if (orden && ordenesValidos().indexOf(orden) !== -1) state.sort = orden;
+
+    /* La vista de la URL manda sobre la guardada: el enlace es más explícito
+       que la preferencia de la última visita. */
+    var vista = q.get(CLAVES.view);
+    if (vista && VISTAS.indexOf(vista) !== -1) state.view = vista;
+
+    var pagina = enteroPositivo(q.get(CLAVES.page));
+    if (pagina) state.page = pagina;
+  }
+
+  /* Sin esto los filtros se aplican pero los selectores salen en blanco, y la
+     pantalla dice una cosa mientras la lista muestra otra. */
+  function reflejarEnControles() {
+    var pares = [
+      ['exp-tipo', state.tipo],
+      ['exp-price', state.maxPrice || ''],
+      ['exp-rooms', state.rooms || ''],
+      ['exp-bano', state.banos || ''],
+      ['exp-sort', state.sort]
+    ];
+    pares.forEach(function (par) {
+      var el = $(par[0]);
+      if (el) el.value = par[1];
+    });
+    syncComunaChips();
+    renderChips();
+  }
+
+  function escribirURL() {
+    if (!window.history || !history.replaceState) return;
+    var q = new URLSearchParams();
+    if (state.comuna) q.set(CLAVES.comuna, state.comuna);
+    if (state.tipo) q.set(CLAVES.tipo, state.tipo);
+    if (state.maxPrice) q.set(CLAVES.maxPrice, state.maxPrice);
+    if (state.rooms) q.set(CLAVES.rooms, state.rooms);
+    if (state.banos) q.set(CLAVES.banos, state.banos);
+    if (state.sort && state.sort !== 'reciente') q.set(CLAVES.sort, state.sort);
+    if (state.view && state.view !== 'list') q.set(CLAVES.view, state.view);
+    if (state.page > 1) q.set(CLAVES.page, state.page);
+
+    var cadena = q.toString();
+    var destino = location.pathname + (cadena ? '?' + cadena : '') + location.hash;
+    if (destino !== location.pathname + location.search + location.hash) {
+      history.replaceState(null, '', destino);
+    }
   }
 
   function onFilterChange() {
@@ -717,6 +812,7 @@
   function setView(v) {
     state.view = v;
     saveView(v);
+    escribirURL();
     $('exp-v-list').setAttribute('aria-pressed', v === 'list' ? 'true' : 'false');
     $('exp-v-map').setAttribute('aria-pressed', v === 'map' ? 'true' : 'false');
     $('exp-list').hidden = v !== 'list';
@@ -847,13 +943,17 @@
     var clearBtn = $('exp-clear-filters');
     if (clearBtn) clearBtn.addEventListener('click', clearAllFilters);
 
-    var preferred = savedView();
-    setView(preferred);
+    /* La URL se lee después de montar los controles y antes del primer
+       fetch, para que los selectores muestren lo que el enlace pedía. */
+    state.view = savedView();
+    leerURL();
+    reflejarEnControles();
+    setView(state.view);
     fetchProperties();
 
     /* Precargar la librería solo si el mapa es la vista elegida: son 900 KB
        que quien se queda en la lista no necesita. */
-    if (preferred === 'map') loadMapLibre(function () {});
+    if (state.view === 'map') loadMapLibre(function () {});
   }
 
   if (!window.__loftiExplorerReady) {
