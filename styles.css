@@ -1,7 +1,7 @@
 /* =========================================================
    Lofti — landing "Superpower"
    Humana por fuera, estructurada por dentro.
-   Tipografía: Source Sans 3 (texto, interfaz y cifras) · Newsreader solo para
+   Tipografía: Geist (texto, interfaz y cifras) · Newsreader solo para
    frases editoriales e intervenciones de marca. Archivos en fonts/, licencias
    en fonts/LICENSES.md. Jerarquía y reglas de composición: §5 del brief.
    ========================================================= */
@@ -60,13 +60,19 @@
   --badge-paper: rgba(255,255,255,.92);
   --nav-height: 76px;     --nav-max-width: 1240px; --nav-gap: clamp(12px,1.6vw,26px);
   /* Tipos */
-  --sans: 'Source Sans 3', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sans: 'Geist', 'Source Sans 3', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   /* Reservada para frases editoriales. No usar en interfaz, formularios,
      tablas, chats, estados ni pagos. §5.3 */
   --display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
-  /* Antes Geist Mono. Las cifras se alinean con tabular-nums, no con una
-     monoespaciada: los montos deben sentirse cotidianos. §5.2 */
+  /* Sigue apuntando a --sans y no a Geist Mono, aunque Geist Mono ya este en
+     el proyecto. De los 39 usos de --mono, casi todos son montos: precios del
+     buscador, el pago del panel, la propuesta de negociacion, el historial.
+     Las cifras de dinero se alinean con tabular-nums, no con una
+     monoespaciada, y deben sentirse cotidianas. §5.2 */
   --mono: var(--sans);
+  /* Geist Mono vive aqui, y solo para referencias y codigos: identificadores
+     de grupo, enlaces de invitacion. Nunca para dinero. */
+  --code: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   /* Forma */
   --r-sm: 6px; --r: 8px; --r-lg: 12px;
   --action-radius: 12px;
@@ -3146,3 +3152,11 @@ body.modal-open { overflow: hidden; }
    No sustituye a los arreglos de arriba, los respalda. */
 img, video, svg, canvas, iframe { max-width: 100%; }
 main, section, article { min-width: 0; }
+
+/* ═══════════════ V7-2: Geist Mono donde de verdad hay un codigo ═══════════════
+   Referencias y codigos, no dinero. El encargo pide evitar el uso excesivo de
+   monoespaciada y los montos quedan con --sans y tabular-nums. */
+.aj-code-value,
+.aj-code-join-row input,
+.aj-member-tag,
+.inv-link-box .prf-input { font-family: var(--code); }
