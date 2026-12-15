@@ -15,6 +15,8 @@ Conecta arrendatarios y propietarios: búsqueda de vivienda, verificación de id
 
 - **Frontend**: HTML estático multi-página. Sin React, sin build system.
 - **Backend**: Node + Express + Prisma + SQLite en `server/`
+- **Ilustraciones pendientes**: `ILUSTRACIONES_PENDIENTES.md`. No rellenar un
+  hueco con un personaje genérico que altere el elenco aprobado
 - **Mapa**: MapLibre GL JS 5.6.0 (BSD-3), alojado en `vendor/`, sobre teselas
   vectoriales de OpenFreeMap. Estilo propio `map/lofti-light.json`, fork de
   Positron. Único origen externo del sitio: `tiles.openfreemap.org`. Licencias y
@@ -154,11 +156,17 @@ function fmt(n) { return '$' + Math.round(n).toLocaleString('es-CL'); }
 ### Diseño y marca
 
 - **Fondos blancos obligatorios**
-- **Solo fonts**: Newsreader + Source Sans 3, servidas desde `fonts/`
+- **Fonts** (servidas desde `fonts/`, las cuatro SIL OFL 1.1): Geist para
+  interfaz, titulares de aplicación y montos (`--sans`); Newsreader solo para
+  frases editoriales (`--display`); Geist Mono solo para referencias y códigos
+  (`--code`), nunca para dinero; Source Sans 3 como respaldo, no se descarga.
+  Decisión V7; anula la regla anterior de dos familias
 - **Solo colores token**: burgundy `#6B1518`, oliva `#AEA432`, celeste `#CEDAFF`, crema `#F6F1EA`, tinta `#1F1B19`
 - **Assets canon**: SOLO ilustraciones de `img/lofti-editorial/`
 - **No** reemplazar fotografías de inmuebles por caricaturas
-- **Home hero CONGELADO**: preservar HTML/CSS principal, skyline, gradiente, dimensiones
+- **Home hero descongelado** por decisión V7. Se conservan el skyline y el
+  gradiente; el texto, las acciones y el reparto son nuevos. La portada tiene
+  ahora tres secciones: hero, tres caminos y recorrido de ocho estaciones
 - **Sin rediseño total de marca**
 
 ### Funcionalidad

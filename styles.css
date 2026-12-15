@@ -3160,3 +3160,135 @@ main, section, article { min-width: 0; }
 .aj-code-join-row input,
 .aj-member-tag,
 .inv-link-box .prf-input { font-family: var(--code); }
+
+/* ═══════════════ V7-3: portada ═══════════════
+   El hero deja de estar congelado por decision de V7. Conserva el skyline y el
+   gradiente; cambia el reparto: el texto manda y la imagen acompaña.
+
+   Antes la portada eran tres tarjetas identicas compitiendo entre si dentro
+   del propio hero. Ahora los tres caminos son tres decisiones con pesos
+   distintos, y debajo hay un recorrido de ocho estaciones. */
+
+.hero-v7 {
+  position: relative;
+  padding: clamp(32px, 6vw, 72px) 0 clamp(28px, 5vw, 56px);
+  background: linear-gradient(180deg, var(--brand-tint) 0%, var(--paper) 78%);
+  overflow: hidden;
+}
+.hero-v7-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 48px);
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .hero-v7-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); }
+}
+.hero-v7-title {
+  font: 600 clamp(2.375rem, 6vw, 4rem)/1.08 var(--display);
+  letter-spacing: -.02em;
+  color: var(--ink);
+  margin: 0 0 clamp(12px, 1.6vw, 18px);
+  text-wrap: balance;
+}
+.hero-v7-sub {
+  font: 400 clamp(1rem, 1.3vw, 1.0625rem)/1.6 var(--sans);
+  color: var(--muted);
+  max-width: 46ch;
+  margin: 0 0 clamp(20px, 2.6vw, 28px);
+}
+.hero-v7-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-v7-actions .btn { min-height: 48px; }
+/* Secundaria de verdad: un enlace, no un tercer boton que compita. */
+.hero-v7-alt { margin: 18px 0 0; font: 400 .9375rem/1.5 var(--sans); }
+.hero-v7-alt a { color: var(--match-ink); text-underline-offset: 3px; }
+.hero-v7-art { min-width: 0; }
+.hero-v7-img {
+  width: 100%; height: auto; display: block;
+  border-radius: var(--r-lg);
+}
+
+/* ── Tres caminos ── */
+.caminos { padding: clamp(40px, 6vw, 80px) 0; }
+.caminos-title {
+  font: 600 clamp(1.5rem, 2.6vw, 1.875rem)/1.25 var(--sans);
+  color: var(--ink); margin: 0 0 clamp(20px, 3vw, 32px);
+}
+.camino {
+  display: grid; gap: clamp(16px, 2.4vw, 28px);
+  padding: clamp(20px, 2.6vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  min-width: 0;
+}
+/* El primero ocupa el ancho entero: es la decision mas frecuente. */
+.camino--ancho { margin-bottom: clamp(16px, 2.4vw, 24px); align-items: center; }
+@media (min-width: 760px) {
+  .camino--ancho { grid-template-columns: minmax(0, 1fr) minmax(0, 340px); }
+}
+.camino-par { display: grid; gap: clamp(16px, 2.4vw, 24px); }
+@media (min-width: 760px) {
+  .camino-par { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+.camino-txt { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.camino-kicker {
+  margin: 0; font: 600 .8125rem/1.3 var(--sans);
+  text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+}
+.camino-h { margin: 0; font: 600 clamp(1.1875rem, 1.9vw, 1.375rem)/1.3 var(--sans); color: var(--ink); }
+.camino-p { margin: 0; font: 400 1rem/1.6 var(--sans); color: var(--muted); max-width: 52ch; }
+.camino-txt .btn { margin-top: 6px; min-height: 48px; }
+.camino-ilu { width: 100%; height: auto; display: block; justify-self: center; max-width: 320px; }
+.camino-ilu--ancha { max-width: 100%; border-radius: var(--r); }
+/* Hueco de ilustracion pendiente: no se deja un recuadro vacio a la vista. */
+.camino--sin-ilu { align-content: start; }
+
+/* ── Recorrido de ocho estaciones ── */
+.recorrido { padding: clamp(40px, 6vw, 80px) 0; background: var(--surface); }
+.recorrido-title {
+  font: 600 clamp(1.5rem, 2.6vw, 1.875rem)/1.25 var(--sans);
+  color: var(--ink); margin: 0 0 8px;
+}
+.recorrido-sub { font: 400 1rem/1.6 var(--sans); color: var(--muted); margin: 0 0 clamp(24px, 3vw, 36px); max-width: 60ch; }
+.estaciones {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: clamp(16px, 2.4vw, 24px);
+}
+@media (min-width: 860px) {
+  .estaciones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.estacion {
+  position: relative; min-width: 0;
+  padding: clamp(18px, 2.2vw, 24px) clamp(18px, 2.2vw, 24px) clamp(18px, 2.2vw, 24px) 60px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+.estacion-n {
+  position: absolute; left: clamp(18px, 2.2vw, 24px); top: clamp(18px, 2.2vw, 24px);
+  width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--brand); color: #fff;
+  font: 600 .875rem/1 var(--sans); font-variant-numeric: tabular-nums;
+}
+.estacion-h { margin: 0 0 6px; font: 600 1.0625rem/1.35 var(--sans); color: var(--ink); }
+.estacion-p { margin: 0; font: 400 .9375rem/1.6 var(--sans); color: var(--muted); }
+.estacion-ilu {
+  width: 100%; height: auto; display: block;
+  margin-top: 14px; border-radius: var(--r);
+}
+.recorrido-pie { margin: clamp(24px, 3vw, 32px) 0 0; }
+.recorrido-pie .btn { min-height: 48px; }
+
+/* En celular el recorrido es una narrativa vertical: una linea une las
+   estaciones, de modo que se lea como un camino y no como ocho fichas sueltas. */
+@media (max-width: 859px) {
+  .estaciones { position: relative; }
+  .estacion::before {
+    content: ""; position: absolute;
+    left: 31px; top: -24px; width: 2px; height: 24px;
+    background: var(--line-strong);
+  }
+  .estacion:first-child::before { display: none; }
+}
