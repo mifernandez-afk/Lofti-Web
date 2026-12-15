@@ -145,9 +145,18 @@
       loftiToast('Descarga de datos pendiente de integración.');
     });
     document.getElementById('prf-delete-account').addEventListener('click', function() {
-      if (confirm('¿Estás seguro de que quieres eliminar tu cuenta? Esta acción no se puede deshacer.')) {
-        loftiToast('Eliminación de cuenta pendiente de integración.');
-      }
+      /* Era el confirm() del sistema: sin estilo, sin poder decir qué pasa con
+         un contrato vigente, y con el botón de aceptar enfocado. */
+      window.LOFTI_DIALOG.confirmar({
+        titulo: '¿Eliminar tu cuenta?',
+        texto: 'Se pierde el acceso a tus contratos, pagos y mensajes. '
+          + 'Un contrato de arriendo vigente no se termina por cerrar la cuenta. '
+          + 'Esta acción no se puede deshacer.',
+        confirmar: 'Eliminar cuenta',
+        volver: 'Conservar mi cuenta'
+      }).then(function (sí) {
+        if (sí) loftiToast('Eliminación de cuenta pendiente de integración.');
+      });
     });
   }
 

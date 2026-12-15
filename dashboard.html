@@ -71,6 +71,14 @@
     <div class="dash-stat-grid" id="dash-stats" aria-live="polite"></div>
   </section>
 
+  <!-- Lo que espera por la persona, ordenado por urgencia. Si no hay nada
+       pendiente la sección no se pinta: un panel con «0 pendientes» es ruido.
+       Ver js/dashboard-pendientes.js. -->
+  <section class="dash-pend shell" id="dash-pendientes" aria-labelledby="dash-pend-title" hidden>
+    <h2 class="dash-pend-title" id="dash-pend-title">Necesita tu atención</h2>
+    <ul class="dash-pend-list" id="dash-pend-list"></ul>
+  </section>
+
   <!-- Fila de ayuda, debajo del resumen: una entrada visible, no diez
        tarjetas. Ver js/ayuda.js. -->
   <section class="dash-ayuda shell" aria-label="Ayuda y gestiones">
@@ -131,5 +139,6 @@
 
 <script src="js/lofti-docs.js" defer></script>
 <script src="js/dashboard.js" defer></script>
+<script src="js/dashboard-pendientes.js" defer></script>
 </body>
 </html>

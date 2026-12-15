@@ -162,7 +162,18 @@
   }
 
   /* ── Pintado ────────────────────────────────────────────────────────── */
+  /* La lista de pasos se ve pero no se oye: cambiar de paso no anunciaba
+     nada. El texto vive en un role="status", así que el lector de pantalla
+     lee «Paso 3 de 5 · Condiciones» al avanzar. */
+  function renderProgress() {
+    var bar = document.getElementById('pub-progress');
+    var txt = document.getElementById('pub-progress-text');
+    if (bar) { bar.value = step; bar.max = LAST; }
+    if (txt) txt.textContent = 'Paso ' + step + ' de ' + LAST + ' · ' + STEPS[step - 1];
+  }
+
   function renderSteps() {
+    renderProgress();
     if (!stepsEl) return;
     stepsEl.innerHTML = STEPS.map(function (label, i) {
       var n = i + 1;
@@ -245,19 +256,30 @@
   if (pubBtn) {
     pubBtn.addEventListener('click', function () {
       if (!draftId) { showError(['Todavía no hay un borrador que publicar.']); return; }
-      var r = SERVICE.publishProperty(draftId);
-      if (!r.ok && r.faltanFotos !== undefined) {
-        /* No se queda en el error: se dice a dónde ir a resolverlo. */
-        showError([r.error + ' Tómalas en «Fotos de tu propiedad».']);
-        refrescarEnlaceDeFotos();
-        return;
-      }
-      if (!r.ok) { showError([r.error]); return; }
-      toast('Aviso publicado.');
-      /* Algunos servidores de desarrollo pierden la query: el id también va
-         por localStorage, igual que desde el buscador. */
-      try { localStorage.setItem('lofti-prop-detail', JSON.stringify({ id: draftId })); } catch (e) {}
-      window.location.href = 'propiedad?id=' + encodeURIComponent(draftId);
+
+      /* El botón queda deshabilitado mientras se publica, así que dos clics
+         seguidos no publican dos veces. «Publicada» solo se pinta si
+         publishProperty devolvió ok: un `{ok:false}` devuelve el botón a su
+         texto sin más. */
+      window.LOFTI_UI.conEstados(pubBtn,
+        { trabajando: 'Publicando…', hecho: 'Publicada' },
+        function () { return SERVICE.publishProperty(draftId); }
+      ).then(function (r) {
+        if (!r.ok && r.faltanFotos !== undefined) {
+          /* No se queda en el error: se dice a dónde ir a resolverlo. */
+          showError([r.error + ' Tómalas en «Fotos de tu propiedad».']);
+          refrescarEnlaceDeFotos();
+          return;
+        }
+        if (!r.ok) { showError([r.error]); return; }
+        toast('Aviso publicado.');
+        /* Algunos servidores de desarrollo pierden la query: el id también va
+           por localStorage, igual que desde el buscador. */
+        try { localStorage.setItem('lofti-prop-detail', JSON.stringify({ id: draftId })); } catch (e) {}
+        window.location.href = 'propiedad?id=' + encodeURIComponent(draftId);
+      }).catch(function (e) {
+        showError([(e && e.message) || 'No pudimos publicar el aviso.']);
+      });
     });
   }
 

@@ -188,10 +188,23 @@
 
     galeria.querySelectorAll('[data-del]').forEach(function (b) {
       b.addEventListener('click', function () {
-        window.LOFTI_FOTOS.borrar(b.dataset.del)
-          .then(refrescar)
-          .then(function () { toast('Fotografía eliminada.'); })
-          .catch(function () { toast('No pudimos eliminar la fotografía.'); });
+        /* Borrar una fotografía no se deshace: el Blob se va de IndexedDB y
+           hay que volver a tomarla. Antes bastaba un clic. */
+        var f = fotos.filter(function (x) { return x.id === b.dataset.del; })[0];
+        var amb = f && ambiente(f.espacio);
+        window.LOFTI_DIALOG.confirmar({
+          titulo: '¿Eliminar esta fotografía?',
+          texto: (amb ? 'Es la del ' + amb.nombre.toLowerCase() + '. ' : '')
+            + 'Tendrás que tomarla otra vez con la cámara.',
+          confirmar: 'Eliminar',
+          volver: 'Conservarla'
+        }).then(function (sí) {
+          if (!sí) return;
+          return window.LOFTI_FOTOS.borrar(b.dataset.del)
+            .then(refrescar)
+            .then(function () { toast('Fotografía eliminada.'); })
+            .catch(function () { toast('No pudimos eliminar la fotografía.'); });
+        });
       });
     });
 

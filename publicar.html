@@ -36,6 +36,7 @@
 <script src="js/demo-fixtures.js" defer></script>
 <script src="js/demo-state.js" defer></script>
 <script src="js/demo-session.js" defer></script>
+<script src="js/lofti-ui.js" defer></script>
 <script src="js/fotos.js" defer></script>
 <script src="js/demo-service.js" defer></script>
 <script src="js/api.js" defer></script>
@@ -53,6 +54,14 @@
 
   <div class="shell pub-layout">
     <ol class="gw-steps" id="pub-steps" aria-label="Pasos de la publicación"></ol>
+
+    <!-- El <ol> se ve, pero al avanzar no se anunciaba nada. Esto sí: role
+         status lee el paso nuevo, y la barra da el avance de un vistazo. -->
+    <div class="pub-progress">
+      <label class="pub-progress-label" for="pub-progress" id="pub-progress-text" role="status"></label>
+      <progress class="pub-progress-bar" id="pub-progress" value="1" max="5"></progress>
+    </div>
+
     <p class="demo-watermark-inline">PUBLICACIÓN DE DEMOSTRACIÓN — EL AVISO NO SALE DE ESTA CUENTA</p>
 
     <div class="card card-padded">
