@@ -34,6 +34,7 @@ model User {
   initiatedConversations Conversation[] @relation("InitiatedConversations")
   notifications Notification[]
   conditionPhotos ConditionPhoto[]
+  contractParties ContractParty[]
 }
 
 // ─── Properties ───
@@ -223,6 +224,10 @@ model Contract {
   versions    ContractVersion[]
   conditionPhotos ConditionPhoto[]
   conditionPhases ConditionPhase[]
+  parties         ContractParty[]
+  signatures      PartySignature[]
+  plans           DistributionPlan[]
+  accounts        MonthlyAccount[]
 }
 
 // ─── Estado del inmueble: fotografías de entrada y de salida ───
@@ -321,4 +326,144 @@ model Payment {
   contract Contract @relation(fields: [contractId], references: [id])
 
   @@unique([contractId, periodMonth, periodYear])
+}
+
+/// Quien participa en un contrato y con que facultades. Sustituye la suposicion
+/// de que hay un solo arrendatario: Contract.tenantId y Contract.ownerId se
+/// conservan como titular historico durante la migracion y siguen poblados.
+///
+/// Una misma persona puede tener varios roles en un contrato, por eso la clave
+/// unica incluye el rol. Pagar una cuota no concede derechos: las facultades
+/// son explicitas y se revocan sin borrar el historial.
+model ContractParty {
+  id         Int    @id @default(autoincrement())
+  contractId Int
+  userId     Int
+  /// titular | coarrendatario | ocupante | aportante | fiador | codeudor |
+  /// propietario | representante | receptor
+  role       String
+
+  /// Facultades, todas negadas por defecto.
+  canSign        Boolean @default(false)
+  canPay         Boolean @default(false)
+  canViewContract Boolean @default(false)
+  canViewPayments Boolean @default(false)
+  canMessage     Boolean @default(false)
+  canReportIssue Boolean @default(false)
+
+  /// Vigencia de la participacion, en ISO 8601 corto.
+  fromDate String
+  toDate   String?
+
+  /// Aceptacion por version del contrato: aceptar la version 2 no acepta la 3.
+  acceptedVersion Int?
+  acceptedAt      DateTime?
+
+  invitedById Int?
+  revokedAt   DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  contract Contract @relation(fields: [contractId], references: [id])
+  user     User     @relation(fields: [userId], references: [id])
+  signatures PartySignature[]
+  shares     DistributionShare[]
+  charges    AccountCharge[]
+
+  @@unique([contractId, userId, role])
+  @@index([contractId])
+  @@index([userId])
+}
+
+/// Firma de una parte sobre una version concreta. Reemplaza la pareja de
+/// booleanos tenantSigned/ownerSigned, que se conserva mientras dure la
+/// migracion. Con varios firmantes, dos booleanos no pueden decir quien firmo.
+model PartySignature {
+  id         Int      @id @default(autoincrement())
+  contractId Int
+  version    Int
+  partyId    Int
+  signedAt   DateTime @default(now())
+  method     String?
+
+  contract Contract      @relation(fields: [contractId], references: [id])
+  party    ContractParty @relation(fields: [partyId], references: [id])
+
+  @@unique([contractId, version, partyId])
+  @@index([contractId, version])
+}
+
+/// Como se reparte un concepto entre las partes, con vigencia por tramos. Un
+/// cambio de reparto abre un tramo nuevo y no reescribe los meses ya cerrados.
+model DistributionPlan {
+  id         Int    @id @default(autoincrement())
+  contractId Int
+  /// rent | lofti_fee | common_expenses | deposit
+  concept    String
+  /// Tramo de vigencia en formato YYYY-MM, inclusivo.
+  fromPeriod String
+  toPeriod   String?
+  createdById Int
+  createdAt  DateTime @default(now())
+
+  contract Contract            @relation(fields: [contractId], references: [id])
+  shares   DistributionShare[]
+
+  @@unique([contractId, concept, fromPeriod])
+  @@index([contractId, concept])
+}
+
+/// Proporcion exacta de una parte dentro de un plan. Fraccion entera para no
+/// arrastrar error de coma flotante: la suma de numerator/denominator de un
+/// plan debe dar exactamente 1, y se valida antes de guardar.
+model DistributionShare {
+  id          Int @id @default(autoincrement())
+  planId      Int
+  partyId     Int
+  numerator   Int
+  denominator Int
+
+  plan  DistributionPlan @relation(fields: [planId], references: [id])
+  party ContractParty    @relation(fields: [partyId], references: [id])
+
+  @@unique([planId, partyId])
+}
+
+/// La obligacion de un mes, por concepto. Es la unidad que debe ser unica:
+/// un contrato no puede devengar dos veces la renta de enero. Payment mantiene
+/// su propia restriccion y no se toca.
+model MonthlyAccount {
+  id          Int    @id @default(autoincrement())
+  contractId  Int
+  periodYear  Int
+  periodMonth Int
+  /// rent | lofti_fee | common_expenses
+  concept     String
+  /// Devengado en pesos enteros.
+  accruedClp  Int
+  dueDate     String
+  /// Cerrado deja de recalcularse aunque cambien tarifas o partes.
+  closedAt    DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  contract Contract        @relation(fields: [contractId], references: [id])
+  charges  AccountCharge[]
+
+  @@unique([contractId, periodYear, periodMonth, concept])
+  @@index([contractId, periodYear, periodMonth])
+}
+
+/// Cuota asignada a una parte dentro de una cuenta mensual. La suma de las
+/// cuotas de una cuenta debe coincidir al peso con accruedClp.
+model AccountCharge {
+  id        Int @id @default(autoincrement())
+  accountId Int
+  partyId   Int
+  amountClp Int
+
+  account MonthlyAccount @relation(fields: [accountId], references: [id])
+  party   ContractParty  @relation(fields: [partyId], references: [id])
+
+  @@unique([accountId, partyId])
 }

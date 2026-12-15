@@ -29,3 +29,76 @@ export function quoteMonthly(opts) {
                'Revisar si los cargos de Lofti incluyen IVA antes de usar como ingresos contables']
   };
 }
+
+/* ── Reparto de un monto entre varias partes ─────────────────────────────
+   Una cuenta mensual se reparte entre las partes segun proporciones exactas.
+   Dos exigencias que no admiten atajos: la suma de las proporciones debe ser
+   exactamente 1, y la suma de las cuotas repartidas debe coincidir al peso
+   con el total. Con tres partes iguales y $10.000 eso obliga a 3.334 / 3.333
+   / 3.333: alguien recibe el peso sobrante y hay que decir quien.
+
+   Metodo: mayor resto. Cada parte recibe el entero inferior de su proporcion
+   y los pesos que faltan van a los restos mayores. Desempate documentado:
+   a igual resto, primero el partyId menor, para que dos ejecuciones con los
+   mismos datos repartan igual.
+
+   Aritmetica entera en todo el camino. Las proporciones se llevan a un
+   denominador comun y nunca se convierte a coma flotante, que para 1/3
+   introduce un error que despues no cuadra al peso. */
+
+function mcd(a, b) { while (b) { var t = a % b; a = b; b = t; } return a; }
+function mcm(a, b) { return a / mcd(a, b) * b; }
+
+function repartirMonto(totalClp, shares) {
+  if (!Number.isSafeInteger(totalClp) || totalClp < 0) {
+    throw new Error('El total debe ser un entero no negativo en CLP');
+  }
+  if (!Array.isArray(shares) || shares.length === 0) {
+    throw new Error('Hace falta al menos una parte para repartir');
+  }
+
+  var i, s;
+  for (i = 0; i < shares.length; i++) {
+    s = shares[i];
+    if (!Number.isSafeInteger(s.numerator) || s.numerator < 0) {
+      throw new Error('Numerador invalido en la parte ' + s.partyId);
+    }
+    if (!Number.isSafeInteger(s.denominator) || s.denominator <= 0) {
+      throw new Error('Denominador invalido en la parte ' + s.partyId);
+    }
+  }
+
+  /* Denominador comun, para sumar las proporciones sin perder exactitud. */
+  var D = 1;
+  for (i = 0; i < shares.length; i++) D = mcm(D, shares[i].denominator);
+  if (!Number.isSafeInteger(D) || !Number.isSafeInteger(D * totalClp)) {
+    throw new Error('Las proporciones son demasiado finas para calcularlas sin perder exactitud');
+  }
+
+  var escaladas = shares.map(function (x) {
+    return { partyId: x.partyId, n: x.numerator * (D / x.denominator) };
+  });
+  var suma = escaladas.reduce(function (a, x) { return a + x.n; }, 0);
+  if (suma !== D) {
+    throw new Error('Las proporciones deben sumar exactamente 1');
+  }
+
+  var partes = escaladas.map(function (x) {
+    var producto = totalClp * x.n;
+    return { partyId: x.partyId, amountClp: Math.floor(producto / D), resto: producto % D };
+  });
+
+  var repartido = partes.reduce(function (a, x) { return a + x.amountClp; }, 0);
+  var sobrante = totalClp - repartido;
+
+  /* Mayor resto primero; a igual resto, el partyId menor. */
+  var orden = partes.slice().sort(function (a, b) {
+    if (b.resto !== a.resto) return b.resto - a.resto;
+    return a.partyId < b.partyId ? -1 : a.partyId > b.partyId ? 1 : 0;
+  });
+  for (i = 0; i < sobrante; i++) orden[i].amountClp += 1;
+
+  return partes.map(function (x) { return { partyId: x.partyId, amountClp: x.amountClp }; });
+}
+
+export { repartirMonto };
