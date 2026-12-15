@@ -3133,6 +3133,13 @@ body.modal-open { overflow: hidden; }
   .pay-table .pay-amount { font-size: 1.375rem; font-weight: 600; }
   .pay-table .pay-accion:empty { display: none; }
   .pay-table .pay-accion { margin-top: 10px; }
+  /* La tabla de garantía se salía 6 px a 320: tres columnas con padding fijo
+     no caben. Reparte el ancho y deja romper el texto largo, en vez de
+     empujar la página. */
+  .gar-tabla { table-layout: fixed; }
+  .gar-tabla th,
+  .gar-tabla td { padding: 9px 8px; overflow-wrap: anywhere; }
+
   .pay-table .pay-accion .btn,
   .pay-table .pay-accion button { width: 100%; }
 }
