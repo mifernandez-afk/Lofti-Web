@@ -300,3 +300,40 @@ test('lo disponible para imputar nunca es negativo', () => {
   assert.equal(disponibleParaImputar(150000, 200000), 0, 'un sobrepago no deja hueco');
   assert.throws(() => disponibleParaImputar(-1, 0), /no negativo/);
 });
+
+/* ── Gastos comunes en el total del arrendatario ──────────────────────────
+   Tres pantallas calculaban el total por su cuenta y decían tres cifras:
+   el buscador omitía los gastos comunes, guardados y la ficha también. Ahora
+   el monto sale de un solo sitio. */
+
+test('los gastos comunes se suman al total del arrendatario', () => {
+  const q = quoteMonthly({ rentClp: 420000, method: 'debit', gastosComunesClp: 55000 });
+  assert.equal(q.tenantTotalClp, 430000);
+  assert.equal(q.tenantTotalConGcClp, 485000);
+  assert.equal(q.gastosComunesClp, 55000);
+});
+
+test('sin gastos comunes declarados no se inventa un total', () => {
+  const q = quoteMonthly({ rentClp: 420000, method: 'debit' });
+  assert.equal(q.gastosComunesClp, null);
+  assert.equal(q.tenantTotalConGcClp, null, 'null es «no declarado», no cero');
+});
+
+test('cero gastos comunes no es lo mismo que no declarados', () => {
+  const q = quoteMonthly({ rentClp: 590000, method: 'debit', gastosComunesClp: 0 });
+  assert.equal(q.gastosComunesClp, 0);
+  assert.equal(q.tenantTotalConGcClp, 600000, 'declarado en cero sí da total');
+});
+
+test('los gastos comunes no cambian lo que recibe el propietario ni la comision Venti', () => {
+  const sin = quoteMonthly({ rentClp: 420000, method: 'debit' });
+  const con = quoteMonthly({ rentClp: 420000, method: 'debit', gastosComunesClp: 55000 });
+  assert.equal(con.ownerNetClp, sin.ownerNetClp, 'la comunidad cobra los gastos, no Lofti');
+  assert.equal(con.ventiFeeClp, sin.ventiFeeClp, 'Venti cobra sobre la renta, no sobre los gastos');
+  assert.equal(con.loftiFeeTotalClp, 20000, 'el modelo de negocio no cambia');
+});
+
+test('unos gastos comunes negativos o fraccionados se rechazan', () => {
+  assert.throws(() => quoteMonthly({ rentClp: 420000, method: 'debit', gastosComunesClp: -1 }));
+  assert.throws(() => quoteMonthly({ rentClp: 420000, method: 'debit', gastosComunesClp: 55000.5 }));
+});

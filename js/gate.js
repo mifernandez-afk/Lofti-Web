@@ -25,7 +25,9 @@
     'lofti.demo.flow.v1',
     'lofti.demo.v1',
     'lofti.demo.ds-activity.v2',
-    'lofti.demo.ds-blank.v2'
+    'lofti.demo.ds-blank.v2',
+    'lofti.demo.ds-activity.v3',
+    'lofti.demo.ds-blank.v3'
   ];
 
   function clearDemo() {

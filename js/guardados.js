@@ -43,7 +43,7 @@
     }
 
     container.innerHTML = '<div class="fav-grid">' + props.map(function (p) {
-      var q = SERVICE.quoteOrNull(p.precio);
+      var q = SERVICE.quoteOrNull(p.precio, 'debit', p.gastosComunes);
       /* Las fotos del catálogo son { src, alt }, no cadenas. */
       var first = (p.photos && p.photos[0]) || null;
       var photo = first
@@ -58,7 +58,13 @@
             + esc(p.banos) + 'B' + (p.m2 ? ' · ' + esc(p.m2) + ' m²' : '') + '</p>'
           + '<div class="fav-card-price">' + (p.precio ? fmt(p.precio) + ' /mes' : 'Sin arriendo definido') + '</div>'
           /* El total con Lofti, no solo la renta: es lo que se paga de verdad. */
-          + (q ? '<p class="muted small">Con Lofti pagas ' + fmt(q.tenantTotalClp) + ' al mes</p>' : '')
+          /* Mismo total que el buscador y que la ficha, gastos comunes
+             incluidos: tres pantallas decian tres cifras distintas. */
+          + (q
+            ? '<p class="muted small">' + (q.tenantTotalConGcClp !== null
+                ? fmt(q.tenantTotalConGcClp) + ' al mes con gastos comunes'
+                : 'Con Lofti pagas ' + fmt(q.tenantTotalClp) + ' al mes') + '</p>'
+            : '')
           + '<div class="fav-card-actions">'
             + '<a class="btn btn-brand btn-sm" href="propiedad?id=' + esc(p.id) + '" data-detail="' + esc(p.id) + '">Ver detalle</a>'
             + '<button type="button" class="fav-remove" data-remove="' + esc(p.id) + '">Quitar de guardados</button>'

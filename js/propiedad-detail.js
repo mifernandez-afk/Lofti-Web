@@ -107,8 +107,11 @@
   function renderProperty(d, demoFlag) {
     var tipoText = TIPO_LABEL[d.tipo] || d.tipo || '';
     var st = myState(d);
-    var q = isDemo ? SERVICE.quoteOrNull(d.precio) : null;
-    var total = q ? q.tenantTotalClp : d.precio + 10000;
+    var q = isDemo ? SERVICE.quoteOrNull(d.precio, 'debit', d.gastosComunes) : null;
+    /* El total que se muestra incluye gastos comunes cuando estan declarados,
+       igual que el buscador y guardados. Sin dato no se inventa la suma. */
+    var total = q ? (q.tenantTotalConGcClp !== null ? q.tenantTotalConGcClp : q.tenantTotalClp)
+                  : d.precio + 10000;
     var rented = d.status === 'rented';
     var mine = isDemo && d.ownerId === SESSION.userId();
 

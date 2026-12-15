@@ -44,17 +44,22 @@ var LOFTI_DEMO_SERVICE = (function () {
   /* Para una propiedad que todavía no tiene arriendo: null en vez de
      excepción. quote() sigue siendo estricta, que es lo que protege los
      montos; esto solo dice "aún no hay nada que cotizar". */
-  function quoteOrNull(rentClp, method) {
+  function quoteOrNull(rentClp, method, gastosComunesClp) {
     if (!rentClp || rentClp <= 0) return null;
-    return quote(rentClp, method);
+    return quote(rentClp, method, gastosComunesClp);
   }
 
-  function quote(rentClp, method) {
-    var q = window.quoteMonthly({ rentClp: rentClp, method: method || 'debit' });
+  function quote(rentClp, method, gastosComunesClp) {
+    var q = window.quoteMonthly({
+      rentClp: rentClp, method: method || 'debit',
+      gastosComunesClp: gastosComunesClp == null ? null : gastosComunesClp
+    });
     return {
       rentClp: rentClp,
       tenantFeeClp: 10000,
       tenantTotalClp: q.tenantTotalClp,
+      gastosComunesClp: q.gastosComunesClp,
+      tenantTotalConGcClp: q.tenantTotalConGcClp,
       ownerFeeClp: 10000,
       gatewayFeeClp: q.ventiFeeClp,
       ownerNetClp: q.ownerNetClp,

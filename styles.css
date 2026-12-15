@@ -2444,7 +2444,7 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 /* Card enhancements §41 */
 .exp-comuna { font: 500 .8125rem/1 var(--sans); color: var(--brand); margin: 0 0 4px; }
 .exp-details { font: 400 .8125rem/1 var(--sans); color: var(--muted); margin: 0 0 8px; }
-.exp-total-hint { font: 400 .6875rem/1 var(--sans); color: var(--muted); display: inline; }
+.exp-total-hint { font: 400 .6875rem/1 var(--sans); color: var(--muted); display: block; margin-top: 2px; }
 
 /* Map loading overlay */
 .map-loading-overlay { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: var(--surface); color: var(--muted); font: 400 .875rem/1 var(--sans); }
@@ -3019,3 +3019,8 @@ body.modal-open { overflow: hidden; }
   .estado-cam-vista { aspect-ratio: 3 / 4; }
   .estado-cam-botones .btn { flex: 1 1 100%; }
 }
+
+/* --- Tarjeta del buscador: enlace real y corazón hermano --- */
+.exp-card { position: relative; }
+.exp-link { display: block; color: inherit; text-decoration: none; }
+.exp-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }

@@ -21,6 +21,11 @@ var LOFTI_DEMO_FIXTURES = (function () {
     var m = d.getMonth() + 1;
     return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m;
   }
+  /* Fecha de publicacion, para que «Mas recientes» ordene por algo real.
+     Dias fijos hacia atras: mismas fixtures, mismo orden, siempre. */
+  var DIAS_PUBLICADA = { 1: 3, 2: 12, 3: 1, 4: 28, 5: 7, 6: 45, 7: 19, 8: 2, 9: 34, 20: 9, 21: 22 };
+  function publicada(id, now) { return iso(addDays(now, -(DIAS_PUBLICADA[id] || 60))); }
+
   function addDays(base, n) { var d = new Date(base.getTime()); d.setDate(d.getDate() + n); return d; }
   function addMonths(base, n) { var d = new Date(base.getTime()); d.setMonth(d.getMonth() + n); return d; }
   function firstOfMonth(base, n) { return new Date(base.getFullYear(), base.getMonth() + (n || 0), 1); }
@@ -55,49 +60,49 @@ var LOFTI_DEMO_FIXTURES = (function () {
     var soon = iso(addDays(now, 20));
     var later = iso(addDays(now, 45));
     return [
-      { id: 1, ownerId: 'u-owner-2', titulo: 'Departamento luminoso en Providencia', comuna: 'Providencia',
+      { id: 1, ownerId: 'u-owner-2', publicadaEn: publicada(1, now), titulo: 'Departamento luminoso en Providencia', comuna: 'Providencia',
         sector: 'Cerca de Av. Providencia', tipo: 'departamento', precio: 420000, gastosComunes: 55000,
         piezas: 2, banos: 1, m2: 48, amoblado: false, lat: -33.432, lng: -70.614,
         status: 'published', disponible: soon, photos: [photo(DEMO_IMG), photo(DEMO_IMG_2)],
         descripcion: 'Dos dormitorios, living comedor y cocina separada. Edificio con conserjería. A ocho cuadras del metro.',
         demo: true },
-      { id: 2, ownerId: 'u-owner-2', titulo: 'Departamento en Ñuñoa, cerca del metro', comuna: 'Ñuñoa',
+      { id: 2, ownerId: 'u-owner-2', publicadaEn: publicada(2, now), titulo: 'Departamento en Ñuñoa, cerca del metro', comuna: 'Ñuñoa',
         sector: 'Sector Plaza Ñuñoa', tipo: 'departamento', precio: 380000, gastosComunes: 48000,
         piezas: 2, banos: 1, m2: 52, amoblado: false, lat: -33.456, lng: -70.598,
         status: 'published', disponible: soon, photos: [photo(DEMO_IMG_2)],
         descripcion: 'Departamento interior, silencioso, con logia. Estacionamiento opcional.',
         demo: true },
-      { id: 3, ownerId: 'u-owner-3', titulo: 'Casa familiar en Las Condes', comuna: 'Las Condes',
+      { id: 3, ownerId: 'u-owner-3', publicadaEn: publicada(3, now), titulo: 'Casa familiar en Las Condes', comuna: 'Las Condes',
         sector: 'Sector Estoril', tipo: 'casa', precio: 590000, gastosComunes: 0,
         piezas: 3, banos: 2, m2: 74, amoblado: false, lat: -33.414, lng: -70.575,
         status: 'published', disponible: later, photos: [],
         descripcion: 'Casa de un piso con patio y quincho. Tres dormitorios, dos baños.',
         demo: true },
-      { id: 4, ownerId: 'u-owner-3', titulo: 'Estudio en Santiago Centro', comuna: 'Santiago',
+      { id: 4, ownerId: 'u-owner-3', publicadaEn: publicada(4, now), titulo: 'Estudio en Santiago Centro', comuna: 'Santiago',
         sector: 'Barrio República', tipo: 'estudio', precio: 270000, gastosComunes: 40000,
         piezas: 1, banos: 1, m2: 34, amoblado: true, lat: -33.446, lng: -70.656,
         status: 'published', disponible: iso(addDays(now, 8)), photos: [photo(DEMO_IMG_3)],
         descripcion: 'Estudio amoblado con cocina americana. Incluye cama, escritorio y refrigerador.',
         demo: true },
-      { id: 5, ownerId: 'u-owner-2', titulo: 'Casa con terraza en Macul', comuna: 'Macul',
+      { id: 5, ownerId: 'u-owner-2', publicadaEn: publicada(5, now), titulo: 'Casa con terraza en Macul', comuna: 'Macul',
         sector: 'Sector Av. Macul', tipo: 'casa', precio: 450000, gastosComunes: 0,
         piezas: 3, banos: 2, m2: 68, amoblado: false, lat: -33.489, lng: -70.599,
         status: 'published', disponible: soon, photos: [photo(DEMO_IMG)],
         descripcion: 'Casa con terraza techada y estacionamiento. Cerca de colegios y feria.',
         demo: true },
-      { id: 6, ownerId: 'u-owner-3', titulo: 'Habitación luminosa en Providencia', comuna: 'Providencia',
+      { id: 6, ownerId: 'u-owner-3', publicadaEn: publicada(6, now), titulo: 'Habitación luminosa en Providencia', comuna: 'Providencia',
         sector: 'Barrio Bellas Artes', tipo: 'habitacion', precio: 330000, gastosComunes: 0,
         piezas: 1, banos: 1, m2: 16, amoblado: true, lat: -33.429, lng: -70.610,
         status: 'published', disponible: iso(addDays(now, 5)), photos: [photo(DEMO_IMG_3)],
         descripcion: 'Pieza amoblada con baño privado. Cocina y living compartidos con dos residentes.',
         demo: true },
-      { id: 7, ownerId: 'u-owner-3', titulo: 'Habitación amplia en Ñuñoa', comuna: 'Ñuñoa',
+      { id: 7, ownerId: 'u-owner-3', publicadaEn: publicada(7, now), titulo: 'Habitación amplia en Ñuñoa', comuna: 'Ñuñoa',
         sector: 'Sector Irarrázaval', tipo: 'habitacion', precio: 260000, gastosComunes: 0,
         piezas: 1, banos: 1, m2: 14, amoblado: true, lat: -33.453, lng: -70.601,
         status: 'published', disponible: soon, photos: [],
         descripcion: 'Pieza amoblada, baño compartido con un residente. WiFi y gastos incluidos.',
         demo: true },
-      { id: 8, ownerId: 'u-owner-2', titulo: 'Departamento en Santiago, buen metro', comuna: 'Santiago',
+      { id: 8, ownerId: 'u-owner-2', publicadaEn: publicada(8, now), titulo: 'Departamento en Santiago, buen metro', comuna: 'Santiago',
         sector: 'Barrio Yungay', tipo: 'departamento', precio: 340000, gastosComunes: 45000,
         piezas: 2, banos: 1, m2: 50, amoblado: false, lat: -33.449, lng: -70.651,
         status: 'published', disponible: later, photos: [photo(DEMO_IMG_2)],
@@ -109,19 +114,19 @@ var LOFTI_DEMO_FIXTURES = (function () {
   /* ── Propiedades de la propietaria con actividad (u-owner-1) ─────── */
   function ownerProperties(now) {
     return [
-      { id: 20, ownerId: 'u-owner-1', titulo: 'Departamento 2D/1B en Ñuñoa', comuna: 'Ñuñoa',
+      { id: 20, ownerId: 'u-owner-1', publicadaEn: publicada(20, now), titulo: 'Departamento 2D/1B en Ñuñoa', comuna: 'Ñuñoa',
         sector: 'Sector Chile España', tipo: 'departamento', precio: 450000, gastosComunes: 52000,
         piezas: 2, banos: 1, m2: 55, amoblado: false, lat: -33.459, lng: -70.605,
         status: 'rented', disponible: null, photos: [photo(DEMO_IMG), photo(DEMO_IMG_2)],
         descripcion: 'Dos dormitorios con closet, living comedor y logia. Edificio con conserjería.',
         demo: true },
-      { id: 21, ownerId: 'u-owner-1', titulo: 'Departamento 1D/1B en Santiago Centro', comuna: 'Santiago',
+      { id: 21, ownerId: 'u-owner-1', publicadaEn: publicada(21, now), titulo: 'Departamento 1D/1B en Santiago Centro', comuna: 'Santiago',
         sector: 'Barrio Lastarria', tipo: 'departamento', precio: 390000, gastosComunes: 50000,
         piezas: 1, banos: 1, m2: 38, amoblado: true, lat: -33.438, lng: -70.642,
         status: 'published', disponible: iso(addDays(now, 12)), photos: [photo(DEMO_IMG_3)],
         descripcion: 'Un dormitorio amoblado, cocina equipada. A dos cuadras del metro.',
         demo: true },
-      { id: 22, ownerId: 'u-owner-1', titulo: 'Pieza en Macul', comuna: 'Macul',
+      { id: 22, ownerId: 'u-owner-1', publicadaEn: publicada(22, now), titulo: 'Pieza en Macul', comuna: 'Macul',
         sector: null, tipo: 'habitacion', precio: 0, gastosComunes: 0,
         piezas: 1, banos: 1, m2: 0, amoblado: false, lat: null, lng: null,
         status: 'draft', disponible: null, photos: [],

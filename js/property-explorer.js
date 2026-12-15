@@ -92,7 +92,7 @@
     if (window.LOFTI_SESSION && window.LOFTI_SESSION.isDemo()) {
       state.isDemo = true;
       state.loading = false;
-      DATA = filteredDemo();
+      DATA = ordenar(filteredDemo(), state.sort);
       state.total = DATA.length;
       state.pages = 1;
       state.page = 1;
@@ -144,12 +144,54 @@
       return {
         id: d.id, titulo: d.titulo, comuna: d.comuna, tipo: d.tipo, precio: d.precio,
         piezas: d.piezas, m2: d.m2, banos: d.banos,
+        /* gastosComunes se perdia en esta transformacion y el buscador
+           anunciaba un total sin ellos. null es «no declarado» y 0 es «no
+           tiene»: no son lo mismo y no se confunden. */
+        gastosComunes: d.gastosComunes === undefined ? null : d.gastosComunes,
+        publicadaEn: d.publicadaEn || null,
         bano: d.banos === 1 ? '1 baño' : d.banos + ' baños',
         lat: d.lat, lng: d.lng, desc: d.descripcion,
         photos: (d.photos || []).map(function (ph) { return ph.src || ph; }),
         demo: true
       };
     });
+  }
+
+  /* El orden elegido no se aplicaba: los cuatro modos devolvian la misma
+     lista. Se ordena sobre una copia, antes de paginar, con desempate por id
+     para que el resultado sea estable, y los valores desconocidos al final. */
+  function ordenar(lista, modo) {
+    var copia = lista.slice();
+    var porId = function (a, b) {
+      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    };
+    var num = function (campo, signo) {
+      return function (a, b) {
+        var x = a[campo], y = b[campo];
+        var xv = (typeof x === 'number' && isFinite(x));
+        var yv = (typeof y === 'number' && isFinite(y));
+        if (!xv && !yv) return porId(a, b);
+        if (!xv) return 1;          // desconocido al final
+        if (!yv) return -1;
+        if (x !== y) return signo * (x - y);
+        return porId(a, b);
+      };
+    };
+    if (modo === 'precio_asc') copia.sort(num('precio', 1));
+    else if (modo === 'precio_desc') copia.sort(num('precio', -1));
+    else if (modo === 'superficie_desc') copia.sort(num('m2', -1));
+    else {
+      /* Mas recientes, por fecha de publicacion real. */
+      copia.sort(function (a, b) {
+        var x = a.publicadaEn || '', y = b.publicadaEn || '';
+        if (!x && !y) return porId(a, b);
+        if (!x) return 1;
+        if (!y) return -1;
+        if (x !== y) return x < y ? 1 : -1;
+        return porId(a, b);
+      });
+    }
+    return copia;
   }
 
   function debouncedFetch() {
@@ -197,38 +239,53 @@
     }
   }
 
+  /* Un solo almacen de guardados. Antes esta pantalla escribia en la clave
+     'lofti-favs' de localStorage mientras guardados.html y la ficha usaban
+     LOFTI_DEMO_SERVICE: guardar aqui no aparecia alla, y los corazones de la
+     lista no reflejaban lo ya guardado. El servicio es el que manda, porque
+     es el que conoce al usuario activo; los favoritos legados no se
+     atribuyen a nadie.
+
+     El id no se convierte con parseInt: puede no ser numerico. */
+  function svc() { return window.LOFTI_DEMO_SERVICE; }
+
   function isFav(id) {
-    try { var f = JSON.parse(localStorage.getItem('lofti-favs') || '[]'); return f.indexOf(id) !== -1; } catch(e) { return false; }
+    var S = svc();
+    if (!S || typeof S.isSaved !== 'function') return false;
+    try { return !!S.isSaved(id); } catch (e) { return false; }
   }
+
   function toggleFav(id) {
+    var S = svc();
+    if (!S || typeof S.toggleSave !== 'function') return false;
     try {
-      var f = JSON.parse(localStorage.getItem('lofti-favs') || '[]');
-      var idx = f.indexOf(id);
-      if (idx === -1) f.push(id); else f.splice(idx, 1);
-      localStorage.setItem('lofti-favs', JSON.stringify(f));
-    } catch(e) {}
+      var r = S.toggleSave(id);
+      return !(r && r.ok === false);
+    } catch (e) { return false; }
   }
 
   function cardHTML(d) {
     var demoBadge = d.demo ? '<span class="exp-badge exp-badge--demo">Demo</span>' : '';
-    var favCls = isFav(d.id) ? ' exp-fav--active' : '';
     var photoSrc = (d.photos && d.photos.length) ? esc(d.photos[0].src || d.photos[0]) : null;
     var noPhoto = !photoSrc;
-    var totalEstimate = d.precio + 10000;
+    /* Los montos salen de quoteMonthly, no de una suma propia: el buscador,
+       guardados y la ficha tienen que decir la misma cifra al peso. */
+    var q = window.quoteMonthly({ rentClp: d.precio, method: 'debit', gastosComunesClp: d.gastosComunes });
+    var porLofti = q.tenantTotalClp;
+    var gc = q.gastosComunesClp;
+    var conGc = q.tenantTotalConGcClp;
 
     var details = [];
     if (d.piezas) details.push(d.piezas + (d.piezas === 1 ? ' dorm' : ' dorm'));
     if (d.banos) details.push(d.bano);
     if (d.m2) details.push(d.m2 + ' m²');
 
-    return '<div class="exp-photo" style="background:' + (TINT[d.comuna] || 'var(--surface)') + '">'
+    return '<a class="exp-link" href="propiedad?id=' + encodeURIComponent(d.id) + '">'
+      + '<div class="exp-photo" style="background:' + (TINT[d.comuna] || 'var(--surface)') + '">'
       + (noPhoto
         ? '<div class="exp-no-photo"><svg width="32" height="32" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-house"/></svg><span>Sin fotografías</span></div>'
         : '<img class="exp-img" src="' + photoSrc + '" alt="' + esc(d.titulo) + '" loading="lazy">')
       + (d.demo ? '<span class="exp-badge">Ejemplo</span>' : '') + demoBadge
-      + '<button type="button" class="exp-fav' + favCls + '" data-fav="' + d.id + '" aria-label="Guardar propiedad">'
-      + '<svg width="20" height="20" viewBox="0 0 256 256"><path d="M240,98a57.63,57.63,0,0,1-17,41L128,236,33,139A58,58,0,0,1,114.8,57.2a57.5,57.5,0,0,1,13.2,12.6,57.76,57.76,0,0,1,96-20.74A57.56,57.56,0,0,1,240,98Z"/></svg>'
-      + '</button>'
       + '<span class="exp-tag">' + esc(TIPO_LABEL[d.tipo] || d.tipo || '') + '</span>'
       + '</div>'
       + '<div class="exp-body">'
@@ -236,8 +293,37 @@
       + '<p class="exp-comuna">' + esc(d.comuna) + '</p>'
       + '<p class="exp-details">' + details.join(' · ') + '</p>'
       + '<div class="exp-price">' + fmt(d.precio) + ' <span>/mes</span></div>'
-      + '<p class="exp-total">Costo total estimado: ' + fmt(totalEstimate) + '/mes <span class="exp-total-hint">(arriendo + comisión Lofti)</span></p>'
-      + '</div>';
+      /* Antes decia «total estimado» sin los gastos comunes, que en la
+         primera ficha son $55.000. El total manda y el desglose va debajo.
+         Sin dato declarado no se inventa un total. */
+      + (conGc !== null
+        ? '<p class="exp-total">' + fmt(conGc) + ' al mes con gastos comunes'
+          + '<span class="exp-total-hint">' + fmt(porLofti) + ' por Lofti'
+          + (gc > 0 ? ' + ' + fmt(gc) + ' de gastos comunes' : ' · sin gastos comunes')
+          + '</span></p>'
+        : '<p class="exp-total">' + fmt(porLofti) + ' al mes por Lofti'
+          + '<span class="exp-total-hint">gastos comunes por confirmar</span></p>')
+      + '</div></a>'
+      + botonFav(d);
+  }
+
+  function nombreFav(guardada, titulo) {
+    return guardada ? ('Quitar ' + titulo + ' de guardados') : ('Guardar ' + titulo);
+  }
+
+  function botonFav(d) {
+    var guardada = isFav(d.id);
+    return '<button type="button" class="exp-fav' + (guardada ? ' exp-fav--active' : '') + '"'
+      + ' aria-pressed="' + (guardada ? 'true' : 'false') + '"'
+      + ' aria-label="' + esc(nombreFav(guardada, d.titulo)) + '">'
+      + '<svg width="20" height="20" viewBox="0 0 256 256" aria-hidden="true"><path d="M240,98a57.63,57.63,0,0,1-17,41L128,236,33,139A58,58,0,0,1,114.8,57.2a57.5,57.5,0,0,1,13.2,12.6,57.76,57.76,0,0,1,96-20.74A57.56,57.56,0,0,1,240,98Z"/></svg>'
+      + '</button>';
+  }
+
+  function pintarFav(btn, guardada, titulo) {
+    btn.classList.toggle('exp-fav--active', guardada);
+    btn.setAttribute('aria-pressed', guardada ? 'true' : 'false');
+    btn.setAttribute('aria-label', nombreFav(guardada, titulo));
   }
 
   // --- Loading skeleton ---
@@ -681,22 +767,37 @@
         grid.querySelector('[data-action="clear-filters"]').addEventListener('click', function() { var b = $('exp-clear-filters'); if (b) b.click(); });
       }
       list.forEach(function (d) {
-        var el = document.createElement('button');
-        el.type = 'button';
+        /* Antes era un <button> que contenia otro <button>: HTML invalido, y
+           el corazon dependia de parar la propagacion. Ahora la tarjeta es un
+           article con un enlace real —se puede abrir en otra pestana— y el
+           corazon es su hermano, no su hijo. */
+        var el = document.createElement('article');
         el.className = 'exp-card';
         el.innerHTML = cardHTML(d);
         el.__lofti = d;
-        el.addEventListener('click', function (ev) {
-          if (ev.target.closest('.exp-fav')) {
-            ev.stopPropagation();
-            var btn = ev.target.closest('.exp-fav');
-            var id = parseInt(btn.dataset.fav, 10);
-            toggleFav(id);
-            btn.classList.toggle('exp-fav--active');
-            return;
-          }
-          if (window.openProp) window.openProp(this.__lofti);
-        });
+
+        var enlace = el.querySelector('.exp-link');
+        if (enlace) {
+          enlace.addEventListener('click', function (ev) {
+            /* Con Ctrl, Cmd o rueda, que el navegador haga lo suyo. */
+            if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button === 1) return;
+            if (window.openProp) { ev.preventDefault(); window.openProp(d); }
+          });
+        }
+
+        var fav = el.querySelector('.exp-fav');
+        if (fav) {
+          fav.addEventListener('click', function (ev) {
+            ev.preventDefault();
+            var antes = fav.getAttribute('aria-pressed') === 'true';
+            /* Se pinta al instante y se deshace si el guardado falla. */
+            pintarFav(fav, !antes, d.titulo);
+            if (!toggleFav(d.id)) {
+              pintarFav(fav, antes, d.titulo);
+              if (typeof loftiToast === 'function') loftiToast('No pudimos guardar esta vivienda.', 3000);
+            }
+          });
+        }
         grid.appendChild(el);
       });
     }

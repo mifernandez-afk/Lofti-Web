@@ -142,10 +142,26 @@ var LOFTI_DEMO = (function () {
 /* ── Conjuntos de datos ficticios ──────────────────────────────────── */
 var LOFTI_DEMO_STORE = (function () {
   'use strict';
-  var VERSION = 2;
+  /* v3: las fixtures ganaron publicadaEn. Un dataset v2 guardado antes del
+     cambio no tiene ese campo, y el buscador ordenaba por nada sin decirlo.
+     Subir la version descarta las copias viejas en vez de leer campos que no
+     estan. Cada cambio de forma de las fixtures sube este numero. */
+  var VERSION = 3;
   var cache = {};
 
   function keyFor(datasetId) { return 'lofti.demo.' + datasetId + '.v' + VERSION; }
+
+  /* Las versiones anteriores ya no se leen: borrarlas libera la cuota. */
+  (function purgarViejas() {
+    try {
+      for (var i = localStorage.length - 1; i >= 0; i--) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf('lofti.demo.') !== 0) continue;
+        var m = k.match(/\.v(\d+)$/);
+        if (m && Number(m[1]) < VERSION) localStorage.removeItem(k);
+      }
+    } catch (e) { /* navegacion privada */ }
+  })();
 
   function build(datasetId) {
     if (!window.LOFTI_DEMO_FIXTURES) {

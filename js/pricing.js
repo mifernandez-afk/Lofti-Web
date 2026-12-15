@@ -7,6 +7,15 @@ function quoteMonthly(opts) {
   var vat = opts.vat != null ? opts.vat : 0.19;
   var debitRate = opts.debitRate != null ? opts.debitRate : 0.013;
   var creditRate = opts.creditRate != null ? opts.creditRate : 0.016;
+  /* Los gastos comunes no son ingreso de Lofti ni base de la comision Venti:
+     los cobra la comunidad. Entran aqui solo para que el total que ve el
+     arrendatario sea el mismo en el buscador, en guardados y en la ficha, que
+     antes no coincidian. null es «no declarado» y 0 es «no tiene». */
+  var gastosComunesClp = opts.gastosComunesClp != null ? opts.gastosComunesClp : null;
+  if (gastosComunesClp !== null &&
+      (!Number.isSafeInteger(gastosComunesClp) || gastosComunesClp < 0)) {
+    throw new Error('Los gastos comunes deben ser un entero no negativo en CLP');
+  }
 
   if (!Number.isSafeInteger(rentClp) || rentClp <= 0)
     throw new Error('La renta debe ser un entero positivo en CLP');
@@ -16,6 +25,8 @@ function quoteMonthly(opts) {
   var ventiFeeClp = Math.round(rentClp * rate * (1 + vat));
   return {
     tenantTotalClp: rentClp + tenantFeeClp,
+    gastosComunesClp: gastosComunesClp,
+    tenantTotalConGcClp: gastosComunesClp === null ? null : rentClp + tenantFeeClp + gastosComunesClp,
     ownerNetClp: rentClp - landlordFeeClp - ventiFeeClp,
     ventiFeeClp: ventiFeeClp,
     loftiFeeTotalClp: tenantFeeClp + landlordFeeClp,
