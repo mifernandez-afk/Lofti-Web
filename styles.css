@@ -1815,7 +1815,7 @@ body { background: var(--page-white); }
 .dash-quick-link .ico { flex-shrink: 0; color: var(--brand); }
 
 .dash-tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--line); padding-bottom: 0; }
-.dash-tab { background: none; border: none; border-bottom: 2px solid transparent; padding: 10px 16px; font: 500 .9375rem/1 var(--sans); color: var(--muted); cursor: pointer; transition: color .15s, border-color .15s; }
+.dash-tab { background: none; border: none; border-bottom: 2px solid transparent; padding: 15px 16px; font: 500 .9375rem/1 var(--sans); color: var(--muted); cursor: pointer; transition: color .15s, border-color .15s; }
 .dash-tab:hover { color: var(--ink); }
 .dash-tab.active { color: var(--brand); border-bottom-color: var(--brand); }
 
@@ -1860,7 +1860,7 @@ body { background: var(--page-white); }
   /* El carrusel de pestañas sí recorta lo suyo, pero crecía con sus hijos
      porque nadie le puso un ancho mínimo. */
   .dash-tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; min-width: 0; max-width: 100%; }
-  .dash-tab { white-space: nowrap; padding: 10px 12px; font-size: .875rem; }
+  .dash-tab { white-space: nowrap; padding: 15px 12px; font-size: .875rem; }
   .dash-pay-row { flex-wrap: wrap; }
   .dash-pay-right { flex-direction: row; gap: 8px; align-items: center; }
 }
@@ -2130,7 +2130,7 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 
 /* ═══════════════ Notificaciones ═══════════════ */
 .notif-filters { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--line); padding-bottom: 0; overflow-x: auto; }
-.notif-filter { background: none; border: none; border-bottom: 2px solid transparent; padding: 10px 14px; font: 500 .875rem/1 var(--sans); color: var(--muted); cursor: pointer; white-space: nowrap; transition: color .15s, border-color .15s; }
+.notif-filter { background: none; border: none; border-bottom: 2px solid transparent; padding: 15px 14px; font: 500 .875rem/1 var(--sans); color: var(--muted); cursor: pointer; white-space: nowrap; transition: color .15s, border-color .15s; }
 .notif-filter:hover { color: var(--ink); }
 .notif-filter.active { color: var(--brand); border-bottom-color: var(--brand); }
 
@@ -2238,7 +2238,10 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .pay-status--pagado { background: rgba(63,107,42,.1); color: var(--success); }
 .pay-status--pendiente { background: rgba(164,90,18,.1); color: var(--warning); }
 .pay-amount { font-family: var(--mono); font-weight: 500; }
-.pay-receipt-btn { background: none; border: none; color: var(--brand); cursor: pointer; text-decoration: underline; font: 400 .875rem/1 var(--sans); }
+.pay-receipt-btn { background: none; border: none; color: var(--brand); cursor: pointer; text-decoration: underline; font: 400 .875rem/1 var(--sans);
+  /* 44 px para el dedo: el fondo es transparente, así que el padding
+     agranda el área sin dibujar nada nuevo. */
+  padding: 15px 6px; margin: -15px -6px; }
 .pay-receipt-btn:hover { opacity: .7; }
 .pay-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 28px; }
 .pay-summary-card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 20px; text-align: center; }
@@ -2521,7 +2524,10 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 
 /* Secondary path links */
 .aj-paths-secondary { display: flex; gap: 20px; justify-content: center; margin-top: 24px; flex-wrap: wrap; }
-.aj-path-link { background: none; border: none; font: 500 .9375rem/1 var(--sans); color: var(--brand); cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 8px 0; transition: opacity .15s; }
+.aj-path-link { background: none; border: none; font: 500 .9375rem/1 var(--sans); color: var(--brand); cursor: pointer; display: flex; align-items: center; gap: 6px;
+  /* 44 px de alto para el dedo; sin fondo que dibujar, el padding solo
+     agranda el área. 15 de línea más 15 arriba y abajo. */
+  padding: 15px 4px; margin: -7px -4px; transition: opacity .15s; }
 .aj-path-link:hover { opacity: .7; text-decoration: underline; }
 
 /* Invite tabs spacing */
@@ -2946,7 +2952,7 @@ body.modal-open { overflow: hidden; }
 .estado-tab {
   border: none; background: transparent; cursor: pointer;
   font: 600 14px var(--sans); color: var(--muted);
-  padding: 10px 16px; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  padding: 14px 16px; border-bottom: 2px solid transparent; margin-bottom: -1px;
 }
 .estado-tab:hover { color: var(--ink); }
 .estado-tab[aria-selected="true"] { color: var(--brand); border-bottom-color: var(--brand); }
@@ -3786,3 +3792,40 @@ main, section, article { min-width: 0; }
 @media (prefers-reduced-motion: reduce) {
   .lf-cargando-ventana { animation: none; background: var(--match); }
 }
+
+/* V9-18 — Área táctil de los controles que sí se dibujan.
+   El chip del buscador y el botón de la puerta tienen fondo y borde: darles
+   padding los haría más gordos en pantalla. El pseudo-elemento extiende solo
+   la zona que recibe el toque, centrada, hasta los 44 px de referencia; el
+   dibujo no se mueve ni un píxel. */
+#explorar .exp-chip,
+.puerta-change-btn { position: relative; }
+
+#explorar .exp-chip::after,
+.puerta-change-btn::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  top: 50%; transform: translateY(-50%);
+  height: 44px;
+  /* No pinta: solo recoge el toque. */
+}
+
+/* V9-18b — Las píldoras de .v15-tab miden 31 px de alto en el móvil. Tienen
+   fondo y borde redondeado, así que crecerlas cambiaría el dibujo que ya
+   está aprobado. El pseudo-elemento extiende la zona que recibe el toque
+   hasta 44, centrada, sin pintar nada. */
+.v15-tab { position: relative; }
+.v15-tab::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  top: 50%; transform: translateY(-50%);
+  height: 44px;
+}
+
+/* V9-18c — Lista y Mapa medían 38 px de alto. Son los dos botones del
+   conmutador de vista del buscador, dentro de .view-switch; el selector
+   apunta al contenedor y deja intactos los ids exp-v-list y exp-v-map, de
+   los que depende el JavaScript. */
+.view-switch button { min-height: 44px; }

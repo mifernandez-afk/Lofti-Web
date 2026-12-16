@@ -262,9 +262,13 @@
   function reflejarEnControles() {
     var pares = [
       ['exp-tipo', state.tipo],
-      ['exp-price', state.maxPrice || ''],
-      ['exp-rooms', state.rooms || ''],
-      ['exp-bano', state.banos || ''],
+      /* Estos tres llaman «cualquiera» a value="0", no a la cadena vacía.
+         Con `|| ''` un 0 se convertía en '', que no es ninguna de sus
+         opciones, así que el navegador dejaba selectedIndex en -1 y el
+         selector salía en blanco: justo lo que esta función evita. */
+      ['exp-price', String(state.maxPrice || 0)],
+      ['exp-rooms', String(state.rooms || 0)],
+      ['exp-bano', String(state.banos || 0)],
       ['exp-sort', state.sort]
     ];
     pares.forEach(function (par) {
