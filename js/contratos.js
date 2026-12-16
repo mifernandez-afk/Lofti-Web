@@ -158,7 +158,7 @@
     if (contracts.length === 0) {
       html += '<div class="empty-state">'
         + '<h2 class="h3">Sin contratos</h2>'
-        + '<p>Los contratos se generan al llegar a un acuerdo en una negociacion.</p>'
+        + '<p>Los contratos se generan al llegar a un acuerdo en una negociación.</p>'
         + '<a href="vivienda.html" class="btn btn-brand btn-sm">Buscar vivienda</a>'
         + '</div>';
       listEl.innerHTML = html;
@@ -396,7 +396,7 @@
         } else if (c.guarantee) {
           docs.openViewer('Registro de Garantía', 1, docs.guaranteeRegistryHTML(c.guarantee, false));
         } else {
-          docs.openViewer('Registro de Garantía', 1, docs.pendingDocHTML('Registro de Garantía', 'No se ha registrado informacion de garantía para este contrato.'));
+          docs.openViewer('Registro de Garantía', 1, docs.pendingDocHTML('Registro de Garantía', 'No se ha registrado información de garantía para este contrato.'));
         }
         break;
 

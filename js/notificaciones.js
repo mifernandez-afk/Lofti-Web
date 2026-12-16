@@ -77,8 +77,8 @@
       var emptyMsg = currentFilter === 'unread'
         ? 'No tienes notificaciones sin leer.'
         : currentFilter === 'all'
-          ? 'Te avisaremos sobre pagos, contratos y mas.'
-          : 'No hay notificaciones en esta categoria.';
+          ? 'Te avisaremos sobre pagos, contratos y más.'
+          : 'No hay notificaciones en esta categoría.';
       container.innerHTML = '<div class="empty-state">'
         + '<div class="empty-state-icon"><svg width="32" height="32" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-bell"/></svg></div>'
         + '<h2 class="h3">Sin notificaciones</h2>'

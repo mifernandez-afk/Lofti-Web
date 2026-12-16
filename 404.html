@@ -17,10 +17,16 @@
 <div id="site-header"></div>
 <main id="main" class="error-page-main">
   <div class="empty-state">
-    <p class="h1 error-code">404</p>
-    <p class="h3">Página no encontrada</p>
+    <!-- El número es decoración: quien usa un lector de pantalla no necesita
+         oír «cuatrocientos cuatro» antes del mensaje. El encabezado de la
+         página es lo que de verdad pasó. -->
+    <p class="h1 error-code" aria-hidden="true">404</p>
+    <h1 class="h3">Página no encontrada</h1>
     <p class="muted">La página que buscas no existe o fue movida.</p>
-    <a href="index.html" class="btn">Volver al inicio</a>
+    <!-- btn-brand, no btn a secas: sin modificador el botón queda con fondo y
+         borde transparentes, o sea texto negro suelto. En la única salida de
+         una página de error, la salida tiene que parecer una salida. -->
+    <a href="index.html" class="btn btn-brand">Volver al inicio</a>
   </div>
 </main>
 <footer>

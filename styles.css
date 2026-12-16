@@ -2178,7 +2178,10 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .inv-member--pending { opacity: .5; }
 
 /* ═══════════════ Propiedad detalle (pagina completa) ═══════════════ */
-.prop-back { display: inline-flex; align-items: center; gap: 6px; font: 500 .875rem/1 var(--sans); color: var(--muted); text-decoration: none; margin-bottom: 20px; transition: color .15s; }
+.prop-back { display: inline-flex; align-items: center; gap: 6px; font: 500 .875rem/1 var(--sans); color: var(--muted); text-decoration: none; transition: color .15s;
+  /* 44 px de alto para el dedo, sin desplazar el texto: el padding
+     crece hacia fuera y el margen negativo lo compensa. */
+  padding: 15px 8px; margin: -15px -8px 5px; }
 .prop-back:hover { color: var(--brand); }
 .prop-page-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 48px); align-items: start; padding-bottom: 48px; }
 .prop-page-photo { border-radius: 12px; overflow: hidden; aspect-ratio: 4/3; display: flex; align-items: center; justify-content: center; position: relative; }
