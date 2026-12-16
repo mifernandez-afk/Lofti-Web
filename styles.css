@@ -1149,7 +1149,9 @@ body { background: var(--page-white); }
 .toast-dismiss:hover { opacity: 1; }
 
 /* V9 page header pattern: eyebrow + h1 + subtitle */
-.v9-header { padding: clamp(32px, 4vw, 48px) 0 clamp(20px, 3vw, 32px); }
+/* padding-block, no el atajo: con `padding` el 0 lateral pisaba el
+   padding-inline de .shell y el encabezado quedaba contra el borde. */
+.v9-header { padding-block: clamp(32px, 4vw, 48px) clamp(20px, 3vw, 32px); }
 .v9-header .label { color: var(--brand); margin-bottom: 12px; }
 .v9-header .h1 { margin-bottom: 16px; }
 .v9-header .lead { max-width: 56ch; }
@@ -1582,8 +1584,27 @@ body { background: var(--page-white); }
 .reg-progress { height: 4px; background: var(--line); border-radius: 2px; margin-top: 32px; overflow: hidden; }
 .reg-progress-bar { height: 100%; background: var(--brand); border-radius: 2px; transition: width .4s ease; }
 
-.reg-steps { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; margin: 20px auto 8px; max-width: 900px; }
-.reg-step-dot { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; min-width: 60px; }
+/* V9-14: los siete pasos caben en una fila.
+   Con flex-wrap y 60 px mínimos por paso hacían falta 420 px: en un
+   teléfono de 375 se partían en cinco arriba y dos centrados debajo, que
+   es justo lo que un indicador de avance no debe hacer. En pantalla
+   angosta se quedan los círculos, que son la señal de cuántos pasos hay y
+   por cuál vas; las etiquetas vuelven cuando hay sitio. */
+.reg-steps { display: flex; gap: 4px; justify-content: center; margin: 20px auto 8px; max-width: 900px; }
+.reg-step-dot { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; min-width: 0; position: relative; }
+.reg-step-dot:not(:last-child)::before {
+  content: ""; position: absolute; top: 13px; left: calc(50% + 18px); right: calc(-50% + 18px);
+  height: 2px; background: var(--line);
+}
+.reg-step-dot.done:not(:last-child)::before { background: var(--match); }
+
+@media (max-width: 720px) {
+  /* Sin etiquetas caben los siete: 7 × 28 px más separaciones es menos de
+     la mitad de un teléfono. Cuál es el paso ya lo dice «PASO 1 DE 7»
+     debajo, y el título de la sección lo nombra. */
+  .reg-step-label { display: none; }
+  .reg-steps { gap: 10px; }
+}
 .reg-step-num { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; font: 500 .75rem/1 var(--sans); color: var(--muted); transition: all .3s ease; }
 .reg-step-label { font: 400 .6875rem/1.2 var(--sans); color: var(--muted); text-align: center; }
 .reg-step-dot.active .reg-step-num { border-color: var(--brand); background: var(--brand); color: var(--on-accent); }
@@ -1690,7 +1711,7 @@ body { background: var(--page-white); }
 .reg-completion-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
 
 /* Navigation bar */
-.reg-nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 0 40px; max-width: 900px; margin: 0 auto; }
+.reg-nav { display: flex; justify-content: space-between; align-items: center; padding-block: 20px 40px; max-width: 900px; margin: 0 auto; }
 
 /* Responsive */
 /* Contract model tags */
