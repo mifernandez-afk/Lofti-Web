@@ -3734,13 +3734,16 @@ main, section, article { min-width: 0; }
   }
   /* La cabecera y su descripción ocupan la columna izquierda; los campos,
      la derecha. El orden del HTML no cambia: solo dónde cae cada pieza. */
-  .prf-card .card-h {
-    grid-column: 1; grid-row: 1;
-    margin-bottom: 0;
-    flex-direction: column; align-items: flex-start; gap: 10px;
+  .prf-card {
+    grid-template-rows: auto auto 1fr;
   }
-  .prf-card .prf-card-desc { grid-column: 1; grid-row: 2; margin-top: 8px; }
-  .prf-card .prf-fields    { grid-column: 2; grid-row: 1 / span 2; }
+  .prf-card .card-h { display: contents; }
+  .prf-card .card-h .h3  { grid-column: 1; grid-row: 1; margin: 0; }
+  .prf-card .prf-card-desc { grid-column: 1; grid-row: 2; margin: 8px 0 0; }
+  /* El botón, al final: primero qué es esto, luego qué guarda, y después
+     qué puedes hacer con ello. */
+  .prf-card .card-h .btn { grid-column: 1; grid-row: 3; justify-self: start; margin-top: 14px; }
+  .prf-card .prf-fields  { grid-column: 2; grid-row: 1 / span 3; }
 }
 
 /* ═══════════ V9-10: el cargador, las ventanas del edificio ═══════════ */
