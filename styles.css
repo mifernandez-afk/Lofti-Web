@@ -1175,10 +1175,46 @@ body { background: var(--page-white); }
 .hero-center .v9-card .btn { align-self: center; }
 
 /* V9 step items */
-.v9-steps { display: grid; gap: 8px; }
-.v9-step { background: var(--page-white); border: 1px solid var(--line-soft); border-radius: 12px; padding: 20px 24px; }
-.v9-step strong { font: 500 1.125rem/1.3 var(--sans); }
-.v9-step p { color: var(--muted); font-size: .9375rem; margin-top: 4px; }
+/* V9-13: los pasos se ven como una secuencia, no como cinco cajas sueltas.
+   Eran cinco tarjetas con un número en negrita, separadas por 8 px: cada una
+   se leía como una cosa aparte. El círculo numerado y la línea que baja al
+   siguiente dicen que esto es un camino y en qué orden se recorre.
+   Es una <ol> y es solo CSS: nadie está «en el paso 3» leyendo una
+   explicación, así que no hay estado que seguir ni JavaScript que lo lleve. */
+.v9-steps { list-style: none; margin: 0; padding: 0; }
+.v9-step {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  column-gap: 18px;
+  position: relative;
+  padding-bottom: 28px;
+}
+/* La línea nace bajo el círculo y llega al siguiente. El último paso no la
+   lleva: una línea que baja hacia nada promete un paso que no existe. */
+.v9-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 17px; top: 38px; bottom: 6px;
+  width: 2px;
+  background: var(--line);
+}
+.v9-step:last-child { padding-bottom: 0; }
+
+.v9-step-num {
+  grid-column: 1; grid-row: 1;
+  width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--brand);
+  border-radius: 50%;
+  background: var(--paper);
+  font: 600 .9375rem/1 var(--sans);
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+}
+
+.v9-step-cuerpo { grid-column: 2; padding-top: 5px; }
+.v9-step strong { display: block; font: 500 1.125rem/1.3 var(--sans); color: var(--ink); }
+.v9-step p { color: var(--muted); font-size: .9375rem; margin-top: 5px; }
 
 /* V9 tabs */
 .v9-tabs { display: inline-flex; gap: 0; background: var(--surface); border-radius: 8px; padding: 4px; margin-bottom: clamp(24px, 3vw, 40px); }
