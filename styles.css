@@ -617,8 +617,8 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
   #preguntas .faq-help-ch b{color:var(--ink)}
   #preguntas .faq-help-h{font:400 14px var(--sans);color:var(--muted);margin:12px 0 0}
   #equipo .equipo-lead{font:400 17px/1.6 var(--sans);color:var(--ink-2);max-width:70ch;margin:0}
-  .kyc-head .kyc-demo{display:inline-block;margin-top:6px;font:600 11px var(--sans);letter-spacing:.04em;color:var(--warning);background:var(--warning-soft);border-radius:999px;padding:3px 10px}
-  #pagos .pay-demo{display:inline-block;margin-bottom:12px;font:600 11px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--warning);background:var(--warning-soft);border-radius:999px;padding:4px 10px}
+  .kyc-head .kyc-demo{display:inline-block;margin-top:6px;font:600 12px var(--sans);letter-spacing:.04em;color:var(--warning);background:var(--warning-soft);border-radius:999px;padding:3px 10px}
+  #pagos .pay-demo{display:inline-block;margin-bottom:12px;font:600 12px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--warning);background:var(--warning-soft);border-radius:999px;padding:4px 10px}
 
   #explorar .exp-map .maplibregl-map{font-family:var(--sans)}
   #explorar .exp-map .maplibregl-ctrl-attrib{font:400 11px var(--sans)}
@@ -789,7 +789,7 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
 .demo-banner { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; padding: 1rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; color: var(--ink); margin: 16px auto; max-width: calc(var(--nav-max-width, 1240px) - 40px); }
 .demo-banner strong { color: var(--brand); font: 600 .875rem/1 var(--mono); letter-spacing: .05em; }
 .demo-banner span { flex: 1; font: 400 .875rem/1.4 var(--sans); }
-.demo-badge { display: inline-block; font: 600 .6875rem/1 var(--mono); color: var(--brand); background: var(--brand-tint); padding: 3px 8px; border-radius: 4px; letter-spacing: .05em; margin-bottom: 8px; }
+.demo-badge { display: inline-block; font: 600 .75rem/1 var(--mono); color: var(--brand); background: var(--brand-tint); padding: 3px 8px; border-radius: 4px; letter-spacing: .05em; margin-bottom: 8px; }
 .demo-card { padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
 .demo-stepper { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 24px; }
 .demo-step { font: 500 .8125rem/1 var(--sans); padding: 8px 14px; border-radius: 20px; background: var(--surface); color: var(--muted); }
@@ -1570,12 +1570,12 @@ body { background: var(--page-white); }
   font: 400 .875rem/1.5 var(--sans); text-align: center;
 }
 .exp-badge--demo {
-  background: var(--warning-text); color: var(--on-accent); font-size: .6875rem;
+  background: var(--warning-text); color: var(--on-accent); font-size: .75rem;
   padding: 2px 8px; border-radius: 4px; position: absolute;
   top: 8px; right: 8px; z-index: 2;
 }
 .sb-demo {
-  font: 400 .6875rem/1 var(--sans); color: var(--warning-text);
+  font: 400 .75rem/1 var(--sans); color: var(--warning-text);
   background: var(--warning-soft); padding: 1px 6px; border-radius: 3px;
   vertical-align: middle;
 }
@@ -1853,6 +1853,7 @@ body { background: var(--page-white); }
 
 @media (max-width: 768px) {
   .dash-stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .dash-stat { flex-direction: column; align-items: flex-start; gap: 8px; }
   /* Cuatro accesos directos en 390 px no caben: las columnas de 1fr no se
      encogen más allá del contenido y la página terminaba 45 px más ancha que
      la pantalla. §40 */
@@ -1995,7 +1996,7 @@ body { background: var(--page-white); }
 .neg-conv-top strong { font: 600 .875rem/1.3 var(--sans); color: var(--ink); }
 .neg-conv-prop { font: 400 .8125rem/1.3 var(--sans); color: var(--muted); }
 .neg-conv-preview { font-size: .8125rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
-.neg-conv-status { font: 600 .625rem/1 var(--sans); padding: 3px 8px; border-radius: 10px; white-space: nowrap; letter-spacing: .02em; text-transform: uppercase; }
+.neg-conv-status { font: 600 .6875rem/1 var(--sans); padding: 3px 8px; border-radius: 10px; white-space: nowrap; letter-spacing: .02em; text-transform: uppercase; }
 .neg-status--negociando { background: rgba(174,164,50,.15); color: var(--neg-active); }
 .neg-status--acordado { background: rgba(107,21,24,.1); color: var(--brand); }
 .neg-status--firmado { background: rgba(39,174,96,.12); color: var(--done-text); }
@@ -2672,7 +2673,7 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .pay-status--procesando { background: rgba(164,90,18,.1); color: var(--warning); }
 .pay-status--fallido { background: rgba(163,38,30,.08); color: var(--danger); }
 .pay-status--reembolsado { background: rgba(174,164,50,.12); color: var(--neg-active); }
-.pay-demo-tag { font: 400 .6875rem/1 var(--sans); color: var(--muted); }
+.pay-demo-tag { font: 400 .75rem/1 var(--sans); color: var(--muted); }
 
 /* Payment pagination */
 .pay-pagination { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 16px 0; }
@@ -2762,7 +2763,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="
   .ctr-doc-actions { flex-direction: column; }
   .ctr-card-top { flex-direction: column; align-items: flex-start; }
   .pay-filters { flex-direction: column; align-items: stretch; }
-  .neg-demo-banner { font-size: .6875rem; }
+  .neg-demo-banner { font-size: .75rem; }
 }
 
 /* Propiedad sin fotografías propias: hueco explícito, nunca la foto de otra. */
@@ -2890,7 +2891,7 @@ body.modal-open { overflow: hidden; }
   border: 0;
   border-radius: 8px;
   padding: 5px 10px;
-  font: 600 .6875rem/1.2 var(--sans);
+  font: 600 .75rem/1.2 var(--sans);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   cursor: pointer;
@@ -3636,7 +3637,7 @@ main, section, article { min-width: 0; }
 .lf-rc-demo {
   margin: 14px 0 0; padding-top: 12px;
   border-top: 1px dashed var(--line);
-  font: 600 .6875rem/1.4 var(--sans); letter-spacing: .06em;
+  font: 600 .75rem/1.4 var(--sans); letter-spacing: .06em;
   color: var(--warning);
 }
 
