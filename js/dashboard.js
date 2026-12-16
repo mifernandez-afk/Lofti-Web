@@ -281,7 +281,7 @@
     if (state.mode === 'demo') {
       var u = DEMO.user;
       if (av) av.textContent = u.initials;
-      if (nameEl) nameEl.textContent = 'Hola, ' + u.name.split(' ')[0];
+      if (nameEl) nameEl.textContent = u.name.split(' ')[0];
       var paid = DEMO.payments.filter(function(p) { return p.status === 'paid'; }).length;
       var statusHint = isOwner
         ? paid + ' de ' + DEMO.payments.length + ' pagos recibidos este periodo'
@@ -297,7 +297,7 @@
     if (user && user.name) {
       var initials = user.name.split(' ').map(function(w) { return w[0]; }).join('').toUpperCase().slice(0, 2);
       if (av) av.textContent = initials;
-      if (nameEl) nameEl.textContent = 'Hola, ' + user.name.split(' ')[0];
+      if (nameEl) nameEl.textContent = user.name.split(' ')[0];
       var roleLabel = isOwner ? 'Propietario' : 'Inquilino';
       if (roleEl) roleEl.innerHTML = escapeHtml(roleLabel)
         + ' &middot; <a href="perfil.html" style="color:var(--brand)">Editar perfil</a>';
