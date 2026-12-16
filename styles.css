@@ -3504,12 +3504,16 @@ main, section, article { min-width: 0; }
   flex: 0 0 auto;
   font: 500 .875rem/1 var(--sans); color: var(--brand);
   text-decoration: underline; text-underline-offset: 3px;
-  padding: 10px 2px; min-height: 40px; display: inline-flex; align-items: center;
+  padding: 12px 2px; min-height: 44px; display: inline-flex; align-items: center;
 }
 .dash-pend-go:hover { color: var(--ink); }
 
 @media (max-width: 420px) {
-  .dash-pend-item { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .dash-pend-item { flex-direction: column; align-items: flex-start; gap: 6px;
+    /* En columna, el flex-basis de 220px del texto sería su ALTO.
+       Con auto vuelve a medir lo que ocupa. */
+  }
+  .dash-pend-text { flex: 0 0 auto; }
 }
 
 /* ═══════════ V9-5: lo nuevo, con movimiento reducido ═══════════ */
@@ -3796,15 +3800,14 @@ main, section, article { min-width: 0; }
 }
 
 /* V9-18 — Área táctil de los controles que sí se dibujan.
-   El chip del buscador y el botón de la puerta tienen fondo y borde: darles
-   padding los haría más gordos en pantalla. El pseudo-elemento extiende solo
+   El chip del buscador tiene fondo y borde: darle padding lo haría más
+   gordo en pantalla. Entre sus filas hay 50 px, así que las zonas de toque
+   de dos filas no se pisan. El pseudo-elemento extiende solo
    la zona que recibe el toque, centrada, hasta los 44 px de referencia; el
    dibujo no se mueve ni un píxel. */
-#explorar .exp-chip,
-.puerta-change-btn { position: relative; }
+#explorar .exp-chip { position: relative; }
 
-#explorar .exp-chip::after,
-.puerta-change-btn::after {
+#explorar .exp-chip::after {
   content: "";
   position: absolute;
   left: 0; right: 0;
@@ -3813,17 +3816,15 @@ main, section, article { min-width: 0; }
   /* No pinta: solo recoge el toque. */
 }
 
-/* V9-18b — Las píldoras de .v15-tab miden 31 px de alto en el móvil. Tienen
-   fondo y borde redondeado, así que crecerlas cambiaría el dibujo que ya
-   está aprobado. El pseudo-elemento extiende la zona que recibe el toque
-   hasta 44, centrada, sin pintar nada. */
-.v15-tab { position: relative; }
-.v15-tab::after {
-  content: "";
-  position: absolute;
-  left: 0; right: 0;
-  top: 50%; transform: translateY(-50%);
-  height: 44px;
+/* V9-18b — Las píldoras de .v15-tab miden 31 px de alto en el móvil.
+   Primero les puse un pseudo-elemento de 44 px para no cambiar el dibujo,
+   pero entre filas solo hay 39 px: las zonas de toque de dos filas se
+   pisaban y la de abajo se quedaba con la pulsación. Un área invisible que
+   roba el clic del botón de al lado es peor que un botón pequeño, así que
+   en el móvil la píldora crece de verdad. En pantalla grande, donde se usa
+   el ratón, se queda como estaba. */
+@media (max-width: 720px) {
+  .v15-tab { min-height: 44px; display: inline-flex; align-items: center; }
 }
 
 /* V9-18c — Lista y Mapa medían 38 px de alto. Son los dos botones del
