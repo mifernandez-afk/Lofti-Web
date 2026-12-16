@@ -391,7 +391,6 @@
       + '</ul></div>'
       + '<div><h3 class="label">Contacto</h3><ul>'
       + '<li>soporte@lofti.cl</li>'
-      + '<li>WhatsApp +56 9 XXXX XXXX</li>'
       + '<li><a href="https://instagram.com/lofti.cl">Instagram @lofti.cl</a></li>'
       + '</ul></div>'
       + '</div></div>'
