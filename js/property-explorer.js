@@ -914,6 +914,10 @@
 
   // --- Init ---
   function init() {
+    /* La fila va antes del guardia de abajo: hay páginas con carrusel y sin
+       buscador, y ahí init se iba sin montar nada. */
+    iniciaCarruseles();
+
     var cc = $('exp-communes');
     if (!cc) return;
 
@@ -958,6 +962,105 @@
     /* Precargar la librería solo si el mapa es la vista elegida: son 900 KB
        que quien se queda en la lista no necesita. */
     if (state.view === 'map') loadMapLibre(function () {});
+  }
+
+  /* ── Fila de viviendas con desplazamiento ────────────────────────────
+     Una tira horizontal con las mismas tarjetas del buscador. No sustituye
+     a la lista de resultados: ahí se recorren veinte viviendas y una tira
+     las esconde. Esto es una muestra, con un enlace a la búsqueda entera.
+     Monta la tarjeta con cardHTML para que el precio, el corazón y el
+     escapado sean exactamente los del buscador, sin una segunda copia. */
+  function montaCarrusel(contenedor, cuantas) {
+    var s = svc();
+    if (!s || !contenedor) return 0;
+    var lista = (s.catalog() || [])
+      .filter(function (d) { return d.status === 'published'; })
+      .sort(function (a, b) { return String(b.publicadaEn).localeCompare(String(a.publicadaEn)); })
+      .slice(0, cuantas || 8);
+
+    contenedor.innerHTML = '';
+    lista.forEach(function (d) {
+      var el = document.createElement('article');
+      el.className = 'exp-card';
+      el.innerHTML = cardHTML(d);
+      var fav = el.querySelector('.exp-fav');
+      if (fav) {
+        fav.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          var antes = fav.getAttribute('aria-pressed') === 'true';
+          pintarFav(fav, !antes, d.titulo);
+          if (!toggleFav(d.id)) {
+            pintarFav(fav, antes, d.titulo);
+            if (typeof loftiToast === 'function') loftiToast('No pudimos guardar esta vivienda.', 3000);
+          }
+        });
+      }
+      contenedor.appendChild(el);
+    });
+    return lista.length;
+  }
+
+  function iniciaCarruseles() {
+    var cajas = document.querySelectorAll('[data-carrusel]');
+    Array.prototype.forEach.call(cajas, function (caja) {
+      var pista = caja.querySelector('.carrusel-pista');
+      var n = montaCarrusel(pista, parseInt(caja.dataset.carrusel, 10) || 8);
+      /* Nace oculta: sin catálogo, o si este script no llega, no se ve un
+         titular sobre una fila vacía. */
+      if (!n) { caja.hidden = true; return; }
+      caja.hidden = false;
+
+      var atras = caja.querySelector('[data-ir="atras"]');
+      var alante = caja.querySelector('[data-ir="alante"]');
+      if (!atras || !alante) return;
+
+      /* Un paso es una tarjeta más su separación, medido de la propia
+         tarjeta: si el ancho cambia en otro tamaño de pantalla, el paso
+         cambia con él. */
+      function paso() {
+        var t = pista.querySelector('.exp-card');
+        if (!t) return 260;
+        var sep = parseFloat(getComputedStyle(pista).columnGap) || 0;
+        return t.getBoundingClientRect().width + sep;
+      }
+      /* Con scrollBy, dos pulsaciones seguidas se pisan: la segunda parte de
+         donde va la animación, no de donde debería acabar. Se calcula el
+         destino desde la tarjeta en la que estamos y se va allí. */
+      function mueve(signo) {
+        var p = paso();
+        var rel = parseFloat(getComputedStyle(pista).paddingLeft) || 0;
+        var i = Math.round((pista.scrollLeft - rel) / p);
+        var max = Math.max(0, Math.ceil((pista.scrollWidth - pista.clientWidth - rel) / p));
+        var destino = Math.min(max, Math.max(0, i + signo));
+        pista.scrollTo({
+          left: destino * p + rel,
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+        });
+      }
+      atras.addEventListener('click', function () { mueve(-1); });
+      alante.addEventListener('click', function () { mueve(1); });
+
+      /* En los extremos el botón se desactiva: pulsarlo y que no pase nada
+         no dice si la fila se acabó o si algo falló. */
+      /* Solo escribe cuando el estado cambia. Escribirlo en cada evento de
+         scroll provocaba un recálculo de estilo por fotograma que ahogaba
+         la propia animación: la fila avanzaba diez píxeles por segundo. */
+      function pon(btn, val) { if (btn.disabled !== val) btn.disabled = val; }
+      function revisa() {
+        var rel = parseFloat(getComputedStyle(pista).paddingLeft) || 0;
+        var fin = pista.scrollWidth - pista.clientWidth;
+        pon(atras, pista.scrollLeft <= rel + 1);
+        pon(alante, pista.scrollLeft >= fin - 1);
+      }
+      pista.addEventListener('scroll', revisa, { passive: true });
+      window.addEventListener('resize', revisa);
+      /* La primera revisión corre antes de que las tarjetas tengan ancho:
+         scrollWidth vale lo mismo que clientWidth y el botón de avanzar
+         nacería desactivado para siempre, porque sin desplazamiento nadie
+         vuelve a mirarlo. Se repite cuando las fotos ya ocupan su sitio. */
+      window.addEventListener('load', revisa);
+      revisa();
+    });
   }
 
   if (!window.__loftiExplorerReady) {

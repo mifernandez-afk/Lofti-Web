@@ -237,14 +237,154 @@
     return el('a', attrs, [label]);
   }
 
+  /* ── Secciones del menú móvil ───────────────────────────────────────
+     El menú era una lista plana de hasta once enlaces con dos títulos
+     sueltos. Ahora cada grupo es una sección que se abre, y solo una a la
+     vez: así se ve dónde estás sin recorrer la lista entera. El tono es
+     el color con el que se dibuja la rama hasta la página actual, y sale
+     de la paleta: no hay colores nuevos. */
+  var SECCIONES = hasRole
+    ? [
+        { titulo: isOwner ? 'Mis propiedades' : 'Mi arriendo', tono: 'var(--brand)',
+          items: mainLinks.concat([
+            { href: 'mensajes.html', label: countLabel('Mensajes', unread.messages) },
+            { href: 'notificaciones.html', label: countLabel('Notificaciones', unread.notifications) }
+          ]) },
+        { titulo: 'Mi cuenta', tono: 'var(--match)', items: accountItems }
+      ]
+    : [
+        { titulo: 'Explorar', tono: 'var(--brand)',
+          items: PUBLIC_LINKS.concat([{ href: 'publicar.html', label: 'Publicar propiedad' }]) },
+        { titulo: 'Información', tono: 'var(--match)', items: [
+          { href: 'como-funciona.html', label: 'Cómo funciona' },
+          { href: 'respaldo.html', label: 'Respaldo y seguridad' },
+          { href: 'precios.html', label: 'Precios' },
+          { href: 'preguntas.html', label: 'Preguntas frecuentes' }
+        ] }
+      ];
+
+  /* Geometría del árbol, en px. Las filas miden lo mismo para poder
+     dibujar el tronco y las ramas como un único trazado, sin medir nada
+     en el navegador. */
+  var FILA = 38, TRONCO = 8, CODO = 7, ALCANCE = 22, TITULO = 44;
+  function centro(i) { return i * FILA + FILA / 2; }
+  function rama(y) {
+    return 'M' + TRONCO + ' ' + (y - CODO) + ' Q' + TRONCO + ' ' + y
+      + ' ' + (TRONCO + CODO) + ' ' + y + ' H' + ALCANCE;
+  }
+  function hastaLaRama(y) { return 'M' + TRONCO + ' 0 V' + (y - CODO) + ' ' + rama(y).slice(rama(y).indexOf('Q')); }
+
+  var menosMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var rail = el('div', { className: 'mnav-rail' });
+  var barra = el('span', { className: 'mnav-bar', 'aria-hidden': 'true' });
+  rail.appendChild(barra);
+
+  /* La sección que se abre al entrar es la que contiene la página actual.
+     Si ninguna la contiene, la primera. */
+  var abierta = 0;
+  SECCIONES.forEach(function (sec, s) {
+    sec.items.forEach(function (it) { if (it.href === current) abierta = s; });
+  });
+
+  var secciones = SECCIONES.map(function (sec, s) {
+    var caja = el('div', { className: 'mnav-sec' });
+    caja.style.setProperty('--tono', sec.tono);
+
+    var cuerpoId = 'mnav-sec-' + s;
+    var titulo = el('button', {
+      className: 'mnav-sec-btn', type: 'button',
+      'aria-expanded': 'false', 'aria-controls': cuerpoId
+    }, [sec.titulo]);
+
+    var arbol = el('div', { className: 'mnav-tree' });
+    var svgNS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('class', 'mnav-branches');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('width', String(ALCANCE));
+    svg.setAttribute('height', String(sec.items.length * FILA));
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke-width', '1.25');
+    svg.setAttribute('stroke-linecap', 'round');
+
+    var ultimo = sec.items.length - 1;
+    var gris = document.createElementNS(svgNS, 'path');
+    gris.setAttribute('class', 'mnav-twig');
+    gris.setAttribute('d', ['M' + TRONCO + ' 0 V' + (centro(ultimo) - CODO)]
+      .concat(sec.items.map(function (_, i) { return rama(centro(i)); })).join(' '));
+    var viva = document.createElementNS(svgNS, 'path');
+    viva.setAttribute('class', 'mnav-lit');
+    svg.appendChild(gris);
+    svg.appendChild(viva);
+    arbol.appendChild(svg);
+
+    /* La rama encendida apunta a la página en la que estás. Si no estás en
+       ninguna de esta sección, al primer enlace. */
+    var aqui = 0;
+    var enlaces = sec.items.map(function (it, i) {
+      if (it.href === current) aqui = i;
+      var attrs = { href: it.href };
+      if (it.href === current) attrs['aria-current'] = 'page';
+      var a = el('a', attrs, [it.label]);
+      arbol.appendChild(a);
+      return a;
+    });
+
+    var cuerpo = el('div', { className: 'mnav-sec-body', id: cuerpoId }, [arbol]);
+    caja.appendChild(titulo);
+    caja.appendChild(cuerpo);
+    rail.appendChild(caja);
+
+    var y = centro(aqui);
+    viva.setAttribute('d', hastaLaRama(y));
+
+    /* La rama se estira hasta su destino en lugar de saltar. Es un
+       trazado, no una medida de la caja: no mueve nada de la página. */
+    var cuadro = 0;
+    function apuntaA(i) {
+      var destino = centro(i);
+      if (cuadro) { cancelAnimationFrame(cuadro); cuadro = 0; }
+      if (menosMovimiento.matches) { y = destino; viva.setAttribute('d', hastaLaRama(y)); return; }
+      var desde = y, t0 = performance.now(), dur = 320;
+      (function paso(ahora) {
+        var p = Math.min(1, (ahora - t0) / dur);
+        var e = 1 - Math.pow(1 - p, 3);
+        y = desde + (destino - desde) * e;
+        viva.setAttribute('d', hastaLaRama(y));
+        cuadro = p < 1 ? requestAnimationFrame(paso) : 0;
+      })(t0);
+    }
+
+    enlaces.forEach(function (a, i) {
+      a.addEventListener('mouseenter', function () { apuntaA(i); });
+      a.addEventListener('focus', function () { apuntaA(i); });
+    });
+    arbol.addEventListener('mouseleave', function () { apuntaA(aqui); });
+
+    titulo.addEventListener('click', function () { abre(s); });
+    return { caja: caja, titulo: titulo, cuerpo: cuerpo, enlaces: enlaces, volver: function () { apuntaA(aqui); } };
+  });
+
+  function abre(s) {
+    abierta = s;
+    secciones.forEach(function (sec, i) {
+      var open = i === s;
+      sec.caja.dataset.open = String(open);
+      sec.titulo.setAttribute('aria-expanded', String(open));
+      /* Un enlace de una sección cerrada no debe recibir el foco al
+         tabular: está oculto, y saltar a él desorienta. */
+      sec.enlaces.forEach(function (a) {
+        if (open) a.removeAttribute('tabindex'); else a.setAttribute('tabindex', '-1');
+      });
+      if (open) sec.volver();
+    });
+    barra.style.transform = 'translateY(' + (s * TITULO) + 'px)';
+    barra.style.backgroundColor = SECCIONES[s].tono;
+  }
+  abre(abierta);
+  mnav.appendChild(rail);
+
   if (hasRole) {
-    mainLinks.forEach(function (lk) { mnav.appendChild(mnavLink(lk.href, lk.label)); });
-    mnav.appendChild(mnavLink('mensajes.html', countLabel('Mensajes', unread.messages)));
-    mnav.appendChild(mnavLink('notificaciones.html', countLabel('Notificaciones', unread.notifications)));
-
-    mnav.appendChild(el('p', { className: 'mnav-group' }, ['Mi cuenta']));
-    accountItems.forEach(function (it) { mnav.appendChild(mnavLink(it.href, it.label)); });
-
     var mnavCta = el('div', { className: 'mnav-cta' });
     mnavCta.appendChild(el('a', { className: 'btn btn-ghost', href: 'puerta.html' }, ['Cambiar de experiencia']));
     var logoutMobile = el('a', { className: 'btn btn-ghost', href: '#' }, ['Cerrar sesión']);
@@ -252,13 +392,6 @@
     mnavCta.appendChild(logoutMobile);
     mnav.appendChild(mnavCta);
   } else {
-    PUBLIC_LINKS.forEach(function (lk) { mnav.appendChild(mnavLink(lk.href, lk.label)); });
-    mnav.appendChild(mnavLink('publicar.html', 'Publicar propiedad'));
-    mnav.appendChild(el('p', { className: 'mnav-group' }, ['Información']));
-    mnav.appendChild(mnavLink('como-funciona.html', 'Cómo funciona'));
-    mnav.appendChild(mnavLink('respaldo.html', 'Respaldo y seguridad'));
-    mnav.appendChild(mnavLink('precios.html', 'Precios'));
-    mnav.appendChild(mnavLink('preguntas.html', 'Preguntas frecuentes'));
     var mnavCta2 = el('div', { className: 'mnav-cta' });
     mnavCta2.appendChild(el('a', { className: 'btn btn-outline-brand', href: 'registro.html' }, ['Ingresar']));
     mnav.appendChild(mnavCta2);

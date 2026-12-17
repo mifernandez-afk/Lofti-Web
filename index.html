@@ -17,7 +17,7 @@
 <link rel="canonical" href="https://www.loftichile.cl/">
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=1">
-<link rel="stylesheet" href="styles.css?v=27">
+<link rel="stylesheet" href="styles.css?v=28">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Lofti","url":"https://www.loftichile.cl","description":"Plataforma de arriendo urbano en Santiago de Chile"}</script>
 </head>
@@ -56,7 +56,7 @@
 <script src="js/demo-service.js?v=9" defer></script>
 <script src="js/api.js?v=9" defer></script>
 <script src="js/toast.js?v=10" defer></script>
-<script src="js/site-nav.js?v=15" defer></script>
+<script src="js/site-nav.js?v=16" defer></script>
 
 <main id="main">
 
@@ -86,6 +86,22 @@
     <img class="hero-center-img" src="img/hero-city.webp" alt="Santiago de Chile, skyline con cordillera de los Andes" loading="eager" width="1600" height="500">
   </section>
 
+  <section class="carrusel shell" data-carrusel="8" aria-labelledby="recien-t" hidden>
+    <div class="carrusel-head">
+      <h2 class="h2" id="recien-t">Recién publicadas</h2>
+      <div class="carrusel-nav">
+        <button type="button" class="carrusel-btn" data-ir="atras" aria-label="Ver las anteriores">
+          <svg width="16" height="16" viewBox="0 0 256 256" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M160 208 80 128l80-80"/></svg>
+        </button>
+        <button type="button" class="carrusel-btn" data-ir="alante" aria-label="Ver las siguientes">
+          <svg width="16" height="16" viewBox="0 0 256 256" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="m96 48 80 80-80 80"/></svg>
+        </button>
+        <a class="carrusel-todas" href="vivienda.html">Ver todas</a>
+      </div>
+    </div>
+    <div class="carrusel-pista" tabindex="0" role="group" aria-label="Viviendas recién publicadas, lista desplazable"></div>
+    <p class="carrusel-nota">Viviendas de demostración. No corresponden a inmuebles reales.</p>
+  </section>
 
 </main>
 
@@ -111,7 +127,7 @@
 <script src="js/role-selector.js?v=9" defer></script>
 <script src="js/calculator-inline.js?v=9" defer></script>
 <script src="js/auth-registration.js?v=9" defer></script>
-<script src="js/property-explorer.js?v=10" defer></script>
+<script src="js/property-explorer.js?v=11" defer></script>
 <script src="js/modal-trap.js?v=9" defer></script>
 <div class="kyc-ov" id="kyc-ov" hidden role="dialog" aria-modal="true" aria-labelledby="kyc-h">
   <div class="kyc-modal">
