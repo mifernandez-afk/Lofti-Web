@@ -44,6 +44,20 @@
     return n;
   }
 
+  /* Cambiar de rol sin pasar por la puerta: los dos roles comparten el mismo
+     conjunto de datos, así que basta con cambiar quién mira. Volver a la
+     puerta obligaba a escribir la clave otra vez para ver el otro lado. */
+  var otroRol = isOwner ? 'inquilino' : 'propietario';
+  var otroRolLabel = isOwner ? 'Ver como inquilino' : 'Ver como propietario';
+  function cambiarRol(e) {
+    e.preventDefault();
+    if (!window.LOFTI_SESSION || !window.LOFTI_SESSION.setRole(otroRol)) {
+      location.href = 'puerta.html';
+      return;
+    }
+    location.reload();
+  }
+
   function doLogout(e) {
     e.preventDefault();
     /* Lista explícita de claves. Nunca un barrido por prefijo: eso borraría
@@ -206,7 +220,9 @@
     accountMenu.appendChild(el('div', { className: 'nav-drop-sep' }));
     accountMenu.appendChild(el('p', { className: 'nav-drop-note' },
       ['Estás en la experiencia de demostración como ' + roleWord + '.']));
-    accountMenu.appendChild(el('a', { href: 'puerta.html', className: 'nav-exit-link' }, ['Cambiar de experiencia']));
+    var cambiarDesktop = el('a', { href: '#', className: 'nav-exit-link' }, [otroRolLabel]);
+    cambiarDesktop.addEventListener('click', cambiarRol);
+    accountMenu.appendChild(cambiarDesktop);
     var logoutDesktop = el('a', { href: '#', className: 'nav-exit-link' }, ['Cerrar sesión']);
     logoutDesktop.addEventListener('click', doLogout);
     accountMenu.appendChild(logoutDesktop);
@@ -390,7 +406,9 @@
 
   if (hasRole) {
     var mnavCta = el('div', { className: 'mnav-cta' });
-    mnavCta.appendChild(el('a', { className: 'btn btn-ghost', href: 'puerta.html' }, ['Cambiar de experiencia']));
+    var cambiarMovil = el('a', { className: 'btn btn-ghost', href: '#' }, [otroRolLabel]);
+    cambiarMovil.addEventListener('click', cambiarRol);
+    mnavCta.appendChild(cambiarMovil);
     var logoutMobile = el('a', { className: 'btn btn-ghost', href: '#' }, ['Cerrar sesión']);
     logoutMobile.addEventListener('click', doLogout);
     mnavCta.appendChild(logoutMobile);

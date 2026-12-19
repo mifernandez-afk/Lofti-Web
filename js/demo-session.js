@@ -20,9 +20,14 @@ var LOFTI_SESSION = (function () {
 
   /* Códigos de entrada. Mayúsculas exactas. */
   var CODES = {
+    /* DEMO es la clave única: no trae rol, así que la puerta pregunta cuál, y
+       cae en la cuenta con actividad, que es la que deja ver un arriendo
+       andando por los dos lados. Las otras dos son atajos que se saltan la
+       pregunta. NUEVA entra a la cuenta recién creada, sin actividad. */
+    DEMO:       { mode: 'demo', role: null,          scenario: 'activity', datasetId: 'ds-activity' },
     INQUILINO:  { mode: 'demo', role: 'inquilino',   scenario: 'activity', datasetId: 'ds-activity' },
     ARRENDADOR: { mode: 'demo', role: 'propietario', scenario: 'activity', datasetId: 'ds-activity' },
-    DEMO:       { mode: 'demo', role: null,          scenario: 'blank',    datasetId: 'ds-blank' }
+    NUEVA:      { mode: 'demo', role: null,          scenario: 'blank',    datasetId: 'ds-blank' }
   };
 
   var ROLE_LABEL = { inquilino: 'Inquilino', propietario: 'Propietario' };
@@ -89,7 +94,10 @@ var LOFTI_SESSION = (function () {
   }
 
   function startFromCode(code) {
-    var cfg = CODES[String(code)];
+    /* Sin distinguir mayúsculas ni espacios de sobra: en un teléfono el
+       teclado escribe «Demo» o «demo» y exigir «DEMO» exacto hacía la clave
+       casi imposible de acertar. Las claves siguen estando en mayúsculas. */
+    var cfg = CODES[String(code == null ? '' : code).trim().toUpperCase()];
     if (!cfg) return null;
     return write({
       v: 1, mode: cfg.mode, role: cfg.role, scenario: cfg.scenario,

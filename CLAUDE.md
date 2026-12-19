@@ -44,13 +44,24 @@ El control de acceso real es y sigue siendo responsabilidad del servidor
 
 - Gate centralizado en `js/gate.js`, cargado de forma síncrona en `<head>` de cada
   página privada. No duplicar el script en línea en cada HTML.
-- Códigos de acceso (mayúsculas exactas, case-sensitive):
+- Códigos de acceso. No distinguen mayúsculas ni espacios de sobra:
+  `startFromCode` hace `trim().toUpperCase()`. En un teléfono el teclado
+  escribe «Demo» y exigir «DEMO» exacto hacía la clave casi imposible.
 
 | Código | Rol | Escenario | Dataset |
 |---|---|---|---|
+| `DEMO` | se elige en la puerta | cuenta con actividad | `ds-activity` |
 | `INQUILINO` | inquilino | cuenta con actividad | `ds-activity` |
 | `ARRENDADOR` | propietario | cuenta con actividad | `ds-activity` |
-| `DEMO` | se elige en la puerta | cuenta nueva sin actividad | `ds-blank` |
+| `NUEVA` | se elige en la puerta | cuenta nueva sin actividad | `ds-blank` |
+
+- `DEMO` es la clave única: una sola clave y la puerta pregunta desde qué lado
+  mirar. Los dos roles comparten `ds-activity`, así que es la misma cuenta
+  vista por los dos lados. `INQUILINO` y `ARRENDADOR` son atajos que se saltan
+  la pregunta; `NUEVA` entra a la cuenta sin actividad.
+- Cambiar de lado no pasa por la puerta: el menú de cuenta ofrece «Ver como
+  propietario» / «Ver como inquilino», que llama a `LOFTI_SESSION.setRole` y
+  recarga. Volver a la puerta obligaba a escribir la clave otra vez.
 
 - `ARRENDATARIO` fue eliminado como código. Terminología: arrendatario e inquilino
   son la misma persona (quien arrienda); arrendador y propietario también. En la

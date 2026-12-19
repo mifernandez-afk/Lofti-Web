@@ -177,6 +177,7 @@ h1{
 .picker-opt:hover{border-color:var(--brand)}
 .picker-opt b{display:block;font:600 .9375rem/1.3 var(--sans);color:var(--ink);margin-bottom:3px}
 .picker-opt span{font:400 .8125rem/1.45 var(--sans);color:var(--muted)}
+.picker-nota{font:400 .75rem/1.5 var(--sans);color:var(--muted);margin-top:12px}
 
 @media(max-width:600px){
   .logo-wrap img{height:50px}
@@ -224,15 +225,16 @@ h1{
     <p class="gate-error" id="code-error" role="status" aria-live="polite"></p>
   </div>
   <div class="picker" id="picker">
-    <h2>¿Qué quieres hacer en Lofti?</h2>
+    <h2>¿Desde qué lado quieres mirar?</h2>
     <button type="button" class="picker-opt" data-role="inquilino">
-      <b>Estoy buscando una vivienda</b>
-      <span>Mira el catálogo, guarda lo que te gusta, escribe al propietario y postula.</span>
+      <b>Como inquilino</b>
+      <span>Busca y postula, y administra un arriendo que ya está andando: paga el mes, pide reparaciones, revisa la garantía.</span>
     </button>
     <button type="button" class="picker-opt" data-role="propietario">
-      <b>Quiero publicar mi propiedad</b>
-      <span>Publica tu propiedad y responde consultas, visitas y postulaciones.</span>
+      <b>Como propietario</b>
+      <span>Publica una propiedad y administra la que ya está arrendada: interesados, contrato, cobros y liquidaciones.</span>
     </button>
+    <p class="picker-nota">Es la misma cuenta vista desde los dos lados. Puedes cambiar de lado cuando quieras, sin volver a entrar.</p>
   </div>
 </main>
 <div class="skyline">
@@ -241,12 +243,13 @@ h1{
 <script src="js/pricing.js?v=10"></script>
 <script src="js/demo-fixtures.js?v=9"></script>
 <script src="js/demo-state.js?v=9"></script>
-<script src="js/demo-session.js?v=9"></script>
+<script src="js/demo-session.js?v=10"></script>
 <script>
 /**
  * Puerta de acceso a la demostración.
  *
- * Los códigos no autentican: eligen una de las tres experiencias ficticias.
+ * Los códigos no autentican: eligen una de las experiencias ficticias. DEMO es
+ * la clave única y pregunta el rol aquí mismo.
  * El control de acceso real es responsabilidad del servidor.
  */
 (function(){
@@ -285,11 +288,13 @@ h1{
   }
 
   function reject(){
-    inp.value = '';
+    /* Lo tecleado se queda y se selecciona: borrarlo obligaba a escribir la
+       clave entera otra vez sin decir qué estaba mal. */
+    inp.select();
     /* El sacudón es el aviso para quien lo ve. Quien usa lector de pantalla,
        o pidió menos movimiento, necesita que alguien se lo diga. */
     var err = document.getElementById('code-error');
-    if (err) err.textContent = 'Esa clave no es.';
+    if (err) err.textContent = 'Esa clave no es. Prueba con DEMO.';
     inp.classList.add('shake');
     setTimeout(function(){ inp.classList.remove('shake'); }, 400);
   }
