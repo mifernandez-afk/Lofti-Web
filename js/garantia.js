@@ -120,9 +120,22 @@
       }).join('')
       : '<li class="muted">Sin devoluciones registradas.</li>';
 
+    /* El registro imprimía la cadena de la base tal cual: «informar_entrega»,
+       «confirmar_recepcion». Nadie fuera del código lee eso. */
+    var ACCION = {
+      informar_entrega: 'informó la entrega de la garantía',
+      confirmar_recepcion: 'confirmó haberla recibido',
+      proponer_descuento: 'propuso un descuento',
+      aceptar_descuento: 'aceptó el descuento',
+      objetar_descuento: 'objetó el descuento',
+      retirar_descuento: 'retiró el descuento',
+      registrar_devolucion: 'registró la devolución'
+    };
+
     var eventos = (g.eventos || []).slice().reverse().map(function (e) {
       var u = SERVICE.user(e.actorId) || {};
-      return '<li><strong>' + esc(u.name || e.actorId) + '</strong> · ' + esc(e.accion)
+      return '<li><strong>' + esc(u.name || e.actorId) + '</strong> · '
+        + esc(ACCION[e.accion] || e.accion)
         + ' · <span class="muted small">' + esc(fecha(e.at)) + '</span>'
         + (e.detalle ? ' · <span class="muted small">' + esc(e.detalle) + '</span>' : '')
         + '</li>';

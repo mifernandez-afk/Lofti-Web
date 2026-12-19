@@ -221,6 +221,10 @@
   };
 
   var VISTAS = ['list', 'map'];
+  /* La clave del parámetro es «vista» y los valores eran «list» y «map»:
+     ?vista=lista no valía y caía en la vista guardada, que suele ser el
+     mapa. Se aceptan las dos formas. */
+  var VISTA_ALIAS = { lista: 'list', mapa: 'map', list: 'list', map: 'map' };
 
   /* Los órdenes válidos se leen del propio selector, no de una lista escrita
      aquí: escribirla a mano ya se desincronizó una vez del HTML. */
@@ -255,7 +259,7 @@
 
     /* La vista de la URL manda sobre la guardada: el enlace es más explícito
        que la preferencia de la última visita. */
-    var vista = q.get(CLAVES.view);
+    var vista = VISTA_ALIAS[String(q.get(CLAVES.view) || '').toLowerCase()];
     if (vista && VISTAS.indexOf(vista) !== -1) state.view = vista;
 
     var pagina = enteroPositivo(q.get(CLAVES.page));
@@ -293,7 +297,9 @@
     if (state.rooms) q.set(CLAVES.rooms, state.rooms);
     if (state.banos) q.set(CLAVES.banos, state.banos);
     if (state.sort && state.sort !== 'reciente') q.set(CLAVES.sort, state.sort);
-    if (state.view && state.view !== 'list') q.set(CLAVES.view, state.view);
+    /* También cuando es la lista: sin el parámetro, recargar o compartir el
+       enlace devolvía la vista guardada, que podía ser el mapa. */
+    if (state.view) q.set(CLAVES.view, state.view === 'map' ? 'mapa' : 'lista');
     if (state.page > 1) q.set(CLAVES.page, state.page);
 
     var cadena = q.toString();
@@ -603,7 +609,11 @@
     map.resize();
     var box = map.getContainer().getBoundingClientRect();
     var pad = Math.max(16, Math.min(64, Math.floor(Math.min(box.width, box.height) * 0.12)));
-    map.fitBounds(b, { padding: pad, maxZoom: 14, animate: false });
+    /* El pin se dibuja hacia arriba desde su ancla (translate(-50%,-100%)),
+       así que con el margen igual por los cuatro lados el más al norte nacía
+       recortado fuera del lienzo. Arriba cabe el alto del pin. */
+    map.fitBounds(b, { padding: { top: pad + 44, bottom: pad, left: pad, right: pad },
+                       maxZoom: 14, animate: false });
   }
 
   function syncMap(list) {
@@ -642,15 +652,21 @@
   }
 
   function sidebarCardHTML(d) {
-    var demoTag = d.demo ? ' <span class="sb-demo">(demo)</span>' : '';
     var src = window.LOFTI_IMG(d);
+    /* El mismo desglose que la tarjeta de la rejilla: en el mapa salía solo
+       el total, que es justo donde más falta hace saber de qué se compone.
+       La insignia «(demo)» se va por lo mismo que en la rejilla: que son
+       ejemplos lo dice la línea del conteo, también al filtrar. */
     return (src
         ? '<img class="sb-photo" src="' + esc(src) + '" alt="' + esc(d.titulo) + '" loading="lazy">'
         : '<div class="sb-photo sb-photo--empty"><span>Sin fotografías</span></div>')
       + '<div class="sb-body">'
-      + '<span class="sb-title">' + esc(d.titulo) + demoTag + '</span>'
+      + '<span class="sb-title">' + esc(d.titulo) + '</span>'
       + '<span class="sb-meta">' + d.piezas + ' dorm · ' + esc(d.bano) + ' · ' + d.m2 + ' m²</span>'
       + '<span class="sb-price">' + fmt(totalMes(d)) + ' /mes</span>'
+      + '<span class="sb-desglose">' + fmt(d.precio) + ' de arriendo + $10.000 de Lofti'
+        + (d.gastosComunes ? ' + ' + fmt(d.gastosComunes) + ' de gastos comunes' : '')
+      + '</span>'
       + '</div>';
   }
 

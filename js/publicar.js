@@ -110,10 +110,14 @@
 
   function markError(input) {
     input.setAttribute('aria-invalid', 'true');
+    /* El resumen de errores vive al pie del formulario; sin esto, quien usa
+       lector de pantalla oye «campo no válido» sin saber qué pasa. */
+    input.setAttribute('aria-describedby', 'pub-error');
     input.classList.add('prf-input--error');
   }
   function clearError(input) {
     input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
     input.classList.remove('prf-input--error');
   }
   function showError(msgs) {
@@ -121,6 +125,12 @@
     if (!msgs || !msgs.length) { errorEl.hidden = true; errorEl.textContent = ''; return; }
     errorEl.hidden = false;
     errorEl.textContent = msgs.join(' ');
+    /* Con los campos vacíos, el resumen se escribía a 958px del borde
+       superior, fuera de pantalla, y el foco se quedaba donde estaba:
+       pulsar «Continuar» no parecía hacer nada. */
+    var primero = document.querySelector('.prf-input--error');
+    if (primero) { primero.focus({ preventScroll: true }); }
+    (primero || errorEl).scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 
   /* ── Borrador: se guarda al avanzar, no al final ────────────────────── */

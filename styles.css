@@ -1094,9 +1094,16 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
   color: var(--text-muted);
 }
 .map-sidebar-card .sb-price {
-  font: 700 1rem/1.2 var(--mono);
+  /* 600, no 700: el sitio usa 400, 500 y 600. */
+  font: 600 1rem/1.2 var(--sans);
   color: var(--brand);
   margin-top: auto;
+}
+.map-sidebar-card .sb-desglose {
+  display: block;
+  font: 400 .75rem/1.35 var(--sans);
+  color: var(--muted);
+  margin-top: 2px;
 }
 
 .map-stage {
@@ -1280,7 +1287,9 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
 .v9-header .lead { max-width: 56ch; }
 
 /* V9 two-column card grid */
-.v9-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(20px, 3vw, 32px); margin-top: clamp(32px, 4vw, 48px); }
+/* align-items: start, o la tarjeta corta se estira al alto de la calculadora
+   y queda medio panel de aire debajo de su último hijo. */
+.v9-cards { display: grid; grid-template-columns: repeat(2, 1fr); align-items: start; gap: clamp(20px, 3vw, 32px); margin-top: clamp(32px, 4vw, 48px); }
 .v9-cards--3 { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 768px) {
   .v9-cards, .v9-cards--3 { grid-template-columns: 1fr; }
@@ -1751,7 +1760,11 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
 
 /* Demo input fields */
 .reg-fields { display: flex; flex-direction: column; gap: 16px; max-width: 640px; margin-top: 24px; }
-.reg-field label { display: block; font: 500 .8125rem/1.3 var(--sans); color: var(--ink); margin-bottom: 4px; }
+/* .reg-field-name y no <label>: esta página es una maqueta estática sin
+   un solo <input>, y una etiqueta que no etiqueta nada confunde a quien
+   usa lector de pantalla. */
+.reg-field label,
+.reg-field .reg-field-name { display: block; font: 500 .8125rem/1.3 var(--sans); color: var(--ink); margin-bottom: 4px; }
 .reg-input-demo { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 14px; font: 400 .9375rem/1.4 var(--sans); color: var(--ink-2); }
 .reg-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 
@@ -1906,7 +1919,8 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
   .reg-completion-actions { flex-direction: column; align-items: stretch; }
   .reg-contract-legend { flex-direction: column; gap: 8px; }
   .reg-contract-parties { flex-direction: column; gap: 12px; }
-  .reg-tag { font-size: .65rem; padding: 2px 6px; }
+  /* .65rem salían 10,4px, por debajo del mínimo legible. */
+  .reg-tag { font-size: .75rem; padding: 2px 6px; }
 }
 
 /* ═══════════════ Dashboard ═══════════════ */
@@ -2751,7 +2765,9 @@ input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="
 
 /* ═══════════════ E19: Utility classes (from inline styles) ═══════════════ */
 .error-page-main { min-height: 80vh; display: flex; align-items: center; justify-content: center; }
-.error-code { font-size: 4rem; margin: 0 0 8px; opacity: .2; }
+/* opacity .2 lo dejaba a 1,6:1: invisible para baja visión, aunque sea
+   decorativo y esté aria-hidden. */
+.error-code { font-size: 4rem; margin: 0 0 8px; color: var(--line-strong); }
 .mb-md { margin-bottom: 28px; }
 .legal-disclaimer { margin-top: 24px; font-size: .8125rem; }
 
@@ -3874,6 +3890,10 @@ main, section, article { min-width: 0; }
   border-radius: 20px;
   background: var(--surface);
   padding: clamp(26px, 3.4vw, 40px) clamp(20px, 3vw, 36px);
+  /* El abreviado de arriba pisa el padding-inline de .shell, que esta misma
+     cabecera lleva: el título quedaba 9px a la izquierda de los chips, los
+     selectores y la rejilla. */
+  padding-inline: var(--gutter);
   margin-bottom: clamp(16px, 2.4vw, 24px);
 }
 .v9-header--buscador .h1 {
@@ -3947,6 +3967,11 @@ body:has(.v9-header--buscador) #explorar { padding-top: 0; }
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
     width: 100%;
+  }
+  /* Bajo 360px «Tipo de vivienda» y «Gasto mensual» se cortaban a media
+     palabra dentro de la caja del selector. */
+  @media (max-width: 359px) {
+    #explorar .exp-selects { grid-template-columns: minmax(0, 1fr); }
   }
   #explorar select.exp-sel { width: 100%; }
   #explorar .exp-communes { gap: 6px; }

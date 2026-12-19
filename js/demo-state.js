@@ -66,11 +66,15 @@ var LOFTI_DEMO = (function () {
       version: 1,
       id: 'DEMO-' + String(Date.now()).slice(-6),
       role: 'inquilino',
+      /* Estos valores son los del aviso 7 del catálogo («Habitación amplia
+         en Ñuñoa», $260.000, 14 m², en js/demo-fixtures.js). El recorrido
+         inventaba una pieza en Ñuñoa de 14 m² a $280.000, así que la misma
+         vivienda costaba dos cifras distintas según la pantalla. */
       property: {
         type: 'room',
-        title: 'Pieza amoblada en Ñuñoa',
+        title: 'Habitación amplia en Ñuñoa',
         commune: 'Ñuñoa',
-        rent: 280000,
+        rent: 260000,
         rooms: 1,
         area: 14,
         description: 'Pieza amoblada con cama, escritorio y closet. Baño compartido con 1 residente. Cocina completa, WiFi incluido.',
@@ -80,8 +84,8 @@ var LOFTI_DEMO = (function () {
       application: { status: 'app_draft' },
       agreement: {
         status: 'agreement_pending',
-        rent: 280000,
-        deposit: 280000,
+        rent: 260000,
+        deposit: 260000,
         startDate: null,
         duration: 12,
         revision: 0,

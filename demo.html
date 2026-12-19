@@ -18,7 +18,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'">
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=1">
-<link rel="stylesheet" href="styles.css?v=32">
+<link rel="stylesheet" href="styles.css?v=33">
 </head>
 <body>
 <a href="#main" class="skip-link">Ir al contenido</a>
@@ -33,12 +33,12 @@
 <div id="site-header"></div>
 <script src="js/pricing.js?v=10" defer></script>
 <script src="js/demo-fixtures.js?v=11" defer></script>
-<script src="js/demo-state.js?v=9" defer></script>
+<script src="js/demo-state.js?v=10" defer></script>
 <script src="js/demo-session.js?v=12" defer></script>
 <script src="js/demo-service.js?v=10" defer></script>
 <script src="js/api.js?v=10" defer></script>
 <script src="js/toast.js?v=10" defer></script>
-<script src="js/site-nav.js?v=18" defer></script>
+<script src="js/site-nav.js?v=19" defer></script>
 
 <main id="main">
 
@@ -81,9 +81,9 @@
         <a class="brand" href="index.html" aria-label="Lofti, volver arriba"><img class="logo" src="img/principal.png" alt="Lofti" width="74" height="30"></a>
         <p class="mission">Encontrar hogar debería ser más fácil. Vivir juntos también.</p>
       </div>
-      <div><h3 class="label">Navegación</h3><ul><li><a href="como-funciona.html">Qué es Lofti</a></li><li><a href="como-funciona.html#como-funciona">Cómo funciona</a></li><li><a href="vivienda.html">Ver propiedades</a></li><li><a href="precios.html">Precios</a></li><li><a href="preguntas.html">Preguntas</a></li></ul></div>
-      <div><h3 class="label">Legal</h3><ul><li><a href="terminos.html">Términos y condiciones</a></li><li><a href="privacidad.html">Política de privacidad</a></li></ul></div>
-      <div><h3 class="label">Contacto</h3><ul><li>soporte@loftichile.cl</li><li><a href="https://instagram.com/lofti.cl">Instagram @lofti.cl</a></li></ul></div>
+      <div><h2 class="label">Navegación</h2><ul><li><a href="como-funciona.html">Qué es Lofti</a></li><li><a href="como-funciona.html#como-funciona">Cómo funciona</a></li><li><a href="vivienda.html">Ver propiedades</a></li><li><a href="precios.html">Precios</a></li><li><a href="preguntas.html">Preguntas</a></li></ul></div>
+      <div><h2 class="label">Legal</h2><ul><li><a href="terminos.html">Términos y condiciones</a></li><li><a href="privacidad.html">Política de privacidad</a></li></ul></div>
+      <div><h2 class="label">Contacto</h2><ul><li>soporte@loftichile.cl</li><li><a href="https://instagram.com/lofti.cl">Instagram @lofti.cl</a></li></ul></div>
     </div>
     <div class="legal"><span>© 2026 Lofti</span><span>Santiago de Chile</span></div>
   </div>
@@ -304,7 +304,10 @@ document.addEventListener('DOMContentLoaded', function() {
       + '<div class="demo-contract">'
       + '<p><b>CONTRATO DE ARRIENDO DE EJEMPLO</b> (Revisión ' + a.revision + ')</p>'
       + '<p>Propiedad: ' + esc(state.property.title) + '</p>'
-      + '<p>Renta: ' + fmt(a.rent) + '/mes · Inicio: ' + esc(a.startDate) + ' · Duración: ' + a.duration + ' meses</p>'
+      /* Sin fecha acordada imprimía «Inicio: null» en pantalla. */
+      + '<p>Renta: ' + fmt(a.rent) + '/mes · Inicio: '
+        + (a.startDate ? esc(a.startDate) : 'por acordar')
+        + ' · Duración: ' + a.duration + ' meses</p>'
       + '<p>Garantía: ' + fmt(a.deposit) + ' (se acuerda y paga entre las partes)</p>'
       + '<p>Cargo Lofti: $10.000/mes al inquilino + $10.000/mes al propietario</p>'
       + '</div>'

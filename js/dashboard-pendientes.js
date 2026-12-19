@@ -128,7 +128,10 @@
           texto: esperando === 1
             ? 'Una persona postuló a tu propiedad y espera respuesta.'
             : esperando + ' personas postularon y esperan respuesta.',
-          accion: 'Revisar postulaciones', href: 'dashboard#interesados'
+          /* dashboard#interesados no existe: el panel no tiene esa ancla y el
+             enlace no llevaba a ninguna parte. Los interesados se revisan en
+             negociacion, que es a donde apunta el acceso rápido del panel. */
+          accion: 'Revisar postulaciones', href: 'negociacion.html'
         });
       }
     }

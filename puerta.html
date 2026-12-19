@@ -19,6 +19,10 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
+  /* Esta página no carga styles.css, así que el color-scheme global no la
+     alcanza. Sin esto el autorrelleno y la selección pueden salir oscuros
+     con el tema del sistema en oscuro. */
+  color-scheme:only light;
   --brand:#6B1518;
   --match:#AEA432;
   --surface:#FFFFFF;
@@ -105,11 +109,11 @@ h1{
 .gate-submit{
   margin-top:14px;
   border:none;
-  border-radius:100px;
+  border-radius:10px;
   background:var(--brand);
   color:var(--on-accent,#fff);
-  font:600 0.875rem/1 var(--sans);
-  padding:13px 26px;
+  font:600 1rem/1 var(--sans);
+  padding:14px 26px;
   cursor:pointer;
   transition:background-color .2s;
 }
@@ -122,12 +126,16 @@ h1{
   font:400 0.8125rem/1.4 var(--sans);
   color:var(--danger);
 }
+/* Radio por tamaño: la píldora es para la insignia, no para un campo de
+   texto ni para un botón. */
 .gate-input input{
   border:1px solid var(--brand);
   box-shadow:0 0 0 3px var(--brand-tint);
-  border-radius:100px;
-  padding:10px 24px;
-  font-size:0.875rem;
+  border-radius:10px;
+  padding:13px 24px;
+  /* 1rem, no menos: por debajo de 16px Safari en iPhone amplía la página al
+     enfocar el campo y después no vuelve. */
+  font-size:1rem;
   text-align:center;
   outline:none;
   font-family:var(--sans);
@@ -192,7 +200,9 @@ h1{
     h1{margin-bottom:10px;font-size:1.65rem}
   .desc{margin-bottom:12px;font-size:0.82rem;line-height:1.4}
   .badge{padding:7px 18px;font-size:0.8rem}
-  .gate-input input{width:160px;padding:7px 18px;font-size:0.8rem}
+  /* Antes 160x34 con 12,8px: pequeño para el dedo y con zoom automático al
+     enfocar en iPhone. */
+  .gate-input input{width:220px;padding:13px 18px;font-size:1rem}
   .skyline img{width:400%}
   .skyline::before{
     content:'';
@@ -253,7 +263,7 @@ h1{
 </div>
 <script src="js/pricing.js?v=10"></script>
 <script src="js/demo-fixtures.js?v=11"></script>
-<script src="js/demo-state.js?v=9"></script>
+<script src="js/demo-state.js?v=10"></script>
 <script src="js/demo-session.js?v=12"></script>
 <script>
 /**
@@ -280,9 +290,14 @@ h1{
     /* Mismas dos comprobaciones que safeReturnUrl en js/auth-registration.js,
        que lee esta misma clave: aquí se leía cruda, así que un valor con «//»
        o con esquema habría mandado a otro sitio. */
-    if (!ret) return '/';
-    if (ret.indexOf('//') !== -1 || ret.indexOf(':') !== -1) return '/';
-    if (ret === '/puerta' || ret === '/puerta.html') return '/';
+    /* Sin página de vuelta, una cuenta con actividad va al panel, no a la
+       portada: quien tiene contrato vigente, un pago que vence y una
+       reparación sin resolver no quiere leer el folleto. */
+    var inicio = (LOFTI_SESSION.scenario && LOFTI_SESSION.scenario() === 'activity')
+      ? '/dashboard' : '/';
+    if (!ret) return inicio;
+    if (ret.indexOf('//') !== -1 || ret.indexOf(':') !== -1) return inicio;
+    if (ret === '/puerta' || ret === '/puerta.html') return inicio;
     return ret;
   }
 
@@ -312,6 +327,7 @@ h1{
        o pidió menos movimiento, necesita que alguien se lo diga. */
     var err = document.getElementById('code-error');
     if (err) err.textContent = 'Esa clave no es. Prueba con DEMO.';
+    inp.setAttribute('aria-invalid', 'true');
     inp.classList.add('shake');
     setTimeout(function(){ inp.classList.remove('shake'); }, 400);
   }
@@ -339,6 +355,8 @@ h1{
   });
 
   /* submit cubre Enter y el botón a la vez. */
+  inp.addEventListener('input', function(){ inp.removeAttribute('aria-invalid'); });
+
   wrap.addEventListener('submit', function(e){
     e.preventDefault();
     var started = LOFTI_SESSION.startFromCode(inp.value);

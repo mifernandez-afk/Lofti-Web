@@ -18,19 +18,19 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'">
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=1">
-<link rel="stylesheet" href="styles.css?v=32">
+<link rel="stylesheet" href="styles.css?v=33">
 </head>
 <body>
 <a href="#main" class="skip-link">Ir al contenido</a>
 <div id="site-header"></div>
 <script src="js/pricing.js?v=10" defer></script>
 <script src="js/demo-fixtures.js?v=11" defer></script>
-<script src="js/demo-state.js?v=9" defer></script>
+<script src="js/demo-state.js?v=10" defer></script>
 <script src="js/demo-session.js?v=12" defer></script>
 <script src="js/demo-service.js?v=10" defer></script>
 <script src="js/api.js?v=10" defer></script>
 <script src="js/toast.js?v=10" defer></script>
-<script src="js/site-nav.js?v=18" defer></script>
+<script src="js/site-nav.js?v=19" defer></script>
 
 <main id="main">
 
@@ -72,23 +72,23 @@
 
     <div class="reg-fields">
       <div class="reg-field">
-        <label>Nombre completo</label>
+        <span class="reg-field-name">Nombre completo</span>
         <div class="reg-input-demo">María González Pérez</div>
       </div>
       <div class="reg-field">
-        <label>Correo electrónico</label>
+        <span class="reg-field-name">Correo electrónico</span>
         <div class="reg-input-demo">maria@ejemplo.cl</div>
       </div>
       <div class="reg-field">
-        <label>Teléfono</label>
+        <span class="reg-field-name">Teléfono</span>
         <div class="reg-input-demo">+56 9 1234 5678</div>
       </div>
       <div class="reg-field">
-        <label>Contraseña</label>
+        <span class="reg-field-name">Contraseña</span>
         <div class="reg-input-demo">••••••••••</div>
       </div>
       <div class="reg-field">
-        <label>Confirmar contraseña</label>
+        <span class="reg-field-name">Confirmar contraseña</span>
         <div class="reg-input-demo">••••••••••</div>
       </div>
     </div>
@@ -108,11 +108,11 @@
 
     <div class="reg-fields">
       <div class="reg-field">
-        <label>RUT</label>
+        <span class="reg-field-name">RUT</span>
         <div class="reg-input-demo">No aplica (demostración)</div>
       </div>
       <div class="reg-field">
-        <label>Tipo de documento</label>
+        <span class="reg-field-name">Tipo de documento</span>
         <div class="reg-input-demo">Cédula de identidad chilena</div>
       </div>
     </div>
@@ -153,15 +153,15 @@
 
     <div class="reg-fields">
       <div class="reg-field">
-        <label>Situación laboral</label>
+        <span class="reg-field-name">Situación laboral</span>
         <div class="reg-input-demo">Empleado/a con contrato indefinido</div>
       </div>
       <div class="reg-field">
-        <label>Antigüedad laboral</label>
+        <span class="reg-field-name">Antigüedad laboral</span>
         <div class="reg-input-demo">2 años y 3 meses</div>
       </div>
       <div class="reg-field">
-        <label>Renta líquida mensual aproximada</label>
+        <span class="reg-field-name">Renta líquida mensual aproximada</span>
         <div class="reg-input-demo">$1.200.000</div>
       </div>
     </div>
@@ -196,33 +196,33 @@
 
     <div class="reg-fields">
       <div class="reg-field">
-        <label>Dirección</label>
+        <span class="reg-field-name">Dirección</span>
         <div class="reg-input-demo">Av. Providencia 1234, Depto 501, Providencia</div>
       </div>
       <div class="reg-field">
-        <label>Tipo de propiedad</label>
+        <span class="reg-field-name">Tipo de propiedad</span>
         <div class="reg-input-demo">Departamento</div>
       </div>
       <div class="reg-field">
-        <label>Superficie útil</label>
+        <span class="reg-field-name">Superficie útil</span>
         <div class="reg-input-demo">65 m²</div>
       </div>
       <div class="reg-field-row">
         <div class="reg-field">
-          <label>Dormitorios</label>
+          <span class="reg-field-name">Dormitorios</span>
           <div class="reg-input-demo">2</div>
         </div>
         <div class="reg-field">
-          <label>Baños</label>
+          <span class="reg-field-name">Baños</span>
           <div class="reg-input-demo">1</div>
         </div>
       </div>
       <div class="reg-field">
-        <label>Estacionamiento</label>
+        <span class="reg-field-name">Estacionamiento</span>
         <div class="reg-input-demo">Sí, 1 estacionamiento incluido</div>
       </div>
       <div class="reg-field">
-        <label>Bodega</label>
+        <span class="reg-field-name">Bodega</span>
         <div class="reg-input-demo">No</div>
       </div>
     </div>
@@ -253,33 +253,33 @@
 
     <div class="reg-fields">
       <div class="reg-field">
-        <label>Presupuesto mensual máximo</label>
+        <span class="reg-field-name">Presupuesto mensual máximo</span>
         <div class="reg-input-demo">$450.000</div>
       </div>
       <div class="reg-field">
-        <label>Comunas de interés</label>
+        <span class="reg-field-name">Comunas de interés</span>
         <div class="reg-input-demo">Providencia, Ñuñoa, Santiago Centro</div>
       </div>
       <div class="reg-field">
-        <label>Fecha deseada de inicio</label>
+        <span class="reg-field-name">Fecha deseada de inicio</span>
         <div class="reg-input-demo">1 de marzo de 2027</div>
       </div>
       <div class="reg-field-row">
         <div class="reg-field">
-          <label>Dormitorios mínimos</label>
+          <span class="reg-field-name">Dormitorios mínimos</span>
           <div class="reg-input-demo">2</div>
         </div>
         <div class="reg-field">
-          <label>Personas que vivirán</label>
+          <span class="reg-field-name">Personas que vivirán</span>
           <div class="reg-input-demo">2</div>
         </div>
       </div>
       <div class="reg-field">
-        <label>¿Tienes mascotas?</label>
+        <span class="reg-field-name">¿Tienes mascotas?</span>
         <div class="reg-input-demo">Sí, un gato</div>
       </div>
       <div class="reg-field">
-        <label>Requisitos adicionales</label>
+        <span class="reg-field-name">Requisitos adicionales</span>
         <div class="reg-input-demo">Estacionamiento, buena conexión de transporte público</div>
       </div>
     </div>
@@ -294,31 +294,31 @@
 
     <div class="reg-fields">
       <div class="reg-field">
-        <label>Precio mensual de arriendo</label>
+        <span class="reg-field-name">Precio mensual de arriendo</span>
         <div class="reg-input-demo">$450.000</div>
       </div>
       <div class="reg-field">
-        <label>Gastos comunes estimados</label>
+        <span class="reg-field-name">Gastos comunes estimados</span>
         <div class="reg-input-demo">$85.000 (incluye agua y gas)</div>
       </div>
       <div class="reg-field">
-        <label>Garantía requerida</label>
+        <span class="reg-field-name">Garantía requerida</span>
         <div class="reg-input-demo">1 mes de arriendo</div>
       </div>
       <div class="reg-field">
-        <label>Plazo mínimo del contrato</label>
+        <span class="reg-field-name">Plazo mínimo del contrato</span>
         <div class="reg-input-demo">12 meses</div>
       </div>
       <div class="reg-field">
-        <label>Fecha de disponibilidad</label>
+        <span class="reg-field-name">Fecha de disponibilidad</span>
         <div class="reg-input-demo">1 de marzo de 2027</div>
       </div>
       <div class="reg-field">
-        <label>¿Acepta mascotas?</label>
+        <span class="reg-field-name">¿Acepta mascotas?</span>
         <div class="reg-input-demo">Sí, con restricciones de peso</div>
       </div>
       <div class="reg-field">
-        <label>Requisitos para postulantes</label>
+        <span class="reg-field-name">Requisitos para postulantes</span>
         <div class="reg-input-demo">Renta mínima 3x el arriendo, contrato de trabajo vigente</div>
       </div>
     </div>
@@ -456,9 +456,9 @@
         <a class="brand" href="index.html" aria-label="Lofti, volver arriba"><img class="logo" src="img/principal.png" alt="Lofti" width="74" height="30"></a>
         <p class="mission">Encontrar hogar debería ser más fácil. Vivir juntos también.</p>
       </div>
-      <div><h3 class="label">Navegación</h3><ul><li><a href="como-funciona.html">Qué es Lofti</a></li><li><a href="como-funciona.html#como-funciona">Cómo funciona</a></li><li><a href="companeros.html">Arrendar juntos</a></li><li><a href="precios.html">Precios</a></li><li><a href="preguntas.html">Preguntas</a></li></ul></div>
-      <div><h3 class="label">Legal</h3><ul><li><a href="terminos.html">Términos y condiciones</a></li><li><a href="privacidad.html">Política de privacidad</a></li><li>Política de pagos y garantía <span class="soon">Próximamente</span></li></ul></div>
-      <div><h3 class="label">Contacto</h3><ul><li>soporte@loftichile.cl</li><li><a href="https://instagram.com/lofti.cl">Instagram @lofti.cl</a></li></ul></div>
+      <div><h2 class="label">Navegación</h2><ul><li><a href="como-funciona.html">Qué es Lofti</a></li><li><a href="como-funciona.html#como-funciona">Cómo funciona</a></li><li><a href="companeros.html">Arrendar juntos</a></li><li><a href="precios.html">Precios</a></li><li><a href="preguntas.html">Preguntas</a></li></ul></div>
+      <div><h2 class="label">Legal</h2><ul><li><a href="terminos.html">Términos y condiciones</a></li><li><a href="privacidad.html">Política de privacidad</a></li><li>Política de pagos y garantía <span class="soon">Próximamente</span></li></ul></div>
+      <div><h2 class="label">Contacto</h2><ul><li>soporte@loftichile.cl</li><li><a href="https://instagram.com/lofti.cl">Instagram @lofti.cl</a></li></ul></div>
     </div>
   </div>
   <img class="skyline" src="img/hero-city.webp" alt="Santiago de Chile, skyline con cordillera de los Andes" loading="lazy" width="2000" height="667">
