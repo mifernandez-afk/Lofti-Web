@@ -29,7 +29,8 @@ Conecta arrendatarios y propietarios: búsqueda de vivienda, verificación de id
 
 ## Arquitectura de páginas
 
-- `puerta.html` — Gate de acceso. Muestra "En desarrollo", botón secreto en la O del logo revela input.
+- `puerta.html` — Gate de acceso. El campo se ve desde el principio, dentro de un
+  `<form>` con botón «Entrar a la demo». No hay botón secreto ni indicador «En desarrollo».
 - `index.html` — Landing/demo principal
 - 24 páginas internas (como-funciona, vivienda, precios, dashboard, perfil, etc.)
 - `public/index.html` — Coming soon page (público/desplegado)
@@ -51,14 +52,14 @@ El control de acceso real es y sigue siendo responsabilidad del servidor
 | Código | Rol | Escenario | Dataset |
 |---|---|---|---|
 | `DEMO` | se elige en la puerta | cuenta con actividad | `ds-activity` |
-| `INQUILINO` | inquilino | cuenta con actividad | `ds-activity` |
-| `ARRENDADOR` | propietario | cuenta con actividad | `ds-activity` |
-| `NUEVA` | se elige en la puerta | cuenta nueva sin actividad | `ds-blank` |
 
-- `DEMO` es la clave única: una sola clave y la puerta pregunta desde qué lado
-  mirar. Los dos roles comparten `ds-activity`, así que es la misma cuenta
-  vista por los dos lados. `INQUILINO` y `ARRENDADOR` son atajos que se saltan
-  la pregunta; `NUEVA` entra a la cuenta sin actividad.
+- `DEMO` es la **única** clave. No trae rol, así que la puerta pregunta
+  «Inquilino» o «Dueño de departamento» antes de redirigir. Los dos caen en
+  `ds-activity`: es la misma cuenta vista por los dos lados.
+- `INQUILINO`, `ARRENDADOR` y `NUEVA` fueron eliminados: eran cuatro claves para
+  dos vistas de la misma cuenta. `ds-blank` quedó **sin forma de entrar desde la
+  puerta**; sigue definido para quien guardó esa sesión antes y para que `?exit`
+  la borre.
 - Cambiar de lado no pasa por la puerta: el menú de cuenta ofrece «Ver como
   propietario» / «Ver como inquilino», que llama a `LOFTI_SESSION.setRole` y
   recarga. Volver a la puerta obligaba a escribir la clave otra vez.
@@ -89,9 +90,10 @@ de `js/api.js`):
 
 Reglas:
 
-- `INQUILINO` y `ARRENDADOR` comparten `ds-activity`. Lo que escribe uno lo ve el
+- Los dos roles de `DEMO` comparten `ds-activity`. Lo que escribe uno lo ve el
   otro al cambiar de rol, y persiste al recargar.
-- `ds-blank` está aislado: reiniciar un escenario no afecta al otro.
+- `ds-blank` está aislado: reiniciar un escenario no afecta al otro. Las pruebas
+  entran a él escribiendo la sesión (`entrarEnBlanco`), no por la puerta.
 - En modo demostración `js/api.js` bloquea TODA llamada a `/api/`. Ninguna página
   debe usar el backend real como respaldo de una acción demo, ni mostrar datos
   ficticios ante un error del servidor.
