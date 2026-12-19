@@ -3945,6 +3945,12 @@ main, section, article { min-width: 0; }
 /* La cabecera ya separa; los 104px de #explorar dejaban un hueco vacío
    entre ella y el primer filtro. */
 body:has(.v9-header--buscador) #explorar { padding-top: 0; }
+/* #exp-list y #exp-map-wrap son <section>, así que se llevaban los 104px del
+   ritmo de las páginas de presentación: en escritorio quedaban 104px de
+   blanco entre la barra de resultados y la primera tarjeta. La regla de 16px
+   que ya existía vivía dentro de la media query de móvil. El selector lleva
+   id a propósito: body.app section pisaría también la cabecera. */
+#exp-list, #exp-map-wrap { padding-block: 16px 0; }
 #explorar .exp-controls { gap: 10px; margin-bottom: 12px; }
 #explorar .exp-count { margin: 0 0 10px; }
 #explorar .exp-grid { gap: 16px; }
