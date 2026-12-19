@@ -125,6 +125,29 @@ test('renta $450.000 con débito', () => {
   assert.equal(q.ownerNetClp, 433038);
 });
 
+/* SERVICE.quote renombra los campos de quoteMonthly, y leer un nombre que no
+   existe devuelve undefined, que fmt imprime como «$NaN» sin que nada falle.
+   Pasó: el panel y el historial del propietario mostraron «$NaN de Lofti».
+   Esta prueba nombra los campos que la interfaz lee, para que renombrar uno
+   rompa aquí y no en pantalla. */
+test('quote expone con estos nombres todo lo que la interfaz imprime', () => {
+  const q = freshActivity('INQUILINO').quote(450000, 'debit');
+  for (const campo of ['rentClp', 'tenantFeeClp', 'tenantTotalClp',
+                       'ownerFeeClp', 'gatewayFeeClp', 'ownerNetClp']) {
+    assert.ok(Number.isSafeInteger(q[campo]), campo + ' no es un entero: ' + q[campo]);
+  }
+  /* Y cuadra: lo que paga el arrendatario y lo que recibe el propietario
+     salen los dos de la misma renta. */
+  assert.equal(q.rentClp + q.tenantFeeClp, q.tenantTotalClp);
+  assert.equal(q.rentClp - q.ownerFeeClp - q.gatewayFeeClp, q.ownerNetClp);
+});
+
+test('con gastos comunes el total del arrendatario los suma una sola vez', () => {
+  const q = freshActivity('INQUILINO').quote(450000, 'debit', 55000);
+  assert.equal(q.gastosComunesClp, 55000);
+  assert.equal(q.tenantTotalConGcClp, q.tenantTotalClp + 55000);
+});
+
 test('renta $450.000 con crédito', () => {
   const q = freshActivity('INQUILINO').quote(450000, 'credit');
   assert.equal(q.tenantTotalClp, 460000);

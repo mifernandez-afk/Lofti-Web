@@ -134,7 +134,7 @@
     var source = svc ? svc.catalog() : [];
     return source.filter(function (d) {
       if (state.comuna && d.comuna !== state.comuna) return false;
-      if (state.maxPrice && d.precio > state.maxPrice) return false;
+      if (state.maxPrice && totalMes(d) > state.maxPrice) return false;
       if (state.tipo && d.tipo !== state.tipo) return false;
       if (state.banos === 1 && d.banos !== 1) return false;
       if (state.banos >= 2 && d.banos < 2) return false;
@@ -166,9 +166,13 @@
     var porId = function (a, b) {
       return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
     };
+    /* El precio se ordena por el total del mes, el mismo que muestra la
+       tarjeta: ordenar por la renta dejaba la columna de totales desordenada
+       en cuanto dos avisos traían gastos comunes distintos. */
     var num = function (campo, signo) {
+      var leer = campo === 'precio' ? totalMes : function (d) { return d[campo]; };
       return function (a, b) {
-        var x = a[campo], y = b[campo];
+        var x = leer(a), y = leer(b);
         var xv = (typeof x === 'number' && isFinite(x));
         var yv = (typeof y === 'number' && isFinite(y));
         if (!xv && !yv) return porId(a, b);
@@ -361,6 +365,18 @@
       var r = S.toggleSave(id);
       return !(r && r.ok === false);
     } catch (e) { return false; }
+  }
+
+  /* Lo que el arrendatario paga al mes: renta + cargo de Lofti + gastos
+     comunes cuando están declarados. Es la cifra que manda en la tarjeta, así
+     que es la que tiene que filtrar, ordenar y salir en el mapa. Antes el
+     filtro prometía un tope sobre la renta y la tarjeta mostraba otra cifra
+     más alta, y el mapa y la lista decían números distintos de lo mismo. */
+  function totalMes(d) {
+    var q = window.quoteMonthly({
+      rentClp: d.precio, method: 'debit', gastosComunesClp: d.gastosComunes
+    });
+    return q.tenantTotalConGcClp !== null ? q.tenantTotalConGcClp : q.tenantTotalClp;
   }
 
   function cardHTML(d) {
@@ -611,9 +627,9 @@
       var pin = document.createElement('button');
       pin.type = 'button';
       pin.className = 'map-price-pin' + (state.active === d.id ? ' active' : '');
-      pin.textContent = fmtK(d.precio);
+      pin.textContent = fmtK(totalMes(d));
       pin.title = zoneLabel;
-      pin.setAttribute('aria-label', zoneLabel + ', ' + fmt(d.precio) + ' al mes');
+      pin.setAttribute('aria-label', zoneLabel + ', ' + fmt(totalMes(d)) + ' al mes, todo incluido');
 
       pin.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -641,7 +657,7 @@
       + '<div class="sb-body">'
       + '<span class="sb-title">' + esc(d.titulo) + demoTag + '</span>'
       + '<span class="sb-meta">' + d.piezas + ' dorm · ' + esc(d.bano) + ' · ' + d.m2 + ' m²</span>'
-      + '<span class="sb-price">' + fmt(d.precio) + ' /mes</span>'
+      + '<span class="sb-price">' + fmt(totalMes(d)) + ' /mes</span>'
       + '</div>';
   }
 

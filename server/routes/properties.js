@@ -97,8 +97,12 @@ router.get('/:id', async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isFinite(id)) return res.status(400).json({ error: 'ID inválido' });
   try {
-    const property = await prisma.property.findUnique({
-      where: { id },
+    /* Solo lo publicado. Sin este filtro, y como los id son correlativos,
+       recorrerlos devolvía borradores enteros —dirección, precio, lat, lng,
+       ownerId— de propiedades que su dueño todavía no publica. El dueño lee
+       las suyas por GET /api/properties/me. */
+    const property = await prisma.property.findFirst({
+      where: { id, available: true },
       include: { owner: { select: { name: true, verified: true } } }
     });
 

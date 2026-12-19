@@ -399,14 +399,19 @@
        arriba y «Renta mensual $450.000» quinientos píxeles más abajo, y los
        $10.000 de diferencia no aparecían en ninguna de las dos: había que
        sostener ambos números y deducir el delta. */
+    /* SERVICE.quote renombra los campos de quoteMonthly: aquí son ownerFeeClp
+       y gatewayFeeClp, no landlordFeeClp ni ventiFeeClp. Y DEMO.property es
+       null mientras no hay contrato, estado al que sí llega un propietario que
+       publicó y todavía no arrienda. */
     var qProx = nextPay ? SERVICE.quote(nextPay.rentClp, nextPay.method || 'debit') : null;
-    var qRenta = SERVICE.quote(DEMO.property.rent, 'debit');
+    var qRenta = (DEMO.property && DEMO.property.rent != null)
+      ? SERVICE.quote(DEMO.property.rent, 'debit') : null;
     function nota(txt) { return '<span class="dash-stat-nota">' + txt + '</span>'; }
 
     var stats = isOwner ? [
-      { label: 'Renta mensual', value: fmt(DEMO.property.rent), icon: 'i-house', cls: '',
-        extra: nota('recibes ' + fmt(qRenta.ownerNetClp) + ', descontados '
-          + fmt(qRenta.landlordFeeClp) + ' de Lofti y ' + fmt(qRenta.ventiFeeClp) + ' de pasarela') },
+      { label: 'Renta mensual', value: DEMO.property ? fmt(DEMO.property.rent) : '—', icon: 'i-house', cls: '',
+        extra: qRenta ? nota('recibes ' + fmt(qRenta.ownerNetClp) + ', descontados '
+          + fmt(qRenta.ownerFeeClp) + ' de Lofti y ' + fmt(qRenta.gatewayFeeClp) + ' de pasarela') : '' },
       { label: 'Próximo cobro', value: nextPay ? formatDate(nextPay.dueDate) : '—', icon: 'i-clock', cls: dueCls },
       { label: 'Estado contrato', value: statusDot('success') + 'Vigente', icon: 'i-contract', cls: 'stat-ok' },
       { label: 'Pagos recibidos', value: paid + '/' + DEMO.payments.length, icon: 'i-pay', cls: 'stat-ok', extra: progressBar(paid, DEMO.payments.length) }

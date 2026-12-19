@@ -84,7 +84,12 @@
         if (s) return s;
       }
       var legacy = localStorage.getItem(LEGACY_ROLE_KEY);
-      if (legacy) return { v: 1, role: legacy === 'propietario' || legacy === 'dueño' ? 'propietario' : 'inquilino' };
+      /* Con `mode` puesto, igual que hace migrateLegacy en demo-session.js.
+         Sin él, isDemo() daba falso y la rama de `?exit` llamaba a
+         /api/auth/logout en el servidor real: gate.js corre en <head>, antes
+         de que js/api.js envuelva fetch, así que el bloqueo de demostración
+         no podía pararlo. */
+      if (legacy) return { v: 1, mode: 'demo', role: legacy === 'propietario' || legacy === 'dueño' ? 'propietario' : 'inquilino' };
     } catch (e) { /* almacenamiento no disponible */ }
     return null;
   }

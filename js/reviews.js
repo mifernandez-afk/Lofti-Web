@@ -1,4 +1,12 @@
 (function() {
+  /* El comentario lo escribe una persona y se pinta con innerHTML: sin esto,
+     «<img src=x onerror=…>» se ejecuta, porque la CSP permite 'unsafe-inline'. */
+  function esc(str) {
+    var d = document.createElement('div');
+    d.appendChild(document.createTextNode(str == null ? '' : String(str)));
+    return d.innerHTML;
+  }
+
   var REVIEWS = [
     { name: 'Camila R.', initials: 'CR', rating: 5, date: '2025-11-10', text: 'Excelente experiencia. El departamento estaba impecable y el dueño siempre respondió rápido. El proceso de contrato fue transparente y sin sorpresas.' },
     { name: 'Diego M.', initials: 'DM', rating: 4, date: '2025-10-22', text: 'Muy buena ubicación y el depa estaba bien mantenido. Le quito una estrella porque los gastos comunes subieron sin aviso previo.' },
@@ -108,14 +116,14 @@
       for (var i = 1; i <= 5; i++) stars += starSVG(i <= r.rating);
       return '<div class="rev-card">'
         + '<div class="rev-card-header">'
-        + '<div class="av">' + r.initials + '</div>'
+        + '<div class="av">' + esc(r.initials) + '</div>'
         + '<div class="rev-card-info">'
-        + '<strong>' + r.name + '</strong>'
-        + '<span>' + r.date + '</span>'
+        + '<strong>' + esc(r.name) + '</strong>'
+        + '<span>' + esc(r.date) + '</span>'
         + '</div>'
         + '<div class="rev-stars">' + stars + '</div>'
         + '</div>'
-        + '<p>' + r.text + '</p>'
+        + '<p>' + esc(r.text) + '</p>'
         + '</div>';
     }).join('');
   }

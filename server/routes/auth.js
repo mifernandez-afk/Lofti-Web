@@ -48,6 +48,10 @@ router.post('/register', async (req, res) => {
 
     req.session.regenerate((err) => {
       if (err) return res.status(500).json({ error: 'Error interno' });
+      /* La cookie CSRF no se rotaba: en un equipo compartido, el token del
+         usuario anterior seguia sirviendo para el nuevo. csrfToken la vuelve
+         a emitir en la siguiente peticion. */
+      res.clearCookie('lofti-csrf');
       req.session.userId = user.id;
       req.session.role = user.role;
       req.session.authAt = Date.now();
@@ -89,6 +93,10 @@ router.post('/login', async (req, res) => {
 
     req.session.regenerate((err) => {
       if (err) return res.status(500).json({ error: 'Error interno' });
+      /* La cookie CSRF no se rotaba: en un equipo compartido, el token del
+         usuario anterior seguia sirviendo para el nuevo. csrfToken la vuelve
+         a emitir en la siguiente peticion. */
+      res.clearCookie('lofti-csrf');
       req.session.userId = user.id;
       req.session.role = user.role;
       req.session.authAt = Date.now();
@@ -233,7 +241,7 @@ router.post('/request-reset', async (req, res) => {
     if (resetTokens.size >= 1000) return res.json(genericResponse);
 
     const token = crypto.randomBytes(32).toString('hex');
-    resetTokens.set(token, { userId: user.id, expires: now + RESET_TOKEN_TTL });
+    resetTokens.set(token, { userId: user.id, issuedAt: now, expires: now + RESET_TOKEN_TTL });
 
     res.json(genericResponse);
   } catch (err) {
@@ -256,6 +264,22 @@ router.post('/reset-password', async (req, res) => {
 
     const entry = resetTokens.get(token);
     if (!entry || entry.expires < Date.now()) {
+      resetTokens.delete(token);
+      return res.status(400).json({ error: 'Token inválido o expirado' });
+    }
+
+    /* Un token emitido antes del último cambio de contraseña ya no vale.
+       Sin esto, quien pidió un enlace de recuperación y luego cambió la clave
+       por su cuenta dejaba vivo un token que seguía abriendo la cuenta. */
+    const user = await prisma.user.findUnique({
+      where: { id: entry.userId },
+      select: { passwordChangedAt: true }
+    });
+    if (!user) {
+      resetTokens.delete(token);
+      return res.status(400).json({ error: 'Token inválido o expirado' });
+    }
+    if (user.passwordChangedAt && user.passwordChangedAt.getTime() > entry.issuedAt) {
       resetTokens.delete(token);
       return res.status(400).json({ error: 'Token inválido o expirado' });
     }

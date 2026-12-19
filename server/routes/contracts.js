@@ -6,6 +6,7 @@ import { SignatureStatus } from '../lib/signature-adapter.js';
 import config from '../lib/config.js';
 import { MAX_FILES, getUpload, errorDeSubida } from '../lib/photo-upload.js';
 import { examinarFoto } from '../lib/photo-integrity.js';
+import { esFecha } from '../lib/terminacion.js';
 
 const router = Router();
 
@@ -36,7 +37,12 @@ const TRANSITION_ROLES = {
   'pending_acceptance->pending_signature': 'tenant',
   'pending_acceptance->cancelled': 'either',
   'pending_signature->in_review': 'either',
-  'pending_signature->signed': 'either',
+  /* 'pending_signature->signed' no se resuelve por rol: exige las dos firmas.
+     Ver la comprobación en el handler de estado. Con 'either' bastaba que una
+     de las partes se moviera para dejar el contrato como firmado por ambas, y
+     `signed` es precondición de la terminación y de las fotos de entrada.
+     Hoy lo tapa el interruptor ELECTRONIC_SIGNATURE_ENABLED, que está
+     apagado; el día que se conecte la firma, el interruptor ya no estaría. */
   'signed->active': 'owner',
   /* 'active->terminated' ya no se resuelve aqui: ver routes/terminaciones.js */
 };
@@ -155,11 +161,43 @@ router.put('/:id', requireAuth, async (req, res) => {
       return res.status(400).json({ error: 'Solo contratos en borrador o revisión pueden ser modificados' });
     }
 
+    /* Los nombres estaban en lista blanca pero los valores no se revisaban:
+       cualquiera de las dos partes podía dejar la renta en 1 peso, o una
+       fecha que no existe, sin pasar por una propuesta ni por la aceptación
+       de la otra. Las mismas comprobaciones que hace negotiations.js antes de
+       acordar los términos. La renta de aquí alimenta quoteMonthly. */
     const allowedFields = ['rentClp', 'durationMonths', 'startDate', 'depositMonths', 'commonExpenses', 'pets', 'specialTerms'];
     const data = {};
     for (const key of allowedFields) {
       if (req.body[key] !== undefined) data[key] = req.body[key];
     }
+
+    if (data.rentClp !== undefined
+        && (!Number.isSafeInteger(data.rentClp) || data.rentClp <= 0)) {
+      return res.status(400).json({ error: 'Renta inválida' });
+    }
+    if (data.durationMonths !== undefined
+        && (!Number.isSafeInteger(data.durationMonths) || data.durationMonths < 1 || data.durationMonths > 60)) {
+      return res.status(400).json({ error: 'Duración inválida (1-60 meses)' });
+    }
+    if (data.depositMonths !== undefined
+        && (!Number.isSafeInteger(data.depositMonths) || data.depositMonths < 0 || data.depositMonths > 12)) {
+      return res.status(400).json({ error: 'Meses de garantía inválidos (0-12)' });
+    }
+    if (data.startDate !== undefined && !esFecha(data.startDate)) {
+      return res.status(400).json({ error: 'La fecha de inicio tiene que ser una fecha real, en formato AAAA-MM-DD' });
+    }
+    for (const key of ['commonExpenses', 'pets']) {
+      if (data[key] !== undefined
+          && (typeof data[key] !== 'string' || data[key].length > 200)) {
+        return res.status(400).json({ error: 'Valor inválido en ' + key });
+      }
+    }
+    if (data.specialTerms !== undefined && data.specialTerms !== null
+        && (typeof data.specialTerms !== 'string' || data.specialTerms.length > 5000)) {
+      return res.status(400).json({ error: 'Términos especiales exceden largo máximo' });
+    }
+
     data.version = contract.version + 1;
 
     const [updated] = await prisma.$transaction([
@@ -233,6 +271,18 @@ router.patch('/:id/status', requireAuth, async (req, res) => {
       if (requiredRole === 'tenant' && !isTenant) {
         return res.status(403).json({ error: 'Solo el arrendatario puede realizar esta transición' });
       }
+    }
+
+    /* Un contrato firmado lo firman las dos partes. Ninguna ruta escribe
+       todavía estos campos, así que hoy la transición no ocurre: es lo
+       correcto mientras no haya firma electrónica de verdad, porque un
+       contrato en `signed` sin firmas afirma algo que no pasó. */
+    if (newStatus === 'signed' && !(contract.tenantSigned && contract.ownerSigned)) {
+      return res.status(400).json({
+        error: 'Faltan firmas',
+        signatureProvider: SignatureStatus,
+        message: 'Un contrato queda firmado cuando firman el arrendatario y el propietario (Ley 19.799)'
+      });
     }
 
     if (newStatus === 'pending_signature' && !config.features.ELECTRONIC_SIGNATURE_ENABLED) {

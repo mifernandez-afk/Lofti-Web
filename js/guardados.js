@@ -56,14 +56,18 @@
           + '<h3>' + esc(p.titulo) + '</h3>'
           + '<p class="muted">' + esc(p.comuna) + ' · ' + esc(p.piezas) + 'D '
             + esc(p.banos) + 'B' + (p.m2 ? ' · ' + esc(p.m2) + ' m²' : '') + '</p>'
-          + '<div class="fav-card-price">' + (p.precio ? fmt(p.precio) + ' /mes' : 'Sin arriendo definido') + '</div>'
-          /* El total con Lofti, no solo la renta: es lo que se paga de verdad. */
-          /* Mismo total que el buscador y que la ficha, gastos comunes
-             incluidos: tres pantallas decian tres cifras distintas. */
+          /* Manda el total y debajo va el desglose, igual que en el buscador:
+             la renta arriba y el total abajo era el orden inverso, así que la
+             misma vivienda mostraba una cifra aquí y otra en la lista. */
+          + '<div class="fav-card-price">'
+            + (q ? fmt(q.tenantTotalConGcClp !== null ? q.tenantTotalConGcClp : q.tenantTotalClp) + ' /mes'
+                 : 'Sin arriendo definido')
+          + '</div>'
           + (q
-            ? '<p class="muted small">' + (q.tenantTotalConGcClp !== null
-                ? fmt(q.tenantTotalConGcClp) + ' al mes con gastos comunes'
-                : 'Con Lofti pagas ' + fmt(q.tenantTotalClp) + ' al mes') + '</p>'
+            ? '<p class="muted small">' + fmt(q.rentClp) + ' de arriendo + '
+                + fmt(q.tenantFeeClp) + ' de Lofti'
+                + (q.gastosComunesClp ? ' + ' + fmt(q.gastosComunesClp) + ' de gastos comunes' : '')
+                + '</p>'
             : '')
           + '<div class="fav-card-actions">'
             + '<a class="btn btn-brand btn-sm" href="propiedad?id=' + esc(p.id) + '" data-detail="' + esc(p.id) + '">Ver detalle</a>'

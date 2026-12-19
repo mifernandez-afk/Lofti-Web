@@ -160,7 +160,11 @@
     return reducir(blob, LADO_MAX).then(function (chica) {
       return chica.arrayBuffer().then(function (buf) {
         return hashDe(buf).then(function (sha) {
-          var id = 'f-' + Date.now() + '-' + Math.round(Math.random() * 1e6);
+          /* crypto.getRandomValues, igual que js/subir-fotos.js para el mismo
+             fin: no es un token de seguridad, pero no cuesta nada. */
+          var a = new Uint32Array(2);
+          crypto.getRandomValues(a);
+          var id = 'f-' + a[0].toString(36) + a[1].toString(36);
           return LOFTI_FOTOS.guardar(
             SESSION.datasetId(), recursoDemo(), id, chica,
             { room: espacio, sha256: sha }

@@ -17,13 +17,32 @@
     return Promise.reject(err);
   }
 
+  /* Resuelve la URL antes de mirarla. Comparar `indexOf('/api/') === 0` sobre
+     la cadena cruda dejaba pasar tres formas: un objeto Request, una ruta sin
+     la barra inicial, y una URL absoluta. La tercera ocurría de verdad:
+     js/auth-registration.js arma 'http://localhost:3000/api/auth' cuando el
+     sitio se sirve en otro puerto, así que en modo demostración registro.html
+     posteaba al backend real. */
+  function rutaDeApi(url) {
+    var crudo = (url && typeof url === 'object' && typeof url.url === 'string') ? url.url : url;
+    if (typeof crudo !== 'string') return null;
+    try {
+      var u = new URL(crudo, window.location.href);
+      return u.pathname.indexOf('/api/') === 0 ? u : null;
+    } catch (e) { return null; }
+  }
+
   function loftiFetch(url, opts) {
-    var isApi = typeof url === 'string' && url.indexOf('/api/') === 0;
+    var api = rutaDeApi(url);
+    /* Las credenciales y el token CSRF solo viajan al propio origen. El
+       bloqueo de demostración, en cambio, no mira el origen: cualquier /api/
+       está prohibido, venga de donde venga. */
+    var isApi = !!api && api.origin === window.location.origin;
 
     /* En modo demostración ninguna operación toca el backend real: ni lectura,
        ni escritura, ni autenticación, pagos, firma o verificación de identidad.
        Las páginas deben usar LOFTI_DEMO_SERVICE. */
-    if (isApi && isDemo()) return blocked(url);
+    if (api && isDemo()) return blocked(api.href);
 
     if (isApi) {
       opts = Object.assign({}, opts);

@@ -8,6 +8,13 @@
 
   function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
   function fmt(n) { return '$' + Math.round(n).toLocaleString('es-CL'); }
+  /* Los totales de la pasarela cambian al moverse entre pasos y al cambiar de
+     medio de pago: se emiten como celda con clave y js/monto-animado.js los
+     rellena, de modo que la cifra ruede aunque el modal se vuelva a pintar
+     entero. Sin el módulo, texto formateado a secas. */
+  function monto(clave, valor) {
+    return window.LOFTI_MONTO ? window.LOFTI_MONTO.html(clave, valor) : fmt(valor);
+  }
   function el(id) { return document.getElementById(id); }
   function toast(m) { if (typeof loftiToast === 'function') loftiToast(m, 3000); }
 
@@ -137,8 +144,8 @@
         + '<td class="pay-amount">' + etiqueta('Monto') + fmt(amount)
           + ((isOwner && !p.method) ? ' <span class="muted small">estimado</span>' : '')
           + '<span class="pay-desglose">' + (isOwner
-            ? fmt(q.rentClp) + ' menos ' + fmt(q.landlordFeeClp) + ' de Lofti'
-              + (p.method ? ' y ' + fmt(q.ventiFeeClp) + ' de pasarela' : '')
+            ? fmt(q.rentClp) + ' menos ' + fmt(q.ownerFeeClp) + ' de Lofti'
+              + (p.method ? ' y ' + fmt(q.gatewayFeeClp) + ' de pasarela' : '')
             : fmt(q.rentClp) + ' + ' + fmt(q.tenantFeeClp) + ' de Lofti')
           + '</span></td>'
         + '<td>' + etiqueta('Estado') + '<span class="pay-status ' + st.cls + '">' + esc(st.label) + '</span></td>'
@@ -227,6 +234,7 @@
       + steps
       + '<div class="gw-body">' + gatewayStep(p, q) + '</div>'
       + '</div>';
+    if (window.LOFTI_MONTO) window.LOFTI_MONTO.scan(host);
 
     var close = el('gw-close');
     if (close) close.addEventListener('click', closeGateway);
@@ -246,9 +254,9 @@
   function gatewayStep(p, q) {
     if (gw.step === 1) {
       return '<dl class="neg-quote">'
-          + '<dt>Arriendo de ' + esc(periodLabel(p.period)) + '</dt><dd>' + fmt(q.rentClp) + '</dd>'
-          + '<dt>Comisión Lofti</dt><dd>' + fmt(q.tenantFeeClp) + '</dd>'
-          + '<dt>Total a pagar</dt><dd>' + fmt(q.tenantTotalClp) + '</dd>'
+          + '<dt>Arriendo de ' + esc(periodLabel(p.period)) + '</dt><dd>' + monto('gw-renta', q.rentClp) + '</dd>'
+          + '<dt>Comisión Lofti</dt><dd>' + monto('gw-fee', q.tenantFeeClp) + '</dd>'
+          + '<dt>Total a pagar</dt><dd>' + monto('gw-total', q.tenantTotalClp) + '</dd>'
         + '</dl>'
         + '<p class="muted small">Vence el ' + esc(humanDate(p.dueDate)) + '. '
         + 'La garantía no pasa por Lofti y no se cobra aquí.</p>'
@@ -263,9 +271,9 @@
         + '<p class="muted small">Esta demostración no pide número de tarjeta, CVV, clave ni RUT. '
         + 'La pasarela real no está conectada.</p>'
         + '<dl class="neg-quote">'
-          + '<dt>Tú pagas</dt><dd>' + fmt(q.tenantTotalClp) + '</dd>'
-          + '<dt>Comisión de la pasarela, a cargo del propietario</dt><dd>' + fmt(q.gatewayFeeClp) + '</dd>'
-          + '<dt>El propietario recibe</dt><dd>' + fmt(q.ownerNetClp) + '</dd>'
+          + '<dt>Tú pagas</dt><dd>' + monto('gw-total', q.tenantTotalClp) + '</dd>'
+          + '<dt>Comisión de la pasarela, a cargo del propietario</dt><dd>' + monto('gw-pasarela', q.gatewayFeeClp) + '</dd>'
+          + '<dt>El propietario recibe</dt><dd>' + monto('gw-neto', q.ownerNetClp) + '</dd>'
         + '</dl>'
         + '<div class="neg-actions">'
           + '<button type="button" class="btn btn-ghost" data-gw="back">Volver</button>'
@@ -274,7 +282,7 @@
     }
 
     if (gw.step === 3) {
-      return '<p>Vas a pagar <strong>' + fmt(q.tenantTotalClp) + '</strong> con '
+      return '<p>Vas a pagar <strong>' + monto('gw-total', q.tenantTotalClp) + '</strong> con '
         + esc(METHOD_LABEL[gw.method]) + ', por el arriendo de ' + esc(periodLabel(p.period)) + '.</p>'
         + '<fieldset class="gw-field"><legend>Resultado que quieres probar</legend>'
           + radio('gw-outcome', 'approved', 'La pasarela aprueba el pago', gw.outcome === 'approved')
@@ -318,7 +326,7 @@
         /* Lo que el papel no dice, porque es del propietario y no de quien
            paga, se queda fuera del comprobante. */
         + '<p class="gw-owner-note muted">El propietario recibe '
-          + fmt(pq.ownerNetClp) + ' por este período.</p>'
+          + monto('gw-neto', pq.ownerNetClp) + ' por este período.</p>'
         + '<div class="neg-actions">'
           + '<button type="button" class="btn btn-secondary" data-gw="print">Descargar comprobante</button>'
           + '<button type="button" class="btn btn-brand" data-gw="close">Listo</button>'
@@ -329,8 +337,8 @@
         + '<dt>Comprobante</dt><dd>' + esc(paid ? paid.receiptId : '—') + '</dd>'
         + '<dt>Período</dt><dd>' + esc(periodLabel(p.period)) + '</dd>'
         + '<dt>Medio</dt><dd>' + esc(METHOD_LABEL[paid ? paid.method : gw.method]) + '</dd>'
-        + '<dt>Pagaste</dt><dd>' + fmt(pq.tenantTotalClp) + '</dd>'
-        + '<dt>El propietario recibe</dt><dd>' + fmt(pq.ownerNetClp) + '</dd>'
+        + '<dt>Pagaste</dt><dd>' + monto('gw-total', pq.tenantTotalClp) + '</dd>'
+        + '<dt>El propietario recibe</dt><dd>' + monto('gw-neto', pq.ownerNetClp) + '</dd>'
       + '</dl>'
       + '<p class="demo-watermark-inline">DOCUMENTO DE DEMOSTRACIÓN — SIN VALIDEZ CONTRACTUAL NI TRIBUTARIA</p>'
       + '<div class="neg-actions"><button type="button" class="btn btn-brand" data-gw="close">Listo</button></div>';

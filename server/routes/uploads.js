@@ -4,30 +4,16 @@ import { extname, join } from 'path';
 import { requireAuth } from '../middleware/auth.js';
 import prisma from '../lib/prisma.js';
 import { puede } from '../lib/partes.js';
-import { UPLOAD_DIR, MAX_FILES, SAFE_NAME, getUpload, errorDeSubida } from '../lib/photo-upload.js';
+import { UPLOAD_DIR, SAFE_NAME } from '../lib/photo-upload.js';
 
 const router = Router();
 
-router.post('/photos', requireAuth, async (req, res) => {
-  try {
-    const m = await getUpload();
-    m.array('photos', MAX_FILES)(req, res, (err) => {
-      if (err) return res.status(400).json({ error: errorDeSubida(err) });
-      if (!req.files || req.files.length === 0) {
-        return res.status(400).json({ error: 'No se recibieron fotos' });
-      }
-      const result = req.files.map(f => ({
-        id: f.filename.replace(/\.[^.]+$/, ''),
-        filename: f.filename,
-        url: `/api/uploads/photos/${f.filename}`
-      }));
-      res.status(201).json(result);
-    });
-  } catch (err) {
-    console.error('Upload error:', err);
-    res.status(500).json({ error: 'Error interno' });
-  }
-});
+/* Aquí había un POST /photos que escribía en disco sin cuota ni limpieza:
+   10 archivos de 5 MB por petición, 100 peticiones por minuto y nadie que
+   borrara nada. Y lo escrito era inalcanzable, porque el GET de abajo exige
+   una fila ConditionPhoto y solo la crea
+   POST /api/contracts/:id/condition-photos, que sí comprueba fase, estado del
+   contrato y parte. Ninguna página lo llamaba. Se va. */
 
 /* Estas fotografías son el estado del inmueble a la entrada y a la salida:
    interiores, desperfectos, lo que luego se discute al devolver la garantía.

@@ -53,7 +53,8 @@ Código `ARRENDADOR`. Mismo dataset, usuario `u-owner-1` (Carolina Muñoz).
 
 ## Escenario C — Cuenta nueva
 
-Código `DEMO`, se elige perfil en la puerta. Dataset `ds-blank`.
+Código `NUEVA`, se elige perfil en la puerta. Dataset `ds-blank`. `DEMO`, que
+antes entraba aquí, es ahora la clave única y cae en `ds-activity`.
 
 Todo en cero: 0 postulaciones, 0 visitas, 0 guardados, 0 pagos, 0 contratos,
 0 notificaciones. El catálogo sigue disponible, que es lo correcto: una cuenta

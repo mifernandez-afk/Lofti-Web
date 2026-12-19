@@ -18,7 +18,7 @@ var LOFTI_SESSION = (function () {
   var KEY = 'lofti.session.v1';
   var LEGACY_ROLE_KEY = 'lofti-role';
 
-  /* Códigos de entrada. Mayúsculas exactas. */
+
   var CODES = {
     /* DEMO es la clave única: no trae rol, así que la puerta pregunta cuál, y
        cae en la cuenta con actividad, que es la que deja ver un arriendo
