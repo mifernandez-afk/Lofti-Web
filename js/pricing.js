@@ -50,6 +50,11 @@ function quoteMonthly(opts) {
   if (!Number.isSafeInteger(tenantTotalClp))
     throw new Error('El total del arrendatario se sale del rango entero seguro');
   return {
+    /* La renta y el cargo del arrendatario, por separado: quien muestre un
+       total tiene que poder imprimir el desglose sin recalcularlo. */
+    rentClp: rentClp,
+    tenantFeeClp: tenantFeeClp,
+    landlordFeeClp: landlordFeeClp,
     tenantTotalClp: tenantTotalClp,
     gastosComunesClp: gastosComunesClp,
     tenantTotalConGcClp: gastosComunesClp === null ? null : tenantTotalClp + gastosComunesClp,

@@ -245,7 +245,11 @@
      de la paleta: no hay colores nuevos. */
   var SECCIONES = hasRole
     ? [
-        { titulo: isOwner ? 'Mis propiedades' : 'Mi arriendo', tono: 'var(--brand)',
+        /* El título dice lo que la sección contiene. Al inquilino esta le trae
+           la búsqueda y las postulaciones; su arriendo —hogar, contrato,
+           pagos— está en la segunda. Llamarla «Mi arriendo» dejaba las dos
+           etiquetas cambiadas respecto de su contenido. */
+        { titulo: isOwner ? 'Mis propiedades' : 'Buscar y postular', tono: 'var(--brand)',
           items: mainLinks.concat([
             { href: 'mensajes.html', label: countLabel('Mensajes', unread.messages) },
             { href: 'notificaciones.html', label: countLabel('Notificaciones', unread.notifications) }
@@ -523,7 +527,7 @@
       + '<li>Pagos y garantía <span class="soon">Próximamente</span></li>'
       + '</ul></div>'
       + '<div><h3 class="label">Contacto</h3><ul>'
-      + '<li>soporte@lofti.cl</li>'
+      + '<li><a href="mailto:soporte@loftichile.cl">soporte@loftichile.cl</a></li>'
       + '<li><a href="https://instagram.com/lofti.cl">Instagram @lofti.cl</a></li>'
       + '</ul></div>'
       + '</div></div>'

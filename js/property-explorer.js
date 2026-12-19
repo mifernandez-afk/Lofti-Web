@@ -373,6 +373,11 @@
     var porLofti = q.tenantTotalClp;
     var gc = q.gastosComunesClp;
     var conGc = q.tenantTotalConGcClp;
+    var total = conGc !== null ? conGc : porLofti;
+    var desglose = [fmt(q.rentClp) + ' de arriendo', fmt(q.tenantFeeClp) + ' de Lofti'];
+    if (gc > 0) desglose.push(fmt(gc) + ' de gastos comunes');
+    var nota = conGc === null ? 'Gastos comunes por confirmar'
+      : (gc > 0 ? '' : 'Sin gastos comunes');
 
     var details = [];
     if (d.piezas) details.push(d.piezas + (d.piezas === 1 ? ' dorm' : ' dorm'));
@@ -391,17 +396,15 @@
       + '<h3>' + esc(d.titulo) + '</h3>'
       + '<p class="exp-comuna">' + esc(d.comuna) + '</p>'
       + '<p class="exp-details">' + details.join(' · ') + '</p>'
-      + '<div class="exp-price">' + fmt(d.precio) + ' <span>/mes</span></div>'
-      /* Antes decia «total estimado» sin los gastos comunes, que en la
-         primera ficha son $55.000. El total manda y el desglose va debajo.
-         Sin dato declarado no se inventa un total. */
-      + (conGc !== null
-        ? '<p class="exp-total">' + fmt(conGc) + ' al mes con gastos comunes'
-          + '<span class="exp-total-hint">' + fmt(porLofti) + ' por Lofti'
-          + (gc > 0 ? ' + ' + fmt(gc) + ' de gastos comunes' : ' · sin gastos comunes')
-          + '</span></p>'
-        : '<p class="exp-total">' + fmt(porLofti) + ' al mes por Lofti'
-          + '<span class="exp-total-hint">gastos comunes por confirmar</span></p>')
+      /* La cifra grande es la que el arrendatario paga, no la renta: con la
+         renta arriba comparaba mal durante todo el recorrido. Debajo va el
+         desglose con el cargo de Lofti nombrado, una vez, sin repetir el
+         mismo número con dos etiquetas. «Por Lofti» se leía como cobrado
+         por Lofti. Sin gastos comunes declarados no se inventa un total. */
+      + '<div class="exp-price">' + fmt(total) + ' <span>/mes</span></div>'
+      + '<p class="exp-total">' + desglose.join(' + ')
+      + (nota ? '<span class="exp-total-hint">' + nota + '</span>' : '')
+      + '</p>'
       + '</div></a>'
       + botonFav(d);
   }

@@ -395,13 +395,24 @@
     var paid = DEMO.payments.filter(function(p) { return p.status === 'paid'; }).length;
     var nextPay = pending[0];
     var dueCls = nextPay ? dueDateCls(nextPay.dueDate) : '';
+    /* El desglose va pegado a la cifra. Antes «Próximo pago $460.000» estaba
+       arriba y «Renta mensual $450.000» quinientos píxeles más abajo, y los
+       $10.000 de diferencia no aparecían en ninguna de las dos: había que
+       sostener ambos números y deducir el delta. */
+    var qProx = nextPay ? SERVICE.quote(nextPay.rentClp, nextPay.method || 'debit') : null;
+    var qRenta = SERVICE.quote(DEMO.property.rent, 'debit');
+    function nota(txt) { return '<span class="dash-stat-nota">' + txt + '</span>'; }
+
     var stats = isOwner ? [
-      { label: 'Renta mensual', value: fmt(DEMO.property.rent), icon: 'i-house', cls: '' },
+      { label: 'Renta mensual', value: fmt(DEMO.property.rent), icon: 'i-house', cls: '',
+        extra: nota('recibes ' + fmt(qRenta.ownerNetClp) + ', descontados '
+          + fmt(qRenta.landlordFeeClp) + ' de Lofti y ' + fmt(qRenta.ventiFeeClp) + ' de pasarela') },
       { label: 'Próximo cobro', value: nextPay ? formatDate(nextPay.dueDate) : '—', icon: 'i-clock', cls: dueCls },
       { label: 'Estado contrato', value: statusDot('success') + 'Vigente', icon: 'i-contract', cls: 'stat-ok' },
       { label: 'Pagos recibidos', value: paid + '/' + DEMO.payments.length, icon: 'i-pay', cls: 'stat-ok', extra: progressBar(paid, DEMO.payments.length) }
     ] : [
-      { label: 'Próximo pago', value: nextPay ? fmt(tenantTotal(nextPay)) : '—', icon: 'i-pay', cls: dueCls || 'stat-warn' },
+      { label: 'Próximo pago', value: nextPay ? fmt(tenantTotal(nextPay)) : '—', icon: 'i-pay', cls: dueCls || 'stat-warn',
+        extra: qProx ? nota(fmt(qProx.rentClp) + ' de arriendo + ' + fmt(qProx.tenantFeeClp) + ' de Lofti') : '' },
       { label: 'Vence', value: nextPay ? formatDate(nextPay.dueDate) : '—', icon: 'i-clock', cls: dueCls },
       { label: 'Contrato', value: statusDot('success') + 'Vigente', icon: 'i-contract', cls: 'stat-ok' },
       { label: 'Documentos', value: DEMO.docs.length, icon: 'i-doc', cls: '' }

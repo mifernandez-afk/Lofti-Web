@@ -135,7 +135,9 @@
   function renderDanger() {
     var el = document.getElementById('prf-fields-danger');
     if (!el) return;
-    el.innerHTML = '<p class="muted" style="margin:0 0 12px">Estas acciones son permanentes y no se pueden deshacer.</p>'
+    /* La advertencia cubría los dos botones, y descargar los datos no es
+       destructivo: una frase así disuade de ejercer un derecho ARCO. */
+    el.innerHTML = '<p class="muted" style="margin:0 0 12px">Descargar tus datos no cambia nada en tu cuenta. Eliminarla es permanente y no se puede deshacer.</p>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
       + '<button type="button" class="btn btn-ghost btn-sm" id="prf-download-data">Descargar mis datos</button>'
       + '<button type="button" class="btn btn-sm" id="prf-delete-account" style="color:var(--danger);border-color:var(--danger)">Eliminar cuenta</button>'

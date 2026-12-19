@@ -97,7 +97,7 @@
         else pending += amount;
       });
       summaryEl.innerHTML = card(fmt(paid), isOwner ? 'Recibido en total' : 'Pagado en total')
-        + card(String(count), count === 1 ? 'Mes liquidado' : 'Meses liquidados')
+        + card(String(count), count === 1 ? 'Mes pagado' : 'Meses pagados')
         + card(fmt(pending), 'Pendiente');
     }
 
@@ -131,8 +131,16 @@
         + '<td>' + etiqueta('Método') + esc(p.method ? (METHOD_LABEL[p.method] || p.method) : '—') + '</td>'
         /* Sin medio de pago elegido, la comisión de la pasarela todavía no
            está determinada: el neto del propietario es una estimación. */
+        /* El desglose, debajo del monto: once filas de «Arriendo enero
+           $460.000» sobre una renta de $450.000 dejaban el cargo de Lofti
+           invisible justo donde se paga. */
         + '<td class="pay-amount">' + etiqueta('Monto') + fmt(amount)
-          + ((isOwner && !p.method) ? ' <span class="muted small">estimado</span>' : '') + '</td>'
+          + ((isOwner && !p.method) ? ' <span class="muted small">estimado</span>' : '')
+          + '<span class="pay-desglose">' + (isOwner
+            ? fmt(q.rentClp) + ' menos ' + fmt(q.landlordFeeClp) + ' de Lofti'
+              + (p.method ? ' y ' + fmt(q.ventiFeeClp) + ' de pasarela' : '')
+            : fmt(q.rentClp) + ' + ' + fmt(q.tenantFeeClp) + ' de Lofti')
+          + '</span></td>'
         + '<td>' + etiqueta('Estado') + '<span class="pay-status ' + st.cls + '">' + esc(st.label) + '</span></td>'
         + '<td class="pay-accion">' + action + '</td>'
         + '</tr>';
