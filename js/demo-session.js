@@ -19,15 +19,13 @@ var LOFTI_SESSION = (function () {
   var LEGACY_ROLE_KEY = 'lofti-role';
 
 
+  /* Una sola clave. No trae rol, así que la puerta pregunta cuál, y cae en
+     la cuenta con actividad, que es la que deja ver un arriendo andando por
+     los dos lados. INQUILINO, ARRENDADOR y NUEVA se eliminaron: eran cuatro
+     claves para dos vistas de la misma cuenta, y había que saberlas de
+     memoria. Con esto, ds-blank queda sin forma de entrar desde la puerta. */
   var CODES = {
-    /* DEMO es la clave única: no trae rol, así que la puerta pregunta cuál, y
-       cae en la cuenta con actividad, que es la que deja ver un arriendo
-       andando por los dos lados. Las otras dos son atajos que se saltan la
-       pregunta. NUEVA entra a la cuenta recién creada, sin actividad. */
-    DEMO:       { mode: 'demo', role: null,          scenario: 'activity', datasetId: 'ds-activity' },
-    INQUILINO:  { mode: 'demo', role: 'inquilino',   scenario: 'activity', datasetId: 'ds-activity' },
-    ARRENDADOR: { mode: 'demo', role: 'propietario', scenario: 'activity', datasetId: 'ds-activity' },
-    NUEVA:      { mode: 'demo', role: null,          scenario: 'blank',    datasetId: 'ds-blank' }
+    DEMO: { mode: 'demo', role: null, scenario: 'activity', datasetId: 'ds-activity' }
   };
 
   var ROLE_LABEL = { inquilino: 'Inquilino', propietario: 'Propietario' };

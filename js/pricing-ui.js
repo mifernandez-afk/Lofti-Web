@@ -9,6 +9,14 @@
 
   if (!input || !outTenant) return;
 
+  /* Las cifras que cambian mientras se escribe la renta ruedan dígito a
+     dígito (js/monto-animado.js). Sin el módulo cargado, texto a secas. */
+  function pon(o, v) {
+    if (!o) return;
+    if (window.LOFTI_MONTO) window.LOFTI_MONTO.set(o, v);
+    else o.textContent = typeof v === 'number' ? fmt(v) : v;
+  }
+
   function readRent() {
     return Number(input.value.replace(/[^\d]/g, ''));
   }
@@ -23,14 +31,14 @@
           : 'Usa una renta entre $50.000 y $5.000.000.');
       }
       var q = quoteMonthly({ rentClp: rent, method: method });
-      outTenant.textContent = fmt(q.tenantTotalClp);
-      if (outVenti) outVenti.textContent = fmt(q.ventiFeeClp);
-      outOwner.textContent = fmt(q.ownerNetClp);
+      pon(outTenant, q.tenantTotalClp);
+      pon(outVenti, q.ventiFeeClp);
+      pon(outOwner, q.ownerNetClp);
       errEl.textContent = '';
       input.removeAttribute('aria-invalid');
       return true;
     } catch (e) {
-      [outTenant, outOwner, outVenti].forEach(function(o) { if (o) o.textContent = '—'; });
+      [outTenant, outOwner, outVenti].forEach(function(o) { pon(o, '—'); });
       if (commit) {
         errEl.textContent = e.message;
         input.setAttribute('aria-invalid', 'true');

@@ -2,6 +2,35 @@
   var esc = window._esc || function(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); };
   var fmt = function(n){ return '$' + Math.round(n).toLocaleString('es-CL'); };
 
+  /* Montos que la persona ve cambiar: se emiten como celda vacía con clave y
+     monto-animado.js los rellena, de modo que la cifra ruede aunque el dl se
+     vuelva a pintar entero. Sin el módulo, texto formateado a secas. */
+  function monto(clave, valor){
+    return window.LOFTI_MONTO ? window.LOFTI_MONTO.html(clave, valor) : fmt(valor);
+  }
+  function pintarMontos(root){
+    if (window.LOFTI_MONTO) window.LOFTI_MONTO.scan(root);
+  }
+
+  /* El elenco de la demostración sale de js/demo-fixtures.js vía el servicio:
+     aquí no se inventa gente. */
+  function yo(){
+    var S = window.LOFTI_DEMO_SERVICE;
+    try { return S && S.me ? S.me() : null; } catch(e){ return null; }
+  }
+  function otrosInquilinos(n){
+    var S = window.LOFTI_DEMO_SERVICE, mio = yo();
+    var ds = null;
+    try { ds = S && S.dataset ? S.dataset() : null; } catch(e){ ds = null; }
+    var users = (ds && ds.users) || [];
+    return users.filter(function(u){
+      return u.role === 'inquilino' && !u.isNew && (!mio || u.id !== mio.id);
+    }).slice(0, n || 3);
+  }
+  function pila(personas, etiqueta){
+    return window.LOFTI_AVATARES ? window.LOFTI_AVATARES.html(personas, { label: etiqueta }) : '';
+  }
+
   /* ─── Survey Definition (based on TIPI + methodology PDFs) ─── */
   var MODULES = [
     { id:'intro', title:'Introducción', short:'Intro' },
@@ -396,8 +425,11 @@
     var status = document.getElementById('invite-status');
     status.hidden = false;
     document.getElementById('invite-msg').textContent = 'Se envió una invitación a ' + name + ' (' + email + ').';
+    var mio = yo();
     document.getElementById('invite-members').innerHTML =
-      '<div class="aj-member"><span class="aj-member-dot aj-member-you"></span> Tú <span class="aj-member-tag">Conectado</span></div>'
+      pila([{ name: (mio && mio.name) || 'Tú', initials: mio && mio.initials, nota: 'tú, creaste el grupo' },
+            { name: name, nota: 'invitación pendiente' }], 'Integrantes del grupo')
+      + '<div class="aj-member"><span class="aj-member-dot aj-member-you"></span> Tú <span class="aj-member-tag">Conectado</span></div>'
       + '<div class="aj-member"><span class="aj-member-dot aj-member-pending"></span> ' + esc(name) + ' <span class="aj-member-tag pending">Pendiente</span></div>';
   });
 
@@ -441,9 +473,15 @@
     var status = document.getElementById('invite-status');
     status.hidden = false;
     document.getElementById('invite-msg').textContent = 'Te uniste al grupo con código ' + esc(code) + '.';
+    var mio2 = yo();
+    var creador = otrosInquilinos(1)[0];
     document.getElementById('invite-members').innerHTML =
-      '<div class="aj-member"><span class="aj-member-dot aj-member-you"></span> Tú <span class="aj-member-tag">Conectado</span></div>'
-      + '<div class="aj-member"><span class="aj-member-dot aj-member-you"></span> Creador del grupo <span class="aj-member-tag">Conectado</span></div>';
+      pila([{ name: (mio2 && mio2.name) || 'Tú', initials: mio2 && mio2.initials, nota: 'tú' }]
+             .concat(creador ? [{ name: creador.name, initials: creador.initials, nota: 'creó el grupo' }] : []),
+           'Integrantes del grupo')
+      + '<div class="aj-member"><span class="aj-member-dot aj-member-you"></span> Tú <span class="aj-member-tag">Conectado</span></div>'
+      + '<div class="aj-member"><span class="aj-member-dot aj-member-you"></span> '
+      + esc(creador ? creador.name : 'Creador del grupo') + ' <span class="aj-member-tag">Conectado</span></div>';
     document.getElementById('invite-sim-accept').hidden = true;
     document.getElementById('joint-section').hidden = false;
   });
@@ -527,20 +565,21 @@
 
     var dlEl = document.getElementById('budget-dl');
     var html = '<dt>Integrantes</dt><dd>' + members + '</dd>'
-      + '<dt>Aporte total</dt><dd>' + fmt(total) + '/mes</dd>'
-      + '<dt>Fee Lofti (' + fmt(10000) + ' x ' + members + ')</dt><dd>' + fmt(loftiFeeTotal) + '/mes</dd>'
-      + '<dt>Arriendo máximo alcanzable</dt><dd class="aj-budget-highlight">' + fmt(maxRent) + '/mes</dd>';
+      + '<dt>Aporte total</dt><dd>' + monto('budget-total', total) + '/mes</dd>'
+      + '<dt>Fee Lofti (' + fmt(10000) + ' x ' + members + ')</dt><dd>' + monto('budget-fee', loftiFeeTotal) + '/mes</dd>'
+      + '<dt>Arriendo máximo alcanzable</dt><dd class="aj-budget-highlight">' + monto('budget-max', maxRent) + '/mes</dd>';
 
     if(quote){
-      html += '<dt>Propietario recibiría (neto)</dt><dd>' + fmt(quote.ownerNetClp) + '/mes</dd>'
-        + '<dt>Comisión Venti (' + method + ')</dt><dd>' + fmt(quote.ventiFeeClp) + '/mes</dd>';
+      html += '<dt>Propietario recibiría (neto)</dt><dd>' + monto('budget-neto', quote.ownerNetClp) + '/mes</dd>'
+        + '<dt>Comisión Venti (' + method + ')</dt><dd>' + monto('budget-venti', quote.ventiFeeClp) + '/mes</dd>';
     }
 
     amounts.forEach(function(a, i){
-      html += '<dt>Integrante ' + (i + 1) + ' paga</dt><dd>' + fmt(a + 10000) + '/mes (incluye fee)</dd>';
+      html += '<dt>Integrante ' + (i + 1) + ' paga</dt><dd>' + monto('budget-m' + i, a + 10000) + '/mes (incluye fee)</dd>';
     });
 
     dlEl.innerHTML = html;
+    pintarMontos(dlEl);
     document.getElementById('budget-result').hidden = false;
     document.getElementById('budget-result').scrollIntoView({behavior:'smooth'});
   });
@@ -551,11 +590,16 @@
 
   function renderRental(){
     var groupEl = document.getElementById('rental-group');
+    var mio = yo();
+    var companero = otrosInquilinos(1)[0];
     groupEl.innerHTML =
       '<h3>Grupo de búsqueda</h3>'
+      + pila([{ name: (mio && mio.name) || 'Tú', initials: mio && mio.initials, nota: 'tú, presupuesto $400.000' }]
+               .concat(companero ? [{ name: companero.name, initials: companero.initials, nota: 'presupuesto $350.000' }] : []),
+             'Grupo de búsqueda')
       + '<div class="aj-rental-members">'
       + '<div class="aj-rental-member"><b>Tú</b><span class="aj-member-tag">Presupuesto: $400.000</span><span class="aj-member-tag">Autorizado</span></div>'
-      + '<div class="aj-rental-member"><b>Compañero/a</b><span class="aj-member-tag">Presupuesto: $350.000</span><span class="aj-member-tag">Autorizado</span></div>'
+      + '<div class="aj-rental-member"><b>' + esc(companero ? companero.name : 'Compañero/a') + '</b><span class="aj-member-tag">Presupuesto: $350.000</span><span class="aj-member-tag">Autorizado</span></div>'
       + '</div>'
       + '<p class="aj-rental-total">Presupuesto conjunto: $750.000/mes</p>'
       + '<button type="button" class="btn btn-brand" id="rental-view-props">Ver propiedades disponibles</button>';

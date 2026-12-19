@@ -97,7 +97,8 @@
       state.total = DATA.length;
       state.pages = 1;
       state.page = 1;
-      showDemoBanner();
+      /* Sin banda amarilla: ocupaba media pantalla en el celular y decía
+         lo que ahora dice la línea del conteo, junto a los resultados. */
       render();
       return;
     }
@@ -329,18 +330,6 @@
     return first && first.src ? first.src : first;
   };
 
-  function showDemoBanner() {
-    var grid = $('exp-list');
-    if (!grid) return;
-    var wrap = grid.parentElement;
-    if (wrap && !wrap.querySelector('.demo-banner')) {
-      var b = document.createElement('div');
-      b.className = 'demo-banner';
-      b.setAttribute('role', 'status');
-      b.textContent = 'Datos de demostración — las viviendas, precios y ubicaciones son ficticios.';
-      wrap.insertBefore(b, wrap.firstChild);
-    }
-  }
 
   /* Un solo almacen de guardados. Antes esta pantalla escribia en la clave
      'lofti-favs' de localStorage mientras guardados.html y la ficha usaban
@@ -380,7 +369,6 @@
   }
 
   function cardHTML(d) {
-    var demoBadge = d.demo ? '<span class="exp-badge exp-badge--demo">Demo</span>' : '';
     var photoSrc = (d.photos && d.photos.length) ? esc(d.photos[0].src || d.photos[0]) : null;
     var noPhoto = !photoSrc;
     /* Los montos salen de quoteMonthly, no de una suma propia: el buscador,
@@ -405,8 +393,10 @@
       + (noPhoto
         ? '<div class="exp-no-photo"><svg width="32" height="32" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-house"/></svg><span>Sin fotografías</span></div>'
         : '<img class="exp-img" src="' + photoSrc + '" alt="' + esc(d.titulo) + '" loading="lazy">')
-      + (d.demo ? '<span class="exp-badge">Ejemplo</span>' : '') + demoBadge
-      + '<span class="exp-tag">' + esc(TIPO_LABEL[d.tipo] || d.tipo || '') + '</span>'
+      /* La foto va limpia. Antes llevaba «Ejemplo» y «Demo», que dicen lo
+         mismo dos veces, y el tipo de vivienda, que ya está en el título y
+         chocaba con el corazón en pantallas angostas. Que los resultados son
+         ficticios lo dice la línea del conteo, también al filtrar. */
       + '</div>'
       + '<div class="exp-body">'
       + '<h3>' + esc(d.titulo) + '</h3>'
@@ -865,7 +855,14 @@
     var list = filtered();
     var countEl = $('exp-count');
     if (countEl) {
-      var countText = state.total + (state.total === 1 ? ' propiedad' : ' propiedades');
+      /* Cuenta lo que hay en pantalla, no el catálogo entero: con un filtro
+         puesto decía «9 propiedades» sobre dos tarjetas. Y lleva «de ejemplo»
+         siempre que todas lo sean, que es como se avisa de que son ficticias
+         ahora que las tarjetas no llevan distintivo. */
+      var n = list.length;
+      var todasDemo = n > 0 && list.every(function (d) { return d.demo; });
+      var countText = n + (n === 1 ? ' propiedad' : ' propiedades');
+      if (todasDemo) countText += ' de ejemplo';
       if (state.comuna) countText += ' en ' + state.comuna;
       countEl.textContent = countText;
     }

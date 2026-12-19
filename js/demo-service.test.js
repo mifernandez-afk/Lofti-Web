@@ -40,19 +40,36 @@ function resetAll() {
 function freshOwnerSameData() {
   /* Mismo dataset, otra cuenta: sin reiniciar, para comprobar que lo que
      escribe el inquilino lo ve el propietario. */
-  SESSION.startFromCode('ARRENDADOR');
+  SESSION.setRole('propietario');
   return SERVICE;
 }
 
-function freshActivity(code) {
+/* DEMO es la única clave y no trae rol, así que entrar es siempre
+   startFromCode + setRole. Se recibe el rol, no un código. */
+function freshActivity(role) {
   resetAll();
-  SESSION.startFromCode(code);
+  SESSION.startFromCode('DEMO');
+  SESSION.setRole(role === 'ARRENDADOR' ? 'propietario' : 'inquilino');
   STORE.reset(SESSION.datasetId());
   return SERVICE;
 }
 
+/* ds-blank ya no tiene clave en la puerta. Sigue existiendo para quien
+   guardó esa sesión antes, y para que ?exit la borre, así que las pruebas
+   de aislamiento entran escribiéndola igual que la habría dejado el
+   navegador. */
+function entrarEnBlanco(role) {
+  localStorage.setItem('lofti.session.v1', JSON.stringify({
+    v: 1, mode: 'demo', role: role, scenario: 'blank',
+    datasetId: 'ds-blank',
+    userId: role === 'propietario' ? 'u-new-owner' : 'u-new-tenant',
+    startedAt: new Date().toISOString()
+  }));
+  return SERVICE;
+}
+
 /* ── Códigos de acceso ───────────────────────────────────────────────── */
-test('INQUILINO abre inquilino con actividad', () => {
+test('elegir inquilino abre la cuenta con actividad', () => {
   freshActivity('INQUILINO');
   const s = SESSION.current();
   assert.equal(s.role, 'inquilino');
@@ -60,7 +77,7 @@ test('INQUILINO abre inquilino con actividad', () => {
   assert.equal(s.userId, 'u-tenant-1');
 });
 
-test('ARRENDADOR abre propietario con actividad', () => {
+test('elegir propietario abre la misma cuenta por el otro lado', () => {
   freshActivity('ARRENDADOR');
   const s = SESSION.current();
   assert.equal(s.role, 'propietario');
@@ -88,17 +105,18 @@ test('los dos roles de DEMO miran el mismo conjunto de datos', () => {
   assert.equal(SESSION.userId(), 'u-owner-1');
 });
 
-test('NUEVA entra sin rol a la cuenta sin actividad', () => {
-  resetAll();
-  SESSION.startFromCode('NUEVA');
-  assert.equal(SESSION.needsRole(), true);
+test('la cuenta sin actividad sigue en pie para quien ya la tenía', () => {
+  entrarEnBlanco('inquilino');
   assert.equal(SESSION.scenario(), 'blank');
-  SESSION.setRole('inquilino');
+  assert.equal(SESSION.datasetId(), 'ds-blank');
   assert.equal(SESSION.userId(), 'u-new-tenant');
 });
 
-test('ARRENDATARIO ya no es un código válido', () => {
+test('DEMO es la única clave; el resto no abre nada', () => {
   assert.equal(SESSION.startFromCode('ARRENDATARIO'), null);
+  assert.equal(SESSION.startFromCode('INQUILINO'), null);
+  assert.equal(SESSION.startFromCode('ARRENDADOR'), null);
+  assert.equal(SESSION.startFromCode('NUEVA'), null);
   assert.equal(SESSION.startFromCode('qwerty'), null);
   assert.equal(SESSION.startFromCode(''), null);
   assert.equal(SESSION.startFromCode(null), null);
@@ -110,8 +128,7 @@ test('la clave no distingue mayúsculas ni espacios de sobra', () => {
   resetAll();
   assert.equal(SESSION.startFromCode('demo').datasetId, 'ds-activity');
   assert.equal(SESSION.startFromCode('  Demo  ').datasetId, 'ds-activity');
-  assert.equal(SESSION.startFromCode('nueva').datasetId, 'ds-blank');
-  assert.equal(SESSION.startFromCode('Inquilino').role, 'inquilino');
+  assert.equal(SESSION.startFromCode('DEMO ').datasetId, 'ds-activity');
 });
 
 /* ── Montos del ejemplo de §26 ───────────────────────────────────────── */
@@ -261,8 +278,7 @@ test('la persistencia sobrevive a recargar la página', () => {
 /* ── Aislamiento del escenario de cuenta nueva ───────────────────────── */
 test('la cuenta nueva no tiene actividad propia pero sí catálogo', () => {
   resetAll();
-  SESSION.startFromCode('NUEVA');
-  SESSION.setRole('inquilino');
+  entrarEnBlanco('inquilino');
   assert.equal(SERVICE.myConversations().length, 0);
   assert.equal(SERVICE.savedProperties().length, 0);
   assert.equal(SERVICE.myApplications().length, 0);
@@ -274,43 +290,40 @@ test('la cuenta nueva no tiene actividad propia pero sí catálogo', () => {
 
 test('la cuenta nueva de propietario no tiene propiedades propias', () => {
   resetAll();
-  SESSION.startFromCode('NUEVA');
-  SESSION.setRole('propietario');
+  entrarEnBlanco('propietario');
   assert.equal(SERVICE.myProperties().length, 0);
 });
 
 test('el escenario vacío y el escenario con actividad no se mezclan', () => {
   resetAll();
-  SESSION.startFromCode('NUEVA');
-  SESSION.setRole('inquilino');
+  entrarEnBlanco('inquilino');
   const draftProp = SERVICE.catalog()[0];
   SERVICE.toggleSave(draftProp.id);
   assert.equal(SERVICE.savedProperties().length, 1);
 
-  SESSION.startFromCode('INQUILINO');
+  SESSION.startFromCode('DEMO');
+  SESSION.setRole('inquilino');
   assert.equal(SESSION.datasetId(), 'ds-activity');
   assert.equal(SERVICE.savedProperties().length, 2, 'el escenario con actividad conserva sus guardados');
 
-  SESSION.startFromCode('NUEVA');
-  SESSION.setRole('inquilino');
+  entrarEnBlanco('inquilino');
   assert.equal(SERVICE.savedProperties().length, 1, 'el escenario vacío conserva el suyo');
 });
 
 test('reiniciar un escenario no borra el otro', () => {
   resetAll();
-  SESSION.startFromCode('NUEVA');
-  SESSION.setRole('inquilino');
+  entrarEnBlanco('inquilino');
   SERVICE.toggleSave(SERVICE.catalog()[0].id);
 
-  SESSION.startFromCode('INQUILINO');
+  SESSION.startFromCode('DEMO');
+  SESSION.setRole('inquilino');
   SERVICE.toggleSave(SERVICE.catalog()[0].id);
   const beforeReset = SERVICE.savedProperties().length;
   SERVICE.resetScenario();
   assert.equal(SERVICE.savedProperties().length, 2, 'vuelve a los guardados de fábrica');
   assert.notEqual(beforeReset, 0);
 
-  SESSION.startFromCode('NUEVA');
-  SESSION.setRole('inquilino');
+  entrarEnBlanco('inquilino');
   assert.equal(SERVICE.savedProperties().length, 1, 'el escenario vacío quedó intacto');
 });
 
@@ -596,7 +609,7 @@ test('escribir al propietario abre una conversación que ambos ven', () => {
   const mineLast = svc.lastMessage(r.conversation.id);
   assert.equal(mineLast.body, 'Hola, ¿sigue disponible?');
 
-  SESSION.startFromCode('ARRENDADOR');
+  SESSION.setRole('propietario');
   assert.equal(SERVICE.myConversations().some((c) => c.id === r.conversation.id), false,
     'u-owner-1 no participa en una conversación de u-owner-2');
 });
@@ -635,7 +648,7 @@ test('el contrato pasa por aceptación antes de la firma', () => {
 
   svc.proposeTerms(neg.id, { startDate: '2027-04-01' });
   svc.acceptTerms(neg.id);
-  SESSION.startFromCode('INQUILINO');
+  SESSION.setRole('inquilino');
   SERVICE.acceptTerms(neg.id);
 
   const made = SERVICE.createContractFromNegotiation(neg.id);
@@ -651,12 +664,12 @@ test('el contrato pasa por aceptación antes de la firma', () => {
   /* Con una sola aceptación tampoco. */
   assert.equal(SERVICE.signContractSimulated(id).ok, false);
 
-  SESSION.startFromCode('ARRENDADOR');
+  SESSION.setRole('propietario');
   SERVICE.acceptContract(id);
   const firmaProp = SERVICE.signContractSimulated(id);
   assert.equal(firmaProp.ok, true);
   assert.equal(firmaProp.bothSigned, false);
-  SESSION.startFromCode('INQUILINO');
+  SESSION.setRole('inquilino');
   const signed = SERVICE.signContractSimulated(id);
   assert.equal(signed.ok, true);
   assert.equal(signed.contract.simulatedSignature, true);
@@ -710,7 +723,7 @@ test('la mantención la abre el inquilino y la cierra el propietario', () => {
   assert.equal(made.ok, true);
   assert.equal(made.request.status, 'received');
 
-  SESSION.startFromCode('ARRENDADOR');
+  SESSION.setRole('propietario');
   const mine = SERVICE.myMaintenance().find((m) => m.id === made.request.id);
   assert.ok(mine, 'el propietario ve la solicitud de su inquilino');
 
@@ -720,7 +733,7 @@ test('la mantención la abre el inquilino y la cierra el propietario', () => {
   assert.equal(SERVICE.replyMaintenance(mine.id, 'Mando al gásfiter el jueves.').ok, true);
   assert.equal(SERVICE.setMaintenanceStatus(mine.id, 'solution_proposed').ok, true);
 
-  SESSION.startFromCode('INQUILINO');
+  SESSION.setRole('inquilino');
   const seen = SERVICE.myMaintenance().find((m) => m.id === made.request.id);
   assert.equal(seen.status, 'solution_proposed');
   assert.equal(seen.replies.length, 1, 'la respuesta la ve la otra parte');
@@ -766,7 +779,7 @@ test('el contrato se activa solo cuando firman las dos partes', function () {
   var neg = SERVICE.myNegotiations()[0];
   SERVICE.acceptTerms(neg.id);
   freshOwnerSameData();
-  SESSION.startFromCode('INQUILINO');
+  SESSION.setRole('inquilino');
   SERVICE.acceptTerms(neg.id);
 
   var created = SERVICE.createContractFromNegotiation(neg.id);
@@ -776,7 +789,7 @@ test('el contrato se activa solo cuando firman las dos partes', function () {
   SERVICE.setContractStatus(id, 'contract_in_review');
   SERVICE.setContractStatus(id, 'contract_pending_acceptance');
   SERVICE.acceptContract(id);
-  SESSION.startFromCode('ARRENDADOR');
+  SESSION.setRole('propietario');
   SERVICE.acceptContract(id);
 
   var uno = SERVICE.signContractSimulated(id);
@@ -786,7 +799,7 @@ test('el contrato se activa solo cuando firman las dos partes', function () {
 
   assert.equal(SERVICE.signContractSimulated(id).ok, false, 'no se firma dos veces');
 
-  SESSION.startFromCode('INQUILINO');
+  SESSION.setRole('inquilino');
   var dos = SERVICE.signContractSimulated(id);
   assert.ok(dos.ok);
   assert.equal(dos.bothSigned, true);
@@ -906,7 +919,7 @@ test('la garantía recorre el ejemplo 9.8 y cierra en 510.000 y 90.000', () => {
   assert.equal(inquilinoPropone.ok, false);
   assert.match(inquilinoPropone.error, /Solo quien recibió/);
 
-  SESSION.startFromCode('ARRENDADOR');
+  SESSION.setRole('propietario');
   assert.equal(SERVICE.proponerDescuentoGarantia(cid, 'Pintura del living', 60000, 'foto-1').ok, true);
   assert.equal(SERVICE.proponerDescuentoGarantia(cid, 'Puerta del dormitorio', 90000, 'foto-2').ok, true);
 
@@ -922,7 +935,7 @@ test('la garantía recorre el ejemplo 9.8 y cierra en 510.000 y 90.000', () => {
   assert.equal(duenoResponde.ok, false);
   assert.match(duenoResponde.error, /Solo quien entregó/);
 
-  SESSION.startFromCode('INQUILINO');
+  SESSION.setRole('inquilino');
   assert.equal(SERVICE.responderDescuentoGarantia(cid, ids[0], 'aceptado').ok, true);
   assert.equal(SERVICE.responderDescuentoGarantia(cid, ids[1], 'objetado').ok, true);
   /* Dos veces la misma respuesta no se registra dos veces. */
@@ -935,7 +948,7 @@ test('la garantía recorre el ejemplo 9.8 y cierra en 510.000 y 90.000', () => {
   assert.equal(ficha.cuentas.cuadra, true);
 
   /* Devolución de lo no discutido, con constancia. */
-  SESSION.startFromCode('ARRENDADOR');
+  SESSION.setRole('propietario');
   assert.equal(SERVICE.registrarDevolucionGarantia(cid, 450000, 'transferencia-8821', 'transferencia').ok, true);
   ficha = SERVICE.fichaGarantia(cid);
   assert.equal(ficha.cuentas.devueltoConfirmadoClp, 450000);
@@ -945,13 +958,13 @@ test('la garantía recorre el ejemplo 9.8 y cierra en 510.000 y 90.000', () => {
   assert.equal(SERVICE.proponerDescuentoGarantia(cid, 'Acuerdo sobre la puerta', 30000, 'acta').ok, true);
   const vista2 = SERVICE.fichaGarantia(cid);
   const nuevo = vista2.guarantee.descuentos.find((d) => d.estado === 'propuesto');
-  SESSION.startFromCode('INQUILINO');
+  SESSION.setRole('inquilino');
   assert.equal(SERVICE.responderDescuentoGarantia(cid, nuevo.id, 'aceptado').ok, true);
   /* Y se retira la objeción original, que quedó sustituida por el acuerdo. */
   const dsAhora = SERVICE.dataset().guarantees[0];
   dsAhora.descuentos.find((d) => d.id === ids[1]).estado = 'retirado';
 
-  SESSION.startFromCode('ARRENDADOR');
+  SESSION.setRole('propietario');
   assert.equal(SERVICE.registrarDevolucionGarantia(cid, 60000, 'transferencia-9140', 'transferencia').ok, true);
 
   ficha = SERVICE.fichaGarantia(cid);
@@ -1008,10 +1021,10 @@ test('un descuento aceptado no se retira de un lado solo', () => {
 
   assert.equal(SERVICE.proponerDescuentoGarantia(cid, 'Puerta', 30000, 'acta').ok, true);
   const id2 = SERVICE.fichaGarantia(cid).guarantee.descuentos.find((d) => d.estado === 'propuesto').id;
-  SESSION.startFromCode('INQUILINO');
+  SESSION.setRole('inquilino');
   assert.equal(SERVICE.responderDescuentoGarantia(cid, id2, 'aceptado').ok, true);
 
-  SESSION.startFromCode('ARRENDADOR');
+  SESSION.setRole('propietario');
   const deshacer = SERVICE.retirarDescuentoGarantia(cid, id2);
   assert.equal(deshacer.ok, false, 'lo pactado no se deshace unilateralmente');
   assert.match(deshacer.error, /pedir revisión/);
@@ -1035,6 +1048,6 @@ test('una incidencia de pago queda registrada y rechaza datos incompletos', () =
   assert.equal(SERVICE.incidenciasDePago().length, 1);
 
   /* El propietario no ve las incidencias que registró el inquilino. */
-  SESSION.startFromCode('ARRENDADOR');
+  SESSION.setRole('propietario');
   assert.equal(SERVICE.incidenciasDePago().length, 0);
 });

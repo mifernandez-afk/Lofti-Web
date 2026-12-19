@@ -1,4 +1,8 @@
 (function() {
+  var esc = window._esc || function(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  };
   var form = document.getElementById('inv-form');
   var step1 = document.getElementById('inv-step1');
   var step2 = document.getElementById('inv-step2');
@@ -110,15 +114,29 @@
 
   function renderMembers() {
     if (!membersEl || !groupData) return;
-    var role; try { role = localStorage.getItem('lofti-role'); } catch(e) {} role = role || 'inquilino';
-    var isOwner = role === 'propietario' || role === 'dueño';
-    var myName = isOwner ? 'Carolina Muñoz' : 'Martín Soto';
-    var myInitials = isOwner ? 'CM' : 'MS';
+    /* Quién eres sale del elenco de js/demo-fixtures.js vía el servicio demo,
+       no de dos nombres copiados aquí. */
+    var yo = null;
+    try { yo = window.LOFTI_DEMO_SERVICE ? window.LOFTI_DEMO_SERVICE.me() : null; } catch(e) {}
+    var myName = (yo && yo.name) || 'Tú';
+    var myInitials = (yo && yo.initials) || 'TU';
 
-    membersEl.innerHTML = '<div class="inv-member">'
-      + '<div class="av">' + myInitials + '</div>'
+    /* La pila de caras del grupo que se está creando: tú y el lugar que
+       todavía está libre. Nadie más se ha unido, así que no se muestra nadie
+       más. */
+    var pila = window.LOFTI_AVATARES
+      ? window.LOFTI_AVATARES.html([
+          { name: myName, initials: myInitials, nota: 'tú, creaste el grupo' },
+          { name: 'Lugar libre', initials: '?', hueco: true,
+            lectura: 'Lugar libre, esperando que alguien se una' }
+        ], { label: 'Integrantes del grupo' })
+      : '';
+
+    membersEl.innerHTML = pila
+      + '<div class="inv-member">'
+      + '<div class="av">' + esc(myInitials) + '</div>'
       + '<div class="inv-member-info">'
-      + '<strong>' + myName + '</strong>'
+      + '<strong>' + esc(myName) + '</strong>'
       + '<span class="muted">Creador del grupo</span>'
       + '</div>'
       + '<span class="state ok"><svg class="i" width="14" height="14" aria-hidden="true"><use href="#i-ok"/></svg> Unido</span>'

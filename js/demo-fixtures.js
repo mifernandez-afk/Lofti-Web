@@ -38,7 +38,15 @@ var LOFTI_DEMO_FIXTURES = (function () {
   }
 
   /* Imágenes marcadas como demostración: no son fotografías de inmuebles reales. */
-  function photo(src) { return { src: src, demoPlaceholder: true }; }
+  function photo(src, alt) { return { src: src, alt: alt || '', demoPlaceholder: true }; }
+
+  /* Interiores de ejemplo, uno por aviso y siempre el mismo: la foto va
+     atada al id del aviso, no a su posición en los resultados, así que
+     filtrar u ordenar no la cambia y el listado, el mapa, guardados y la
+     ficha muestran la misma. No se asignan a avisos reales. */
+  function interior(n, alt) {
+    return photo('img/demo-interiores/int-' + n + '.webp', alt);
+  }
 
   /* ── Personas ficticias ──────────────────────────────────────────── */
   function users() {
@@ -63,49 +71,56 @@ var LOFTI_DEMO_FIXTURES = (function () {
       { id: 1, ownerId: 'u-owner-2', publicadaEn: publicada(1, now), titulo: 'Departamento luminoso en Providencia', comuna: 'Providencia',
         sector: 'Cerca de Av. Providencia', tipo: 'departamento', precio: 420000, gastosComunes: 55000,
         piezas: 2, banos: 1, m2: 48, amoblado: false, lat: -33.432, lng: -70.614,
-        status: 'published', disponible: soon, photos: [photo(DEMO_IMG), photo(DEMO_IMG_2)],
+        status: 'published', disponible: soon,
+        photos: [interior(2, 'Terraza con mesa, sillas de mimbre y vista a la cordillera')],
         descripcion: 'Dos dormitorios, living comedor y cocina separada. Edificio con conserjería. A ocho cuadras del metro.',
         demo: true },
       { id: 2, ownerId: 'u-owner-2', publicadaEn: publicada(2, now), titulo: 'Departamento en Ñuñoa, cerca del metro', comuna: 'Ñuñoa',
         sector: 'Sector Plaza Ñuñoa', tipo: 'departamento', precio: 380000, gastosComunes: 48000,
         piezas: 2, banos: 1, m2: 52, amoblado: false, lat: -33.456, lng: -70.598,
-        status: 'published', disponible: soon, photos: [photo(DEMO_IMG_2)],
+        status: 'published', disponible: soon,
+        photos: [interior(1, 'Living con sofá claro, mesa de centro y salida al balcón')],
         descripcion: 'Departamento interior, silencioso, con logia. Estacionamiento opcional.',
         demo: true },
       { id: 3, ownerId: 'u-owner-3', publicadaEn: publicada(3, now), titulo: 'Casa familiar en Las Condes', comuna: 'Las Condes',
         sector: 'Sector Estoril', tipo: 'casa', precio: 590000, gastosComunes: 0,
         piezas: 3, banos: 2, m2: 74, amoblado: false, lat: -33.414, lng: -70.575,
-        status: 'published', disponible: later, photos: [],
+        status: 'published', disponible: later,
+        photos: [interior(7, 'Living amplio con sofá de cuero, ventanales y piso de madera')],
         descripcion: 'Casa de un piso con patio y quincho. Tres dormitorios, dos baños.',
         demo: true },
       { id: 4, ownerId: 'u-owner-3', publicadaEn: publicada(4, now), titulo: 'Estudio en Santiago Centro', comuna: 'Santiago',
         sector: 'Barrio República', tipo: 'estudio', precio: 270000, gastosComunes: 40000,
         piezas: 1, banos: 1, m2: 34, amoblado: true, lat: -33.446, lng: -70.656,
-        status: 'published', disponible: iso(addDays(now, 8)), photos: [photo(DEMO_IMG_3)],
+        status: 'published', disponible: iso(addDays(now, 8)),
+        photos: [interior(8, 'Estudio con cama, escritorio y repisas sobre el muro')],
         descripcion: 'Estudio amoblado con cocina americana. Incluye cama, escritorio y refrigerador.',
         demo: true },
       { id: 5, ownerId: 'u-owner-2', publicadaEn: publicada(5, now), titulo: 'Casa con terraza en Macul', comuna: 'Macul',
         sector: 'Sector Av. Macul', tipo: 'casa', precio: 450000, gastosComunes: 0,
         piezas: 3, banos: 2, m2: 68, amoblado: false, lat: -33.489, lng: -70.599,
-        status: 'published', disponible: soon, photos: [photo(DEMO_IMG)],
+        status: 'published', disponible: soon,
+        photos: [interior(6, 'Living con sofá verde, láminas enmarcadas y ventana al patio')],
         descripcion: 'Casa con terraza techada y estacionamiento. Cerca de colegios y feria.',
         demo: true },
       { id: 6, ownerId: 'u-owner-3', publicadaEn: publicada(6, now), titulo: 'Habitación luminosa en Providencia', comuna: 'Providencia',
         sector: 'Barrio Bellas Artes', tipo: 'habitacion', precio: 330000, gastosComunes: 0,
         piezas: 1, banos: 1, m2: 16, amoblado: true, lat: -33.429, lng: -70.610,
-        status: 'published', disponible: iso(addDays(now, 5)), photos: [photo(DEMO_IMG_3)],
+        status: 'published', disponible: iso(addDays(now, 5)), photos: [photo(DEMO_IMG_3, 'Pieza amoblada con cama y escritorio')],
         descripcion: 'Pieza amoblada con baño privado. Cocina y living compartidos con dos residentes.',
         demo: true },
       { id: 7, ownerId: 'u-owner-3', publicadaEn: publicada(7, now), titulo: 'Habitación amplia en Ñuñoa', comuna: 'Ñuñoa',
         sector: 'Sector Irarrázaval', tipo: 'habitacion', precio: 260000, gastosComunes: 0,
         piezas: 1, banos: 1, m2: 14, amoblado: true, lat: -33.453, lng: -70.601,
-        status: 'published', disponible: soon, photos: [],
+        status: 'published', disponible: soon,
+        photos: [interior(5, 'Dormitorio con cama de dos plazas y ventanal a la ciudad')],
         descripcion: 'Pieza amoblada, baño compartido con un residente. WiFi y gastos incluidos.',
         demo: true },
       { id: 8, ownerId: 'u-owner-2', publicadaEn: publicada(8, now), titulo: 'Departamento en Santiago, buen metro', comuna: 'Santiago',
         sector: 'Barrio Yungay', tipo: 'departamento', precio: 340000, gastosComunes: 45000,
         piezas: 2, banos: 1, m2: 50, amoblado: false, lat: -33.449, lng: -70.651,
-        status: 'published', disponible: later, photos: [photo(DEMO_IMG_2)],
+        status: 'published', disponible: later,
+        photos: [interior(4, 'Living con muro de ladrillo, sofá verde oscuro y estantería')],
         descripcion: 'Dos dormitorios a tres cuadras del metro. Edificio con bicicletero.',
         demo: true }
     ];
@@ -123,7 +138,8 @@ var LOFTI_DEMO_FIXTURES = (function () {
       { id: 21, ownerId: 'u-owner-1', publicadaEn: publicada(21, now), titulo: 'Departamento 1D/1B en Santiago Centro', comuna: 'Santiago',
         sector: 'Barrio Lastarria', tipo: 'departamento', precio: 390000, gastosComunes: 50000,
         piezas: 1, banos: 1, m2: 38, amoblado: true, lat: -33.438, lng: -70.642,
-        status: 'published', disponible: iso(addDays(now, 12)), photos: [photo(DEMO_IMG_3)],
+        status: 'published', disponible: iso(addDays(now, 12)),
+        photos: [interior(3, 'Cocina abierta de muebles verdes con mesón y dos piso altos')],
         descripcion: 'Un dormitorio amoblado, cocina equipada. A dos cuadras del metro.',
         demo: true },
       { id: 22, ownerId: 'u-owner-1', publicadaEn: publicada(22, now), titulo: 'Pieza en Macul', comuna: 'Macul',
