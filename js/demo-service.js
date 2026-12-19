@@ -721,7 +721,11 @@ var LOFTI_DEMO_SERVICE = (function () {
     var nextMonth = new Date(base.getFullYear(), base.getMonth() + 1, 1);
     var due = new Date(nextMonth.getFullYear(), nextMonth.getMonth(), 5);
     d.payments.push({
-      id: 'pay-' + F.period(nextMonth), contractId: contract.id, period: F.period(nextMonth),
+      /* El id lleva el contrato, no solo el período. Con dos arriendos a la
+         vez, los dos cobros de enero se llamaban «pay-2027-01» y byId
+         devolvía el primero: el segundo arriendo no se podía cobrar. */
+      id: 'pay-' + contract.id + '-' + F.period(nextMonth),
+      contractId: contract.id, period: F.period(nextMonth),
       dueDate: F.iso(due), rentClp: contract.rentClp, method: null,
       status: 'payment_pending', paidAt: null, receiptId: null, attempts: 0
     });

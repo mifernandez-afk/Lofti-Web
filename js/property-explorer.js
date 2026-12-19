@@ -385,7 +385,10 @@
 
     var details = [];
     if (d.piezas) details.push(d.piezas + (d.piezas === 1 ? ' dorm' : ' dorm'));
-    if (d.banos) details.push(d.bano);
+    /* El texto sale de d.banos, no de d.bano. El carrusel de la portada
+       monta la tarjeta con el catálogo crudo, que no trae el derivado, y
+       la línea quedaba «3 dorm ·  · 74 m²» con el hueco a la vista. */
+    if (d.banos) details.push(d.banos === 1 ? '1 baño' : d.banos + ' baños');
     if (d.m2) details.push(d.m2 + ' m²');
 
     return '<a class="exp-link" href="propiedad?id=' + encodeURIComponent(d.id) + '">'

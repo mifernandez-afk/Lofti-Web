@@ -161,7 +161,9 @@ var LOFTI_DEMO_FIXTURES = (function () {
     while (period(m) <= period(now)) {
       var due = new Date(m.getFullYear(), m.getMonth(), 5);
       payments.push({
-        id: 'pay-' + period(m),
+        /* El id lleva el contrato, igual que en demo-service: con dos
+           arriendos a la vez, dos cobros del mismo mes chocaban. */
+        id: 'pay-c-1-' + period(m),
         contractId: 'c-1',
         period: period(m),
         dueDate: iso(due),
@@ -176,7 +178,7 @@ var LOFTI_DEMO_FIXTURES = (function () {
     }
     var nextDue = new Date(now.getFullYear(), now.getMonth() + 1, 5);
     payments.push({
-      id: 'pay-' + period(nextDue),
+      id: 'pay-c-1-' + period(nextDue),
       contractId: 'c-1',
       period: period(nextDue),
       dueDate: iso(nextDue),

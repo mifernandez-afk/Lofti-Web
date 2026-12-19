@@ -114,7 +114,7 @@
     /* Sin destino real no se finge un botón que lleve a ninguna parte. */
     return '<li class="ayuda-op ayuda-op--inerte">' + cuerpo
       + '<p class="small"><a href="preguntas">Ver preguntas frecuentes</a> · '
-      + '<a href="mailto:soporte@lofti.cl">soporte@lofti.cl</a></p></li>';
+      + '<a href="mailto:soporte@loftichile.cl">soporte@loftichile.cl</a></p></li>';
   }
 
   function pintarMenu() {
