@@ -562,7 +562,7 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
   #explorar .exp-mapwrap.has-active{grid-template-columns:1fr 300px}
   #explorar .exp-map{position:relative;height:calc(100dvh - 200px);min-height:500px;border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--line)}
   
-  #explorar .exp-pin{position:absolute;transform:translate(-50%,-100%);background:var(--brand);color: var(--on-accent);border:2px solid var(--paper);border-radius:999px;padding:6px 11px;font:700 14px var(--mono);cursor:pointer;box-shadow:var(--shadow-pop);white-space:nowrap;transition:transform .12s}
+  #explorar .exp-pin{position:absolute;transform:translate(-50%,-100%);background:var(--brand);color: var(--on-accent);border:2px solid var(--paper);border-radius:999px;padding:6px 11px;font:600 14px var(--sans);cursor:pointer;box-shadow:var(--shadow-pop);white-space:nowrap;transition:transform .12s}
   #explorar .exp-pin[aria-pressed="true"]{background:var(--ink);z-index:5;transform:translate(-50%,-100%) scale(1.06)}
   #explorar .exp-zone{position:absolute;transform:translate(-50%,-50%);font:600 11px var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);pointer-events:none}
   #explorar .exp-detail-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;cursor:pointer}
@@ -2908,6 +2908,10 @@ body.modal-open { overflow: hidden; }
   position: relative;
   transition: transform .15s, box-shadow .15s;
   box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 22%, transparent);
+  /* --pin-z lo escribe property-explorer.js a partir de la latitud: el pin
+     que cae más abajo en pantalla va delante. Sin orden, los pines se
+     tapaban al azar según el orden del catálogo. */
+  z-index: var(--pin-z, 1);
 }
 .map-price-pin::after {
   content: '';
@@ -2918,10 +2922,14 @@ body.modal-open { overflow: hidden; }
   border-right: 6px solid transparent;
   border-top: 6px solid var(--brand);
 }
-.map-price-pin:hover { transform: scale(1.06); }
+/* Los pines se solapan de a pares y el de atrás queda ilegible: al pasar por
+   encima o al llegar con el teclado, el de atrás sube del todo. */
+.map-price-pin:hover,
+.map-price-pin:focus-visible { transform: scale(1.06); z-index: 20; }
 .map-price-pin:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .map-price-pin.active {
   transform: scale(1.12);
+  z-index: 30;
   box-shadow: 0 4px 14px color-mix(in srgb, var(--ink) 28%, transparent);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -3951,6 +3959,29 @@ body:has(.v9-header--buscador) #explorar { padding-top: 0; }
    que ya existía vivía dentro de la media query de móvil. El selector lleva
    id a propósito: body.app section pisaría también la cabecera. */
 #exp-list, #exp-map-wrap { padding-block: 16px 0; }
+
+/* La vivienda de cada fila del historial, visible solo cuando hay más de un
+   arriendo vigente: con uno solo sería ruido. */
+.pay-vivienda {
+  display: block;
+  font: 400 .8125rem/1.35 var(--sans);
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* Selector de arriendo del panel: solo aparece con dos o más vigentes. */
+.dash-contrato-sel {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-bottom: var(--sp-4);
+}
+.dash-contrato-sel label { font: 500 .875rem/1.3 var(--sans); color: var(--muted); }
+.dash-contrato-sel select {
+  flex: 1 1 220px; min-width: 0; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 10px;
+  background: var(--paper); color: var(--ink);
+  font: 500 1rem/1.2 var(--sans);
+}
+.dash-contrato-sel select:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 #explorar .exp-controls { gap: 10px; margin-bottom: 12px; }
 #explorar .exp-count { margin: 0 0 10px; }
 #explorar .exp-grid { gap: 16px; }

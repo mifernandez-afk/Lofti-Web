@@ -37,9 +37,24 @@
     return name.charAt(0).toUpperCase() + name.slice(1) + ' ' + parts[0];
   }
 
+  /* Cuál de los arriendos vigentes mira el panel. Null = el primero. */
+  var contratoElegido = null;
+
+  function arriendosVigentes() {
+    return SERVICE.activeContracts ? SERVICE.activeContracts() : [];
+  }
+
   function buildDemo() {
     var me = SERVICE.me();
-    var contract = SERVICE.activeContract();
+    /* Antes era activeContract(), que devuelve el primero: un propietario con
+       dos pisos arrendados veía uno y del otro nada. Con más de uno, el panel
+       pinta un selector y esto respeta su elección. */
+    var vigentes = arriendosVigentes();
+    var contract = null;
+    for (var i = 0; i < vigentes.length; i++) {
+      if (vigentes[i].id === contratoElegido) { contract = vigentes[i]; break; }
+    }
+    if (!contract) { contract = vigentes[0] || null; contratoElegido = contract ? contract.id : null; }
     var prop = contract ? SERVICE.property(contract.propertyId) : null;
     var pays = contract ? SERVICE.paymentsOf(contract.id).slice().reverse() : [];
 
@@ -314,9 +329,39 @@
   if (isOwner) document.title = 'Mis propiedades | Lofti';
 
   // ─── Stats ───
+  /* Con un solo arriendo no hay nada que elegir y el selector no se pinta. */
+  function renderSelectorArriendo(grid) {
+    var previo = document.getElementById('dash-contrato-sel-wrap');
+    if (previo) previo.remove();
+    var vigentes = arriendosVigentes();
+    if (vigentes.length < 2) return;
+
+    var wrap = document.createElement('div');
+    wrap.id = 'dash-contrato-sel-wrap';
+    wrap.className = 'dash-contrato-sel';
+    var opciones = vigentes.map(function (c) {
+      var pr = SERVICE.property(c.propertyId);
+      var titulo = pr && pr.titulo ? pr.titulo : 'Arriendo ' + c.id;
+      return '<option value="' + escapeHtml(c.id) + '"'
+        + (c.id === contratoElegido ? ' selected' : '') + '>' + escapeHtml(titulo) + '</option>';
+    }).join('');
+    wrap.innerHTML = '<label for="dash-contrato-sel">Arriendo que estás viendo</label>'
+      + '<select id="dash-contrato-sel">' + opciones + '</select>';
+    grid.parentNode.insertBefore(wrap, grid);
+
+    document.getElementById('dash-contrato-sel').addEventListener('change', function () {
+      contratoElegido = this.value;
+      buildDemo();
+      renderDashboard();
+      var nuevo = document.getElementById('dash-contrato-sel');
+      if (nuevo) nuevo.focus();
+    });
+  }
+
   function renderStats() {
     var grid = el('dash-stats');
     if (!grid) return;
+    if (state.mode === 'demo') renderSelectorArriendo(grid);
 
     if (state.mode === 'demo') {
       renderDemoStats(grid);

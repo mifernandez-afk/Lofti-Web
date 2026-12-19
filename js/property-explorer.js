@@ -643,6 +643,16 @@
         scrollSidebarToCard(d.id);
       });
 
+      /* Orden de apilado por latitud: el que está más al sur se dibuja más
+         abajo en pantalla y va delante, como en el mundo. Sin esto el orden
+         lo decidía el catálogo y los pines se tapaban al azar.
+         (90 - lat) y no (lat + 90): en el hemisferio sur la latitud es
+         negativa, así que más al sur es un número menor y hay que darle la
+         vuelta para que le toque el z-index mayor.
+         Variable y no z-index directo: un estilo en línea ganaría a la regla
+         de :hover, que es la que sube el pin tapado. */
+      pin.style.setProperty('--pin-z', String(Math.round((90 - d.lat) * 100)));
+
       markers[d.id] = new maplibregl.Marker({ element: pin })
         .setLngLat([d.lng, d.lat])
         .addTo(map);

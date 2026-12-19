@@ -349,6 +349,45 @@ test('la postulación no salta de enviada a aceptada', () => {
   assert.equal(svc.setApplicationStatus(app.id, 'app_accepted').ok, true);
 });
 
+/* Un piso arrendado no se puede volver a arrendar. Sin esta prueba nadie
+   defiende la regla: el propietario aceptaba una segunda postulación sobre
+   la misma vivienda y quedaban dos acuerdos abiertos para un solo inmueble. */
+test('no se acepta una postulación de una vivienda ya arrendada', () => {
+  const svc = freshActivity('INQUILINO');
+  /* La propiedad 21 llega con dos postulaciones: app-2, aceptada y ya en
+     negociación, y app-3, todavía enviada. Se lleva app-2 hasta contrato
+     firmado y después se intenta aceptar app-3, que es el camino por el que
+     el mismo piso quedaba arrendado dos veces. */
+  const neg = svc.myNegotiations()[0];
+  svc.acceptTerms(neg.id);
+  SESSION.setRole('propietario');
+  svc.acceptTerms(neg.id);
+  const c = svc.createContractFromNegotiation(neg.id).contract;
+  svc.setContractStatus(c.id, 'contract_in_review');
+  svc.setContractStatus(c.id, 'contract_pending_acceptance');
+  svc.acceptContract(c.id);
+  SESSION.setRole('inquilino');
+  svc.acceptContract(c.id);
+  svc.signContractSimulated(c.id);
+  SESSION.setRole('propietario');
+  assert.equal(svc.signContractSimulated(c.id).contract.status, 'active');
+
+  const otra = svc.applicationsForProperty(c.propertyId)
+    .filter((a) => a.status === 'app_sent')[0];
+  assert.ok(otra, 'queda una postulación sin resolver sobre el mismo piso');
+  assert.equal(svc.setApplicationStatus(otra.id, 'app_reviewing').ok, true);
+  const aceptar = svc.setApplicationStatus(otra.id, 'app_accepted');
+  assert.equal(aceptar.ok, false, 'no se puede arrendar dos veces el mismo piso');
+  assert.match(aceptar.error, /ya está arrendada/);
+});
+
+test('activeContracts devuelve todos los vigentes, no solo el primero', () => {
+  const svc = freshActivity('ARRENDADOR');
+  const todos = svc.activeContracts();
+  assert.ok(Array.isArray(todos));
+  assert.equal(svc.activeContract(), todos[0] || null);
+});
+
 test('aceptar una postulación crea la negociación', () => {
   const svc = freshActivity('ARRENDADOR');
   const app = svc.applicationsForProperty(21).filter((a) => a.status === 'app_sent')[0];

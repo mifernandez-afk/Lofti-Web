@@ -51,6 +51,7 @@
 
   var payments = [];
   var contract = null;
+  var contracts = [];
 
   /* ── Datos ──────────────────────────────────────────────────────────── */
   function load() {
@@ -59,10 +60,16 @@
       render();
       return;
     }
-    contract = SERVICE.activeContract();
-    payments = contract ? SERVICE.paymentsOf(contract.id).slice().sort(function (a, b) {
+    /* Todos los arriendos vigentes, no solo el primero: un propietario con
+       dos pisos arrendados veía los pagos de uno y del otro nada, sin que
+       nada en pantalla dijera que faltaban. */
+    contracts = SERVICE.activeContracts ? SERVICE.activeContracts() : [];
+    contract = contracts[0] || null;
+    payments = contracts.reduce(function (acc, c) {
+      return acc.concat(SERVICE.paymentsOf(c.id));
+    }, []).sort(function (a, b) {
       return String(b.period).localeCompare(String(a.period));
-    }) : [];
+    });
     render();
   }
 
@@ -134,7 +141,12 @@
       }
       return '<tr>'
         + '<td>' + etiqueta('Fecha') + esc(humanDate(p.dueDate)) + '</td>'
-        + '<td class="pay-concepto">' + etiqueta('Concepto') + 'Arriendo ' + esc(periodLabel(p.period)) + '</td>'
+        + '<td class="pay-concepto">' + etiqueta('Concepto') + 'Arriendo ' + esc(periodLabel(p.period))
+          /* Con un solo arriendo la vivienda sobra: es la única. Con dos, sin
+             ella no se sabe de cuál es la fila. */
+          + (contracts.length > 1 && propertyTitle(p)
+            ? '<span class="pay-vivienda">' + esc(propertyTitle(p)) + '</span>' : '')
+        + '</td>'
         + '<td>' + etiqueta('Método') + esc(p.method ? (METHOD_LABEL[p.method] || p.method) : '—') + '</td>'
         /* Sin medio de pago elegido, la comisión de la pasarela todavía no
            está determinada: el neto del propietario es una estimación. */
@@ -318,7 +330,7 @@
        si hay un pago aprobado de verdad: lofti-receipt.js devuelve cadena
        vacía para cualquier otro estado, y entonces se cae a la lista. */
     var papel = paid && window.LOFTI_RECEIPT
-      ? window.LOFTI_RECEIPT.render(paid, { titulo: propertyTitle() })
+      ? window.LOFTI_RECEIPT.render(paid, { titulo: propertyTitle(paid) })
       : '';
 
     if (papel) {
@@ -354,9 +366,20 @@
 
   /* De qué vivienda es este pago. Sin contrato o sin propiedad se devuelve
      vacío y el comprobante omite la línea, en vez de decir «undefined». */
-  function propertyTitle() {
-    if (!contract || !contract.propertyId || !SERVICE.property) return '';
-    var p = SERVICE.property(contract.propertyId);
+  function contratoDe(pago) {
+    if (!pago || !pago.contractId) return contract;
+    for (var i = 0; i < contracts.length; i++) {
+      if (contracts[i].id === pago.contractId) return contracts[i];
+    }
+    return contract;
+  }
+
+  /* De qué vivienda es ESTE pago. Antes salía siempre del primer contrato, así
+     que con dos arriendos el comprobante nombraba la vivienda equivocada. */
+  function propertyTitle(pago) {
+    var c = contratoDe(pago);
+    if (!c || !c.propertyId || !SERVICE.property) return '';
+    var p = SERVICE.property(c.propertyId);
     return p && p.titulo ? p.titulo : '';
   }
 

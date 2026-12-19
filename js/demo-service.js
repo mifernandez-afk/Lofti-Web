@@ -342,6 +342,25 @@ var LOFTI_DEMO_SERVICE = (function () {
       if (!FLOW().canTransition(app.status, status)) {
         return { ok: false, error: 'Transición no permitida: ' + app.status + ' a ' + status };
       }
+      /* Un piso arrendado no se puede volver a arrendar. Sin esto, el
+         propietario aceptaba una segunda postulación sobre la misma vivienda
+         y quedaban dos acuerdos abiertos para un solo inmueble. El servidor
+         hace la misma comprobación en server/routes/applications.js: aquí es
+         el espejo, no el control. */
+      if (status === 'app_accepted') {
+        var arrendado = d.contracts.some(function (c) {
+          return c.propertyId === app.propertyId
+            && (c.status === 'active' || c.status === 'contract_signed');
+        });
+        if (arrendado) {
+          return { ok: false, error: 'Esta vivienda ya está arrendada. Termina el contrato vigente antes de aceptar otra postulación.' };
+        }
+        /* No se comprueba si ya hay un acuerdo abierto: una negociación no
+           tiene estado de rechazo en este flujo, así que una que se quede a
+           medias dejaría la vivienda bloqueada para siempre. Lo que manda es
+           el contrato. */
+      }
+
       app.status = status;
       app.updatedAt = Date.now();
       var p = property(app.propertyId);
@@ -450,8 +469,14 @@ var LOFTI_DEMO_SERVICE = (function () {
     return ds().contracts.filter(function (c) { return c.tenantId === mine || c.ownerId === mine; });
   }
 
+  /* Todos los arriendos vigentes, no solo el primero. Un propietario con dos
+     pisos arrendados tiene dos, y las pantallas que llamaban a
+     activeContract() escondían el segundo sin decirlo. */
+  function activeContracts() {
+    return myContracts().filter(function (c) { return c.status === 'active'; });
+  }
   function activeContract() {
-    return myContracts().filter(function (c) { return c.status === 'active'; })[0] || null;
+    return activeContracts()[0] || null;
   }
 
   /* ── Estado del inmueble: entrada y salida ─────────────────────────────
@@ -1217,6 +1242,7 @@ var LOFTI_DEMO_SERVICE = (function () {
     myVisits: myVisits, requestVisit: requestVisit, setVisitStatus: setVisitStatus,
     myNegotiations: myNegotiations, proposeTerms: proposeTerms, acceptTerms: acceptTerms,
     myContracts: myContracts, activeContract: activeContract,
+    activeContracts: activeContracts,
     conditionReport: conditionReport, addConditionPhotos: addConditionPhotos,
     confirmConditionPhase: confirmConditionPhase,
     createContractFromNegotiation: createContractFromNegotiation,
