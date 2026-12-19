@@ -39,16 +39,26 @@
   --match-ink: #6B6410;   /* 5,6:1 sobre blanco */
   --people-ink: #8B4A1E;  /* 6,0:1 sobre blanco */
   --success-soft: #EAF2E5; --success-line: #CADBC0;
-  --warning-soft: #FFF3CD; --warning-line: #FFE082; --warning-text: #856404;
+  --warning-soft: #F7EEDC; --warning-line: #E4CFA4; --warning-text: #7A4A10;
   --match-text: #6B6410;   --cobre: #C8956A;      --cobre-text: #8B5A2B;
-  --done: #1B7A42;        --done-text: #1e8449;
+  --done: #1B7A42;        --done-text: var(--success);
   --neg-active: #7a7420;
-  --info-soft: #E8F0FE;  --info-line: #BBDEFB;
-  --optional-soft: #ffe0b2; --optional-text: #B53500; --optional-border: #ff9800;
-  --compat-ok: #4CAF50;    --compat-ok-text: #2E7D32;  --compat-ok-soft: #E8F5E9;
-  --compat-warn: #FFC107;  --compat-warn-text: #9E6000; --compat-warn-soft: #FFF8E1;
-  --compat-alert: #E53935; --compat-alert-text: #C62828; --compat-alert-soft: #FFEBEE;
-  --compat-off: #BDBDBD;   --compat-off-text: #6E6E6E;  --compat-off-soft: #F5F5F5;
+  /* Estos venían del muestrario de Material y Bootstrap: #4CAF50, #FFC107,
+     #E53935, #BDBDBD, #FFF3CD… Ninguno es un tono de Lofti, y la regla es
+     que solo entran colores del bloque de tokens. Ahora derivan del canon,
+     que ya tenía success, warning, danger y sus variantes suaves. */
+  --info-soft: color-mix(in srgb, var(--home) 40%, var(--paper));
+  --info-line: var(--home);
+  --optional-soft: var(--warning-soft); --optional-text: var(--warning);
+  --optional-border: var(--warning-line);
+  --compat-ok: var(--success);    --compat-ok-text: var(--success);
+  --compat-ok-soft: var(--success-soft);
+  --compat-warn: var(--match);    --compat-warn-text: var(--match-text);
+  --compat-warn-soft: color-mix(in srgb, var(--match) 14%, var(--paper));
+  --compat-alert: var(--danger);  --compat-alert-text: var(--danger);
+  --compat-alert-soft: var(--brand-tint);
+  --compat-off: var(--line-strong); --compat-off-text: var(--muted);
+  --compat-off-soft: var(--surface);
   /* Canvas punteado */
   --canvas: #EFE8DE;      --dot: #D6CCBF;
   /* Nav */
@@ -114,6 +124,9 @@
 html { scroll-behavior: smooth; scroll-padding-top: 88px; overflow-x: clip; }
 body { margin: 0; overflow-x: clip; background: var(--paper); color: var(--ink); font: 400 16px/1.55 var(--sans); font-optical-sizing: auto; -webkit-font-smoothing: antialiased; }
 h1, h2, h3, h4 { margin: 0; font-weight: 400; text-wrap: balance; }
+/* El navegador pinta strong y b a 700, un cuarto peso que nadie eligió:
+   el sitio usa 400, 500 y 600. */
+strong, b { font-weight: 600; }
 p { margin: 0; text-wrap: pretty; }
 a { color: inherit; }
 img { max-width: 100%; height: auto; }
@@ -214,6 +227,13 @@ a, button, summary, label, input, [role="radio"] { touch-action: manipulation; -
 
 /* ---------- Secciones ---------- */
 section { padding: clamp(64px, 8vw, 104px) 0; }
+/* Ese ritmo es el de las páginas de presentación. En una pantalla de
+   trabajo deja huecos muertos: en el panel medían unos 200px entre la
+   alerta de reparación y «Ayuda y gestiones», y cinco secciones sumaban
+   más de 1000px de relleno. Ya se había parcheado dos veces caso a caso
+   (el mapa y el buscador), que es la señal de que la regla global
+   sobraba ahí. */
+body.app section { padding-block: var(--sp-6); }
 .band + .band { border-top: 1px solid var(--line); }
 .canvas + .band, .band + .canvas { border-top: 0; }
 
@@ -354,7 +374,7 @@ section { padding: clamp(64px, 8vw, 104px) 0; }
 .hero-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; justify-content: center; }
 /* Recorrido del hero: 4 pasos en columnas iguales sobre una línea fina. */
 .hero-path { list-style: none; margin: 10px 0 0; padding: 18px 0 0; border-top: 1px solid color-mix(in srgb, var(--paper) 22%, transparent); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100%, 500px); }
-.hero-path li { position: relative; display: grid; gap: 6px; padding-inline: 6px; justify-items: center; font-size: .9375rem; font-weight: 500; line-height: 1.2; letter-spacing: -.005em; color: var(--paper); }
+.hero-path li { position: relative; display: grid; gap: 6px; padding-inline: 6px; justify-items: center; font-size: .9375rem; font-weight: 500; line-height: 1.2; color: var(--paper); }  /* sin tracking negativo: a 15px sobre foto resta legibilidad */
 .hero-path li::before { content: ""; position: absolute; top: -19px; left: 50%; transform: translateX(-50%); width: 24px; height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--paper) 90%, transparent); }
 .hero-path .n { font: 500 .6875rem/1 var(--mono); letter-spacing: .08em; color: color-mix(in srgb, var(--paper) 62%, transparent); }
 .hero-figure { margin: 0; justify-self: end; width: min(100%, 360px); background: var(--paper); color: var(--ink); border-radius: var(--r-lg); padding: 24px 24px 18px; display: grid; gap: 14px; }
@@ -632,7 +652,7 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
   #metodologia .module-note{font:400 14px/1.55 var(--sans);color:var(--muted);margin:0;max-width:70ch}
   #facts .facts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-bottom:26px}
   #facts .fact{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px 22px}
-  #facts .fact-n{display:block;font:600 24px var(--display);color:var(--brand);margin-bottom:8px;font-variant-numeric:tabular-nums}
+  #facts .fact-n{display:block;font:600 24px var(--sans);color:var(--brand);margin-bottom:8px;font-variant-numeric:tabular-nums}
   #facts .fact p{font:400 14px/1.55 var(--sans);color:var(--ink-2);margin:0 0 10px}
   #facts .fact cite{font:500 12px var(--sans);font-style:normal;color:var(--muted)}
   #facts .checklist{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px 24px}
@@ -668,7 +688,7 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
   #facts .fact-stat cite{color:color-mix(in srgb, var(--paper) 70%, transparent)}
   #facts .stat-row{display:flex;gap:18px;margin-bottom:4px}
   #facts .stat{display:flex;flex-direction:column;font:500 11px var(--sans);color:color-mix(in srgb, var(--paper) 75%, transparent);letter-spacing:.04em;text-transform:uppercase}
-  #facts .stat b{font:600 26px var(--display);color:var(--paper);line-height:1;margin-bottom:2px;font-variant-numeric:tabular-nums}
+  #facts .stat b{font:600 26px var(--sans);color:var(--paper);line-height:1;margin-bottom:2px;font-variant-numeric:tabular-nums}
   #facts .checklist{border-radius:14px}
   /* --- polish: pagos --- */
   #pagos .pay-node{border-radius:14px;padding:18px 20px}
@@ -697,7 +717,7 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
   /* metodología: glosario editorial (reemplaza tarjetas) */
   #metodologia .logic-defs{display:grid;grid-template-columns:repeat(3,1fr);column-gap:38px;row-gap:26px;margin-bottom:32px}
   #metodologia .logic-def{padding-top:16px;border-top:1px solid var(--line-strong)}
-  #metodologia .logic-def h3{font:500 24px/1.1 var(--display);margin:0 0 3px}
+  #metodologia .logic-def h3{font:500 24px/1.1 var(--sans);margin:0 0 3px}
   #metodologia .logic-def.lc-r h3{color:var(--brand)}
   #metodologia .logic-def.lc-s h3{color:var(--match-text)}
   #metodologia .logic-def.lc-c h3{color:var(--cobre-text)}
@@ -728,7 +748,7 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
   #prop-body .prop-photo img{width:100%;height:210px;object-fit:cover;display:block}
   #prop-body .prop-info{padding:18px 24px 24px}
   #prop-body .prop-info>.kyc-demo{display:inline-block;margin-bottom:8px}
-  #prop-body h3{font:600 20px var(--display);color:var(--ink);margin:0 0 4px}
+  #prop-body h3{font:600 20px var(--sans);color:var(--ink);margin:0 0 4px}
   #prop-body .prop-meta{font:400 14px var(--sans);color:var(--muted);margin:0 0 12px}
   #prop-body .prop-price{font:400 15px var(--sans);color:var(--ink-2);margin-bottom:14px}
   #prop-body .prop-price b{font:600 24px var(--mono);color:var(--brand)}
@@ -742,7 +762,7 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
   #situaciones .path-card{text-align:left;background:var(--paper);border:1px solid var(--line-strong);border-radius:16px;padding:24px 26px;cursor:pointer;transition:border-color .15s;font:inherit}
   #situaciones .path-card:hover{border-color:var(--brand)}
   #situaciones .path-card[aria-expanded="true"]{border-color:var(--brand);background:var(--brand-tint)}
-  #situaciones .path-card h3{font:500 22px var(--display);color:var(--ink);margin:0 0 6px}
+  #situaciones .path-card h3{font:500 22px var(--sans);color:var(--ink);margin:0 0 6px}
   #situaciones .path-card p{font:400 15px var(--sans);color:var(--muted);margin:0 0 14px}
   #situaciones .path-go{font:600 14px var(--sans);color:var(--brand)}
   #situaciones .path-sub{margin-top:22px}
@@ -765,7 +785,7 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
   .sign-card.signed{border-color:var(--success);background:var(--success-soft)}
   .sign-card b{display:block;font:600 13px var(--sans);color:var(--ink);margin-bottom:6px}
   .sign-card .st{font:500 12px var(--sans);color:var(--muted)}
-  .sign-card.signed .st{color:var(--success)}
+  .sign-card.signed .st{color:var(--on-accent)}
   .pay2-row{display:flex;justify-content:space-between;font:500 14px var(--sans);color:var(--ink);padding:5px 0}
   .pay2-row.sub{color:var(--muted);font-weight:400;font-size:13px}
   .pay2-row.total{font:600 16px var(--sans);border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
@@ -915,16 +935,18 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
   .demo-step { font-size: .75rem; padding: 6px 10px; }
 }
 
-/* ---------- V10 tokens ---------- */
+/* ---------- V10 tokens ----------
+   Alias del canon, no una segunda paleta. Estos cuatro traían grises más
+   fríos que los de arriba, y en una misma pantalla del buscador se pintaban
+   tres filetes distintos a la vez: dos cálidos y uno gris. Las 88 reglas que
+   los usan siguen igual; lo que cambia es que ahora apuntan al token que ya
+   existía. */
 :root {
-  --page-white: #FFFFFF;
-  --line-soft: #E9E6E3;
-  --text-muted: #6D6865;
-  --hover-soft: #FAF9F8;
+  --page-white: var(--paper);
+  --line-soft: var(--line);
+  --text-muted: var(--muted);
+  --hover-soft: var(--surface);
 }
-
-/* ---------- V10 page white background ---------- */
-body { background: var(--page-white); }
 
 /* ---------- V10 results bar ---------- */
 .results-bar {
@@ -1398,7 +1420,7 @@ body { background: var(--page-white); }
 .aj-step.done { color: var(--brand); border-color: var(--brand); background: var(--paper); }
 
 .aj-panel { background: var(--page-white); border: 1px solid var(--line-soft); border-radius: 16px; padding: clamp(24px, 3vw, 36px); margin-bottom: 24px; }
-.aj-panel-title { font: 500 1.25rem/1.3 var(--display); color: var(--ink); margin: 0 0 24px; }
+.aj-panel-title { font: 500 1.25rem/1.3 var(--sans); color: var(--ink); margin: 0 0 24px; }
 
 .aj-q { margin-bottom: 24px; }
 .aj-q label, .aj-q-label { display: block; font: 500 .9375rem/1.4 var(--sans); color: var(--ink); margin-bottom: 8px; }
@@ -1831,7 +1853,7 @@ body { background: var(--page-white); }
 
 /* Título (details/summary) */
 .reg-titulo { margin-bottom: 12px; border: 1px solid var(--line-soft); border-radius: 8px; overflow: hidden; }
-.reg-titulo > summary { padding: 12px 16px; font: 600 1.0625rem/1.3 var(--display); cursor: pointer; background: var(--surface); list-style: none; display: flex; align-items: center; gap: 8px; }
+.reg-titulo > summary { padding: 12px 16px; font: 600 1.0625rem/1.3 var(--sans); cursor: pointer; background: var(--surface); list-style: none; display: flex; align-items: center; gap: 8px; }
 .reg-titulo > summary::before { content: '▸'; font-size: .85em; transition: transform .15s; }
 .reg-titulo[open] > summary::before { transform: rotate(90deg); }
 .reg-titulo > summary::-webkit-details-marker { display: none; }
@@ -1945,9 +1967,6 @@ body { background: var(--page-white); }
 .dash-timeline { position: relative; padding-left: 24px; }
 .dash-tl-item { position: relative; padding: 0 0 20px; }
 .dash-tl-item:not(:last-child)::before { content: ''; position: absolute; left: -18px; top: 10px; bottom: -10px; width: 1px; background: var(--line); }
-.dash-dot { position: absolute; left: -22px; top: 4px; width: 9px; height: 9px; border-radius: 50%; background: var(--line-strong); border: 2px solid var(--paper); }
-.dash-dot-ok { background: var(--success); }
-.dash-dot-warn { background: var(--warning); }
 .dash-tl-content { display: flex; flex-direction: column; gap: 2px; }
 
 @media (max-width: 768px) {
@@ -2368,7 +2387,10 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .dash-tl-item:last-child { border-bottom: none; }
 .dash-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); flex-shrink: 0; margin-top: 5px; }
 .dash-dot-ok { background: var(--done); }
-.dash-dot-warn { background: var(--match); }
+/* --match es el oliva de la marca, no un aviso: una advertencia sale en
+   --warning. Este bloque pisaba a otro anterior que ya lo hacía bien y que
+   se borró por muerto. */
+.dash-dot-warn { background: var(--warning); }
 .dash-tl-content { display: flex; flex-direction: column; gap: 2px; }
 .dash-tl-content span:first-child { font: 400 .9375rem/1.4 var(--sans); }
 
@@ -2392,8 +2414,8 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .pricing-footnote { font-size: .8125rem; color: var(--muted); margin-top: 8px; }
 
 /* ═══════════════ P6: Demo page consolidated styles ═══════════════ */
-.demo-heading { font: 500 1.25rem/1.3 var(--display); margin: 0; }
-.demo-heading-sm { font: 500 1.125rem/1.3 var(--display); margin: 0; }
+.demo-heading { font: 500 1.25rem/1.3 var(--sans); margin: 0; }
+.demo-heading-sm { font: 500 1.125rem/1.3 var(--sans); margin: 0; }
 .demo-meta { font: 400 .875rem/1.4 var(--sans); color: var(--muted); margin: 4px 0 0; }
 .demo-price { font: 600 1.125rem/1.3 var(--sans); margin: 12px 0 0; }
 .demo-price small { font-weight: 400; color: var(--muted); }
@@ -2441,7 +2463,6 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .dash-prop-info strong { font: 500 .9375rem/1.3 var(--sans); }
 
 .dash-stat.skeleton { background: var(--line); border-color: transparent; min-height: 56px; border-radius: var(--r-lg); animation: skeleton-pulse 1.2s ease-in-out infinite; }
-@keyframes skeleton-pulse { 0%, 100% { opacity: .4; } 50% { opacity: .7; } }
 
 /* ═══════════════ P7: Publicar preview ═══════════════ */
 
@@ -2543,11 +2564,11 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 /* Code invite */
 .aj-invite-code-box { margin-bottom: 24px; }
 .aj-code-display { display: flex; align-items: center; gap: 12px; margin: 8px 0 12px; }
-.aj-code-value { font: 600 1.5rem/1 var(--mono); color: var(--brand); letter-spacing: .1em; padding: 12px 20px; background: var(--hover-soft); border: 1px solid var(--line-soft); border-radius: 8px; }
+.aj-code-value { font: 600 1.5rem/1 var(--code); color: var(--brand); letter-spacing: .1em; padding: 12px 20px; background: var(--hover-soft); border: 1px solid var(--line-soft); border-radius: 8px; }
 .aj-code-copy { font-size: .8125rem; }
 .aj-invite-join-box { padding-top: 20px; border-top: 1px solid var(--line-soft); }
 .aj-code-join-row { display: flex; gap: 8px; margin-top: 8px; }
-.aj-code-join-row input { flex: 1; padding: 10px 14px; border: 1px solid var(--line-soft); border-radius: 8px; font: 600 1rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; }
+.aj-code-join-row input { flex: 1; padding: 10px 14px; border: 1px solid var(--line-soft); border-radius: 8px; font: 600 1rem/1.4 var(--code); text-transform: uppercase; letter-spacing: .08em; }
 .aj-code-join-row input:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
 
 /* Joint actions row */
@@ -2760,7 +2781,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="
    Una sola acción principal por contexto. Las otras dos son secundarias y
    su color las identifica. §6 y §33 */
 .btn-together { background: var(--accent-together-soft); color: var(--match-ink); border-color: var(--accent-together); }
-.btn-together:hover { background: var(--accent-together); color: var(--paper); }
+.btn-together:hover { background: var(--accent-together); color: var(--ink); }
 .btn-owner    { background: var(--accent-owner-soft); color: var(--people-ink); border-color: var(--accent-owner); }
 .btn-owner:hover    { background: var(--accent-owner); color: var(--ink); }
 
@@ -3476,7 +3497,7 @@ main, section, article { min-width: 0; }
 
 .lf-rc-head { padding: 24px 24px 18px; text-align: center; }
 .lf-rc-brand {
-  font: 600 1.0625rem/1 var(--display); color: var(--brand);
+  font: 600 1.0625rem/1 var(--sans); color: var(--brand);
   letter-spacing: .02em;
 }
 .lf-rc-title { font: 600 1.25rem/1.3 var(--sans); color: var(--ink); margin: 12px 0 4px; }

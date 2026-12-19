@@ -327,6 +327,9 @@
     var hasContracts = state.contracts.length > 0;
     var stats;
 
+    /* Modo real: el servidor todavía no entrega postulaciones, visitas ni
+       documentos, así que esas tarjetas van en «—». Decir «0» sería afirmar
+       que no hay ninguna. */
     if (isOwner) {
       var propCount = state.properties.length;
       if (hasContracts) {
@@ -340,8 +343,8 @@
         stats = [
           { label: 'Propiedades', value: propCount + '', icon: 'i-house', cls: '' },
           { label: 'Publicadas', value: state.properties.filter(function(p) { return p.available; }).length + '', icon: 'i-ok', cls: propCount > 0 ? 'stat-ok' : '' },
-          { label: 'Postulaciones', value: '0', icon: 'i-doc', cls: '' },
-          { label: 'Visitas', value: '0', icon: 'i-clock', cls: '' }
+          { label: 'Postulaciones', value: '—', icon: 'i-doc', cls: '' },
+          { label: 'Visitas', value: '—', icon: 'i-clock', cls: '' }
         ];
       }
     } else {
@@ -350,13 +353,13 @@
           { label: 'Próximo pago', value: '—', icon: 'i-pay', cls: 'stat-warn' },
           { label: 'Vence', value: '—', icon: 'i-clock', cls: '' },
           { label: 'Contrato', value: 'Vigente', icon: 'i-contract', cls: 'stat-ok' },
-          { label: 'Documentos', value: '0', icon: 'i-doc', cls: '' }
+          { label: 'Documentos', value: '—', icon: 'i-doc', cls: '' }
         ];
       } else {
         stats = [
-          { label: 'Postulaciones', value: '0', icon: 'i-doc', cls: '' },
-          { label: 'Visitas', value: '0', icon: 'i-clock', cls: '' },
-          { label: 'Guardados', value: '0', icon: 'i-heart', cls: '' },
+          { label: 'Postulaciones', value: '—', icon: 'i-doc', cls: '' },
+          { label: 'Visitas', value: '—', icon: 'i-clock', cls: '' },
+          { label: 'Guardados', value: '—', icon: 'i-heart', cls: '' },
           { label: 'Perfil', value: state.user ? 'Creado' : 'Pendiente', icon: 'i-shield', cls: state.user ? 'stat-ok' : 'stat-warn' }
         ];
       }
@@ -386,10 +389,6 @@
     return '<div class="dash-progress"><div class="dash-progress-fill" style="width:' + pct + '%"></div></div>';
   }
 
-  function statusDot(color) {
-    return '<span class="status-dot" style="background:var(--' + color + ')"></span>';
-  }
-
   function renderDemoStats(grid) {
     var pending = DEMO.payments.filter(function(p) { return p.status === 'pending'; });
     var paid = DEMO.payments.filter(function(p) { return p.status === 'paid'; }).length;
@@ -413,13 +412,15 @@
         extra: qRenta ? nota('recibes ' + fmt(qRenta.ownerNetClp) + ', descontados '
           + fmt(qRenta.ownerFeeClp) + ' de Lofti y ' + fmt(qRenta.gatewayFeeClp) + ' de pasarela') : '' },
       { label: 'Próximo cobro', value: nextPay ? formatDate(nextPay.dueDate) : '—', icon: 'i-clock', cls: dueCls },
-      { label: 'Estado contrato', value: statusDot('success') + 'Vigente', icon: 'i-contract', cls: 'stat-ok' },
+      { label: 'Estado contrato', value: 'Vigente', icon: 'i-contract', cls: 'stat-ok' },
       { label: 'Pagos recibidos', value: paid + '/' + DEMO.payments.length, icon: 'i-pay', cls: 'stat-ok', extra: progressBar(paid, DEMO.payments.length) }
     ] : [
       { label: 'Próximo pago', value: nextPay ? fmt(tenantTotal(nextPay)) : '—', icon: 'i-pay', cls: dueCls || 'stat-warn',
         extra: qProx ? nota(fmt(qProx.rentClp) + ' de arriendo + ' + fmt(qProx.tenantFeeClp) + ' de Lofti') : '' },
       { label: 'Vence', value: nextPay ? formatDate(nextPay.dueDate) : '—', icon: 'i-clock', cls: dueCls },
-      { label: 'Contrato', value: statusDot('success') + 'Vigente', icon: 'i-contract', cls: 'stat-ok' },
+      /* Sin punto de color: «Vigente» ya sale en verde por .stat-ok, y el
+         punto repetía el mismo dato una tercera vez. */
+      { label: 'Contrato', value: 'Vigente', icon: 'i-contract', cls: 'stat-ok' },
       { label: 'Documentos', value: DEMO.docs.length, icon: 'i-doc', cls: '' }
     ];
 

@@ -129,16 +129,28 @@
           + '<p class="prop-page-meta">'
             + (tipoText ? esc(tipoText) + ' · ' : '')
             + esc(d.comuna) + (d.sector ? ' · ' + esc(d.sector) : '')
-            + (d.m2 ? ' · ' + esc(d.m2) + ' m²' : '') + ' · ' + esc(d.bano)
-            + ' · ' + d.piezas + (d.piezas > 1 ? ' dormitorios' : ' dormitorio')
           + '</p>'
+          /* Seis tramos unidos por puntos medios no se leen. Los metros, los
+             baños y los dormitorios bajan a su propia línea, y están además
+             en la tabla de datos de abajo. */
+          + '<p class="prop-page-meta">'
+            + d.piezas + (d.piezas > 1 ? ' dormitorios' : ' dormitorio')
+            + ' · ' + esc(d.bano)
+            + (d.m2 ? ' · ' + esc(d.m2) + ' m²' : '')
+          + '</p>'
+          /* La cifra grande es lo que se paga, igual que en el buscador y en
+             guardados: antes la ficha encabezaba con la renta y la lista con
+             el total, así que la misma vivienda decía dos números. Y el
+             desglose se contradecía: sumaba los gastos comunes al total y en
+             la misma frase decía que iban aparte. */
           + '<div class="prop-page-price">'
-            + '<span class="prop-page-price-main">' + fmt(d.precio) + '</span>'
+            + '<span class="prop-page-price-main">' + fmt(total) + '</span>'
             + '<span class="prop-page-price-per"> /mes</span>'
           + '</div>'
-          + '<p class="prop-page-total">Pagas ' + fmt(total) + ' al mes: '
-            + fmt(d.precio) + ' de arriendo y $10.000 de Lofti.'
-            + (d.gastosComunes ? ' Los gastos comunes (' + fmt(d.gastosComunes) + ') van aparte.' : '')
+          + '<p class="prop-page-total">'
+            + fmt(d.precio) + ' de arriendo + $10.000 de Lofti'
+            + (d.gastosComunes ? ' + ' + fmt(d.gastosComunes) + ' de gastos comunes' : '')
+            + (isDemo && !d.gastosComunes ? '. Sin gastos comunes.' : '.')
           + '</p>'
           + '<div class="prop-page-divider"></div>'
           + '<div class="prop-page-details">'
@@ -303,17 +315,83 @@
       visitBtn.addEventListener('click', function() {
         requireAuthAction(function() {
           if (!isDemo) { toast('Las visitas se coordinan desde tu panel.'); return; }
-          var date = prompt('¿Qué día quieres visitarla? (AAAA-MM-DD)');
-          if (!date) return;
-          if (!/^\d{4}-\d{2}-\d{2}$/.test(date.trim())) { toast('Usa el formato AAAA-MM-DD.'); return; }
-          var time = prompt('¿A qué hora? (HH:MM, opcional)') || '';
-          var r = SERVICE.requestVisit(d.id, date.trim(), time.trim());
-          if (!r.ok) { toast(r.error); return; }
-          toast('Visita solicitada. El propietario la confirmará.');
-          renderProperty(d, true);
+          abreFormularioVisita(d, visitBtn);
         });
       });
     }
   }
+  /* Un formulario con los campos de fecha y hora del navegador. Antes eran
+     dos window.prompt() encadenados que pedían teclear «AAAA-MM-DD» a mano;
+     donde el navegador no los admite, la acción lanzaba «prompt() is not
+     supported» y pedir una visita era imposible. */
+  function abreFormularioVisita(d, btn) {
+    if (document.getElementById('visita-form')) {
+      var yaAbierto = document.getElementById('visita-dia');
+      if (yaAbierto) yaAbierto.focus();
+      return;
+    }
+    var hoy = new Date();
+    var min = hoy.getFullYear() + '-'
+      + String(hoy.getMonth() + 1).padStart(2, '0') + '-'
+      + String(hoy.getDate()).padStart(2, '0');
+
+    var f = document.createElement('form');
+    f.id = 'visita-form';
+    f.className = 'prop-visita';
+    f.noValidate = true;
+    f.innerHTML =
+        '<p class="prop-visita-t">¿Cuándo quieres visitarla?</p>'
+      + '<div class="prop-visita-campos">'
+      +   '<div><label for="visita-dia">Día</label>'
+      +   '<input type="date" id="visita-dia" min="' + min + '" required'
+      +   ' aria-describedby="visita-error"></div>'
+      +   '<div><label for="visita-hora">Hora <span class="muted">(opcional)</span></label>'
+      +   '<input type="time" id="visita-hora"></div>'
+      + '</div>'
+      + '<p class="prop-visita-error" id="visita-error" role="status" aria-live="polite"></p>'
+      + '<div class="prop-visita-acciones">'
+      +   '<button type="submit" class="btn btn-brand btn-sm">Pedir la visita</button>'
+      +   '<button type="button" class="btn btn-ghost btn-sm" data-cancelar>Cancelar</button>'
+      + '</div>';
+
+    btn.parentNode.insertAdjacentElement('afterend', f);
+    btn.setAttribute('aria-expanded', 'true');
+    var dia = document.getElementById('visita-dia');
+    var hora = document.getElementById('visita-hora');
+    var err = document.getElementById('visita-error');
+    dia.focus();
+
+    function cierra() {
+      btn.setAttribute('aria-expanded', 'false');
+      f.remove();
+      btn.focus();
+    }
+    f.querySelector('[data-cancelar]').addEventListener('click', cierra);
+    f.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); cierra(); }
+    });
+    dia.addEventListener('input', function () { err.textContent = ''; });
+
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!dia.value) {
+        err.textContent = 'Elige un día.';
+        dia.setAttribute('aria-invalid', 'true');
+        dia.focus();
+        return;
+      }
+      dia.removeAttribute('aria-invalid');
+      var r = SERVICE.requestVisit(d.id, dia.value, hora.value || '');
+      if (!r.ok) { err.textContent = r.error; return; }
+      f.remove();
+      btn.setAttribute('aria-expanded', 'false');
+      /* Nadie confirma nada: requestVisit la deja anotada y no hay pantalla
+         del propietario que la acepte. Decir «el propietario la confirmará»
+         prometía un paso que la demostración no tiene. */
+      toast('Visita pedida. En la demostración queda anotada; no se envía ningún aviso.');
+      renderProperty(d, true);
+    });
+  }
+
   start();
 })();

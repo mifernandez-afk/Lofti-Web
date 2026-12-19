@@ -28,7 +28,15 @@
   --line:#E6DED4;
   --muted:#5C5349;
   --danger:#A3261E;
-  --sans:'Source Sans 3',system-ui,sans-serif;
+  /* La puerta tiene su propio :root y le faltaban tres tokens que su CSS ya
+     usaba: --ink-2 y --brand-tint salían vacíos, así que el botón no
+     cambiaba al pasar el ratón y el campo no tenía su aro burdeos.
+     Y --sans apuntaba a Source Sans 3, que es el respaldo: la página
+     precargaba Geist y la pintaba con otra. Decisión V7. */
+  --ink-2:#3D3632;
+  --brand-tint:#F8EDEC;
+  --on-accent:#FFFFFF;
+  --sans:'Geist','Source Sans 3',system-ui,sans-serif;
 }
 html,body{height:100%;overflow-x:clip}
 body{
@@ -86,13 +94,6 @@ h1{
   color:var(--brand);
   font-weight:600;
   transition:opacity .2s;
-}
-/* Indicador estático: "En desarrollo" no es un dato que cambie en vivo. */
-.badge .dot{
-  width:8px;
-  height:8px;
-  background:var(--match);
-  border-radius:50%;
 }
 /* Visible desde el principio. */
 .gate-input{
@@ -219,8 +220,9 @@ h1{
     Arriendo en Santiago: buscar, acordar, firmar y pagar cada mes,
     con todo por escrito y a la vista de las dos partes.
   </p>
+  <!-- Sin punto de color: el texto dice el estado y el punto no transmitía
+       nada, solo adornaba. -->
   <div class="badge" id="badge-area" hidden>
-    <span class="dot"></span>
     <span id="badge-text"></span>
   </div>
   <!-- Un formulario de verdad: Enter envía sin que haya que escucharlo,
