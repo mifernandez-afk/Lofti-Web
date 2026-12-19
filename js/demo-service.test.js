@@ -68,9 +68,29 @@ test('ARRENDADOR abre propietario con actividad', () => {
   assert.equal(s.userId, 'u-owner-1');
 });
 
-test('DEMO entra sin rol y queda en escenario vacío', () => {
+test('DEMO entra sin rol y cae en la cuenta con actividad', () => {
   resetAll();
   SESSION.startFromCode('DEMO');
+  assert.equal(SESSION.needsRole(), true);
+  assert.equal(SESSION.scenario(), 'activity');
+  assert.equal(SESSION.datasetId(), 'ds-activity');
+  SESSION.setRole('inquilino');
+  assert.equal(SESSION.userId(), 'u-tenant-1');
+});
+
+test('los dos roles de DEMO miran el mismo conjunto de datos', () => {
+  resetAll();
+  SESSION.startFromCode('DEMO');
+  SESSION.setRole('inquilino');
+  const comoInquilino = SESSION.datasetId();
+  SESSION.setRole('propietario');
+  assert.equal(SESSION.datasetId(), comoInquilino);
+  assert.equal(SESSION.userId(), 'u-owner-1');
+});
+
+test('NUEVA entra sin rol a la cuenta sin actividad', () => {
+  resetAll();
+  SESSION.startFromCode('NUEVA');
   assert.equal(SESSION.needsRole(), true);
   assert.equal(SESSION.scenario(), 'blank');
   SESSION.setRole('inquilino');
@@ -79,7 +99,19 @@ test('DEMO entra sin rol y queda en escenario vacío', () => {
 
 test('ARRENDATARIO ya no es un código válido', () => {
   assert.equal(SESSION.startFromCode('ARRENDATARIO'), null);
-  assert.equal(SESSION.startFromCode('inquilino'), null);
+  assert.equal(SESSION.startFromCode('qwerty'), null);
+  assert.equal(SESSION.startFromCode(''), null);
+  assert.equal(SESSION.startFromCode(null), null);
+});
+
+/* La clave se escribe en un teléfono: el teclado pone mayúscula inicial y
+   deja espacios al pegar. Exigirla exacta la hacía casi imposible. */
+test('la clave no distingue mayúsculas ni espacios de sobra', () => {
+  resetAll();
+  assert.equal(SESSION.startFromCode('demo').datasetId, 'ds-activity');
+  assert.equal(SESSION.startFromCode('  Demo  ').datasetId, 'ds-activity');
+  assert.equal(SESSION.startFromCode('nueva').datasetId, 'ds-blank');
+  assert.equal(SESSION.startFromCode('Inquilino').role, 'inquilino');
 });
 
 /* ── Montos del ejemplo de §26 ───────────────────────────────────────── */
@@ -206,7 +238,7 @@ test('la persistencia sobrevive a recargar la página', () => {
 /* ── Aislamiento del escenario de cuenta nueva ───────────────────────── */
 test('la cuenta nueva no tiene actividad propia pero sí catálogo', () => {
   resetAll();
-  SESSION.startFromCode('DEMO');
+  SESSION.startFromCode('NUEVA');
   SESSION.setRole('inquilino');
   assert.equal(SERVICE.myConversations().length, 0);
   assert.equal(SERVICE.savedProperties().length, 0);
@@ -219,14 +251,14 @@ test('la cuenta nueva no tiene actividad propia pero sí catálogo', () => {
 
 test('la cuenta nueva de propietario no tiene propiedades propias', () => {
   resetAll();
-  SESSION.startFromCode('DEMO');
+  SESSION.startFromCode('NUEVA');
   SESSION.setRole('propietario');
   assert.equal(SERVICE.myProperties().length, 0);
 });
 
 test('el escenario vacío y el escenario con actividad no se mezclan', () => {
   resetAll();
-  SESSION.startFromCode('DEMO');
+  SESSION.startFromCode('NUEVA');
   SESSION.setRole('inquilino');
   const draftProp = SERVICE.catalog()[0];
   SERVICE.toggleSave(draftProp.id);
@@ -236,14 +268,14 @@ test('el escenario vacío y el escenario con actividad no se mezclan', () => {
   assert.equal(SESSION.datasetId(), 'ds-activity');
   assert.equal(SERVICE.savedProperties().length, 2, 'el escenario con actividad conserva sus guardados');
 
-  SESSION.startFromCode('DEMO');
+  SESSION.startFromCode('NUEVA');
   SESSION.setRole('inquilino');
   assert.equal(SERVICE.savedProperties().length, 1, 'el escenario vacío conserva el suyo');
 });
 
 test('reiniciar un escenario no borra el otro', () => {
   resetAll();
-  SESSION.startFromCode('DEMO');
+  SESSION.startFromCode('NUEVA');
   SESSION.setRole('inquilino');
   SERVICE.toggleSave(SERVICE.catalog()[0].id);
 
@@ -254,7 +286,7 @@ test('reiniciar un escenario no borra el otro', () => {
   assert.equal(SERVICE.savedProperties().length, 2, 'vuelve a los guardados de fábrica');
   assert.notEqual(beforeReset, 0);
 
-  SESSION.startFromCode('DEMO');
+  SESSION.startFromCode('NUEVA');
   SESSION.setRole('inquilino');
   assert.equal(SERVICE.savedProperties().length, 1, 'el escenario vacío quedó intacto');
 });
