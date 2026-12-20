@@ -25,7 +25,13 @@ var LOFTI_SESSION = (function () {
      claves para dos vistas de la misma cuenta, y había que saberlas de
      memoria. Con esto, ds-blank queda sin forma de entrar desde la puerta. */
   var CODES = {
-    DEMO: { mode: 'demo', role: null, scenario: 'activity', datasetId: 'ds-activity' }
+    DEMO: { mode: 'demo', role: null, scenario: 'activity', datasetId: 'ds-activity' },
+    /* Trabajo contra el backend de verdad, en la máquina de quien desarrolla.
+       No es una clave secreta ni pretende serlo: `startFromCode` la rechaza si
+       el host no es local, y aunque alguien la escriba en la puerta de
+       www.loftichile.cl allí no hay servidor al que llamar. Entra como
+       propietario porque es el lado que publica y sube el certificado. */
+    LOCAL: { mode: 'real', role: 'propietario', scenario: 'activity', datasetId: 'ds-activity' }
   };
 
   var ROLE_LABEL = { inquilino: 'Inquilino', propietario: 'Propietario' };
@@ -40,10 +46,28 @@ var LOFTI_SESSION = (function () {
      la convierte en autenticación —el control de acceso real es del servidor—
      pero sí evita que un valor inventado apague el modo demostración y deje a
      la página hablando con el backend. Lo que no calza, no vale. §9.2 */
-  /* Solo 'demo'. Hoy no existe un modo real en el navegador, y permitirlo
-     dejaría que un valor escrito a mano apague el bloqueo de /api/. Cuando
-     haya sesión real, vendrá con autenticación de verdad y su propia forma. */
-  var VALID_MODE = { demo: true };
+  /* Ya existe un modo real, y solo en la máquina de quien desarrolla.
+     `server/` no se despliega —`.vercelignore` lo excluye—, así que en
+     www.loftichile.cl no hay backend con el que hablar y una sesión real no
+     significaría nada; en local sí, porque `npm run dev` sirve el sitio y la
+     API en el mismo origen.
+
+     La condición no es una bandera guardada sino el host desde el que se
+     sirvió la página, que quien abre el navegador no elige. Escribir
+     `mode:'real'` a mano en localStorage de loftichile.cl no sirve de nada:
+     `valid()` devuelve null, la sesión no existe y `gate.js` manda a la
+     puerta. Ese es justamente el riesgo que el comentario anterior señalaba,
+     y por eso la puerta nueva no la abre un valor escrito, sino el origen. */
+  function esLocal() {
+    var h = '';
+    try { h = String(window.location.hostname || '').toLowerCase(); } catch (e) { return false; }
+    /* Lista cerrada. Nada de «contiene localhost»: `localhost.loftichile.cl`
+       es un dominio ajeno y pasaría. */
+    return h === 'localhost' || h === '127.0.0.1' || h === '::1' || h === '[::1]'
+      || /\.localhost$/.test(h);
+  }
+
+  var VALID_MODE = { demo: true, real: true };
   var VALID_ROLE = { inquilino: true, propietario: true };
   var VALID_DATASET = { 'ds-activity': true, 'ds-blank': true };
 
@@ -56,7 +80,12 @@ var LOFTI_SESSION = (function () {
        fuera de modo demostración: justo lo que el comentario de arriba dice que
        no puede ocurrir. De paso se saltaba la comprobación del conjunto de
        datos, que cuelga de esta misma comparación. */
-    if (s.mode !== 'demo') return null;
+    if (s.mode !== 'demo' && s.mode !== 'real') return null;
+    /* El modo real solo vale si la página se sirvió desde un host local. En
+       cualquier otro sitio la sesión se descarta entera, no se degrada a
+       demostración: una sesión real caducada o copiada a otro dominio tiene
+       que mandar a la puerta, no colar a alguien dentro con datos ficticios. */
+    if (s.mode === 'real' && !esLocal()) return null;
     if (s.role !== null && s.role !== undefined
         && s.role !== 'inquilino' && s.role !== 'propietario') return null;
     if (!Object.prototype.hasOwnProperty.call(VALID_DATASET, s.datasetId)) return null;
@@ -105,6 +134,9 @@ var LOFTI_SESSION = (function () {
        casi imposible de acertar. Las claves siguen estando en mayúsculas. */
     var cfg = CODES[String(code == null ? '' : code).trim().toUpperCase()];
     if (!cfg) return null;
+    /* La misma condición que `valid()`, aquí para que la puerta no llegue a
+       escribir una sesión que luego se descartaría al leerla. */
+    if (cfg.mode === 'real' && !esLocal()) return null;
     return write({
       v: 1, mode: cfg.mode, role: cfg.role, scenario: cfg.scenario,
       datasetId: cfg.datasetId, userId: userFor(cfg.datasetId, cfg.role),
@@ -138,9 +170,13 @@ var LOFTI_SESSION = (function () {
   function scenario() { var s = read(); return s ? s.scenario : null; }
   function roleLabel() { return ROLE_LABEL[role()] || ''; }
 
+  function isReal() { var s = read(); return !!s && s.mode === 'real'; }
+
   return {
     KEY: KEY,
     CODES: CODES,
+    esLocal: esLocal,
+    isReal: isReal,
     startFromCode: startFromCode,
     setRole: setRole,
     clear: clear,

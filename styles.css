@@ -4652,3 +4652,43 @@ body:has(.v9-header--buscador) #explorar { padding-top: 0; }
 @media (max-width: 760px) {
   .precios-cols .v9-card--active { order: -1; }
 }
+
+/* ── Publicar en modo local (js/publicar-real.js) ──────────────────────── */
+/* Solo se ve con la clave LOCAL y en un host local: es la pantalla desde la
+   que se prueba el cotejo del Conservador contra el backend de verdad. */
+.pub-aviso {
+  margin: 0 0 20px; padding: 12px 14px;
+  border: 1px solid var(--line-strong); border-left: 3px solid var(--warning);
+  border-radius: var(--r); background: var(--surface);
+  font: 400 .875rem/1.5 var(--sans); color: var(--ink-2);
+}
+.pub-bloque {
+  margin: 0 0 24px; padding: clamp(16px, 2vw, 22px);
+  border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--paper);
+}
+.pub-bloque[disabled] { opacity: .5; }
+.pub-bloque > legend { padding: 0 8px; }
+.pub-bloque .field { display: block; margin: 0 0 14px; }
+.pub-bloque .field > span {
+  display: block; margin: 0 0 4px;
+  font: 500 .875rem/1.4 var(--sans); color: var(--ink);
+}
+.pub-bloque .field input, .pub-bloque .field select, .pub-bloque .field textarea {
+  width: 100%; padding: 10px 12px;
+  border: 1px solid var(--line-strong); border-radius: var(--r);
+  font: 400 .9375rem/1.4 var(--sans); color: var(--ink); background: var(--paper);
+}
+.rl-veredicto {
+  margin: 14px 0 0; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: var(--r);
+  font: 400 .875rem/1.55 var(--sans); color: var(--ink-2);
+}
+.rl-veredicto strong { display: block; margin: 0 0 6px; color: var(--ink); }
+.rl-veredicto p { margin: 0 0 6px; }
+.rl-veredicto ul { margin: 0 0 6px; padding-left: 18px; }
+/* El color acompaña al texto, no lo sustituye: cada veredicto dice en
+   palabras qué pasó, y el borde solo ayuda a encontrarlo. */
+.rl-veredicto--bueno  { border-color: var(--success); }
+.rl-veredicto--malo   { border-color: var(--danger); }
+.rl-veredicto--duda   { border-color: var(--warning); }
+.rl-veredicto--espera { border-color: var(--line-strong); }

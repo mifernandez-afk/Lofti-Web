@@ -33,6 +33,12 @@
     return Number(m[3]) + ' ' + MONTHS[Number(m[2]) - 1] + ' ' + m[1];
   }
 
+  /* En modo real manda js/publicar-real.js, que dibuja su propio formulario
+     contra la API. Este asistente es el de la demostración y se aparta sin
+     tocar el formulario: si pintara aquí su estado vacío, borraría lo que el
+     otro acaba de poner. */
+  if (SESSION && typeof SESSION.isReal === 'function' && SESSION.isReal()) return;
+
   if (!isDemo) {
     form.innerHTML = '<div class="empty-state"><h2 class="h3">Disponible al iniciar sesión</h2>'
       + '<p>Publicar una propiedad requiere una cuenta de propietario.</p>'

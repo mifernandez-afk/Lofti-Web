@@ -74,7 +74,13 @@ app.use('/api/auth/request-reset', authLimiter);
 app.use('/api/auth/reset-password', authLimiter);
 
 // §17: Allowlist — only serve known public directories and HTML pages.
-const ALLOWED_PATH = /^\/($|index\.html$|puerta\.html$|como-funciona\.html$|companeros\.html$|contratos\.html$|dashboard\.html$|demo\.html$|guardados\.html$|historial-pagos\.html$|invitar\.html$|mensajes\.html$|negociacion\.html$|notificaciones\.html$|perfil\.html$|precios\.html$|preguntas\.html$|propiedad\.html$|publicar\.html$|registro\.html$|reportar\.html$|respaldo\.html$|reviews\.html$|subir-fotos\.html$|vivienda\.html$|terminos\.html$|privacidad\.html$|styles\.css$|css\/|js\/|img\/|iconos\/)/i;
+/* Lista blanca de lo que el servidor sirve como fichero. Le faltaban
+   `fonts/`, `vendor/` y `map/`: las tres existen en el repositorio y Vercel
+   las sirve, así que en producción el sitio se ve entero y contra este
+   servidor salían tipografías en 404 y el mapa sin teselas. Lo mismo con
+   cinco páginas que el sitio enlaza. Quedan fuera `entrar.html` y
+   `lab-tipografia.html`, que no se enlazan desde ninguna parte. */
+const ALLOWED_PATH = /^\/($|index\.html$|puerta\.html$|como-funciona\.html$|companeros\.html$|contratos\.html$|dashboard\.html$|demo\.html$|guardados\.html$|historial-pagos\.html$|invitar\.html$|mensajes\.html$|negociacion\.html$|notificaciones\.html$|perfil\.html$|precios\.html$|preguntas\.html$|propiedad\.html$|publicar\.html$|registro\.html$|reportar\.html$|respaldo\.html$|reviews\.html$|subir-fotos\.html$|vivienda\.html$|terminos\.html$|privacidad\.html$|404\.html$|ayuda\.html$|estado-inmueble\.html$|garantia\.html$|pago-rechazado\.html$|styles\.css$|css\/|js\/|img\/|iconos\/|fonts\/|vendor\/|map\/)/i;
 app.use((req, res, next) => {
   if (req.path.startsWith('/api')) return next();
   if (!ALLOWED_PATH.test(req.path)) return res.status(404).end();
