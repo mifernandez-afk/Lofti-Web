@@ -830,6 +830,11 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
   height: auto;
   position: relative;
   z-index: 1;
+  /* Entraba y terminaba en un filo recto contra el blanco. El pie de página ya
+     difumina su cordillera; la panorámica del hero no lo hacía. Se difuminan
+     los dos cantos: arriba queda bajo las tarjetas, que son opacas. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20%, #000 74%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 20%, #000 74%, transparent 100%);
 }
 
 /* El tirón hacia arriba mete el skyline por detrás de las tarjetas. Solo vale
@@ -1498,7 +1503,10 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
 .aj-result-card { border: 1px solid var(--line-soft); border-radius: 12px; padding: 20px 24px; background: var(--paper); }
 .aj-result-header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
 .aj-result-header h4 { font: 500 1rem/1.3 var(--sans); color: var(--ink); margin: 0; }
-.aj-result-status { font: 600 .75rem/1 var(--mono); padding: 4px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
+/* Versalitas con tracking dentro de una píldora de 20 px, y en mono, que
+   está reservado a códigos. Pasa a caja de frase, en la familia de
+   interfaz, con el radio de control del resto del sitio. */
+.aj-result-status { font: 500 .8125rem/1 var(--sans); padding: 5px 10px; border-radius: var(--r); white-space: nowrap; }
 .aj-result-card p { font: 400 .9375rem/1.5 var(--sans); color: var(--text-muted); margin: 0; }
 
 .aj-match .aj-result-status { background: var(--compat-ok-soft); color: var(--compat-ok-text); }
@@ -1920,7 +1928,8 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
 @keyframes neg-spin { to { transform: rotate(360deg); } }
 .reg-neg-counter { padding: 12px 20px; background: var(--info-soft); border-top: 1px solid var(--info-line); }
 .reg-neg-counter-label { margin: 0 0 4px; font: 500 .8125rem/1.3 var(--sans); color: var(--ink); }
-.reg-neg-counter-text { margin: 0 0 10px; font: 400 .875rem/1.5 var(--sans); font-style: italic; color: var(--ink-2); }
+/* La itálica enfatizaba lo que el color ya distingue del rótulo de arriba. */
+.reg-neg-counter-text { margin: 0 0 10px; font: 400 .875rem/1.5 var(--sans); color: var(--ink-2); }
 .reg-neg-counter-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .reg-neg-agreed { padding: 10px 20px; background: var(--success-soft); border-top: 1px solid var(--success-line); color: var(--success); display: flex; align-items: center; gap: 8px; font: 500 .875rem/1.4 var(--sans); }
 .reg-neg-agreed svg { flex-shrink: 0; color: var(--success); }
