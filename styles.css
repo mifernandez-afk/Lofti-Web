@@ -85,6 +85,10 @@
   --code: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   /* Forma */
   --r-sm: 6px; --r: 8px; --r-lg: 12px;
+  /* Alto real de las dos barras de navegación. Se usaban en .msg-layout y en
+     la barra de acciones de la ficha, pero nunca se declararon: las tres
+     reglas vivían del valor de reserva. */
+  --alto-barra: 70px; --alto-barra-inferior: 56px;
   --action-radius: 12px;
   --action-height: 44px;
   /* Escala de espaciado. §36 */
@@ -2015,7 +2019,10 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
 .dash-seg-head { display: flex; align-items: baseline; justify-content: space-between;
   gap: 16px; margin: 28px 0 12px; }
 .dash-seg-title { margin: 0; font: 600 1.0625rem/1.3 var(--sans); color: var(--ink); }
-.dash-seg-accion { font: 500 .9375rem/1 var(--sans); color: var(--brand); text-decoration: none; }
+/* Medía 132 x 15. Con inline-flex y 44 px de alto se puede tocar sin
+   cambiar dónde se ve el texto, porque la fila se alinea por su línea base. */
+.dash-seg-accion { display: inline-flex; align-items: center; min-height: 44px;
+  font: 500 .9375rem/1 var(--sans); color: var(--brand); text-decoration: none; }
 .dash-seg-accion:hover { text-decoration: underline; }
 
 /* El nombre lleva el trazo del rol bajo la línea de base, como los titulares
@@ -2024,7 +2031,8 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
   background-size: 100% .38em; padding: 0 .06em; }
 .dash-nombre--inquilino { background-image: linear-gradient(var(--home), var(--home)); }
 .dash-nombre--propietario { background-image: linear-gradient(var(--people-soft), var(--people-soft)); }
-.dash-sep { color: var(--line-strong); }
+/* Misma razón que .ctr-sep. */
+.dash-sep { color: var(--muted); }
 .dash-perfil { color: var(--brand); }
 
 @media (max-width: 900px) {
@@ -2384,8 +2392,16 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .notif-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .notif-top strong { font: 500 .9375rem/1.3 var(--sans); }
 .notif-body p { margin: 0; font: 400 .875rem/1.5 var(--sans); color: var(--ink-2, var(--muted)); }
-.notif-read-btn { width: 10px; height: 10px; border-radius: 50%; background: var(--brand); border: none; cursor: pointer; flex-shrink: 0; margin-top: 6px; }
-.notif-read-btn:hover { opacity: .7; }
+/* El punto medía 12 x 10 y era todo el objetivo. El mínimo de WCAG 2.2
+   «Target Size (Minimum)» es 24 x 24: el punto se dibuja igual, en ::before,
+   y lo que crece es el área que se puede tocar. */
+.notif-read-btn { width: 24px; height: 24px; margin: -5px -6px 0 0; padding: 0;
+  display: grid; place-items: center; background: none; border: none;
+  cursor: pointer; flex-shrink: 0; }
+.notif-read-btn::before { content: ''; width: 10px; height: 10px;
+  border-radius: 50%; background: var(--brand); transition: opacity .15s; }
+.notif-read-btn:hover::before { opacity: .7; }
+.notif-read-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 50%; }
 
 /* ═══════════════ Subir fotos ═══════════════ */
 .upload-zone { border: 2px dashed var(--line); border-radius: var(--r-lg); padding: 48px 24px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; margin-bottom: 24px; }
@@ -2468,7 +2484,9 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .pay-table tr:hover td { background: color-mix(in srgb, var(--black) 2%, transparent); }
 .pay-status { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 10px; font: 500 .75rem/1 var(--sans); }
 .pay-status--pagado { background: color-mix(in srgb, var(--success) 10%, transparent); color: var(--success); }
-.pay-status--pendiente { background: color-mix(in srgb, var(--warning) 10%, transparent); color: var(--warning); }
+/* 4.14:1 a 12 px, por la misma razón que el distintivo de contrato. */
+.pay-status--pendiente { background: color-mix(in srgb, var(--warning) 10%, transparent);
+  color: color-mix(in srgb, var(--warning) 80%, var(--ink)); }
 .pay-amount { font-family: var(--mono); font-weight: 500; }
 /* El desglose del monto: renta y cargo de Lofti, bajo la cifra de la fila. */
 .pay-desglose { display: block; margin-top: 2px; font: 400 12px/1.35 var(--sans); color: var(--muted); }
@@ -2840,7 +2858,10 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .ctr-status--review { background: color-mix(in srgb, var(--match) 12%, transparent); color: var(--neg-active); }
 .ctr-status--pending { background: color-mix(in srgb, var(--warning) 10%, transparent); color: var(--warning); }
 .ctr-status--signed { background: color-mix(in srgb, var(--success) 10%, transparent); color: var(--success); }
-.ctr-status--active { background: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success); }
+/* 4.44:1 sobre su propio fondo teñido, a 12 px. El tono del distintivo se
+   oscurece sin tocar --success, que se usa en más sitios. */
+.ctr-status--active { background: color-mix(in srgb, var(--success) 15%, transparent);
+  color: color-mix(in srgb, var(--success) 82%, var(--ink)); }
 .ctr-status--terminated { background: color-mix(in srgb, var(--danger) 8%, transparent); color: var(--danger); }
 
 .ctr-detail-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 20px; flex-wrap: wrap; }
@@ -4266,7 +4287,8 @@ body:has(.v9-header--buscador) #explorar { padding-top: 0; }
    son tres: título y estado, contraparte y vigencia, monto etiquetado con
    su acción. La versión queda abajo, pequeña pero legible. */
 .ctr-card-quien { margin-top: 6px; font: 400 .9375rem/1.4 var(--sans); color: var(--ink-2); }
-.ctr-sep { color: var(--line-strong); }
+/* 1.61:1 con --line-strong, que es color de filete, no de glifo. */
+.ctr-sep { color: var(--muted); }
 .ctr-card-pie { display: flex; align-items: baseline; justify-content: space-between;
   gap: 14px; flex-wrap: wrap; margin-top: 12px; }
 .ctr-card-monto { font: 600 1.25rem/1.2 var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
