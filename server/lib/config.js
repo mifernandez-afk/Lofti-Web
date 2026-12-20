@@ -51,6 +51,11 @@ const config = {
 
   rateLimit: {
     auth: { windowMs: 15 * 60 * 1000, max: 20 },
+    /* El alta es más estrecha que el resto de /api/auth a propósito: su 409
+       dice si una dirección ya tiene cuenta, y mientras no exista el enlace de
+       confirmación por correo el límite es el único control que hay. Nadie se
+       da de alta cinco veces en quince minutos. */
+    register: { windowMs: 15 * 60 * 1000, max: 5 },
     api: { max: 100 },
   },
 

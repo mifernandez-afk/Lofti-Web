@@ -67,8 +67,13 @@ const authLimiter = rateLimit({
   max: config.rateLimit.auth.max,
   message: { error: 'Demasiados intentos. Espera 15 minutos.' }
 });
+const registerLimiter = rateLimit({
+  windowMs: config.rateLimit.register.windowMs,
+  max: config.rateLimit.register.max,
+  message: { error: 'Demasiados intentos. Espera 15 minutos.' }
+});
 app.use('/api/auth/login', authLimiter);
-app.use('/api/auth/register', authLimiter);
+app.use('/api/auth/register', registerLimiter);
 app.use('/api/auth/request-reset', authLimiter);
 app.use('/api/auth/reset-password', authLimiter);
 

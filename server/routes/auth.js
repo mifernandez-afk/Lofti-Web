@@ -38,6 +38,16 @@ router.post('/register', async (req, res) => {
 
     const exists = await prisma.user.findUnique({ where: { email: normalizedEmail } });
     if (exists) {
+      /* Este 409 dice si una dirección ya tiene cuenta en Lofti, y en este
+         dominio eso implica que esa persona está arrendando o poniendo en
+         arriendo una vivienda en Santiago. No tiene arreglo hoy: la respuesta
+         estándar es mover el alta detrás de un enlace de confirmación, y el
+         canal de correo está apagado; quitar el 409 sin él rompería el alta.
+         Esto es mitigación, no arreglo: queda la huella para poder ver un
+         barrido, y el limitador de esta ruta es más estrecho que el del resto.
+         La dirección de correo NO se registra: el sondeo se ve igual sin ella.
+         Se cierra junto con la verificación de correo. */
+      console.warn('Registro contra una dirección ya existente desde', req.ip);
       return res.status(409).json({ error: 'Email ya registrado' });
     }
 
