@@ -19,7 +19,29 @@
     if (!m) return '—';
     return Number(m[3]) + ' ' + MONTHS[Number(m[2]) - 1] + ' ' + m[1];
   }
-  function timeOf(ts) { var d = new Date(ts); return d.toTimeString().slice(0, 5); }
+  /* La hora sola mentía. Esta conversación va del 16 al 19 de diciembre y los
+     cuatro mensajes decían «00:35», porque solo se imprimía HH:MM: un mensaje
+     de hace tres días se leía como de hace un rato. En una negociación, cuándo
+     contestó la otra parte es parte del trato. Hoy solo la hora; ayer y antes,
+     también el día. El valor exacto va en el atributo datetime. */
+  var MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  function soloFecha(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
+  function timeOf(ts) {
+    var d = new Date(ts);
+    var hora = d.toTimeString().slice(0, 5);
+    var dias = Math.round((soloFecha(new Date()) - soloFecha(d)) / 86400000);
+    if (dias <= 0) return hora;
+    if (dias === 1) return 'ayer ' + hora;
+    if (dias < 7) return d.toLocaleDateString('es-CL', { weekday: 'long' }) + ' ' + hora;
+    return d.getDate() + ' ' + MESES[d.getMonth()]
+      + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '')
+      + ' ' + hora;
+  }
+  function fechaCompleta(ts) {
+    var d = new Date(ts);
+    return d.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+      + ', ' + d.toTimeString().slice(0, 5);
+  }
 
   /* ── Un caso = una postulación y lo que vino después de ella ────────── */
   function cases() {
@@ -97,8 +119,13 @@
 
     list.innerHTML = items.map(function (c) {
       var st = caseState(c);
-      return '<button type="button" class="neg-conv-item' + (c.app.id === activeId ? ' neg-conv-item--active' : '')
-        + '" data-case="' + esc(c.app.id) + '">'
+      var abierta = c.app.id === activeId;
+      /* aria-current, no solo una clase de color. Cuál de las conversaciones
+         está abierta se decía únicamente con el fondo: quien no distingue ese
+         contraste, o quien escucha la página, oía dos botones iguales. */
+      return '<button type="button" class="neg-conv-item' + (abierta ? ' neg-conv-item--active' : '')
+        + '"' + (abierta ? ' aria-current="true"' : '')
+        + ' data-case="' + esc(c.app.id) + '">'
         + '<div class="av">' + esc(c.other.initials || '?') + '</div>'
         + '<div class="neg-conv-info">'
           + '<div class="neg-conv-top"><strong>' + esc(c.other.name) + '</strong>'
@@ -125,7 +152,11 @@
   function renderHeader(c) {
     var info = el('neg-main-info');
     if (!info) return;
-    info.innerHTML = '<strong>' + esc(c.other.name) + '</strong>'
+    /* Un h2 de verdad, no un <strong>. La zona principal no tenía ningún
+       encabezado: el único h1 de la página vivía dentro del <aside>, así que
+       la conversación que estabas leyendo no tenía nombre para quien recorre
+       la página por encabezados. El id lo usa el aria-labelledby de .neg-main. */
+    info.innerHTML = '<h2 class="neg-main-title" id="neg-main-title">' + esc(c.other.name) + '</h2>'
       + '<span class="msg-chat-sub">' + esc(c.property ? c.property.titulo : '') + '</span>';
   }
 
@@ -155,7 +186,10 @@
       return '<div class="msg-bubble ' + (me ? 'msg-bubble--me' : 'msg-bubble--other') + '">'
         + (me ? '' : '<span class="msg-sender">' + esc((SERVICE.user(m.from) || {}).name) + '</span>')
         + '<p>' + esc(m.body) + '</p>'
-        + '<span class="msg-time">' + timeOf(m.at) + '</span></div>';
+        /* <time> y no <span>: la fecha completa queda legible para quien pase
+           el puntero y para quien lea la página con un lector de pantalla. */
+        + '<time class="msg-time" datetime="' + esc(new Date(m.at).toISOString()) + '"'
+        + ' title="' + esc(fechaCompleta(m.at)) + '">' + esc(timeOf(m.at)) + '</time></div>';
     }).join('');
     box.scrollTop = box.scrollHeight;
   }
@@ -412,7 +446,19 @@
     });
   }
 
+  /* El menú, el encabezado y el título de la pestaña decían tres cosas
+     distintas del mismo sitio: «Postulaciones» o «Interesados» en la barra,
+     «Negociaciones» en el encabezado y «Negociación» en la pestaña. Pulsabas
+     una palabra y llegabas a otra. Ahora las tres son la del rol. */
+  function nombrarPagina() {
+    var nombre = isOwner ? 'Interesados' : 'Postulaciones';
+    var h1 = document.getElementById('neg-list-title');
+    if (h1) h1.textContent = nombre;
+    document.title = nombre + ' | Lofti';
+  }
+
   function init() {
+    nombrarPagina();
     if (!isDemo) {
       var list = el('neg-conv-list');
       if (list) {

@@ -18,7 +18,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'">
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=1">
-<link rel="stylesheet" href="styles.css?v=37">
+<link rel="stylesheet" href="styles.css?v=38">
 <link rel="stylesheet" href="css/lofti-docs.css">
 </head>
 <body class="app">
@@ -38,16 +38,20 @@
   <div class="neg-layout shell">
 
     <!-- Conversation sidebar -->
-    <aside class="neg-sidebar" id="neg-sidebar">
+    <aside class="neg-sidebar" id="neg-sidebar" aria-labelledby="neg-list-title">
       <div class="neg-sidebar-header">
         <a href="dashboard.html" class="prop-back mb-sm"><svg viewBox="0 0 256 256" width="14" height="14" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M216 128H40M112 56l-72 72 72 72"/></svg> Volver al panel</a>
-        <h1 class="h3">Negociaciones</h1>
+        <!-- El nombre lo pone js/negociacion.js según el rol, para que diga lo
+             mismo que el enlace del menú que te trajo: «Postulaciones» al
+             inquilino, «Interesados» al propietario. Tres nombres para un
+             mismo sitio —menú, encabezado y título— eran tres sitios. -->
+        <h1 class="h3" id="neg-list-title">Negociaciones</h1>
       </div>
-      <div class="neg-conv-list" id="neg-conv-list"></div>
+      <div class="neg-conv-list" id="neg-conv-list" aria-label="Conversaciones"></div>
     </aside>
 
     <!-- Negotiation area -->
-    <section class="neg-main" id="neg-main">
+    <section class="neg-main" id="neg-main" aria-labelledby="neg-main-title">
       <div class="neg-main-header" id="neg-main-header">
         <button type="button" class="neg-back btn btn-ghost btn-sm" id="neg-back">Volver</button>
         <div class="neg-main-info" id="neg-main-info"></div>
@@ -56,11 +60,6 @@
       <!-- Step bar -->
       <div class="neg-stepbar-wrap">
         <ol class="neg-steps" id="neg-steps"></ol>
-      </div>
-
-      <!-- Role toggle -->
-      <div class="neg-role-wrap">
-        <div class="neg-role" id="neg-role"></div>
       </div>
 
       <!-- Scrollable content: chat + negotiation flow -->
@@ -108,6 +107,6 @@
 </footer>
 
 <script src="js/lofti-docs.js?v=9" defer></script>
-<script src="js/negociacion.js?v=9" defer></script>
+<script src="js/negociacion.js?v=10" defer></script>
 </body>
 </html>
