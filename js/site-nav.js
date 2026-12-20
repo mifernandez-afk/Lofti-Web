@@ -111,7 +111,12 @@
     { href: 'vivienda.html', label: 'Buscar vivienda' },
     { href: 'companeros.html', label: 'Arrendar juntos' }
   ];
+  /* El panel va primero, igual que al propietario. Antes el inquilino no lo
+     tenía en la barra: estando en dashboard.html —su propia página— ningún
+     enlace quedaba marcado, así que el menú no decía dónde estabas. La barra
+     inferior del móvil sí lo traía, y con el mismo nombre. */
   var TENANT_LINKS = [
+    { href: 'dashboard.html', label: 'Mi hogar' },
     { href: 'vivienda.html', label: 'Buscar vivienda' },
     { href: 'guardados.html', label: 'Guardados' },
     { href: 'negociacion.html', label: 'Postulaciones' },
@@ -204,7 +209,10 @@
       className: 'nav-account-btn',
       'aria-expanded': 'false',
       innerHTML: '<span class="nav-av">' + ic('ni-user', 18) + '</span>'
-        + '<span class="nav-role-text">Mi cuenta</span>'
+        /* Dice el lado, no «Mi cuenta». Con los dos roles sobre la misma
+           cuenta, lo único que el encabezado no contaba era desde cuál de los
+           dos estabas mirando, que es justo lo que cambia el menú entero. */
+        + '<span class="nav-role-text">' + (isOwner ? 'Propietario' : 'Inquilino') + '</span>'
         + ic('ni-down', 14)
     });
     accountMenu = el('div', { className: 'nav-drop-menu nav-account-menu' });
@@ -229,12 +237,24 @@
       if (it.href === current) { a.className = 'active'; a.setAttribute('aria-current', 'page'); }
       accountMenu.appendChild(a);
     });
+    /* Cambiar de lado tenía la misma pinta que cerrar sesión: dos enlaces
+       seguidos con la misma clase, al final de una lista de seis. Son cosas
+       distintas —una cambia la vista, la otra te echa—, así que el cambio va
+       ahora en su propio bloque, con el lado actual escrito encima y un
+       botón de verdad, y cerrar sesión queda solo bajo otra línea. */
     accountMenu.appendChild(el('div', { className: 'nav-drop-sep' }));
-    accountMenu.appendChild(el('p', { className: 'nav-drop-note' },
-      ['Estás en la experiencia de demostración como ' + roleWord + '.']));
-    var cambiarDesktop = el('a', { href: '#', className: 'nav-exit-link' }, [otroRolLabel]);
+    var bloqueRol = el('div', { className: 'nav-role-switch' });
+    bloqueRol.appendChild(el('p', { className: 'nav-drop-note' },
+      ['Estás viendo Lofti como ' + roleWord + '. Es la misma cuenta desde los dos lados.']));
+    var cambiarDesktop = el('button', {
+      type: 'button',
+      className: 'nav-role-switch-btn',
+      innerHTML: ic('ni-group', 16) + '<span>' + otroRolLabel + '</span>'
+    });
     cambiarDesktop.addEventListener('click', cambiarRol);
-    accountMenu.appendChild(cambiarDesktop);
+    bloqueRol.appendChild(cambiarDesktop);
+    accountMenu.appendChild(bloqueRol);
+    accountMenu.appendChild(el('div', { className: 'nav-drop-sep' }));
     var logoutDesktop = el('a', { href: '#', className: 'nav-exit-link' }, ['Cerrar sesión']);
     logoutDesktop.addEventListener('click', doLogout);
     accountMenu.appendChild(logoutDesktop);
@@ -311,11 +331,18 @@
   var barra = el('span', { className: 'mnav-bar', 'aria-hidden': 'true' });
   rail.appendChild(barra);
 
-  /* La sección que se abre al entrar es la que contiene la página actual.
-     Si ninguna la contiene, la primera. */
+  /* La sección que se abre al entrar es la PRIMERA que contiene la página
+     actual. Si ninguna la contiene, la primera de todas. Antes ganaba la
+     última, y como el panel sale tanto en la barra como en «Mi cuenta»,
+     estando en el panel se abría «Mi cuenta»: el menú te mandaba al sitio
+     equivocado justo en la página desde la que se gobierna todo. */
   var abierta = 0;
+  var hallada = false;
   SECCIONES.forEach(function (sec, s) {
-    sec.items.forEach(function (it) { if (it.href === current) abierta = s; });
+    if (hallada) return;
+    sec.items.forEach(function (it) {
+      if (!hallada && it.href === current) { abierta = s; hallada = true; }
+    });
   });
 
   var secciones = SECCIONES.map(function (sec, s) {
@@ -417,8 +444,17 @@
   mnav.appendChild(rail);
 
   if (hasRole) {
+    /* Mismo arreglo que en el menú de escritorio: aquí también eran dos
+       enlaces idénticos, cambiar de lado y cerrar sesión, sin nada que
+       dijera desde qué lado estabas mirando. */
     var mnavCta = el('div', { className: 'mnav-cta' });
-    var cambiarMovil = el('a', { className: 'btn btn-ghost', href: '#' }, [otroRolLabel]);
+    mnavCta.appendChild(el('p', { className: 'nav-drop-note' },
+      ['Estás viendo Lofti como ' + roleWord + '.']));
+    var cambiarMovil = el('button', {
+      type: 'button',
+      className: 'nav-role-switch-btn',
+      innerHTML: ic('ni-group', 16) + '<span>' + otroRolLabel + '</span>'
+    });
     cambiarMovil.addEventListener('click', cambiarRol);
     mnavCta.appendChild(cambiarMovil);
     var logoutMobile = el('a', { className: 'btn btn-ghost', href: '#' }, ['Cerrar sesión']);
