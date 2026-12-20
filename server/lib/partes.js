@@ -69,14 +69,36 @@ export async function puede(contract, userId, facultad, hoy = new Date()) {
 
 /**
  * Filtro de Prisma para listar lo que una persona puede ver de los contratos.
- * Incluye el titular histórico porque hay contratos sin partes.
+ * Es `vigentesDe` dicha en forma de consulta, y tiene que decir lo mismo.
+ *
+ * Antes decía otra cosa. Las ramas `tenantId` y `ownerId` casaban sin
+ * condición, de modo que el respaldo histórico se aplicaba también a quien sí
+ * tenía fila; y la rama de partes comprobaba la revocación pero no la ventana
+ * de vigencia. Quien tenía la participación revocada, o caducada, o con
+ * canViewPayments en falso, recibía 403 al leer un pago suelto y todos los
+ * pagos del contrato al listarlos. Las dos formas derivaron porque ninguna
+ * prueba ejercitaba esta.
  */
-export function filtroContratosVisibles(userId) {
+export function filtroContratosVisibles(userId, hoy = new Date()) {
+  const dia = hoy.toISOString().slice(0, 10);
   return {
     OR: [
-      { tenantId: userId },
-      { ownerId: userId },
-      { parties: { some: { userId, revokedAt: null, canViewPayments: true } } }
+      /* El respaldo histórico es para quien no tiene ninguna fila. */
+      {
+        AND: [
+          { parties: { none: { userId } } },
+          { OR: [{ tenantId: userId }, { ownerId: userId }] }
+        ]
+      },
+      {
+        parties: {
+          some: {
+            userId, revokedAt: null, canViewPayments: true,
+            fromDate: { lte: dia },
+            OR: [{ toDate: null }, { toDate: { gte: dia } }]
+          }
+        }
+      }
     ]
   };
 }
