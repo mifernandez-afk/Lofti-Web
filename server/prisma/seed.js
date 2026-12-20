@@ -37,13 +37,13 @@ async function seed() {
   const owners = [];
   for (const o of OWNERS) {
     const user = await prisma.user.create({
-      data: { ...o, passwordHash, role: 'dueño', verified: true }
+      data: { ...o, passwordHash, role: 'dueño' }
     });
     owners.push(user);
   }
 
   const tenant = await prisma.user.create({
-    data: { email: 'demo@lofti.cl', passwordHash, name: 'Demo Inquilino', role: 'arrendatario', verified: true }
+    data: { email: 'demo@lofti.cl', passwordHash, name: 'Demo Inquilino', role: 'arrendatario' }
   });
 
   for (const p of PROPERTIES) {

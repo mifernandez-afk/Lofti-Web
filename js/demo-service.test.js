@@ -866,6 +866,23 @@ test('una sesion inventada en localStorage no vale', function () {
   forzar(Object.assign({}, base, { datasetId: 'ds-produccion' }));
   assert.equal(SESSION.role(), null, 'un dataset inventado no se acepta');
 
+  /* Las claves heredadas de Object.prototype tambien son inventadas. La
+     comprobacion era `VALID_MODE[s.mode]`, una lectura directa que recorre la
+     cadena de prototipos, asi que 'constructor' y '__proto__' pasaban: la
+     sesion quedaba valida y isDemo() devolvia false, que es justo el estado que
+     suelta el bloqueo de /api/ y manda la rama de ?exit al backend real. */
+  ['constructor', '__proto__', 'toString', 'valueOf', 'hasOwnProperty'].forEach(function (clave) {
+    forzar(Object.assign({}, base, { mode: clave }));
+    assert.equal(SESSION.role(), null, 'mode ' + clave + ' no se acepta');
+    assert.equal(SESSION.isDemo(), false, 'mode ' + clave + ' no deja una sesion de demo');
+
+    forzar(Object.assign({}, base, { role: clave }));
+    assert.equal(SESSION.role(), null, 'role ' + clave + ' no se acepta');
+
+    forzar(Object.assign({}, base, { datasetId: clave }));
+    assert.equal(SESSION.role(), null, 'datasetId ' + clave + ' no se acepta');
+  });
+
   forzar(base);
   assert.equal(SESSION.role(), 'inquilino', 'la sesion legitima sigue valiendo');
   assert.equal(SESSION.isDemo(), true);

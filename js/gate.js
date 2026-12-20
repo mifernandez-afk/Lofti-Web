@@ -70,9 +70,14 @@
 
   function valid(s) {
     if (!s || s.v !== 1) return null;
-    if (!VALID_MODE[s.mode]) return null;
-    if (s.role !== null && s.role !== undefined && !VALID_ROLE[s.role]) return null;
-    if (s.mode === 'demo' && !VALID_DATASET[s.datasetId]) return null;
+    /* Misma corrección que en demo-session.js y por el mismo motivo: la lectura
+       directa VALID_MODE[s.mode] leía la cadena de prototipos, así que
+       mode 'constructor' o '__proto__' daba una sesión válida con isDemo()
+       falso, y la rama de ?exit llamaba al backend real. */
+    if (s.mode !== 'demo') return null;
+    if (s.role !== null && s.role !== undefined
+        && s.role !== 'inquilino' && s.role !== 'propietario') return null;
+    if (!Object.prototype.hasOwnProperty.call(VALID_DATASET, s.datasetId)) return null;
     return s;
   }
 

@@ -64,11 +64,23 @@
        preferencias que no tienen nada que ver con la sesión. */
     function finish() {
       if (window.LOFTI_GATE) window.LOFTI_GATE.clearDemo();
+      /* shortcut: sin gate.js cargado solo se borra la sesión, no el conjunto
+         de datos ni las fotografías de IndexedDB. Mover DEMO_KEYS y clearDemo
+         de gate.js a un módulo que cargue toda página lo arregla del todo.
+         Antes no había respaldo ninguno: en términos, privacidad y 404 el
+         cierre de sesión no borraba absolutamente nada. */
+      else if (window.LOFTI_SESSION) window.LOFTI_SESSION.clear();
       location.replace('/puerta.html');
     }
     /* En demostración no hay sesión que cerrar en el servidor, y llamarlo
-       sería hacer pasar un código de acceso por autenticación. §9.2 */
-    if (window.LOFTI_GATE && window.LOFTI_GATE.isDemo()) { finish(); return; }
+       sería hacer pasar un código de acceso por autenticación. §9.2
+       La pregunta es si ESTO es demostración, no si gate.js está cargado: con
+       la comprobación atada al objeto, una página sin gate.js caía al POST.
+       Hoy el único modo válido es 'demo', así que un rol presente ya la supone,
+       y ante la duda no se toca el backend. */
+    var esDemo = window.LOFTI_GATE ? window.LOFTI_GATE.isDemo()
+      : (window.LOFTI_SESSION ? window.LOFTI_SESSION.isDemo() : hasRole);
+    if (esDemo) { finish(); return; }
     fetch('/api/auth/logout', { method: 'POST' }).catch(function(){}).then(finish);
   }
 

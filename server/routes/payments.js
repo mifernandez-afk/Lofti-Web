@@ -36,7 +36,28 @@ router.get('/', requireAuth, async (req, res) => {
     const [payments, total] = await Promise.all([
       prisma.payment.findMany({
         where,
-        include: {
+        /* select explícito, no include a secas. Sin él Prisma devolvía TODOS
+           los campos escalares del pago, incluidos idempotencyKey y gatewayRef,
+           que son referencias internas de la pasarela y no le hacen falta a
+           ninguna vista. Esto le pasaba a cualquier llamante legítimo en
+           cualquier llamada, no solo a quien tenga la participación revocada. */
+        select: {
+          id: true,
+          contractId: true,
+          tenantId: true,
+          ownerId: true,
+          periodMonth: true,
+          periodYear: true,
+          rentClp: true,
+          tenantFeeClp: true,
+          ownerFeeClp: true,
+          ventiFeeClp: true,
+          totalClp: true,
+          paymentMethod: true,
+          status: true,
+          paidAt: true,
+          createdAt: true,
+          updatedAt: true,
           contract: {
             select: {
               id: true,

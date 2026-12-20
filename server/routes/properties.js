@@ -48,7 +48,11 @@ router.get('/', async (req, res) => {
     const [properties, total] = await Promise.all([
       prisma.property.findMany({
         where,
-        include: { owner: { select: { name: true, verified: true } } },
+        /* Sin `verified`: nada en el servidor lo escribe salvo la siembra y nada
+           lo comprueba, así que publicarlo —y en una ruta sin autenticar— sería
+           presentar como real una verificación que todavía no existe. Vuelve con
+           la verificación de identidad, no antes. */
+        include: { owner: { select: { name: true } } },
         orderBy,
         skip,
         take: pageSize
@@ -103,7 +107,7 @@ router.get('/:id', async (req, res) => {
        las suyas por GET /api/properties/me. */
     const property = await prisma.property.findFirst({
       where: { id, available: true },
-      include: { owner: { select: { name: true, verified: true } } }
+      include: { owner: { select: { name: true } } }
     });
 
     if (!property) {

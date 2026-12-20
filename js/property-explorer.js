@@ -66,7 +66,9 @@
       bano: p.bathrooms === 1 ? '1 baño' : p.bathrooms + ' baños',
       banos: p.bathrooms, lat: p.lat, lng: p.lng, desc: p.description,
       photos: p.photos || [],
-      ownerName: p.owner ? p.owner.name : '', ownerVerified: p.owner ? p.owner.verified : false
+      /* ownerVerified fuera: el servidor ya no lo publica, y llevarlo al
+         modelo dejaba el distintivo a un renderizado de engañar a una visita. */
+      ownerName: p.owner ? p.owner.name : ''
     };
   }
 

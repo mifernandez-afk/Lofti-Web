@@ -49,9 +49,17 @@ var LOFTI_SESSION = (function () {
 
   function valid(s) {
     if (!s || s.v !== 1) return null;
-    if (!VALID_MODE[s.mode]) return null;
-    if (s.role !== null && s.role !== undefined && !VALID_ROLE[s.role]) return null;
-    if (s.mode === 'demo' && !VALID_DATASET[s.datasetId]) return null;
+    /* Comparación estricta, no `VALID_MODE[s.mode]`. Una lectura directa sobre
+       un objeto corriente recorre también la cadena de prototipos, así que
+       mode 'constructor', 'toString' o '__proto__' pasaba la validación y, como
+       isDemo() sí compara estricto contra 'demo', la sesión quedaba válida y
+       fuera de modo demostración: justo lo que el comentario de arriba dice que
+       no puede ocurrir. De paso se saltaba la comprobación del conjunto de
+       datos, que cuelga de esta misma comparación. */
+    if (s.mode !== 'demo') return null;
+    if (s.role !== null && s.role !== undefined
+        && s.role !== 'inquilino' && s.role !== 'propietario') return null;
+    if (!Object.prototype.hasOwnProperty.call(VALID_DATASET, s.datasetId)) return null;
     return s;
   }
 
