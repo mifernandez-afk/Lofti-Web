@@ -17,6 +17,7 @@ import visitRoutes from './routes/visits.js';
 import conversationRoutes from './routes/conversations.js';
 import notificationRoutes from './routes/notifications.js';
 import uploadRoutes from './routes/uploads.js';
+import titularidadRoutes from './routes/titularidad.js';
 import { VentiStatus } from './lib/venti-adapter.js';
 import { SignatureStatus } from './lib/signature-adapter.js';
 import { IdentityStatus } from './lib/identity-adapter.js';
@@ -99,6 +100,7 @@ app.use('/api/contracts', contractRoutes);
 app.use('/api', terminationRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/uploads', uploadRoutes);
+app.use('/api/titularidad', titularidadRoutes);
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', time: new Date().toISOString() });
