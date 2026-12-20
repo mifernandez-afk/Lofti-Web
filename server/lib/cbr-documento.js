@@ -253,6 +253,30 @@ function textoDeFlujos(buf) {
  * y un código a medias no sirve para consultar nada. El guion sí se exige,
  * así que el patrón no se come la palabra que viene después.
  */
+const MESES = {
+  enero: 0, febrero: 1, marzo: 2, abril: 3, mayo: 4, junio: 5,
+  julio: 6, agosto: 7, septiembre: 8, setiembre: 8, octubre: 9, noviembre: 10, diciembre: 11
+};
+
+/**
+ * «29 de octubre de 2026» a una fecha ISO, en hora de Chile.
+ *
+ * Se fija al mediodía UTC y no a medianoche: el documento da el día, no la
+ * hora, y con medianoche un desfase de tres horas movía la fecha un día
+ * entero al convertir, que en un cálculo de vencimiento es un error real.
+ */
+function fechaEnPalabras(frase) {
+  const m = /(\d{1,2})\s+de\s+([a-záéíóúñ]+)\s+(?:de\s+|del\s+)?(\d{4})/i.exec(String(frase || ''));
+  if (!m) return null;
+  const mes = MESES[m[2].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')];
+  if (mes === undefined) return null;
+  const dia = Number(m[1]);
+  if (dia < 1 || dia > 31) return null;
+  const d = new Date(Date.UTC(Number(m[3]), mes, dia, 12, 0, 0));
+  if (d.getUTCDate() !== dia || d.getUTCMonth() !== mes) return null;   // 31 de febrero
+  return d.toISOString();
+}
+
 function leerCampos(texto) {
   const plano = texto.replace(/\s+/g, ' ');
   const uno = (re) => {
@@ -266,7 +290,26 @@ function leerCampos(texto) {
     fojas: inscripcion ? inscripcion[1] : null,
     numero: inscripcion ? inscripcion[2] : null,
     anio: inscripcion ? inscripcion[3] : null,
-    rolAvaluo: uno(/Rol\s+de\s+aval[úu]o\s+n[úu]mero\s+(\d+(?:\s*-\s*\d+)*)/i)
+    rolAvaluo: uno(/Rol\s+de\s+aval[úu]o\s+n[úu]mero\s+(\d+(?:\s*-\s*\d+)*)/i),
+
+    /* «Santiago, 29 de octubre de 2026.», el día que el Conservador emitió la
+       copia. Es desde aquí que corren los 90 días de verificación en línea. */
+    fechaEmision: fechaEnPalabras(
+      (/Santiago\s*,\s*(\d{1,2}\s+de\s+[a-záéíóúñ]+\s+(?:de\s+)?\d{4})/i.exec(plano) || [])[1]
+    ),
+
+    /* «se encuentra vigente al día 27 de octubre de 2026». El estado del
+       registro se certifica a ESTE día, no al de la emisión ni al de hoy. */
+    vigenteAlDia: fechaEnPalabras(
+      (/vigente\s+al\s+d[ií]a\s+(\d{1,2}\s+de\s+[a-záéíóúñ]+\s+(?:de\s+)?\d{4})/i.exec(plano) || [])[1]
+    ),
+
+    /* «estará disponible por 90 días contados desde la fecha de su emisión».
+       El plazo lo declara el propio documento; no se da por supuesto. */
+    diasDeVerificacion: (() => {
+      const m = /disponible\s+por\s+(\d{1,3})\s+d[ií]as/i.exec(plano);
+      return m ? Number(m[1]) : null;
+    })()
   };
 }
 

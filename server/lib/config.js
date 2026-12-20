@@ -70,6 +70,20 @@ const config = {
      quién firmó. Lo que prueba al firmante es la cadena hasta una entidad
      acreditada ante el Ministerio de Economía. */
   cbr: {
+    /* Antigüedad máxima que Lofti acepta, en días, medida desde la emisión
+       del documento hasta el momento en que el dueño lo sube. Es regla de
+       negocio, no criptográfica: una copia auténtica de hace dos meses puede
+       nombrar a alguien que ya vendió. 30 es lo que registro.html le promete
+       al dueño; si cambia aquí, hay que cambiar ese texto también.
+
+       Distinto del vencimiento, que lo declara el propio documento: el
+       Conservador lo deja verificable en su sitio 90 días desde la emisión, y
+       pasado ese plazo no hay con qué confirmarlo. Ese plazo se lee del PDF,
+       no se configura. */
+    diasDeAntiguedad: Number(process.env.CBR_DIAS_ANTIGUEDAD) > 0
+      ? Number(process.env.CBR_DIAS_ANTIGUEDAD)
+      : 30,
+
     /* Certificados raíz de las entidades acreditadas, en PEM, separados por
        coma. Mientras esté vacío, NINGÚN documento sale acreditado. Es lo que
        corresponde configurar; lo de abajo es un parche. */

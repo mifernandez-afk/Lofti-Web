@@ -18,7 +18,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'">
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=1">
-<link rel="stylesheet" href="styles.css?v=58">
+<link rel="stylesheet" href="styles.css?v=59">
 </head>
 <body>
 <a href="#main" class="skip-link">Ir al contenido</a>
@@ -236,6 +236,48 @@
         <strong>Certificado de dominio vigente</strong>
         <p>Del Conservador de Bienes Raíces, con antigüedad menor a 30 días</p>
         <span class="reg-upload-btn">Subir documento</span>
+
+        <details class="cbr-guia">
+          <summary>Cómo conseguirlo</summary>
+          <div class="cbr-guia-cuerpo">
+            <p class="cbr-guia-que">En el sitio del Conservador se llama <strong>Copia de Inscripción
+              con Vigencia</strong>, o Dominio Vigente, del Registro de Propiedad. Es el documento
+              que dice quién es el dueño actual. Tiene costo y lo cobra el Conservador, no Lofti.</p>
+            <ol class="cbr-pasos">
+              <li>
+                <span class="cbr-paso-n" aria-hidden="true">1</span>
+                <div>
+                  <strong>Solicítalo</strong>
+                  <p>En Trámites en Línea, Copias y Certificados. Te darán un número de carátula.</p>
+                  <a href="https://www.conservador.cl/tramites-en-linea/copias-y-certificados"
+                     target="_blank" rel="noopener noreferrer">Copias y Certificados del CBRS</a>
+                </div>
+              </li>
+              <li>
+                <span class="cbr-paso-n" aria-hidden="true">2</span>
+                <div>
+                  <strong>Descarga el PDF</strong>
+                  <p>Cuando esté listo, búscalo por tu número de carátula y descárgalo.
+                    Sube ese archivo tal cual, sin abrirlo ni guardarlo con otro programa.</p>
+                  <a href="https://www.conservador.cl/consultas-en-linea/caratula-y-verificacion/estado-y-entrega"
+                     target="_blank" rel="noopener noreferrer">Estado de carátula y entrega</a>
+                </div>
+              </li>
+              <li>
+                <span class="cbr-paso-n" aria-hidden="true">3</span>
+                <div>
+                  <strong>Si quieres, compruébalo tú</strong>
+                  <p>Con el código de verificación que trae el documento.</p>
+                  <a href="https://www.conservador.cl/consultas-en-linea/caratula-y-verificacion/verificacion-de-documentos"
+                     target="_blank" rel="noopener noreferrer">Verificación de documentos</a>
+                </div>
+              </li>
+            </ol>
+            <p class="cbr-aviso-pdf"><strong>Sube el PDF original.</strong> La firma electrónica va
+              dentro del archivo. Si lo imprimes y lo escaneas, o lo pasas por Word, la firma se
+              pierde y el documento no sirve, aunque se vea igual.</p>
+          </div>
+        </details>
       </div>
       <div class="reg-upload-area">
         <svg aria-hidden="true" width="40" height="40" viewBox="0 0 256 256" fill="none"><path d="M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.65-3.56L100.28,48h55.43l13.64,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z" fill="currentColor"/></svg>
@@ -244,6 +286,22 @@
           con la cámara, una por ambiente. No se suben archivos.</p>
         <a class="reg-upload-btn" href="publicar">Empezar la publicación</a>
       </div>
+    </div>
+
+    <!-- El servidor decide si esto se muestra: quita [hidden] y rellena los
+         dos campos. Nunca se decide en el navegador. -->
+    <div class="cbr-vencido" id="cbr-vencido" role="alert" hidden>
+      <strong class="cbr-vencido-titulo">El certificado está vencido</strong>
+      <p>Se emitió el <span id="cbr-vencido-fecha">—</span>, hace
+        <span id="cbr-vencido-dias">—</span> días. Pedimos uno de menos de 30 días, porque una
+        copia antigua puede nombrar a un dueño que ya vendió.</p>
+      <p>Pide una copia nueva en el Conservador y súbela: es el mismo trámite de la primera vez.</p>
+      <p class="cbr-vencido-acciones">
+        <a class="btn btn-primary" href="https://www.conservador.cl/tramites-en-linea/copias-y-certificados"
+           target="_blank" rel="noopener noreferrer">Pedir una copia nueva</a>
+        <a href="https://www.conservador.cl/consultas-en-linea/caratula-y-verificacion/estado-y-entrega"
+           target="_blank" rel="noopener noreferrer">Descargar una que ya pedí</a>
+      </p>
     </div>
   </section>
 

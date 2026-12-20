@@ -181,8 +181,13 @@ const CUENTA = {
 
 const conRaiz = (buf) => examinarCertificadoCbr(buf, { raicesAcreditadas: [RAIZ] });
 
+/* El documento sintético dice haberse emitido el 15-03-2027. La subida se fija
+   cinco días después y no en «ahora», para que estas pruebas den lo mismo hoy
+   que dentro de dos años. */
+const SUBIDO = { subidoEn: Date.parse('2027-03-20T12:00:00Z') };
+
 test('con sello y las tres coincidencias, el documento se aprueba', () => {
-  const r = evaluarTitularidad(conRaiz(FIRMADO), CUENTA);
+  const r = evaluarTitularidad(conRaiz(FIRMADO), CUENTA, SUBIDO);
   assert.equal(r.veredicto, 'aprobado');
   assert.equal(r.rut.coincide, true);
   assert.equal(r.nombre.coincide, true);
@@ -196,41 +201,137 @@ test('con sello y las tres coincidencias, el documento se aprueba', () => {
 test('sin sello comprobable no se aprueba aunque todo coincida', () => {
   /* Es la condición que sostiene a las otras tres: sin cadena verificada, el
      titular y la dirección los escribió quien firmó, que puede ser cualquiera. */
-  const r = evaluarTitularidad(examinarCertificadoCbr(FIRMADO), CUENTA);
+  const r = evaluarTitularidad(examinarCertificadoCbr(FIRMADO), CUENTA, SUBIDO);
   assert.equal(r.veredicto, 'indeterminado');
   assert.match(r.razon, /sello de firma electr[óo]nica avanzada/);
   assert.equal(r.rut, null, 'ni siquiera se cotejan los datos');
 });
 
 test('un autofirmado con los datos copiados no se aprueba', () => {
-  const r = evaluarTitularidad(conRaiz(AUTOFIRMADO), CUENTA);
+  const r = evaluarTitularidad(conRaiz(AUTOFIRMADO), CUENTA, SUBIDO);
   assert.equal(r.veredicto, 'rechazado');
   assert.match(r.razon, /autofirmado/);
 });
 
 test('un dato que no cuadra rechaza, y dice cuál', () => {
-  const otroRut = evaluarTitularidad(conRaiz(FIRMADO), { ...CUENTA, rut: '15.432.876-9' });
+  const otroRut = evaluarTitularidad(conRaiz(FIRMADO), { ...CUENTA, rut: '15.432.876-9' }, SUBIDO);
   assert.equal(otroRut.veredicto, 'rechazado');
   assert.match(otroRut.razon, /RUT/);
 
-  const otraComuna = evaluarTitularidad(conRaiz(FIRMADO), { ...CUENTA, comuna: 'Ñuñoa' });
+  const otraComuna = evaluarTitularidad(conRaiz(FIRMADO), { ...CUENTA, comuna: 'Ñuñoa' }, SUBIDO);
   assert.equal(otraComuna.veredicto, 'rechazado');
   assert.match(otraComuna.razon, /comuna es otra/);
 
-  const otroNombre = evaluarTitularidad(conRaiz(FIRMADO), { ...CUENTA, nombre: 'Rosa Elena Soto Carrasco' });
+  const otroNombre = evaluarTitularidad(conRaiz(FIRMADO), { ...CUENTA, nombre: 'Rosa Elena Soto Carrasco' }, SUBIDO);
   assert.equal(otroNombre.veredicto, 'rechazado');
   assert.match(otroNombre.razon, /nombre/);
 });
 
 test('un campo que falta deja indeterminado, no rechazado', () => {
   /* Quien todavía no cargó su RUT no es un impostor. */
-  const r = evaluarTitularidad(conRaiz(FIRMADO), { ...CUENTA, rut: null });
+  const r = evaluarTitularidad(conRaiz(FIRMADO), { ...CUENTA, rut: null }, SUBIDO);
   assert.equal(r.veredicto, 'indeterminado');
   assert.match(r.razon, /falta comparar rut/);
 });
 
 test('una entrada que no es un examen no se aprueba', () => {
   for (const basura of [null, undefined, {}, { ok: false }, 'aprobado', { ok: true, veredicto: 'aprobado' }]) {
-    assert.notEqual(evaluarTitularidad(basura, CUENTA).veredicto, 'aprobado');
+    assert.notEqual(evaluarTitularidad(basura, CUENTA, SUBIDO).veredicto, 'aprobado');
   }
+});
+
+/* ------------------------------------------------------------------ *
+ * Fechas: vencimiento del documento y antigüedad que pide Lofti
+ * ------------------------------------------------------------------ */
+
+/** Un examen fingido, ya con el sello dado por bueno, para medir solo fechas. */
+function examenConFecha(emision, extra = {}) {
+  return {
+    ok: true,
+    veredicto: 'indeterminado',
+    firma: { acreditada: true, cadena: { porLista: false, razon: null } },
+    campos: { fechaEmision: emision, vigenteAlDia: emision, diasDeVerificacion: 90, ...extra },
+    inscripcionSinVerificar: {
+      titular: 'PERSONA FICTICIA DE PRUEBA',
+      rut: '11.111.111-1',
+      inmueble: 'Departamento número setecientos doce, calle Los Olmos número trescientos quince, Comuna de Macul'
+    },
+    revocacionConsultada: false
+  };
+}
+
+const CUENTA_F = {
+  nombre: 'Persona Ficticia de Prueba', rut: '11.111.111-1',
+  direccion: 'Los Olmos 315, depto 712', comuna: 'Macul'
+};
+const dias = (n) => n * 86400000;
+const SUBIDA = Date.parse('2027-03-01T15:00:00Z');
+const emitidoHace = (n) => new Date(SUBIDA - dias(n)).toISOString();
+
+test('las fechas se miden contra la subida, no contra el reloj de ahora', () => {
+  /* Un documento que estaba vigente cuando se subió no vence porque el
+     servidor lo revise tres días después. */
+  const ex = examenConFecha(emitidoHace(10));
+  assert.equal(evaluarTitularidad(ex, CUENTA_F, { subidoEn: SUBIDA }).veredicto, 'aprobado');
+  assert.equal(
+    evaluarTitularidad(ex, CUENTA_F, { subidoEn: SUBIDA + dias(400) }).veredicto, 'rechazado',
+    'subido 400 días después sí está vencido'
+  );
+});
+
+test('más días de los que pide Lofti: rechazado, y dice cuántos tiene', () => {
+  const r = evaluarTitularidad(examenConFecha(emitidoHace(51)), CUENTA_F, { subidoEn: SUBIDA });
+  assert.equal(r.veredicto, 'rechazado');
+  assert.equal(r.antiguo, true);
+  assert.match(r.razon, /51 días y se piden menos de 30/);
+  assert.equal(r.fechas.diasAlSubir, 51);
+});
+
+test('fuera de los 90 días del Conservador: vencido, distinto de antiguo', () => {
+  /* Pasado ese plazo no es que Lofti prefiera otra cosa: es que el documento
+     ya no se puede verificar contra nadie. */
+  const r = evaluarTitularidad(examenConFecha(emitidoHace(95)), CUENTA_F,
+    { subidoEn: SUBIDA, diasDeAntiguedad: 365 });
+  assert.equal(r.veredicto, 'rechazado');
+  assert.equal(r.vencido, true);
+  assert.equal(r.antiguo, undefined);
+  assert.match(r.razon, /vencido/);
+});
+
+test('el límite exacto todavía entra', () => {
+  assert.equal(
+    evaluarTitularidad(examenConFecha(emitidoHace(30)), CUENTA_F, { subidoEn: SUBIDA }).veredicto,
+    'aprobado', 'el día 30 entra'
+  );
+  assert.equal(
+    evaluarTitularidad(examenConFecha(emitidoHace(31)), CUENTA_F, { subidoEn: SUBIDA }).veredicto,
+    'rechazado', 'el 31 no'
+  );
+});
+
+test('emitido después de subirse: rechazado', () => {
+  const r = evaluarTitularidad(examenConFecha(emitidoHace(-5)), CUENTA_F, { subidoEn: SUBIDA });
+  assert.equal(r.veredicto, 'rechazado');
+  assert.match(r.razon, /despu[ée]s de la fecha en que se subió/);
+});
+
+test('sin fecha de emisión no se aprueba', () => {
+  const r = evaluarTitularidad(examenConFecha(null), CUENTA_F, { subidoEn: SUBIDA });
+  assert.equal(r.veredicto, 'indeterminado');
+  assert.match(r.razon, /fecha de emisi[óo]n/);
+});
+
+test('el plazo de verificación lo declara el documento, no este código', () => {
+  /* Si el Conservador cambia el plazo, el PDF lo dirá y el cálculo lo sigue. */
+  const r = evaluarTitularidad(examenConFecha(emitidoHace(100), { diasDeVerificacion: 120 }),
+    CUENTA_F, { subidoEn: SUBIDA, diasDeAntiguedad: 365 });
+  assert.equal(r.veredicto, 'aprobado');
+  assert.equal(r.fechas.diasDeVerificacion, 120);
+});
+
+test('una aprobación dice a qué día certifica el registro', () => {
+  const r = evaluarTitularidad(examenConFecha(emitidoHace(10)), CUENTA_F, { subidoEn: SUBIDA });
+  assert.equal(r.veredicto, 'aprobado');
+  assert.ok(r.pendiente.some((p) => /no al d[ií]a de hoy/.test(p)));
+  assert.ok(r.fechas.venceEl, 'y cuándo vence, para poder avisarlo en pantalla');
 });

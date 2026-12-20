@@ -438,9 +438,20 @@ export function cotejarDireccion(documento, cuenta) {
  * @param {object} examen lo que devolvió `examinarCertificadoCbr`
  * @param {object} cuenta `{ nombre, rut, direccion, comuna }` de la cuenta
  */
-export function evaluarTitularidad(examen, cuenta) {
+export function evaluarTitularidad(examen, cuenta, opciones = {}) {
+  const {
+    /* El momento en que el dueño sube el archivo. Contra esto se miden las
+       fechas, no contra el momento en que corre este código: un documento que
+       estaba vigente cuando se subió no vence porque el servidor lo revise
+       tres días después. */
+    subidoEn = Date.now(),
+    /* Antigüedad máxima que Lofti pide, en días. 30 es lo que registro.html
+       le promete al dueño; si cambia aquí, tiene que cambiar allá. */
+    diasDeAntiguedad = 30
+  } = opciones;
+
   const no = (veredicto, razon, extra = {}) => ({
-    veredicto, razon, rut: null, nombre: null, direccion: null, pendiente: [], ...extra
+    veredicto, razon, rut: null, nombre: null, direccion: null, fechas: null, pendiente: [], ...extra
   });
 
   if (!examen || typeof examen !== 'object' || examen.ok !== true) {
@@ -458,6 +469,54 @@ export function evaluarTitularidad(examen, cuenta) {
       ((examen.firma && examen.firma.cadena && examen.firma.cadena.razon) || 'no se verificó la cadena de certificación'));
   }
 
+  /* ---- Fechas, medidas contra el momento de la subida ---------------- *
+     Dos plazos distintos, de dos fuentes distintas, y conviene no mezclarlos:
+
+     - VENCIMIENTO: el propio documento dice que estará disponible para
+       verificar en el sitio del Conservador «por 90 días contados desde la
+       fecha de su emisión». Pasado ese plazo ya no hay forma de confirmarlo
+       contra nadie, así que no es una preferencia de Lofti: es que la
+       comprobación que cierra el asunto dejó de existir.
+     - ANTIGÜEDAD: cuántos días acepta Lofti. Es una regla de negocio, más
+       estricta, y la que ya está publicada en registro.html. Una copia de
+       hace dos meses puede ser auténtica y describir a alguien que ya vendió.
+
+     Las dos fechas van dentro del rango firmado, así que no se pueden mover
+     sin romper la firma, y el sello ya se comprobó más arriba. */
+  const campos = examen.campos || {};
+  const emision = campos.fechaEmision ? Date.parse(campos.fechaEmision) : null;
+  const ventana = Number(campos.diasDeVerificacion) > 0 ? Number(campos.diasDeVerificacion) : 90;
+  const dia = 86400000;
+
+  const fechas = {
+    emision: campos.fechaEmision || null,
+    vigenteAlDia: campos.vigenteAlDia || null,
+    subidoEn: new Date(subidoEn).toISOString(),
+    diasAlSubir: emision ? Math.floor((subidoEn - emision) / dia) : null,
+    venceEl: emision ? new Date(emision + ventana * dia).toISOString() : null,
+    diasDeVerificacion: ventana,
+    diasDeAntiguedad
+  };
+
+  if (!emision) {
+    return no('indeterminado', 'no se pudo leer la fecha de emisión del documento', { fechas });
+  }
+  if (fechas.diasAlSubir < 0) {
+    /* Emitido después de subirse. O el reloj de quien sube está mal, o el
+       documento no es lo que dice ser. En cualquier caso no se aprueba. */
+    return no('rechazado', 'el documento dice haberse emitido después de la fecha en que se subió', { fechas });
+  }
+  if (fechas.diasAlSubir > ventana) {
+    return no('rechazado',
+      'el documento está vencido: se emitió hace ' + fechas.diasAlSubir + ' días y el Conservador solo ' +
+      'permite verificarlo durante ' + ventana + ' días desde su emisión', { fechas, vencido: true });
+  }
+  if (fechas.diasAlSubir > diasDeAntiguedad) {
+    return no('rechazado',
+      'el documento tiene ' + fechas.diasAlSubir + ' días y se piden menos de ' + diasDeAntiguedad,
+      { fechas, antiguo: true });
+  }
+
   const i = examen.inscripcionSinVerificar || {};
   const rut = cotejarRut(i.rut, cuenta && cuenta.rut);
   const nombre = cotejarNombre(i.titular, cuenta && cuenta.nombre);
@@ -466,7 +525,8 @@ export function evaluarTitularidad(examen, cuenta) {
 
   const pendiente = [
     'Confirmar el código de verificación en el sitio del Conservador: es la comprobación definitiva y no la hace este código.',
-    'La copia certifica el registro a su fecha de emisión, no al día de hoy: no prueba que siga siendo el dueño.',
+    'La copia certifica el registro al ' + (campos.vigenteAlDia || campos.fechaEmision || '').slice(0, 10) +
+      ', no al día de hoy: no prueba que siga siendo el dueño.',
     examen.revocacionConsultada ? null : 'No se consultó si el certificado del firmante está revocado.',
     examen.firma.cadena && examen.firma.cadena.porLista
       ? 'El sello se aceptó por una huella de certificado en lista blanca, no por su cadena de certificación.'
@@ -477,20 +537,20 @@ export function evaluarTitularidad(examen, cuenta) {
      indeterminado, porque quien todavía no cargó su RUT no es un impostor. */
   const discrepa = Object.entries(tres).filter(([, v]) => v.coincide === false);
   if (discrepa.length) {
-    return { veredicto: 'rechazado', razon: discrepa.map(([, v]) => v.razon).join('; '), ...tres, pendiente };
+    return { veredicto: 'rechazado', razon: discrepa.map(([, v]) => v.razon).join('; '), ...tres, fechas, pendiente };
   }
   const faltan = Object.entries(tres).filter(([, v]) => v.coincide !== true);
   if (faltan.length) {
     return {
       veredicto: 'indeterminado',
       razon: 'falta comparar ' + faltan.map(([k]) => k).join(' y ') + ': ' + faltan.map(([, v]) => v.razon).join('; '),
-      ...tres, pendiente
+      ...tres, fechas, pendiente
     };
   }
 
   return {
     veredicto: 'aprobado',
-    razon: 'sello de firma avanzada comprobado; coinciden RUT, nombre y dirección',
-    ...tres, pendiente
+    razon: 'sello de firma avanzada comprobado, documento vigente, coinciden RUT, nombre y dirección',
+    ...tres, fechas, pendiente
   };
 }
