@@ -18,7 +18,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'">
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=1">
-<link rel="stylesheet" href="styles.css?v=62">
+<link rel="stylesheet" href="styles.css?v=63">
 <link rel="stylesheet" href="css/lofti-docs.css">
 </head>
 <body class="app">
@@ -68,6 +68,18 @@
     </div>
   </section>
 
+  <!-- Lo que espera por la persona, ordenado por urgencia. Si no hay nada
+       pendiente la sección no se pinta: un panel con «0 pendientes» es ruido.
+       Ver js/dashboard-pendientes.js.
+
+       Va antes del resumen y no después: lo que pide una decisión se lee
+       primero. Detrás del resumen empezaba a 580 px y quedaba bajo el
+       pliegue, así que había que bajar para enterarse de que algo esperaba. -->
+  <section class="dash-pend shell" id="dash-pendientes" aria-labelledby="dash-pend-title" hidden>
+    <h2 class="dash-pend-title" id="dash-pend-title">Necesita tu atención</h2>
+    <ul class="dash-pend-list" id="dash-pend-list"></ul>
+  </section>
+
   <!-- ─── El bloque principal ───
        Dos columnas en escritorio, 4 a 5: a la izquierda el dinero del mes con
        su acción; a la derecha el arriendo (inquilino) o lo que espera
@@ -79,14 +91,6 @@
       <div class="dash-col-a" id="dash-col-a" aria-live="polite"></div>
       <div class="dash-col-b" id="dash-col-b"></div>
     </div>
-  </section>
-
-  <!-- Lo que espera por la persona, ordenado por urgencia. Si no hay nada
-       pendiente la sección no se pinta: un panel con «0 pendientes» es ruido.
-       Ver js/dashboard-pendientes.js. -->
-  <section class="dash-pend shell" id="dash-pendientes" aria-labelledby="dash-pend-title" hidden>
-    <h2 class="dash-pend-title" id="dash-pend-title">Necesita tu atención</h2>
-    <ul class="dash-pend-list" id="dash-pend-list"></ul>
   </section>
 
   <!-- ─── Seguimiento ───

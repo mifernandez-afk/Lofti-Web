@@ -1664,7 +1664,9 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
 .v15-method-title { grid-area: title; }
 .v15-method-body { grid-area: body; max-width: none; margin: 0 0 24px; text-align: left; }
 .v15-method-body p { font: 400 1rem/1.7 var(--sans); color: var(--ink); margin: 0 0 16px; }
-.v15-method-attribution { grid-area: attrib; border-left: 3px solid var(--match); padding-left: 20px; margin: 0 0 28px; }
+/* Sin franja oliva, por el mismo criterio que los avisos del panel: el
+   encabezado «Detrás de nuestra encuesta» ya dice qué es este bloque. */
+.v15-method-attribution { grid-area: attrib; margin: 0 0 28px; }
 .v15-method-attribution h3 { font: 500 1rem/1.4 var(--sans); color: var(--ink); margin: 0 0 8px; }
 .v15-method-attribution p { font: 400 .9375rem/1.6 var(--sans); color: var(--ink); margin: 0; }
 .v15-method-attribution strong { font-weight: 600; color: var(--brand); }
@@ -2564,8 +2566,8 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
   padding: 15px 6px; margin: -15px -6px; }
 .pay-receipt-btn:hover { opacity: .7; }
 .pay-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 28px; }
-.pay-summary-card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 20px; text-align: center; }
-.pay-summary-card strong { display: block; font: 600 1.5rem/1.2 var(--mono); color: var(--ink); margin-bottom: 4px; }
+.pay-summary-card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 20px; text-align: left; }
+.pay-summary-card strong { display: block; font: 600 1.5rem/1.2 var(--sans); color: var(--ink); margin-bottom: 4px; }
 /* «estimado» junto a la cifra, no en lugar de ella: la fila ya lo dice y la
    tarjeta tiene que decir lo mismo. */
 .pay-summary-nota { font: 400 .75rem/1 var(--sans); color: var(--muted); }
@@ -3718,19 +3720,16 @@ main, section, article { min-width: 0; }
   padding: 14px 16px;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-left: 3px solid var(--line-strong);
   border-radius: var(--r);
 }
-/* Tres tonos, no uno. Pintar de rojo la visita de mañana y la filtración del
-   baño con el mismo color iguala lo que no es igual, y al tercer aviso rojo
-   el color ya no avisa de nada. La barra lateral lleva el tono; el texto
-   dice siempre qué es, porque el color solo nunca basta. */
-.dash-pend-item--info { border-left-color: var(--home); }
-.dash-pend-item--atencion { border-left-color: var(--warning); }
-.dash-pend-item--urgente { border-left-color: var(--danger); background: var(--brand-tint); }
-/* Lo vencido se distingue sin depender solo del color: lleva su propio texto
-   («venció hace N días») desde el JS. */
-.dash-pend-item.is-late { background: var(--brand-tint); border-left-color: var(--danger); }
+/* Sin franja de color y sin fondo teñido. El razonamiento anterior defendía
+   tres tonos —celeste, naranja, rojo— porque el color solo nunca basta, y en
+   la misma frase decía que el texto siempre dice qué es. Esa segunda mitad es
+   la que manda: cada aviso trae escrito qué pasa y cuándo vence («venció hace
+   tres días»), así que la barra no añadía información y sí añadía tres
+   colores a una lista de tres elementos. Las clases --info, --atencion,
+   --urgente y .is-late las sigue poniendo js/dashboard-pendientes.js y ya no
+   pintan nada: el orden por urgencia es lo que jerarquiza. */
 .dash-pend-text { flex: 1 1 220px; font: 400 .9375rem/1.45 var(--sans); color: var(--ink); }
 .dash-pend-go {
   flex: 0 0 auto;
@@ -4430,21 +4429,22 @@ body:has(.v9-header--buscador) #explorar { padding-top: 0; }
 #ctr-list { min-height: 46vh; }
 
 /* ═══════════ Historial de pagos: el resumen ═══════════
-   La tarjeta de lo que falta por pagar manda: es el dato por el que se
-   entra a esta pantalla. En el móvil ocupa el ancho entero y los
-   acumulados quedan debajo, en dos columnas compactas, en vez de tres
-   tarjetas iguales que dejaban una huérfana. */
-.pay-summary-card--principal { text-align: left; background: var(--surface);
-  border-color: var(--line-strong); }
-.pay-summary-card--principal strong { font-size: 2rem; }
+   Lo que falta por pagar es el dato por el que se entra, y en el móvil ocupa
+   el ancho entero para que los acumulados queden debajo en dos columnas, sin
+   dejar una tarjeta huérfana. Lo que ya no hace es cambiar de alineación, de
+   fondo y de tamaño de cifra: tres tarjetas en fila con tres tratamientos
+   distintos se leían como un error de maquetación, y la primera parecía
+   descentrada dentro de su recuadro. Hoy las tres comparten alineación a la
+   izquierda, fondo blanco y cifra de 1.5rem; la principal solo se distingue
+   por el borde y, en móvil, por el ancho. */
+.pay-summary-card--principal { border-color: var(--line-strong); }
 
 @media (max-width: 680px) {
   .pay-summary { grid-template-columns: 1fr 1fr; gap: 10px; }
   .pay-summary-card--principal,
   .pay-summary-card--fallido { grid-column: 1 / -1; }
-  .pay-summary-card { padding: 14px 16px; text-align: left; }
+  .pay-summary-card { padding: 14px 16px; }
   .pay-summary-card strong { font-size: 1.25rem; }
-  .pay-summary-card--principal strong { font-size: 1.875rem; }
 }
 
 /* ── Bloque C · 1. Ficha de vivienda y guardados ──────────────────────────
