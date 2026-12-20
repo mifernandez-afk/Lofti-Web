@@ -199,6 +199,31 @@ export function revisarTransicion({ solicitud, contrato, userId, hasta, evidenci
         error: 'La fecha de término no puede ser anterior al inicio del arriendo.'
       };
     }
+
+    /* En una vía que exige aceptación, la fecha acreditada es la que la otra
+       parte aceptó. Sin esto, quien formalizaba reescribía al vuelo la fecha
+       pactada —hacia atrás incluso, hasta el primer día del arriendo— y el
+       contrato quedaba terminado en una fecha que nadie acordó. «formalizada»
+       no tiene transición de salida, así que la parte a la que le reescribían
+       la fecha no tenía ningún camino dentro del producto para discutirlo.
+
+       Sin el primer guarda el agujero volvería por omisión: proposedEndDate es
+       opcional al abrir, y un `solicitud.proposedEndDate &&` cortocircuitaría
+       para toda solicitud abierta sin fecha propuesta. */
+    if (via.requiereAceptacion) {
+      if (!solicitud.proposedEndDate) {
+        return {
+          ok: false, codigo: 422,
+          error: 'Esta solicitud no tiene fecha propuesta: hay que proponer una y que la otra parte la acepte.'
+        };
+      }
+      if (evidencia.effectiveEndDate !== solicitud.proposedEndDate) {
+        return {
+          ok: false, codigo: 422,
+          error: `Un término de común acuerdo se formaliza en la fecha aceptada (${solicitud.proposedEndDate}). Para otra fecha hay que contraproponer y que la otra parte acepte.`
+        };
+      }
+    }
   }
 
   /* El contrato cambió de versión mientras se negociaba: la solicitud se hizo

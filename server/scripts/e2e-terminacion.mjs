@@ -130,16 +130,24 @@ try {
   });
   comprobar('formalizar sin fecha acreditada se rechaza', sinFecha.s === 422, `${sinFecha.s} ${sinFecha.b?.error}`);
 
-  // 8. con respaldo y fecha, termina
+  // 7b. la fecha acreditada es la aceptada, no la que quiera quien formaliza
+  const fechaAjena = await pedir(prop2, 'POST', `/terminations/${solId}/transition`, {
+    to: 'formalizada', evidenceKind: 'acuerdo', evidenceRef: 'acta-42',
+    effectiveEndDate: '2027-02-28'
+  });
+  comprobar('no se formaliza en una fecha que nadie aceptó', fechaAjena.s === 422,
+    `${fechaAjena.s} ${fechaAjena.b?.error || ''}`);
+
+  // 8. con respaldo y la fecha aceptada, termina
   const formalizar = await pedir(prop2, 'POST', `/terminations/${solId}/transition`, {
     to: 'formalizada', evidenceKind: 'acuerdo', evidenceRef: 'acta-42',
-    effectiveEndDate: '2027-02-28', restitutionDate: '2027-03-02'
+    effectiveEndDate: '2027-04-30', restitutionDate: '2027-05-02'
   });
   comprobar('con respaldo y fecha, el término se registra', formalizar.s === 200, `${formalizar.s} ${formalizar.b?.error || ''}`);
   const final = await prisma.contract.findUnique({ where: { id: contrato.id } });
   comprobar('ahora sí el contrato queda terminado', final.status === 'terminated', final.status);
   const sol = await prisma.terminationRequest.findUnique({ where: { id: solId }, include: { events: true } });
-  comprobar('restitución distinta del término', sol.restitutionDate === '2027-03-02' && sol.effectiveEndDate === '2027-02-28',
+  comprobar('restitución distinta del término', sol.restitutionDate === '2027-05-02' && sol.effectiveEndDate === '2027-04-30',
     `${sol.effectiveEndDate} / ${sol.restitutionDate}`);
   /* abrir, contrapropuesta, contrapropuesta, aceptar, formalizar: cinco pasos,
      cada uno con su actor. Lo que importa no es el numero sino que ninguno se

@@ -19,9 +19,12 @@ const INICIADOR = 10;
 const CONTRAPARTE = 20;
 const respaldo = { evidenceKind: 'acuerdo', evidenceRef: 'acta-1', effectiveEndDate: '2026-06-30' };
 
-function revisar(status, hasta, userId, ultimoProponenteId, evidencia = null, via = 'mutuo_acuerdo') {
+/* La fecha propuesta es la misma que trae `respaldo`: en una vía que exige
+   aceptación, formalizar en otra fecha ya no se admite. */
+function revisar(status, hasta, userId, ultimoProponenteId, evidencia = null, via = 'mutuo_acuerdo',
+                 proposedEndDate = '2026-06-30') {
   return revisarTransicion({
-    solicitud: { via, status, initiatorId: INICIADOR, contractVersion: 1 },
+    solicitud: { via, status, initiatorId: INICIADOR, contractVersion: 1, proposedEndDate },
     contrato, userId, hasta, evidencia, ultimoProponenteId
   });
 }
@@ -60,6 +63,33 @@ test('el común acuerdo no se formaliza saltándose la aceptación', () => {
   const r = revisar('enviada', 'formalizada', INICIADOR, CONTRAPARTE, respaldo);
   assert.equal(r.ok, false);
   assert.equal(r.codigo, 409);
+});
+
+test('un común acuerdo se formaliza en la fecha aceptada, no en otra', () => {
+  /* Quien formaliza mandaba la fecha que quisiera, incluso anterior a la
+     aceptada, y el arriendo quedaba terminado en una fecha que nadie pactó. */
+  const otraFecha = { evidenceKind: 'acuerdo', evidenceRef: 'acta-1', effectiveEndDate: '2026-04-30' };
+  const r = revisar('acuerdo_pendiente_formalizacion', 'formalizada', INICIADOR, CONTRAPARTE, otraFecha);
+  assert.equal(r.ok, false);
+  assert.equal(r.codigo, 422);
+  assert.match(r.error, /fecha aceptada/);
+});
+
+test('sin fecha propuesta, un común acuerdo no se formaliza con cualquiera', () => {
+  /* proposedEndDate es opcional al abrir: si el guarda la cortocircuitara,
+     omitirla bastaría para reabrir el agujero entero. */
+  const r = revisar('acuerdo_pendiente_formalizacion', 'formalizada', INICIADOR, CONTRAPARTE,
+    respaldo, 'mutuo_acuerdo', null);
+  assert.equal(r.ok, false);
+  assert.equal(r.codigo, 422);
+  assert.match(r.error, /fecha propuesta/);
+});
+
+test('una vía sin aceptación no queda atada a ninguna fecha propuesta', () => {
+  const r = revisar('enviada', 'formalizada', INICIADOR, CONTRAPARTE,
+    { evidenceKind: 'constancia_de_aviso', evidenceRef: 'carta-1', effectiveEndDate: '2026-09-30' },
+    'aviso_no_renovacion', null);
+  assert.equal(r.ok, true);
 });
 
 test('formalizar sin respaldo se rechaza con 422', () => {

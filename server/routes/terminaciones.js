@@ -10,7 +10,7 @@ import express from 'express';
 import prisma from '../lib/prisma.js';
 import { requireAuth } from '../middleware/auth.js';
 import { puede } from '../lib/partes.js';
-import { VIAS, revisarTransicion, papel } from '../lib/terminacion.js';
+import { VIAS, revisarTransicion, papel, esFecha } from '../lib/terminacion.js';
 
 const router = express.Router();
 
@@ -54,6 +54,16 @@ router.post('/contracts/:id/termination', requireAuth, async (req, res) => {
   const { via, reason, proposedEndDate, idempotencyKey } = req.body || {};
   if (!VIAS[via]) {
     return res.status(400).json({ error: 'Vía de término no válida', vias: Object.keys(VIAS) });
+  }
+  /* La fecha propuesta nunca pasaba por esFecha. Ahora que formalizar exige
+     que la fecha acreditada sea la aceptada, una propuesta con una fecha
+     basura dejaría la solicitud imposible de formalizar: el estado
+     «acuerdo_pendiente_formalizacion» no tiene más salida que «formalizada», y
+     mientras siga abierta no se puede abrir otra. El arriendo quedaría sin
+     forma de terminarse dentro del producto. */
+  if (proposedEndDate !== undefined && proposedEndDate !== null && proposedEndDate !== ''
+      && !esFecha(proposedEndDate)) {
+    return res.status(400).json({ error: 'La fecha propuesta tiene que ser una fecha real, en formato AAAA-MM-DD' });
   }
 
   try {
@@ -152,6 +162,13 @@ router.post('/terminations/:id/transition', requireAuth, async (req, res) => {
 
   const { to, note, evidenceKind, evidenceRef, effectiveEndDate, restitutionDate } = req.body || {};
   const evidencia = { evidenceKind, evidenceRef, effectiveEndDate };
+
+  /* Misma comprobación que al abrir: una contrapropuesta con una fecha que no
+     existe dejaría la solicitud sin forma de formalizarse. */
+  const propuesta = (req.body || {}).proposedEndDate;
+  if (propuesta !== undefined && propuesta !== null && propuesta !== '' && !esFecha(propuesta)) {
+    return res.status(400).json({ error: 'La fecha propuesta tiene que ser una fecha real, en formato AAAA-MM-DD' });
+  }
 
   /* Quién hizo la propuesta que está viva ahora mismo. Sale de la bitácora,
      que ya se carga ordenada por fecha, y no de quién abrió el trámite: tras
