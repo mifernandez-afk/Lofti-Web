@@ -191,8 +191,11 @@ router.post('/', requireAuth, async (req, res) => {
       periodMonth: Number(periodMonth),
       periodYear: Number(periodYear),
       rentClp: contract.rentClp,
-      tenantFeeClp: 10000,
-      ownerFeeClp: 10000,
+      /* De quote, no escritos a mano: el comentario de arriba dice
+         «centralized quoteMonthly for fees» y dos líneas después los ponía
+         a mano. pricing-core ya devuelve los dos. */
+      tenantFeeClp: quote.tenantFeeClp,
+      ownerFeeClp: quote.landlordFeeClp,
       ventiFeeClp: quote.ventiFeeClp,
       totalClp: quote.tenantTotalClp,
       paymentMethod: paymentMethod,
