@@ -18,7 +18,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'">
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=1">
-<link rel="stylesheet" href="styles.css?v=40">
+<link rel="stylesheet" href="styles.css?v=43">
 </head>
 <body class="app">
 <a href="#main" class="skip-link">Ir al contenido</a>
@@ -34,14 +34,22 @@
 <script src="js/site-nav.js?v=21" defer></script>
 
 <main id="main">
-  <div class="msg-layout shell">
+  <!-- Sin .shell: su padding vertical sumaba 80 px a una rejilla que ya
+       mide la pantalla, y el compositor quedaba por debajo del borde. -->
+  <div class="msg-layout">
 
     <!-- Conversation list -->
     <aside class="msg-sidebar" id="msg-sidebar">
       <div class="msg-sidebar-header">
         <a href="dashboard.html" class="prop-back mb-sm"><svg viewBox="0 0 256 256" width="14" height="14" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M216 128H40M112 56l-72 72 72 72"/></svg> Volver al panel</a>
         <h1 class="h3">Mensajes</h1>
+        <div class="msg-search">
+          <label class="vh" for="msg-search">Buscar por persona o propiedad</label>
+          <input type="search" id="msg-search" class="msg-search-input"
+                 placeholder="Buscar por persona o propiedad" autocomplete="off">
+        </div>
       </div>
+      <p class="msg-sin-resultados" id="msg-no-results" role="status" hidden></p>
       <div class="msg-conv-list" id="msg-conv-list" aria-live="polite"></div>
     </aside>
 
@@ -50,12 +58,18 @@
       <div class="msg-chat-header" id="msg-chat-header">
         <button type="button" class="msg-back btn btn-ghost btn-sm" id="msg-back">Volver</button>
         <div class="msg-chat-info" id="msg-chat-info"></div>
+        <!-- Solo se rellena cuando hay una solicitud real vinculada a esta
+             conversación: nunca un enlace inventado. -->
+        <div class="msg-chat-action" id="msg-chat-action"></div>
       </div>
       <div class="msg-messages" id="msg-messages" aria-live="polite"></div>
       <form class="msg-input-bar" id="msg-form">
         <label class="vh" for="msg-input">Mensaje</label>
-        <input type="text" class="msg-input" id="msg-input" placeholder="Escribe un mensaje..." autocomplete="off">
-        <button type="submit" class="btn btn-brand btn-sm">Enviar</button>
+        <!-- textarea y no input: con Shift+Enter se escribe en varias líneas,
+             y el campo crece hasta cuatro. Enter a secas envía. -->
+        <textarea class="msg-input" id="msg-input" rows="1"
+                  placeholder="Escribe un mensaje…" autocomplete="off"></textarea>
+        <button type="submit" class="btn btn-brand btn-sm" id="msg-send">Enviar</button>
       </form>
     </section>
 
@@ -69,22 +83,10 @@
   </div>
 </main>
 
-<footer>
-  <div class="shell">
-    <div class="fgrid">
-      <div>
-        <a class="brand" href="index.html" aria-label="Lofti, volver arriba"><img class="logo" src="img/principal.png" alt="Lofti" width="74" height="30"></a>
-        <p class="mission">Encontrar hogar debería ser más fácil. Vivir juntos también.</p>
-      </div>
-      <div><h2 class="label">Navegación</h2><ul><li><a href="como-funciona.html">Qué es Lofti</a></li><li><a href="como-funciona.html#como-funciona">Cómo funciona</a></li><li><a href="companeros.html">Compatibilidad</a></li><li><a href="companeros.html">Buscar con amigos</a></li><li><a href="como-funciona.html#publicar">Para propietarios</a></li><li><a href="precios.html">Precios</a></li><li><a href="preguntas.html">Preguntas</a></li></ul></div>
-      <div><h2 class="label">Legal</h2><ul><li><a href="terminos.html">Términos y condiciones</a></li><li><a href="privacidad.html">Política de privacidad</a></li><li>Política de pagos y garantía <span class="soon">Próximamente</span></li></ul></div>
-      <div><h2 class="label">Contacto</h2><ul><li>soporte@loftichile.cl</li><li><a href="https://instagram.com/lofti.cl">Instagram @lofti.cl</a></li></ul></div>
-    </div>
-  </div>
-  <img class="skyline" src="img/hero-city.webp" alt="Santiago de Chile, skyline con cordillera de los Andes" loading="lazy" width="2000" height="667">
-  <div class="legal shell"><span>© 2026 Lofti</span><span>Santiago de Chile</span></div>
-</footer>
+<!-- Sin pie institucional: la mensajería es una herramienta de pantalla
+     completa y el pie aparecía justo debajo de tres conversaciones. Los
+     enlaces legales siguen accesibles desde el menú de navegación. -->
 
-<script src="js/mensajes.js?v=9" defer></script>
+<script src="js/mensajes.js?v=12" defer></script>
 </body>
 </html>
