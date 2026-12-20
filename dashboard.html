@@ -18,7 +18,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'">
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=1">
-<link rel="stylesheet" href="styles.css?v=43">
+<link rel="stylesheet" href="styles.css?v=46">
 <link rel="stylesheet" href="css/lofti-docs.css">
 </head>
 <body class="app">
@@ -51,7 +51,9 @@
 <script src="js/toast.js?v=10" defer></script>
 <script src="js/site-nav.js?v=21" defer></script>
 
-<main id="main">
+<!-- .panel-lofti acota el ancho y los espacios de ESTA página: .shell es
+     global y no se toca. -->
+<main id="main" class="panel-lofti">
 
   <!-- ─── Dashboard header ─── -->
   <section class="dash-header band">
@@ -66,9 +68,17 @@
     </div>
   </section>
 
-  <!-- ─── Quick stats ─── -->
-  <section class="dash-stats shell" aria-label="Resumen">
-    <div class="dash-stat-grid" id="dash-stats" aria-live="polite"></div>
+  <!-- ─── El bloque principal ───
+       Dos columnas en escritorio, 4 a 5: a la izquierda el dinero del mes con
+       su acción; a la derecha el arriendo (inquilino) o lo que espera
+       resolución (propietario). Antes eran cuatro cifras sueltas y el botón
+       de pagar quedaba a media pantalla de su importe. -->
+  <section class="dash-principal shell" aria-label="Resumen">
+    <div id="dash-stats"></div>
+    <div class="dash-cols">
+      <div class="dash-col-a" id="dash-col-a" aria-live="polite"></div>
+      <div class="dash-col-b" id="dash-col-b"></div>
+    </div>
   </section>
 
   <!-- Lo que espera por la persona, ordenado por urgencia. Si no hay nada
@@ -79,21 +89,17 @@
     <ul class="dash-pend-list" id="dash-pend-list"></ul>
   </section>
 
-  <!-- Fila de ayuda, debajo del resumen: una entrada visible, no diez
-       tarjetas. Ver js/ayuda.js. -->
-  <section class="dash-ayuda shell" aria-label="Ayuda y gestiones">
-    <a class="dash-ayuda-link" href="ayuda">
-      <span>
-        <span class="dash-ayuda-t">Ayuda y gestiones</span><br>
-        <span class="dash-ayuda-c">Reparaciones, pagos, cambios o terminar el arriendo</span>
-      </span>
-      <svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-arrow"/></svg>
-    </a>
-  </section>
-
-  <!-- ─── Quick actions ─── -->
-  <section class="dash-quick shell" aria-label="Acciones rapidas">
-    <div class="dash-quick-grid" id="dash-quick"></div>
+  <!-- ─── Seguimiento ───
+       Las solicitudes abiertas, la conversación vinculada y la ayuda, en una
+       sola lista. La fila de ayuda y la rejilla de accesos rápidos vivían
+       separadas y decían casi lo mismo. En el panel del propietario esta
+       sección se titula «Mis propiedades». -->
+  <section class="dash-seguimiento shell" aria-labelledby="dash-seg-title">
+    <div class="dash-seg-head">
+      <h2 class="dash-seg-title" id="dash-seg-title">Seguimiento</h2>
+      <a class="dash-seg-accion" id="dash-seg-accion" href="reportar">Reportar problema</a>
+    </div>
+    <div class="dash-seg-list" id="dash-quick"></div>
   </section>
 
   <!-- ─── Tab navigation (rebuilt by JS per role/state) ─── -->
@@ -138,7 +144,7 @@
 </footer>
 
 <script src="js/lofti-docs.js?v=10" defer></script>
-<script src="js/dashboard.js?v=15" defer></script>
-<script src="js/dashboard-pendientes.js?v=10" defer></script>
+<script src="js/dashboard.js?v=17" defer></script>
+<script src="js/dashboard-pendientes.js?v=11" defer></script>
 </body>
 </html>

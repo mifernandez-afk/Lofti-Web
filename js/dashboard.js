@@ -284,7 +284,7 @@
       if (av) av.textContent = nu.initials;
       if (nameEl) nameEl.textContent = isOwner ? 'Publica tu primera propiedad' : 'Empieza a buscar vivienda';
       if (roleEl) roleEl.innerHTML = escapeHtml(nu.role)
-        + ' &middot; <a href="perfil.html" style="color:var(--brand)">Completar perfil</a>'
+        + ' <span class="dash-sep">·</span> <a class="dash-perfil" href="perfil">Completar perfil</a>'
         + '<br><span style="font-size:.8125rem;color:var(--muted)">'
         + (isOwner
             ? 'Agrega la información y las fotografías de tu vivienda para comenzar a recibir consultas.'
@@ -296,14 +296,24 @@
     if (state.mode === 'demo') {
       var u = DEMO.user;
       if (av) av.textContent = u.initials;
-      if (nameEl) nameEl.textContent = u.name.split(' ')[0];
-      var paid = DEMO.payments.filter(function(p) { return p.status === 'paid'; }).length;
-      var statusHint = isOwner
-        ? paid + ' de ' + DEMO.payments.length + ' pagos recibidos este periodo'
-        : 'Contrato vigente hasta ' + formatDate(DEMO.property.endDate);
-      if (roleEl) roleEl.innerHTML = escapeHtml(u.role) + ' &mdash; ' + escapeHtml(DEMO.property.title)
-        + ' &middot; <a href="perfil.html" style="color:var(--brand)">Editar perfil</a>'
-        + '<br><span style="font-size:.8125rem;color:var(--muted)">' + escapeHtml(statusHint) + '</span>';
+      /* «Hola, Martín» con el nombre subrayado en el color del rol: el mismo
+         trazo de los titulares aprobados. Si no hay nombre, el saludo cede el
+         sitio al contexto y no queda un «Hola, » suelto. */
+      var nombre = (u.name || '').split(' ')[0];
+      if (nameEl) {
+        nameEl.innerHTML = nombre
+          ? 'Hola, <span class="dash-nombre dash-nombre--' + (isOwner ? 'propietario' : 'inquilino') + '">'
+            + escapeHtml(nombre) + '</span>'
+          : (isOwner ? 'Mis propiedades' : 'Mi hogar');
+      }
+      /* El contexto: dónde vive, o cuántas propiedades administra. */
+      var nProps = (SERVICE.myProperties ? SERVICE.myProperties() : []).length;
+      var contexto = isOwner
+        ? 'Mis propiedades · ' + nProps
+        : (DEMO.property ? 'Mi hogar · ' + (DEMO.property.comuna || DEMO.property.address || DEMO.property.title)
+                         : 'Todavía sin arriendo vigente');
+      if (roleEl) roleEl.innerHTML = escapeHtml(contexto)
+        + ' <span class="dash-sep">·</span> <a class="dash-perfil" href="perfil">Editar perfil</a>';
       return;
     }
 
@@ -313,15 +323,18 @@
       var initials = user.name.split(' ').map(function(w) { return w[0]; }).join('').toUpperCase().slice(0, 2);
       if (av) av.textContent = initials;
       if (nameEl) nameEl.textContent = user.name.split(' ')[0];
-      var roleLabel = isOwner ? 'Propietario' : 'Inquilino';
+      if (nameEl) nameEl.innerHTML = 'Hola, <span class="dash-nombre dash-nombre--'
+        + (isOwner ? 'propietario' : 'inquilino') + '">'
+        + escapeHtml(user.name.split(' ')[0]) + '</span>';
+      var roleLabel = isOwner ? 'Mis propiedades' : 'Mi hogar';
       if (roleEl) roleEl.innerHTML = escapeHtml(roleLabel)
-        + ' &middot; <a href="perfil.html" style="color:var(--brand)">Editar perfil</a>';
+        + ' <span class="dash-sep">·</span> <a class="dash-perfil" href="perfil">Editar perfil</a>';
     } else {
       if (av) av.textContent = '—';
-      if (nameEl) nameEl.textContent = 'Mi arriendo';
+      if (nameEl) nameEl.textContent = isOwner ? 'Mis propiedades' : 'Mi hogar';
       var label = isOwner ? 'Propietario' : 'Inquilino';
       if (roleEl) roleEl.innerHTML = escapeHtml(label)
-        + ' &middot; <a href="perfil.html" style="color:var(--brand)">Completar perfil</a>';
+        + ' <span class="dash-sep">·</span> <a class="dash-perfil" href="perfil">Completar perfil</a>';
     }
   }
 
@@ -358,6 +371,162 @@
     });
   }
 
+  /* ── El bloque principal ──────────────────────────────────────────────
+     Antes eran cuatro cifras sueltas en fila: el importe arriba, la fecha al
+     lado, el botón de pagar cinco secciones más abajo y el desglose en
+     ninguna parte. Ahora el dinero del mes es una sola tarjeta del color del
+     rol, con su fecha, su desglose y su acción pegados, y al lado va lo que
+     se consulta: el arriendo o las propiedades. */
+
+  function fila(href, titulo, detalle, enlace) {
+    return '<a class="dash-fila" href="' + href + '">'
+      + '<span class="dash-fila-txt">'
+      + '<span class="dash-fila-t">' + escapeHtml(titulo) + '</span>'
+      + '<span class="dash-fila-d">' + escapeHtml(detalle) + '</span>'
+      + '</span>'
+      + '<span class="dash-fila-a">' + escapeHtml(enlace || 'Ver')
+      + ' <svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></span>'
+      + '</a>';
+  }
+
+  /* Un estado por cada situación real del cobro, con su texto y su acción.
+     «Pagar arriendo» solo aparece cuando queda algo por pagar y no hay un
+     envío en curso: nada de pagar dos veces el mismo mes. */
+  function estadoDelPago(nextPay) {
+    if (!DEMO.contract) {
+      return { tono: 'neutro', titulo: 'Sin arriendo vigente', monto: null,
+               nota: 'Cuando firmes un contrato, aquí verás el próximo pago.',
+               accion: { href: 'vivienda', texto: 'Buscar vivienda' } };
+    }
+    if (!nextPay) {
+      return { tono: 'ok', titulo: 'Al día', monto: null,
+               nota: 'No tienes pagos programados pendientes.',
+               accion: { href: 'historial-pagos', texto: 'Ver historial de pagos' } };
+    }
+    var q = SERVICE.quote(nextPay.rentClp, nextPay.method || 'debit');
+    var dias = diasHasta(nextPay.dueDate);
+    var base = {
+      monto: fmt(q.tenantTotalClp),
+      desglose: fmt(q.rentClp) + ' de arriendo + ' + fmt(q.tenantFeeClp) + ' de Lofti'
+    };
+    if (nextPay.status === 'rejected') {
+      return Object.assign(base, { tono: 'alerta', titulo: 'Pago rechazado · ' + formatDate(nextPay.dueDate),
+        nota: 'El cobro no se completó. Puedes volver a intentarlo.',
+        accion: { href: 'pago-rechazado', texto: 'Reintentar el pago' } });
+    }
+    if (dias !== null && dias < 0) {
+      return Object.assign(base, { tono: 'alerta', titulo: 'Atrasado desde el ' + formatDate(nextPay.dueDate),
+        nota: 'Esta es la fecha original de vencimiento y el saldo pendiente.',
+        accion: { href: 'historial-pagos', texto: 'Pagar arriendo' } });
+    }
+    return Object.assign(base, { tono: 'rol', titulo: 'Próximo pago · ' + formatDate(nextPay.dueDate),
+      nota: '', accion: { href: 'historial-pagos', texto: 'Pagar arriendo' } });
+  }
+
+  function diasHasta(iso) {
+    if (!iso) return null;
+    var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+    var d = new Date(iso + 'T00:00:00');
+    if (isNaN(d)) return null;
+    return Math.round((d - hoy) / 86400000);
+  }
+
+  /* El propietario: ingreso neto estimado, nunca «recibido». La fecha es la
+     del vencimiento del inquilino, y se dice así: no es una liquidación
+     confirmada. */
+  function estadoDelIngreso(nextPay) {
+    if (!DEMO.contract) {
+      return { tono: 'neutro', titulo: 'Sin contrato vigente', monto: null,
+               nota: 'Publica o administra tus propiedades para empezar a recibir arriendos.',
+               accion: { href: 'publicar', texto: 'Publicar propiedad' } };
+    }
+    if (!nextPay) {
+      return { tono: 'ok', titulo: 'Sin cobros programados', monto: null,
+               nota: 'No hay un próximo cobro pendiente en este contrato.',
+               accion: { href: 'historial-pagos', texto: 'Ver historial de ingresos' } };
+    }
+    var q = SERVICE.quote(nextPay.rentClp, nextPay.method || 'debit');
+    var sinMetodo = !nextPay.method;
+    return {
+      tono: 'rol',
+      titulo: 'Próximo ingreso · vence el ' + formatDate(nextPay.dueDate),
+      monto: fmt(q.ownerNetClp),
+      /* «Estimado» no es un adorno: la comisión de pasarela depende del medio
+         con que pague el inquilino, y mientras no pague no se sabe cuál es. */
+      desglose: 'Neto estimado' + (sinMetodo ? ', a falta del medio de pago' : '')
+        + ' · ' + (DEMO.property ? DEMO.property.title : ''),
+      nota: 'Es una estimación sobre la fecha de vencimiento del inquilino, no una liquidación confirmada.',
+      accion: { href: 'historial-pagos', texto: 'Ver desglose' }
+    };
+  }
+
+  function pintarTarjetaPrincipal(host, e) {
+    var tonoCls = e.tono === 'rol' ? (isOwner ? 'dash-dinero--propietario' : 'dash-dinero--inquilino')
+      : 'dash-dinero--' + e.tono;
+    host.innerHTML = '<div class="dash-dinero ' + tonoCls + '">'
+      + '<p class="dash-dinero-cuando">' + escapeHtml(e.titulo) + '</p>'
+      + (e.monto ? '<p class="dash-dinero-monto">' + escapeHtml(e.monto) + '</p>' : '')
+      + (e.desglose ? '<p class="dash-dinero-desglose">' + escapeHtml(e.desglose) + '</p>' : '')
+      + (e.nota ? '<p class="dash-dinero-nota">' + escapeHtml(e.nota) + '</p>' : '')
+      + '<a class="btn btn-brand dash-dinero-btn" href="' + e.accion.href + '">'
+      + escapeHtml(e.accion.texto) + '</a>'
+      + '</div>';
+  }
+
+  function pintarColumnaB(host) {
+    if (isOwner) {
+      var mias = SERVICE.myProperties ? SERVICE.myProperties() : [];
+      host.innerHTML = '<h2 class="dash-col-title">'
+        + (mias.length ? 'Mis propiedades' : 'Tu primera propiedad') + '</h2>'
+        + (mias.length
+            ? '<div class="dash-fila-list">' + mias.slice(0, 4).map(function (pr) {
+                return fila('propiedad?id=' + encodeURIComponent(pr.id),
+                  (pr.comuna || pr.titulo || 'Propiedad'),
+                  etiquetaEstado(pr) + (pr.precioClp ? ' · ' + fmt(pr.precioClp) : ''),
+                  accionDeEstado(pr));
+              }).join('') + '</div>'
+            : '<p class="dash-col-vacio">Todavía no publicas ninguna propiedad.</p>')
+        + '<a class="dash-col-pie" href="publicar">Publicar propiedad</a>';
+      return;
+    }
+
+    if (!DEMO.contract) {
+      host.innerHTML = '<h2 class="dash-col-title">Tu búsqueda</h2>'
+        + '<div class="dash-fila-list">'
+        + fila('vivienda', 'Buscar vivienda', 'Filtra por comuna y presupuesto', 'Buscar')
+        + fila('guardados', 'Guardados', 'Las viviendas que marcaste', 'Ver')
+        + fila('negociacion', 'Postulaciones', 'El estado de cada una', 'Ver')
+        + '</div>';
+      return;
+    }
+
+    var pagados = DEMO.payments.filter(function (p) { return p.status === 'paid'; }).length;
+    host.innerHTML = '<h2 class="dash-col-title">Tu arriendo</h2>'
+      + '<div class="dash-fila-list">'
+      + fila('contratos', 'Contrato vigente',
+             DEMO.property && DEMO.property.endDate ? 'Hasta el ' + formatDate(DEMO.property.endDate) : 'En curso',
+             'Ver contrato')
+      + fila('contratos', 'Documentos',
+             DEMO.docs.length + (DEMO.docs.length === 1 ? ' archivo' : ' archivos'), 'Ver documentos')
+      + fila('historial-pagos', 'Historial de pagos',
+             pagados + (pagados === 1 ? ' cuota pagada' : ' cuotas pagadas'), 'Ver pagos')
+      + fila('garantia', 'Garantía', 'Quién la tiene y por cuánto', 'Ver detalle')
+      + '</div>';
+  }
+
+  /* Solo estados que existen en la lógica del proyecto. */
+  var ESTADOS_PROP = {
+    draft: 'Borrador', review: 'En revisión', published: 'Publicada',
+    paused: 'Pausada', rented: 'Arrendada', ended: 'Finalizada'
+  };
+  function etiquetaEstado(pr) { return ESTADOS_PROP[pr.status] || 'Sin estado'; }
+  function accionDeEstado(pr) {
+    if (pr.status === 'rented') return 'Administrar';
+    if (pr.status === 'published') return 'Ver interesados';
+    if (pr.status === 'draft') return 'Continuar';
+    return 'Ver';
+  }
+
   function renderStats() {
     var grid = el('dash-stats');
     if (!grid) return;
@@ -365,6 +534,17 @@
 
     if (state.mode === 'demo') {
       renderDemoStats(grid);
+      return;
+    }
+
+    /* Cuenta sin contrato ni propiedades. No hay dinero del mes que mostrar,
+       así que no se pinta una tarjeta financiera vacía; la columna de al
+       lado sí lleva por dónde empezar. */
+    if (state.mode === 'demo-blank') {
+      grid.innerHTML = '';
+      var cA = el('dash-col-a'), cB = el('dash-col-b');
+      if (cA) cA.innerHTML = '';
+      if (cB) pintarColumnaB(cB);
       return;
     }
 
@@ -417,6 +597,13 @@
         + '<span class="dash-stat-label">' + s.label + '</span></div>'
         + '</div>';
     }).join('');
+    /* En modo real el servidor todavía no entrega importes ni vencimientos,
+       así que la tarjeta de dinero no se inventa: la rejilla de arriba dice
+       lo que hay y las columnas quedan vacías. Mezclar las dos fuentes daría
+       una cifra de demostración en una cuenta real. */
+    var colA = el('dash-col-a'), colB = el('dash-col-b');
+    if (colA) colA.innerHTML = '';
+    if (colB) colB.innerHTML = '';
   }
 
   function dueDateCls(dueDate) {
@@ -435,88 +622,73 @@
   }
 
   function renderDemoStats(grid) {
-    var pending = DEMO.payments.filter(function(p) { return p.status === 'pending'; });
-    var paid = DEMO.payments.filter(function(p) { return p.status === 'paid'; }).length;
-    var nextPay = pending[0];
-    var dueCls = nextPay ? dueDateCls(nextPay.dueDate) : '';
-    /* El desglose va pegado a la cifra. Antes «Próximo pago $460.000» estaba
-       arriba y «Renta mensual $450.000» quinientos píxeles más abajo, y los
-       $10.000 de diferencia no aparecían en ninguna de las dos: había que
-       sostener ambos números y deducir el delta. */
-    /* SERVICE.quote renombra los campos de quoteMonthly: aquí son ownerFeeClp
-       y gatewayFeeClp, no landlordFeeClp ni ventiFeeClp. Y DEMO.property es
-       null mientras no hay contrato, estado al que sí llega un propietario que
-       publicó y todavía no arrienda. */
-    var qProx = nextPay ? SERVICE.quote(nextPay.rentClp, nextPay.method || 'debit') : null;
-    var qRenta = (DEMO.property && DEMO.property.rent != null)
-      ? SERVICE.quote(DEMO.property.rent, 'debit') : null;
-    function nota(txt) { return '<span class="dash-stat-nota">' + txt + '</span>'; }
+    var colA = el('dash-col-a');
+    var colB = el('dash-col-b');
+    if (!colA || !colB) return;
 
-    var stats = isOwner ? [
-      { label: 'Renta mensual', value: DEMO.property ? fmt(DEMO.property.rent) : '—', icon: 'i-house', cls: '',
-        extra: qRenta ? nota('recibes ' + fmt(qRenta.ownerNetClp) + ', descontados '
-          + fmt(qRenta.ownerFeeClp) + ' de Lofti y ' + fmt(qRenta.gatewayFeeClp) + ' de pasarela') : '' },
-      { label: 'Próximo cobro', value: nextPay ? formatDate(nextPay.dueDate) : '—', icon: 'i-clock', cls: dueCls },
-      { label: 'Estado contrato', value: 'Vigente', icon: 'i-contract', cls: 'stat-ok' },
-      { label: 'Pagos recibidos', value: paid + '/' + DEMO.payments.length, icon: 'i-pay', cls: 'stat-ok', extra: progressBar(paid, DEMO.payments.length) }
-    ] : [
-      { label: 'Próximo pago', value: nextPay ? fmt(tenantTotal(nextPay)) : '—', icon: 'i-pay', cls: dueCls || 'stat-warn',
-        extra: qProx ? nota(fmt(qProx.rentClp) + ' de arriendo + ' + fmt(qProx.tenantFeeClp) + ' de Lofti') : '' },
-      { label: 'Vence', value: nextPay ? formatDate(nextPay.dueDate) : '—', icon: 'i-clock', cls: dueCls },
-      /* Sin punto de color: «Vigente» ya sale en verde por .stat-ok, y el
-         punto repetía el mismo dato una tercera vez. */
-      { label: 'Contrato', value: 'Vigente', icon: 'i-contract', cls: 'stat-ok' },
-      { label: 'Documentos', value: DEMO.docs.length, icon: 'i-doc', cls: '' }
-    ];
+    /* El siguiente cobro por resolver: lo rechazado va antes que lo
+       pendiente, porque es lo que espera una acción. Nunca uno ya pagado. */
+    var porResolver = DEMO.payments.filter(function (p) { return p.status === 'rejected'; })
+      .concat(DEMO.payments.filter(function (p) { return p.status === 'pending'; }));
+    var nextPay = porResolver[0] || null;
 
-    grid.innerHTML = stats.map(function(s) {
-      return '<div class="dash-stat ' + s.cls + '">'
-        + '<div class="ico">' + icon(s.icon) + '</div>'
-        + '<div><span class="dash-stat-value">' + s.value + '</span>'
-        + '<span class="dash-stat-label">' + s.label + '</span>'
-        + (s.extra || '') + '</div>'
-        + '</div>';
-    }).join('');
+    pintarTarjetaPrincipal(colA, isOwner ? estadoDelIngreso(nextPay) : estadoDelPago(nextPay));
+    pintarColumnaB(colB);
+    /* La rejilla vieja de cuatro cifras ya no se pinta: su contenido está
+       repartido entre la tarjeta y la columna de al lado. */
+    grid.innerHTML = '';
   }
 
   // ─── Quick actions ───
   function renderQuickActions() {
     var grid = el('dash-quick');
     if (!grid) return;
+    var titulo = el('dash-seg-title');
+    var accion = el('dash-seg-accion');
 
-    /* Solo lo que corresponde al momento de la cuenta. La barra superior ya
-       lleva la navegación completa: repetirla aquí no ayuda a nadie. §8 */
     var housed = !!DEMO.contract || state.contracts.length > 0;
-    var links;
-    if (isOwner) {
-      links = housed
-        ? [
-            { href: 'historial-pagos.html', label: 'Ver cobros del mes', ic: 'i-pay' },
-            { href: 'negociacion.html', label: 'Revisar interesados', ic: 'i-contract' },
-            { href: 'publicar.html', label: 'Publicar otra propiedad', ic: 'i-house' }
-          ]
-        : [
-            { href: 'publicar.html', label: 'Publicar mi primera propiedad', ic: 'i-house' },
-            { href: 'como-funciona.html#dueños', label: 'Cómo funciona para propietarios', ic: 'i-doc' }
-          ];
-    } else {
-      links = housed
-        ? [
-            { href: 'historial-pagos.html', label: 'Pagar el arriendo', ic: 'i-pay' },
-            { href: 'reportar.html', label: 'Reportar un problema', ic: 'i-warn' },
-            { href: 'contratos.html', label: 'Ver mi contrato', ic: 'i-contract' }
-          ]
-        : [
-            { href: 'vivienda.html', label: 'Buscar vivienda', ic: 'i-house' },
-            { href: 'companeros.html', label: 'Buscar con quién compartir', ic: 'i-heart' }
-          ];
+
+    if (titulo) titulo.textContent = isOwner ? 'Gestiones' : 'Seguimiento';
+    if (accion) {
+      /* El propietario no reporta un problema de su propio piso: publica. */
+      accion.textContent = isOwner ? 'Publicar propiedad' : 'Reportar problema';
+      accion.href = isOwner ? 'publicar' : 'reportar';
     }
 
-    grid.innerHTML = links.map(function(l) {
-      return '<a href="' + l.href + '" class="dash-quick-link">'
-        + '<div class="ico">' + icon(l.ic) + '</div>'
-        + '<span>' + escapeHtml(l.label) + '</span></a>';
-    }).join('');
+    var filas = [];
+
+    /* Una conversación abierta es seguimiento, no una acción rápida: se
+       nombra a la persona y la vivienda, y lleva a ese hilo. */
+    var convs = (state.mode === 'demo' && SERVICE.myConversations) ? SERVICE.myConversations() : [];
+    if (convs.length) {
+      var c = convs[0];
+      var otro = SERVICE.counterpart ? SERVICE.counterpart(c) : null;
+      var pr = SERVICE.property(c.propertyId);
+      filas.push(fila('mensajes?conv=' + encodeURIComponent(c.id),
+        otro && otro.name ? otro.name : 'Conversación',
+        pr && pr.titulo ? pr.titulo : 'Mensajes', 'Ver mensajes'));
+    }
+
+    if (isOwner) {
+      filas.push(fila('negociacion', 'Interesados y postulaciones',
+        'Revisar, responder y agendar visitas', 'Ver'));
+      filas.push(fila('contratos', 'Contratos', 'Vigentes, por firmar y terminados', 'Ver'));
+      if (housed) filas.push(fila('historial-pagos', 'Ingresos', 'Cobros, liquidaciones y comprobantes', 'Ver'));
+      filas.push(fila('garantia', 'Garantías', 'Qué registra Lofti y quién tiene el dinero', 'Ver'));
+    } else if (housed) {
+      filas.push(fila('contratos', 'Estado del inmueble',
+        'Fotos de entrada y de salida', 'Ver'));
+    } else {
+      filas.push(fila('vivienda', 'Buscar vivienda', 'Filtra por comuna y presupuesto', 'Buscar'));
+      filas.push(fila('companeros', 'Arrendar juntos', 'Buscar con quién compartir', 'Ver'));
+    }
+
+    /* La entrada de ayuda cierra la lista en los dos perfiles: reparaciones,
+       cambios de ocupantes y término del contrato se piden desde ahí. */
+    filas.push(fila('ayuda', 'Ayuda y gestiones',
+      'Reparaciones, pagos, cambios o terminar el arriendo', 'Entrar'));
+
+    grid.innerHTML = '<div class="dash-fila-list">' + filas.join('') + '</div>';
   }
 
   // ─── Tab management ───

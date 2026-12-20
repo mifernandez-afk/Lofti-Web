@@ -70,6 +70,7 @@
         if (d !== null && d <= 5) {
           out.push({
             urgencia: d < 0 ? 0 : 1,
+            tono: d < 0 ? 'urgente' : 'atencion',
             texto: 'Tu pago del arriendo ' + cuando(d) + '.',
             accion: 'Ir a pagar', href: 'historial-pagos'
           });
@@ -87,6 +88,10 @@
       var p = v.propertyId && SERVICE.property ? SERVICE.property(v.propertyId) : null;
       out.push({
         urgencia: 2,
+        /* Una visita acordada es información, no una incidencia: pintarla del
+           mismo rojo que una reparación sin resolver iguala lo que no es
+           igual y acaba por no avisar de nada. */
+        tono: 'info',
         texto: 'Tienes una visita ' + (d === 0 ? 'hoy' : d === 1 ? 'mañana' : 'en dos días')
           + (v.time ? ' a las ' + v.time : '')
           + (p && p.titulo ? ': ' + p.titulo : '') + '.',
@@ -105,6 +110,7 @@
       var p = c.propertyId && SERVICE.property ? SERVICE.property(c.propertyId) : null;
       out.push({
         urgencia: 3,
+        tono: 'atencion',
         texto: 'Falta firmar el contrato' + (p && p.titulo ? ' de ' + p.titulo : '') + '.',
         accion: 'Revisar y firmar', href: 'contratos'
       });
@@ -125,6 +131,7 @@
       if (esperando) {
         out.push({
           urgencia: 4,
+          tono: 'atencion',
           texto: esperando === 1
             ? 'Una persona postuló a tu propiedad y espera respuesta.'
             : esperando + ' personas postularon y esperan respuesta.',
@@ -141,6 +148,7 @@
       if (REPARACION_CERRADA[m.status]) return;
       out.push({
         urgencia: 5,
+        tono: 'urgente',
         texto: 'Hay una reparación sin resolver: ' + (m.title || 'solicitud abierta') + '.',
         accion: 'Ver la solicitud', href: 'ayuda'
       });
@@ -157,7 +165,8 @@
     seccion.hidden = false;
 
     lista.innerHTML = items.map(function (it) {
-      return '<li class="dash-pend-item' + (it.urgencia === 0 ? ' is-late' : '') + '">'
+      return '<li class="dash-pend-item dash-pend-item--' + (it.tono || 'atencion')
+        + (it.urgencia === 0 ? ' is-late' : '') + '">'
         + '<span class="dash-pend-text">' + esc(it.texto) + '</span>'
         + '<a class="dash-pend-go" href="' + esc(it.href) + '">' + esc(it.accion) + '</a>'
         + '</li>';

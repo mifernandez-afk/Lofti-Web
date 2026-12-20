@@ -1954,6 +1954,87 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
 /* El ritmo vertical de las secciones de portada (104 px) deja huecos
    enormes dentro del panel. Aqui manda la escala de espaciado. §36 */
 .dash-stats, .dash-quick { padding-block: 0; }
+
+/* ═══════════ Panel: bloque principal ═══════════
+   Una columna centrada de 1150 px. Dos columnas en escritorio, 4 a 5: el
+   dinero del mes a la izquierda, lo que se consulta a la derecha. Antes
+   eran cuatro cifras en fila y el botón de pagar caía cinco secciones más
+   abajo que su importe. */
+/* El ancho y el ritmo del panel, acotados a esta página. .shell es global:
+   no se toca aquí. */
+.panel-lofti .shell { max-width: 1150px; }
+.panel-lofti .dash-header { padding: 26px 0 18px; }
+.panel-lofti .dash-pend { margin: 18px auto 0; }
+.panel-lofti .dash-tabs { margin-top: 26px; }
+.dash-principal { padding-block: 0; }
+.dash-cols { display: grid; grid-template-columns: 4fr 5fr; gap: 36px; align-items: start; }
+.dash-cols > * { min-width: 0; }
+
+.dash-dinero { padding: 26px 28px 24px; border-radius: var(--r-lg); border: 1px solid transparent; }
+.dash-dinero--inquilino { background: var(--home-soft); border-color: var(--home); }
+.dash-dinero--propietario { background: var(--people-soft); border-color: var(--people); }
+.dash-dinero--ok { background: var(--surface); border-color: var(--line); }
+.dash-dinero--neutro { background: var(--surface); border-color: var(--line); }
+/* El tono de alerta no pinta la tarjeta de rojo: la enmarca. Un panel rojo
+   entero alarma más de lo que informa. */
+.dash-dinero--alerta { background: var(--paper); border-color: var(--danger); }
+.dash-dinero-cuando { margin: 0 0 6px; font: 500 .9375rem/1.3 var(--sans); color: var(--ink-2); }
+.dash-dinero--alerta .dash-dinero-cuando { color: var(--danger); }
+.dash-dinero-monto { margin: 0; font: 600 2.75rem/1.05 var(--sans); color: var(--ink);
+  letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+  /* Un arriendo de siete cifras no puede romper la tarjeta. */
+  overflow-wrap: anywhere; }
+.dash-dinero-desglose { margin: 8px 0 0; font: 400 1rem/1.45 var(--sans); color: var(--ink-2); }
+.dash-dinero-nota { margin: 8px 0 0; font: 400 .875rem/1.45 var(--sans); color: var(--muted); }
+.dash-dinero-btn { margin-top: 20px; min-height: 48px; }
+
+.dash-col-title { margin: 0 0 12px; font: 600 1.0625rem/1.3 var(--sans); color: var(--ink); }
+.dash-col-vacio { margin: 0; font: 400 .9375rem/1.5 var(--sans); color: var(--muted); }
+.dash-col-pie { display: inline-block; margin-top: 12px; font: 500 .9375rem/1 var(--sans); color: var(--brand); text-decoration: none; }
+.dash-col-pie:hover { text-decoration: underline; }
+
+/* Las filas: título, detalle y a dónde lleva. Tres datos por renglón, no una
+   tarjeta por dato. */
+.dash-fila-list { display: flex; flex-direction: column; border: 1px solid var(--line);
+  border-radius: var(--r-lg); overflow: hidden; background: var(--paper); }
+.dash-fila { display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 15px 18px; min-height: 60px; text-decoration: none; color: var(--ink);
+  border-bottom: 1px solid var(--line); transition: background .12s; }
+.dash-fila:last-child { border-bottom: none; }
+.dash-fila:hover { background: var(--surface); }
+.dash-fila:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.dash-fila-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dash-fila-t { font: 500 1rem/1.35 var(--sans); color: var(--ink); }
+.dash-fila-d { font: 400 .875rem/1.35 var(--sans); color: var(--muted); }
+.dash-fila-a { display: inline-flex; align-items: center; gap: 5px; flex: none;
+  font: 500 .875rem/1 var(--sans); color: var(--brand); }
+
+/* Seguimiento: la fila de ayuda y la rejilla de accesos rápidos decían casi
+   lo mismo en dos sitios. Ahora es una lista sola. */
+.dash-seguimiento { margin-bottom: 4px; padding-block: 0; }
+.dash-seg-head { display: flex; align-items: baseline; justify-content: space-between;
+  gap: 16px; margin: 28px 0 12px; }
+.dash-seg-title { margin: 0; font: 600 1.0625rem/1.3 var(--sans); color: var(--ink); }
+.dash-seg-accion { font: 500 .9375rem/1 var(--sans); color: var(--brand); text-decoration: none; }
+.dash-seg-accion:hover { text-decoration: underline; }
+
+/* El nombre lleva el trazo del rol bajo la línea de base, como los titulares
+   aprobados: no es un resaltador encima del texto. */
+.dash-nombre { background-repeat: no-repeat; background-position: 0 88%;
+  background-size: 100% .38em; padding: 0 .06em; }
+.dash-nombre--inquilino { background-image: linear-gradient(var(--home), var(--home)); }
+.dash-nombre--propietario { background-image: linear-gradient(var(--people-soft), var(--people-soft)); }
+.dash-sep { color: var(--line-strong); }
+.dash-perfil { color: var(--brand); }
+
+@media (max-width: 900px) {
+  /* Una columna, y el importe con su botón antes que nada. */
+  .dash-cols { grid-template-columns: 1fr; gap: 24px; }
+  .dash-dinero { padding: 20px 18px; }
+  .dash-dinero-monto { font-size: 2.25rem; }
+  .dash-seg-head { margin-top: 22px; }
+}
+
 .dash-stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0 0 24px; }
 .dash-stat { display: flex; align-items: center; gap: 12px; padding: 16px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); }
 .dash-stat-value { display: block; font: 600 1.125rem/1.2 var(--sans); color: var(--ink);
@@ -3512,13 +3593,21 @@ main, section, article { min-width: 0; }
 .dash-pend-item {
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
   padding: 14px 16px;
-  background: var(--brand-tint);
-  border: 1px solid var(--brand-soft);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line-strong);
   border-radius: var(--r);
 }
+/* Tres tonos, no uno. Pintar de rojo la visita de mañana y la filtración del
+   baño con el mismo color iguala lo que no es igual, y al tercer aviso rojo
+   el color ya no avisa de nada. La barra lateral lleva el tono; el texto
+   dice siempre qué es, porque el color solo nunca basta. */
+.dash-pend-item--info { border-left-color: var(--home); }
+.dash-pend-item--atencion { border-left-color: var(--warning); }
+.dash-pend-item--urgente { border-left-color: var(--danger); background: var(--brand-tint); }
 /* Lo vencido se distingue sin depender solo del color: lleva su propio texto
    («venció hace N días») desde el JS. */
-.dash-pend-item.is-late { background: var(--brand-tint); border-color: var(--brand-soft); }
+.dash-pend-item.is-late { background: var(--brand-tint); border-left-color: var(--danger); }
 .dash-pend-text { flex: 1 1 220px; font: 400 .9375rem/1.45 var(--sans); color: var(--ink); }
 .dash-pend-go {
   flex: 0 0 auto;
