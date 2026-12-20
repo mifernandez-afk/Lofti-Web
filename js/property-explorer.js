@@ -376,6 +376,19 @@
     return q.tenantTotalConGcClp !== null ? q.tenantTotalConGcClp : q.tenantTotalClp;
   }
 
+  /* El desglose de la lista lateral del mapa. Misma fuente y mismas tres
+     ramas de gastos comunes que cardHTML: 0 es «no tiene», null es «por
+     confirmar», y las dos cosas se dicen distinto. */
+  function desgloseLateral(d) {
+    var q = window.quoteMonthly({
+      rentClp: d.precio, method: 'debit', gastosComunesClp: d.gastosComunes
+    });
+    var t = fmt(q.rentClp) + ' de arriendo + ' + fmt(q.tenantFeeClp) + ' de Lofti';
+    if (q.gastosComunesClp === null) return t + '. Gastos comunes por confirmar.';
+    if (q.gastosComunesClp === 0) return t + '. Sin gastos comunes.';
+    return t + ' + ' + fmt(q.gastosComunesClp) + ' de gastos comunes';
+  }
+
   function cardHTML(d) {
     var photoSrc = (d.photos && d.photos.length) ? esc(d.photos[0].src || d.photos[0]) : null;
     var noPhoto = !photoSrc;
@@ -676,9 +689,10 @@
       + '<span class="sb-title">' + esc(d.titulo) + '</span>'
       + '<span class="sb-meta">' + d.piezas + ' dorm · ' + esc(d.bano) + ' · ' + d.m2 + ' m²</span>'
       + '<span class="sb-price">' + fmt(totalMes(d)) + ' /mes</span>'
-      + '<span class="sb-desglose">' + fmt(d.precio) + ' de arriendo + $10.000 de Lofti'
-        + (d.gastosComunes ? ' + ' + fmt(d.gastosComunes) + ' de gastos comunes' : '')
-      + '</span>'
+      /* Misma fuente que cardHTML: la tarifa sale de quoteMonthly, y los
+         gastos comunes sin declarar se dicen. Sin el aviso, el precio del
+         mapa parecia el total final cuando no lo era. */
+      + '<span class="sb-desglose">' + desgloseLateral(d) + '</span>'
       + '</div>';
   }
 

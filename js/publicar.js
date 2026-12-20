@@ -223,7 +223,8 @@
       + row('Superficie', p.m2 ? p.m2 + ' m²' : 'Sin indicar')
       + row('Amoblado', p.amoblado ? 'Sí' : 'No')
       + row('Arriendo', fmt(p.precio || 0))
-      + row('Gastos comunes', p.gastosComunes ? fmt(p.gastosComunes) : 'Sin indicar')
+      /* 0 es «no tiene», null es «sin indicar». Ver contratos.js. */
+      + row('Gastos comunes', p.gastosComunes == null ? 'Sin indicar' : fmt(p.gastosComunes))
       + row('Disponible desde', humanDate(p.disponible))
       + row('Fotos', (p.photos && p.photos.length) ? String(p.photos.length) : 'Sin fotografías')
       + row('Tú recibes', q ? fmt(q.ownerNetClp) : 'Falta el arriendo')

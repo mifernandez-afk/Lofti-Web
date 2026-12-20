@@ -56,11 +56,13 @@ var LOFTI_DEMO_SERVICE = (function () {
     });
     return {
       rentClp: rentClp,
-      tenantFeeClp: 10000,
+      /* De q, no escrito a mano: si cambia la tarifa, el desglose tiene que
+         seguir sumando el total que esta justo encima. */
+      tenantFeeClp: q.tenantFeeClp,
       tenantTotalClp: q.tenantTotalClp,
       gastosComunesClp: q.gastosComunesClp,
       tenantTotalConGcClp: q.tenantTotalConGcClp,
-      ownerFeeClp: 10000,
+      ownerFeeClp: q.landlordFeeClp,
       gatewayFeeClp: q.ventiFeeClp,
       ownerNetClp: q.ownerNetClp,
       method: method || 'debit',
@@ -430,6 +432,20 @@ var LOFTI_DEMO_SERVICE = (function () {
       var mine = S().userId();
       if (n.tenantId !== mine && n.ownerId !== mine) {
         return { ok: false, error: 'La negociación no pertenece a esta cuenta' };
+      }
+      /* Sin estas guardas, una renta con decimales entraba en localStorage y
+         al repintar quoteMonthly lanzaba: la pagina de negociacion quedaba en
+         blanco, y seguia en blanco en cada recarga porque el valor malo ya
+         estaba guardado. El contrato es el mismo que exige quoteMonthly, y
+         aqui es donde toca, no en una sola pantalla que llame. */
+      if (terms.rentClp != null && (!Number.isSafeInteger(terms.rentClp) || terms.rentClp <= 0)) {
+        return { ok: false, error: 'La renta debe ser un entero positivo en CLP' };
+      }
+      if (terms.depositClp != null && (!Number.isSafeInteger(terms.depositClp) || terms.depositClp < 0)) {
+        return { ok: false, error: 'La garantía debe ser un entero en CLP, cero o más' };
+      }
+      if (terms.months != null && (!Number.isSafeInteger(terms.months) || terms.months < 1 || terms.months > 60)) {
+        return { ok: false, error: 'La duración debe ser un entero de 1 a 60 meses' };
       }
       var changed = false;
       ['rentClp', 'depositClp', 'startDate', 'months'].forEach(function (k) {
@@ -1157,9 +1173,23 @@ var LOFTI_DEMO_SERVICE = (function () {
       if (!Number.isSafeInteger(montoClp) || montoClp <= 0) {
         return { ok: false, error: 'El monto devuelto debe ser un entero positivo en CLP' };
       }
+      /* El tope es lo que queda sin controversia, no el saldo entero: con un
+         descuento aceptado de 200.000 sobre 450.000, devolver los 450.000
+         dejaba el control en 650.000 contra una base de 450.000, la ficha en
+         `cuadra: false` y la garantia sin forma de cerrar, porque no hay
+         ninguna funcion que anule una devolucion. El recorte lo hace
+         conciliarGarantia, que es quien ya sabe el orden de las cubetas.
+         `yaDevuelto` suma todas las devoluciones, con constancia o sin ella,
+         para que las que no constan tampoco se puedan apilar. */
+      var cuentas = window.conciliarGarantia({
+        respaldadoClp: g.respaldadoClp,
+        reajusteClp: g.reajusteClp || 0,
+        descuentos: g.descuentos || [],
+        devoluciones: g.devoluciones || []
+      });
       var yaDevuelto = (g.devoluciones || []).reduce(function (a, x) { return a + x.montoClp; }, 0);
-      if (yaDevuelto + montoClp > g.respaldadoClp + (g.reajusteClp || 0)) {
-        return { ok: false, error: 'La suma de devoluciones superaría el saldo respaldado.' };
+      if (yaDevuelto + montoClp > cuentas.sinControversiaClp) {
+        return { ok: false, error: 'La devolución superaría lo que no está en controversia.' };
       }
       g.devoluciones = g.devoluciones || [];
       g.devoluciones.push({

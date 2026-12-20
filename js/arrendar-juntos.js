@@ -575,7 +575,11 @@
     }
 
     amounts.forEach(function(a, i){
-      html += '<dt>Integrante ' + (i + 1) + ' paga</dt><dd>' + monto('budget-m' + i, a + 10000) + '/mes (incluye fee)</dd>';
+      /* Sumaba 10.000 a cada aporte despues de haberlos restado del arriendo
+         maximo: tres personas que declaran 200.000 cada una veian «cada uno
+         paga 210.000», que son 630.000, 30.000 mas de lo que dijeron que
+         podian pagar. El aporte declarado ya es lo que paga. */
+      html += '<dt>Integrante ' + (i + 1) + ' paga</dt><dd>' + monto('budget-m' + i, a) + '/mes</dd>';
     });
 
     dlEl.innerHTML = html;

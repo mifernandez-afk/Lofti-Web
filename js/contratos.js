@@ -125,7 +125,10 @@
       durationMonths: c.months,
       startDate: c.startDate,
       depositMonths: c.rentClp ? Math.round((c.depositClp || 0) / c.rentClp) : 0,
-      commonExpenses: prop.gastosComunes ? fmt(prop.gastosComunes) + ' al mes' : 'No definido en la demostración',
+      /* `== null`, no la verdad del valor: 0 es «no tiene» y null es «no se
+         declaro». Con `?` la casa de Las Condes, que tiene 0, decia aqui «no
+         definido» y en la ficha «$0 · no tiene». */
+      commonExpenses: prop.gastosComunes == null ? 'No definido en la demostración' : fmt(prop.gastosComunes) + ' al mes',
       pets: 'No definido en la demostración',
       createdAt: c.tenantAcceptedAt || null,
       tenantSigned: !!(c.tenantSignedAt || c.signedAt),

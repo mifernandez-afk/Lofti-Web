@@ -1048,7 +1048,62 @@ test('las devoluciones no pueden superar el saldo respaldado', () => {
   assert.equal(SERVICE.registrarDevolucionGarantia(cid, 450000, 'c-1').ok, true);
   const extra = SERVICE.registrarDevolucionGarantia(cid, 1000, 'c-2');
   assert.equal(extra.ok, false);
-  assert.match(extra.error, /superaría el saldo respaldado/);
+  assert.match(extra.error, /no está en controversia/);
+});
+
+/* El fallo que esta prueba fija: el tope miraba el saldo entero y no lo que
+   quedaba libre, asi que con un descuento aceptado se podia devolver de mas y
+   dejar la garantia descuadrada para siempre, porque no hay ninguna funcion
+   que anule una devolucion. */
+test('una devolución no puede superar lo que no está en controversia', () => {
+  freshActivity('ARRENDADOR');
+  const cid = SERVICE.myContracts()[0].id;
+  const base = SERVICE.fichaGarantia(cid).cuentas.baseClp;
+  assert.equal(base, 450000);
+
+  assert.equal(
+    SERVICE.proponerDescuentoGarantia(cid, 'Daño en el muro', 200000).ok, true);
+
+  /* El aportante es la otra cuenta del mismo dataset: acepta el descuento. */
+  SESSION.setRole('inquilino');
+  const dsc = SERVICE.fichaGarantia(cid).guarantee.descuentos[0];
+  assert.equal(SERVICE.responderDescuentoGarantia(cid, dsc.id, 'aceptado').ok, true);
+
+  freshOwnerSameData();
+  assert.equal(SERVICE.fichaGarantia(cid).cuentas.sinControversiaClp, 250000);
+
+  const demas = SERVICE.registrarDevolucionGarantia(cid, 450000, 'c-1');
+  assert.equal(demas.ok, false, 'el saldo entero con un descuento ya aceptado');
+
+  const justo = SERVICE.registrarDevolucionGarantia(cid, 250000, 'c-1');
+  assert.equal(justo.ok, true);
+  const cuentas = SERVICE.fichaGarantia(cid).cuentas;
+  assert.equal(cuentas.cuadra, true);
+  assert.equal(cuentas.controlClp, cuentas.baseClp);
+});
+
+/* proposeTerms no comprobaba nada: una renta con decimales entraba en
+   localStorage y al repintar quoteMonthly lanzaba, dejando la pagina de
+   negociacion en blanco en cada recarga. */
+test('proposeTerms rechaza los términos que quoteMonthly no admite', () => {
+  const svc = freshActivity('INQUILINO');
+  const n = svc.myNegotiations()[0];
+  assert.ok(n, 'hace falta una negociación en el escenario');
+
+  const conDecimales = svc.proposeTerms(n.id, { rentClp: 450000.5 });
+  assert.equal(conDecimales.ok, false);
+  assert.match(conDecimales.error, /entero positivo/);
+
+  assert.equal(svc.proposeTerms(n.id, { rentClp: 0 }).ok, false);
+  assert.equal(svc.proposeTerms(n.id, { depositClp: -780000 }).ok, false);
+  assert.equal(svc.proposeTerms(n.id, { months: 0 }).ok, false);
+  assert.equal(svc.proposeTerms(n.id, { months: 61 }).ok, false);
+
+  /* Lo bueno sigue pasando, y la renta mala no se guardó por el camino. */
+  const bien = svc.proposeTerms(n.id, { rentClp: 460000, months: 12 });
+  assert.equal(bien.ok, true);
+  assert.equal(bien.negotiation.rentClp, 460000);
+  assert.doesNotThrow(() => svc.quote(svc.myNegotiations()[0].rentClp));
 });
 
 test('la recepción confirmada no se sobrescribe informando otra entrega', () => {
