@@ -848,12 +848,7 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
 
 .hero-vias { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .hero-via { padding: 16px 18px; background: var(--paper);
-  border: 1px solid var(--line); border-radius: var(--r-lg);
-  /* El filete de color es el mismo que marca cada rol en el resto del sitio.
-     No queda solo: cada recorrido lleva además su propio título. */
-  border-left: 3px solid var(--line-strong); }
-.hero-via--together { border-left-color: var(--accent-together); }
-.hero-via--owner { border-left-color: var(--accent-owner); }
+  border: 1px solid var(--line); border-radius: var(--r-lg); }
 .hero-via h2 { font: 500 1.0625rem/1.3 var(--sans); color: var(--ink); margin: 0 0 4px; }
 .hero-via p { margin: 0; font: 400 .9375rem/1.5 var(--sans); color: var(--muted); }
 .hero-via a { display: inline-flex; align-items: center; min-height: 44px;
