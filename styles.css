@@ -3105,7 +3105,15 @@ input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="
 .neg-main { height: auto; }
 .neg-content { overflow: visible; }
 .neg-chat { max-height: 340px; overflow-y: auto; }
-.neg-sidebar { position: sticky; top: 0; align-self: start; max-height: calc(100dvh - 80px); overflow-y: auto; }
+/* La lateral se pega bajo la barra (70px, no 0: con top:0 se metía debajo) y
+   ocupa la pantalla entera, para que su crema llegue al final de la columna.
+   Antes `align-self: start` la dejaba del alto de su contenido —319px dentro
+   de una columna de 894— y bajo las dos postulaciones quedaba un hueco blanco
+   de 575px. Va en consulta de escritorio: sin ella, la regla pisaba el
+   min-height que el móvil necesita para descontar la barra inferior. */
+@media (min-width: 769px) {
+  .neg-sidebar { position: sticky; top: var(--alto-barra, 70px); align-self: start; height: calc(100dvh - var(--alto-barra, 70px)); overflow-y: auto; }
+}
 .neg-empty[hidden] { display: none; }
 .msg-empty[hidden] { display: none; }
 
