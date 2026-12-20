@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; frame-src 'self'; object-src 'none'; base-uri 'self'">
+<title>Propuestas del bloque C · antes y después | Lofti</title>
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="propuestas.css">
+</head>
+<body>
+
+<div class="pv-cinta">
+  Propuestas del bloque C · V11 · esta carpeta está en <code>.vercelignore</code> y no se despliega
+</div>
+
+<div class="pv-marco">
+
+  <h1 class="pv-titulo">Antes y después</h1>
+  <p class="pv-sub">A la izquierda la página actual, tal como está servida ahora
+  mismo. A la derecha la propuesta. Las dos son HTML de verdad con los estilos
+  del proyecto, no imágenes: puedes desplazarlas y probarlas. El botón de
+  arriba cambia el ancho entre escritorio y 390 px.</p>
+
+  <p class="pv-nota"><strong>Nada de esto está en la rama principal.</strong>
+  Los seis grupos del bloque C se dejan aquí para que los revises. Si apruebas
+  alguno, se implementa después sobre las páginas reales, con sus datos y su
+  lógica, no copiando este HTML.</p>
+
+  <div class="pv-ancho" role="group" aria-label="Ancho de la vista previa">
+    <button type="button" id="pv-ancho-escritorio" aria-pressed="true">Escritorio</button>
+    <button type="button" id="pv-ancho-movil" aria-pressed="false">390 px</button>
+  </div>
+
+  <section>
+    <h2 class="pv-titulo" style="font-size:1.25rem">1 · Ficha de vivienda y guardados</h2>
+    <p class="pv-sub">La ficha repite dormitorios, baños y superficie: una vez
+    bajo el título y otra en la tabla de datos. La propuesta deja una sola
+    línea de atributos y la misma jerarquía en los dos sitios: foto, comuna,
+    costo total mensual, desglose. Distingue gastos comunes en cero de
+    gastos comunes sin informar. En el móvil «Postular» manda y no se cubre
+    con la barra inferior. En guardados, quitar se puede deshacer.</p>
+    <div class="pv-par">
+      <div><p class="pv-col-t">Antes</p>
+        <div class="pv-marco-iframe"><iframe title="Ficha actual" src="http://localhost:8080/propiedad?id=1" loading="lazy"></iframe></div></div>
+      <div><p class="pv-col-t pv-col-t--nueva">Propuesta</p>
+        <div class="pv-marco-iframe"><iframe title="Ficha propuesta" src="propiedad.html" loading="lazy"></iframe></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="pv-titulo" style="font-size:1.25rem">2 · Portada y precios</h2>
+    <p class="pv-sub">Las tres tarjetas largas empujan la panorámica fuera de
+    la primera pantalla del móvil: pasan a tres entradas de una línea, con los
+    mismos tres recorridos y el mismo banner. En precios, el simulador va
+    primero en el móvil y se dice quién paga, quién recibe y por qué período,
+    sin fijar montos nuevos.</p>
+    <div class="pv-par">
+      <div><p class="pv-col-t">Antes</p>
+        <div class="pv-marco-iframe"><iframe title="Portada actual" src="http://localhost:8080/" loading="lazy"></iframe></div></div>
+      <div><p class="pv-col-t pv-col-t--nueva">Propuesta</p>
+        <div class="pv-marco-iframe"><iframe title="Portada propuesta" src="portada.html" loading="lazy"></iframe></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="pv-titulo" style="font-size:1.25rem">3 · Garantía</h2>
+    <p class="pv-sub">Seis filas planas de conciliación en las que lo declarado
+    por una parte, lo confirmado por las dos y lo que nadie ha verificado pesan
+    igual. La propuesta separa los tres estados, pone arriba el resumen —monto,
+    aportante, receptor, fecha— y, antes que nada, quién tiene el dinero. La
+    conciliación al peso y los comprobantes bajan a segundo nivel.</p>
+    <div class="pv-par">
+      <div><p class="pv-col-t">Antes</p>
+        <div class="pv-marco-iframe"><iframe title="Garantía actual" src="http://localhost:8080/garantia" loading="lazy"></iframe></div></div>
+      <div><p class="pv-col-t pv-col-t--nueva">Propuesta</p>
+        <div class="pv-marco-iframe"><iframe title="Garantía propuesta" src="garantia.html" loading="lazy"></iframe></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="pv-titulo" style="font-size:1.25rem">4 · Ayuda, reportar y preguntas</h2>
+    <p class="pv-sub">El problema a resolver va primero: hoy la introducción
+    ocupa casi una pantalla antes de la primera opción. Se acorta el espacio,
+    no los avisos. Las instrucciones de emergencia no se tocan. Las preguntas
+    se agrupan y no llevan buscador, porque un campo que no filtra de verdad es
+    peor que ninguno.</p>
+    <div class="pv-par">
+      <div><p class="pv-col-t">Antes</p>
+        <div class="pv-marco-iframe"><iframe title="Ayuda actual" src="http://localhost:8080/ayuda" loading="lazy"></iframe></div></div>
+      <div><p class="pv-col-t pv-col-t--nueva">Propuesta</p>
+        <div class="pv-marco-iframe"><iframe title="Ayuda propuesta" src="ayuda.html" loading="lazy"></iframe></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="pv-titulo" style="font-size:1.25rem">5 · Registro, invitar y perfil</h2>
+    <p class="pv-sub">El paso tiene nombre y el avance se lee. Etiquetas
+    visibles sobre cada campo. Los selectores de rol usan los dos únicos
+    términos de la interfaz, inquilino y propietario. Editar perfil sigue
+    accesible después de cambiar de panel. Sin ilustraciones que desplacen la
+    acción.</p>
+    <div class="pv-par">
+      <div><p class="pv-col-t">Antes</p>
+        <div class="pv-marco-iframe"><iframe title="Registro actual" src="http://localhost:8080/registro" loading="lazy"></iframe></div></div>
+      <div><p class="pv-col-t pv-col-t--nueva">Propuesta</p>
+        <div class="pv-marco-iframe"><iframe title="Cuenta propuesta" src="cuenta.html" loading="lazy"></iframe></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="pv-titulo" style="font-size:1.25rem">6 · Precios</h2>
+    <p class="pv-sub">La propuesta de precios va dentro de la misma página que
+    la portada, más abajo: comparte con ella la fuente de los montos.</p>
+    <div class="pv-par">
+      <div><p class="pv-col-t">Antes</p>
+        <div class="pv-marco-iframe"><iframe title="Precios actual" src="http://localhost:8080/precios" loading="lazy"></iframe></div></div>
+      <div><p class="pv-col-t pv-col-t--nueva">Propuesta</p>
+        <div class="pv-marco-iframe"><iframe title="Precios propuesta" src="portada.html#precios" loading="lazy"></iframe></div></div>
+    </div>
+  </section>
+
+  <p class="pv-nota"><strong>Si el lado «antes» sale en blanco</strong>
+  Necesita el servidor local en el puerto 8080: <code>npx serve . -p 8080</code>
+  desde la raíz del proyecto. El lado derecho no lo necesita.</p>
+
+</div>
+
+<script>
+/* Cambiar el ancho de todas las vistas a la vez. Sin librerías: es una
+   página de revisión, no parte del sitio. */
+(function () {
+  var marco = document.querySelector('.pv-marco');
+  var bEsc = document.getElementById('pv-ancho-escritorio');
+  var bMov = document.getElementById('pv-ancho-movil');
+  function poner(movil) {
+    marco.classList.toggle('pv-estrecho', movil);
+    bEsc.setAttribute('aria-pressed', String(!movil));
+    bMov.setAttribute('aria-pressed', String(movil));
+  }
+  bEsc.addEventListener('click', function () { poner(false); });
+  bMov.addEventListener('click', function () { poner(true); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'">
+<title>Propuesta · Portada | Lofti</title>
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="propuestas.css">
+</head>
+<body>
+
+<div class="pv-cinta">Propuesta del bloque C · no forma parte del sitio · datos de ejemplo</div>
+
+<div class="pv-marco">
+
+  <h1 class="pv-titulo">Portada</h1>
+  <p class="pv-sub">Las tres tarjetas largas empujan la panorámica fuera de la
+  primera pantalla del móvil. Se conservan los tres recorridos, el logo y la
+  cordillera del pie; el banner es el mismo y no se reutiliza ningún otro en el
+  mismo inicio. Lo que cambia es el largo del texto y el tamaño de las tres
+  entradas.</p>
+
+  <p class="pv-nota"><strong>La frase del hero sigue pendiente de validación comercial</strong>
+  «Lofti cobra el arriendo cada mes» y «Lofti no recibe la renta» no pueden ser
+  las dos ciertas. Aquí se usa la provisional, la misma que ya quedó en la
+  portada real.</p>
+
+  <section class="pvi-hero">
+    <img src="../img/hero-santiago.webp" alt="" width="1440" height="600">
+    <div class="pvi-hero-txt">
+      <h1>Encontrar hogar debería ser más fácil</h1>
+      <p>Revisa tu arriendo, los acuerdos y los pagos en un solo lugar.</p>
+      <a class="btn btn-brand" href="#buscar" style="min-height:48px">Buscar vivienda</a>
+    </div>
+  </section>
+
+  <!-- Tres caminos cortos, no tres tarjetas largas. Mismo destino, mismo
+       orden, mismas palabras clave. -->
+  <nav class="pvi-caminos" aria-label="Tres caminos">
+    <a class="pvi-camino" href="#arrendar">
+      <b>Quiero arrendar</b>
+      <span>Busca por comuna y presupuesto</span>
+    </a>
+    <a class="pvi-camino" href="#publicar">
+      <b>Tengo una propiedad</b>
+      <span>Publícala y revisa quién postula</span>
+    </a>
+    <a class="pvi-camino" href="#juntos">
+      <b>Arrendar juntos</b>
+      <span>Busca con quién compartir</span>
+    </a>
+  </nav>
+
+  <p class="pv-nota" style="margin-top:28px"><strong>Qué se conserva</strong>
+  El skyline y el gradiente del hero, la cordillera del pie, los cuatro
+  paisajes aprobados y el reparto de personajes. Esta propuesta no toca
+  ninguno: solo acorta el texto y convierte las tres tarjetas en tres entradas
+  de una línea, para que la panorámica entre en la primera pantalla de un
+  teléfono de 390 × 844.</p>
+
+  <hr style="margin:46px 0;border:none;border-top:1px solid var(--line)">
+
+  <h2 class="pv-titulo">Precios</h2>
+  <p class="pv-sub">En el móvil el simulador va primero: es a lo que se entra.
+  Los montos salen de la misma fuente que la ficha y el panel
+  (<code>quoteMonthly</code>); aquí están escritos a mano solo para la vista
+  previa. No se fija ningún precio nuevo ni se cambia ninguna condición.</p>
+
+  <div class="pvpr-cols">
+    <div>
+      <h2 style="margin:0 0 10px;font:600 1.25rem/1.3 var(--sans)">Quién paga qué</h2>
+      <ul class="pvpr-quien">
+        <li><b>Inquilino</b><span>Paga el arriendo más $10.000 de Lofti, cada mes, mientras el contrato esté vigente.</span></li>
+        <li><b>Propietario</b><span>Recibe el arriendo menos $10.000 de Lofti, cada mes, mientras el contrato esté vigente.</span></li>
+        <li><b>Pasarela</b><span>La comisión de procesamiento la cobra la pasarela al propietario, y depende del medio con que se pague. No es ingreso de Lofti.</span></li>
+        <li><b>Garantía</b><span>Se acuerda entre las partes. Lofti no la recibe, no la retiene y no la devuelve.</span></li>
+      </ul>
+      <p class="muted" style="margin-top:16px;font-size:.875rem">
+        Los gastos comunes y los servicios básicos se pagan aparte, a quien
+        corresponda, y no pasan por Lofti.
+      </p>
+    </div>
+
+    <div class="pvpr-sim">
+      <h2>Simulador</h2>
+      <div class="pvr-campo" style="max-width:none">
+        <label for="pv-renta">Arriendo mensual</label>
+        <input id="pv-renta" type="text" inputmode="numeric" value="$450.000" readonly>
+        <span class="pvr-ayuda">Vista previa: el valor no se recalcula aquí.</span>
+      </div>
+      <p class="pvpr-fila"><span>Arriendo</span><b>$450.000</b></p>
+      <p class="pvpr-fila"><span>Tarifa Lofti, inquilino</span><b>+ $10.000</b></p>
+      <p class="pvpr-fila pvpr-fila--total"><span>Paga el inquilino</span><b>$460.000</b></p>
+      <p class="pvpr-fila" style="margin-top:18px"><span>Tarifa Lofti, propietario</span><b>− $10.000</b></p>
+      <p class="pvpr-fila"><span>Comisión de pasarela, estimada</span><b>− $9.282</b></p>
+      <p class="pvpr-fila pvpr-fila--total"><span>Recibe el propietario</span><b>$430.718</b></p>
+      <p class="muted" style="margin-top:12px;font:400 .8125rem/1.45 var(--sans)">
+        La comisión de pasarela es referencial y depende del medio de pago.
+        Lofti no la cobra ni la retiene.
+      </p>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

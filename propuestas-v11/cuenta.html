@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'">
+<title>Propuesta · Registro, invitar y perfil | Lofti</title>
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="propuestas.css">
+</head>
+<body>
+
+<div class="pv-cinta">Propuesta del bloque C · no forma parte del sitio · datos de ejemplo</div>
+
+<div class="pv-marco">
+
+  <h1 class="pv-titulo">Registro</h1>
+  <p class="pv-sub">El paso tiene nombre y el avance se lee. Etiquetas visibles
+  sobre cada campo, nunca dentro. Sin ilustración en la columna del formulario:
+  desplaza la acción sin aportar nada.</p>
+
+  <div class="pvr-pasos">
+    <span class="pvr-paso">1. Tus datos</span>
+    <span class="pvr-paso" aria-current="step">2. Cómo vas a usar Lofti</span>
+    <span class="pvr-paso">3. Verificación</span>
+  </div>
+  <div class="pvr-barra"><i style="width:66%"></i></div>
+  <p class="pvr-nombre-paso">Paso 2 de 3 · Cómo vas a usar Lofti</p>
+
+  <fieldset style="border:none;padding:0;margin:0 0 22px">
+    <legend style="padding:0;margin-bottom:8px;font:500 .9375rem/1.3 var(--sans)">
+      ¿Desde qué lado entras?
+    </legend>
+    <div class="pvr-roles">
+      <button type="button" class="pvr-rol" aria-pressed="true">
+        <b>Inquilino</b><span>Busco vivienda o ya arriendo una</span>
+      </button>
+      <button type="button" class="pvr-rol" aria-pressed="false">
+        <b>Propietario</b><span>Tengo una vivienda para arrendar</span>
+      </button>
+    </div>
+    <p class="pvr-ayuda" style="margin-top:8px">
+      Los mismos dos términos en toda la aplicación: inquilino y propietario.
+      Puedes cambiar de lado después, desde el menú de cuenta.
+    </p>
+  </fieldset>
+
+  <div class="pvr-campo">
+    <label for="pv-comuna">Comuna donde buscas</label>
+    <select id="pv-comuna">
+      <option>Ñuñoa</option><option>Providencia</option><option>Santiago Centro</option>
+    </select>
+  </div>
+
+  <div class="pvr-campo">
+    <label for="pv-presu">Presupuesto mensual</label>
+    <input id="pv-presu" type="text" inputmode="numeric" placeholder="450.000">
+    <span class="pvr-ayuda">Es el arriendo, sin la tarifa de Lofti ni los gastos comunes.</span>
+  </div>
+
+  <div style="display:flex;gap:10px;margin-top:22px">
+    <button type="button" class="btn btn-ghost" style="min-height:48px">Atrás</button>
+    <button type="button" class="btn btn-brand" style="min-height:48px">Continuar</button>
+  </div>
+
+  <hr style="margin:46px 0;border:none;border-top:1px solid var(--line)">
+
+  <h2 class="pv-titulo">Invitar</h2>
+  <p class="pv-sub">Mismo patrón de pasos y mismas etiquetas visibles. Una sola
+  acción principal.</p>
+
+  <div class="pvr-pasos">
+    <span class="pvr-paso" aria-current="step">1. A quién invitas</span>
+    <span class="pvr-paso">2. Revisar y enviar</span>
+  </div>
+  <div class="pvr-barra"><i style="width:50%"></i></div>
+  <p class="pvr-nombre-paso">Paso 1 de 2 · A quién invitas</p>
+
+  <div class="pvr-campo">
+    <label for="pv-nombre">Nombre de la persona</label>
+    <input id="pv-nombre" type="text" placeholder="Martín Soto">
+  </div>
+  <div class="pvr-campo">
+    <label for="pv-correo">Correo</label>
+    <input id="pv-correo" type="email" placeholder="nombre@correo.cl">
+    <span class="pvr-ayuda">En la demostración no se envía ningún correo real.</span>
+  </div>
+  <button type="button" class="btn btn-brand" style="min-height:48px">Continuar</button>
+
+  <hr style="margin:46px 0;border:none;border-top:1px solid var(--line)">
+
+  <h2 class="pv-titulo">Perfil</h2>
+  <p class="pv-sub">Editar el perfil sigue accesible después de cambiar de
+  panel: el enlace está en la cabecera del perfil y en el saludo del panel, y
+  no desaparece al pasar de inquilino a propietario.</p>
+
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:8px">
+    <div class="av av-lg">MS</div>
+    <div>
+      <h2 style="margin:0;font:600 1.5rem/1.2 var(--sans)">Martín Soto</h2>
+      <p style="margin:2px 0 0;font:400 .9375rem/1.4 var(--sans);color:var(--muted)">
+        Inquilino · Mi hogar · Ñuñoa
+      </p>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px">
+    <button type="button" class="btn btn-brand btn-sm" style="min-height:44px">Editar perfil</button>
+    <button type="button" class="btn btn-ghost btn-sm" style="min-height:44px">Ver como propietario</button>
+  </div>
+
+  <div class="pvr-campo">
+    <label for="pv-tel">Teléfono</label>
+    <input id="pv-tel" type="tel" value="+56 9 1234 5678">
+    <span class="pvr-ayuda">Lo ve la otra parte del contrato, nadie más.</span>
+  </div>
+  <div class="pvr-campo">
+    <label for="pv-rut">RUT</label>
+    <input id="pv-rut" type="text" value="12.345.678-9">
+    <span class="pvr-ayuda">Se usa en el contrato. No se pide clave del SII ni clave bancaria.</span>
+  </div>
+
+  <p class="pv-nota" style="margin-top:26px"><strong>Lo que esta propuesta no hace</strong>
+  No añade ilustraciones a ninguna de las tres pantallas, no cambia los campos
+  que se piden ni añade ninguno, y no toca la verificación de identidad, que
+  sigue pendiente de un proveedor real.</p>
+
+</div>
+</body>
+</html>

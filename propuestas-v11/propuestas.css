@@ -1,0 +1,207 @@
+/* Propuestas del bloque C — Lofti V11
+   ──────────────────────────────────────────────────────────────────────
+   Estas hojas NO forman parte del sitio. La carpeta está en .vercelignore
+   y no se despliega. Todo lo de aquí se apoya en ../styles.css: los
+   colores, las tipografías y los componentes son los del proyecto. Lo
+   único nuevo son estas reglas, y solo existen para enseñar la propuesta.
+
+   Nada de esto entra en la rama principal sin tu revisión. */
+
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+
+.pv-marco { max-width: 1150px; margin-inline: auto; padding: 24px 20px 60px; }
+.pv-cinta {
+  background: var(--brand); color: #fff; padding: 10px 20px;
+  font: 500 .8125rem/1.4 var(--sans);
+}
+.pv-cinta a { color: #fff; }
+.pv-titulo { margin: 24px 0 4px; font: 600 1.5rem/1.2 var(--sans); }
+.pv-sub { margin: 0 0 26px; font: 400 1rem/1.55 var(--sans); color: var(--muted); max-width: 70ch; }
+.pv-nota { margin: 0 0 22px; padding: 14px 16px; background: var(--surface);
+  border: 1px solid var(--line); border-left: 3px solid var(--match);
+  border-radius: var(--r); font: 400 .9375rem/1.55 var(--sans); max-width: 78ch; }
+.pv-nota strong { display: block; margin-bottom: 4px; }
+
+/* ── El comparador: antes a la izquierda, propuesta a la derecha ── */
+.pv-par { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 34px; }
+.pv-par > * { min-width: 0; }
+.pv-col-t { margin: 0 0 8px; font: 600 .875rem/1 var(--sans); color: var(--muted); }
+.pv-col-t--nueva { color: var(--brand); }
+.pv-marco-iframe { border: 1px solid var(--line-strong); border-radius: var(--r-lg);
+  overflow: hidden; background: var(--surface); }
+.pv-marco-iframe iframe { display: block; width: 100%; height: 640px; border: 0; background: var(--paper); }
+.pv-ancho { display: flex; gap: 8px; margin-bottom: 14px; }
+.pv-ancho button { padding: 8px 14px; min-height: 44px; font: 500 .875rem/1 var(--sans);
+  background: var(--paper); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 999px; cursor: pointer; }
+.pv-ancho button[aria-pressed="true"] { background: var(--brand-tint); border-color: var(--brand); color: var(--brand); }
+.pv-ancho button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.pv-estrecho .pv-marco-iframe { max-width: 390px; }
+@media (max-width: 900px) { .pv-par { grid-template-columns: 1fr; } }
+
+/* ── 1. Ficha de vivienda y guardados ── */
+.pvp-ficha { display: grid; grid-template-columns: 5fr 4fr; gap: 28px; align-items: start; }
+.pvp-foto { aspect-ratio: 4/3; background: var(--surface); border-radius: var(--r-lg);
+  overflow: hidden; display: grid; place-items: center; color: var(--muted);
+  font: 400 .875rem/1 var(--sans); }
+.pvp-foto img { width: 100%; height: 100%; object-fit: cover; }
+.pvp-comuna { margin: 0 0 2px; font: 500 .9375rem/1.3 var(--sans); color: var(--home-ink); }
+.pvp-titulo { margin: 0 0 10px; font: 600 1.5rem/1.2 var(--sans); }
+/* UNA línea de atributos. Hoy dormitorios, baños y superficie salen dos
+   veces: en esta línea y otra vez en la tabla de datos de abajo. */
+.pvp-attr { margin: 0 0 18px; font: 400 .9375rem/1.4 var(--sans); color: var(--ink-2); }
+.pvp-precio { font: 600 2.25rem/1.05 var(--sans); letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums; }
+.pvp-precio-u { font: 400 1rem/1 var(--sans); color: var(--muted); }
+.pvp-etq { display: block; margin-bottom: 2px; font: 400 .8125rem/1.3 var(--sans); color: var(--muted); }
+.pvp-desglose { margin: 10px 0 0; padding: 0; list-style: none; }
+.pvp-desglose li { display: flex; justify-content: space-between; gap: 16px;
+  padding: 7px 0; font: 400 .9375rem/1.4 var(--sans); border-bottom: 1px solid var(--line); }
+.pvp-desglose li:last-child { border-bottom: none; }
+.pvp-desglose b { font-variant-numeric: tabular-nums; }
+.pvp-sininf { color: var(--muted); font-style: normal; }
+.pvp-datos { margin: 18px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; }
+.pvp-dato span { display: block; font: 400 .8125rem/1.3 var(--sans); color: var(--muted); }
+.pvp-dato b { font: 500 .9375rem/1.4 var(--sans); }
+.pvp-acciones { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+.pvp-acciones .btn { min-height: 48px; }
+@media (max-width: 760px) {
+  .pvp-ficha { grid-template-columns: 1fr; gap: 18px; }
+  .pvp-precio { font-size: 1.875rem; }
+  /* «Postular» manda y no se esconde bajo la barra inferior; las otras dos
+     quedan visibles a su lado. */
+  .pvp-acciones { position: sticky; bottom: calc(56px + env(safe-area-inset-bottom));
+    background: var(--paper); padding: 10px 0; border-top: 1px solid var(--line); z-index: 2; }
+  .pvp-acciones .btn:first-child { flex: 1 1 100%; }
+  .pvp-acciones .btn:not(:first-child) { flex: 1 1 0; }
+}
+
+.pvg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.pvg-card { border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; background: var(--paper); }
+.pvg-card-foto { aspect-ratio: 4/3; background: var(--surface); }
+.pvg-card-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pvg-card-cuerpo { padding: 12px 14px 14px; }
+.pvg-card-comuna { font: 500 .875rem/1.3 var(--sans); color: var(--home-ink); }
+.pvg-card-attr { margin: 2px 0 8px; font: 400 .8125rem/1.35 var(--sans); color: var(--muted); }
+.pvg-card-precio { font: 600 1.125rem/1.2 var(--sans); font-variant-numeric: tabular-nums; }
+.pvg-card-etq { font: 400 .75rem/1.3 var(--sans); color: var(--muted); }
+.pvg-quitar { margin-top: 10px; background: none; border: none; padding: 6px 0; min-height: 44px;
+  font: 500 .875rem/1 var(--sans); color: var(--brand); cursor: pointer; }
+.pvg-deshacer { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px; background: var(--surface); border: 1px dashed var(--line-strong);
+  border-radius: var(--r-lg); font: 400 .9375rem/1.4 var(--sans); }
+
+/* ── 2. Portada ── */
+.pvi-hero { position: relative; border-radius: var(--r-lg); overflow: hidden;
+  background: var(--home-soft); min-height: 300px; display: grid; align-items: end; }
+.pvi-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pvi-hero-txt { position: relative; padding: 28px; background: linear-gradient(transparent, rgba(255,255,255,.92) 42%); }
+.pvi-hero h1 { margin: 0 0 8px; font: 600 2rem/1.15 var(--sans); letter-spacing: -.02em; }
+.pvi-hero p { margin: 0 0 16px; font: 400 1.0625rem/1.5 var(--sans); color: var(--ink-2); max-width: 44ch; }
+/* Tres caminos en una fila corta: hoy son tres tarjetas largas que en el
+   móvil empujan la panorámica fuera de la primera pantalla. */
+.pvi-caminos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+.pvi-camino { display: block; padding: 16px 18px; min-height: 44px; text-decoration: none;
+  color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: var(--r-lg); transition: border-color .15s; }
+.pvi-camino:hover { border-color: var(--brand); }
+.pvi-camino b { display: block; font: 600 1rem/1.3 var(--sans); margin-bottom: 3px; }
+.pvi-camino span { font: 400 .875rem/1.4 var(--sans); color: var(--muted); }
+@media (max-width: 760px) {
+  .pvi-caminos { grid-template-columns: 1fr; gap: 10px; }
+  .pvi-hero h1 { font-size: 1.75rem; }
+  .pvi-camino { padding: 13px 16px; }
+}
+
+/* ── 3. Garantía ── */
+/* Tres estados, no una tabla plana de seis filas: lo declarado, lo
+   confirmado y lo que falta por verificar. */
+.pvga-resumen { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+.pvga-dato { padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+.pvga-dato span { display: block; font: 400 .8125rem/1.3 var(--sans); color: var(--muted); margin-bottom: 3px; }
+.pvga-dato b { font: 600 1.0625rem/1.3 var(--sans); font-variant-numeric: tabular-nums; }
+.pvga-quien { font: 600 1.5rem/1.1 var(--sans); }
+.pvga-estados { display: grid; gap: 10px; margin-bottom: 20px; }
+.pvga-estado { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px;
+  background: var(--paper); border: 1px solid var(--line);
+  border-left: 3px solid var(--line-strong); border-radius: var(--r); }
+.pvga-estado--confirmado { border-left-color: var(--success); }
+.pvga-estado--declarado { border-left-color: var(--home); }
+.pvga-estado--porverificar { border-left-color: var(--warning); }
+.pvga-estado-t { font: 500 1rem/1.35 var(--sans); }
+.pvga-estado-d { font: 400 .875rem/1.45 var(--sans); color: var(--muted); }
+.pvga-estado-sello { flex: none; font: 500 .75rem/1 var(--sans); color: var(--muted);
+  border: 1px solid var(--line); border-radius: 999px; padding: 5px 9px; }
+.pvga-quien-tiene { padding: 16px 18px; background: var(--brand-tint);
+  border: 1px solid var(--brand-soft); border-radius: var(--r-lg); margin-bottom: 22px;
+  font: 400 1rem/1.55 var(--sans); }
+.pvga-quien-tiene strong { display: block; margin-bottom: 4px; }
+.pvga-mas { border: 1px solid var(--line); border-radius: var(--r-lg); }
+.pvga-mas summary { padding: 14px 18px; min-height: 44px; cursor: pointer;
+  font: 500 .9375rem/1.4 var(--sans); }
+.pvga-mas summary:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.pvga-mas-cuerpo { padding: 0 18px 16px; }
+@media (max-width: 760px) { .pvga-resumen { grid-template-columns: 1fr 1fr; } }
+
+/* ── 4. Ayuda, reportar, preguntas ── */
+.pva-cab { margin-bottom: 16px; }
+.pva-cab h1 { margin: 0 0 6px; font: 600 1.75rem/1.2 var(--sans); }
+.pva-cab p { margin: 0; font: 400 1rem/1.5 var(--sans); color: var(--muted); max-width: 64ch; }
+/* El aviso crítico va arriba y se queda: no se compacta. */
+.pva-aviso { margin: 14px 0 18px; padding: 14px 16px; background: var(--surface);
+  border: 1px solid var(--line); border-left: 3px solid var(--warning);
+  border-radius: var(--r); font: 400 .9375rem/1.5 var(--sans); max-width: 78ch; }
+.pva-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-width: 72ch; }
+.pva-op { display: block; width: 100%; text-align: left; padding: 15px 18px; min-height: 44px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
+  font: inherit; color: var(--ink); cursor: pointer; }
+.pva-op:hover { border-color: var(--brand-soft); background: var(--brand-tint); }
+.pva-op:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.pva-op b { display: block; font: 600 1.0625rem/1.3 var(--sans); margin-bottom: 3px; }
+.pva-op span { display: block; font: 400 .875rem/1.45 var(--sans); color: var(--muted); }
+.pva-op em { display: block; margin-top: 6px; font: 400 .8125rem/1.4 var(--sans);
+  color: var(--muted); font-style: normal; }
+
+/* ── 5. Registro, invitar, perfil ── */
+.pvr-pasos { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.pvr-paso { font: 400 .875rem/1 var(--sans); color: var(--muted); }
+.pvr-paso[aria-current="step"] { color: var(--brand); font-weight: 600; }
+.pvr-barra { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; margin-bottom: 6px; }
+.pvr-barra i { display: block; height: 100%; background: var(--brand); border-radius: 999px; }
+.pvr-nombre-paso { margin: 0 0 20px; font: 400 .9375rem/1.4 var(--sans); color: var(--muted); }
+.pvr-campo { margin-bottom: 16px; max-width: 46ch; }
+.pvr-campo label { display: block; margin-bottom: 5px; font: 500 .9375rem/1.3 var(--sans); }
+.pvr-campo input, .pvr-campo select { width: 100%; padding: 11px 13px; min-height: 44px;
+  font: 400 1rem/1.4 var(--sans); color: var(--ink); background: var(--paper);
+  border: 1px solid var(--line); border-radius: 10px; }
+.pvr-campo input:focus-visible, .pvr-campo select:focus-visible {
+  outline: 2px solid var(--brand); outline-offset: 1px; border-color: var(--brand); }
+.pvr-ayuda { display: block; margin-top: 4px; font: 400 .8125rem/1.4 var(--sans); color: var(--muted); }
+.pvr-roles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 46ch; }
+.pvr-rol { padding: 14px 16px; min-height: 44px; border: 1px solid var(--line);
+  border-radius: 12px; background: var(--paper); text-align: left; font: inherit; cursor: pointer; }
+.pvr-rol[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-tint); }
+.pvr-rol b { display: block; font: 600 1rem/1.3 var(--sans); }
+.pvr-rol span { font: 400 .8125rem/1.4 var(--sans); color: var(--muted); }
+
+/* ── 6. Precios ── */
+.pvpr-cols { display: grid; grid-template-columns: 5fr 4fr; gap: 32px; align-items: start; }
+.pvpr-sim { padding: 22px 24px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-lg); }
+.pvpr-sim h2 { margin: 0 0 14px; font: 600 1.125rem/1.3 var(--sans); }
+.pvpr-fila { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0;
+  font: 400 .9375rem/1.45 var(--sans); border-bottom: 1px solid var(--line); }
+.pvpr-fila:last-of-type { border-bottom: none; }
+.pvpr-fila b { font-variant-numeric: tabular-nums; }
+.pvpr-fila--total { margin-top: 6px; padding-top: 12px; border-top: 2px solid var(--line-strong);
+  border-bottom: none; font-weight: 600; font-size: 1.0625rem; }
+.pvpr-quien { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.pvpr-quien li { display: grid; grid-template-columns: auto 1fr; gap: 10px;
+  font: 400 .9375rem/1.5 var(--sans); }
+.pvpr-quien b { font-weight: 600; }
+@media (max-width: 860px) {
+  /* El simulador primero: es lo que se viene a hacer. */
+  .pvpr-cols { grid-template-columns: 1fr; gap: 22px; }
+  .pvpr-cols > .pvpr-sim { order: -1; }
+}

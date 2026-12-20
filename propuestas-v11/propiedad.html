@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'">
+<title>Propuesta · Ficha de vivienda y guardados | Lofti</title>
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="propuestas.css">
+</head>
+<body>
+
+<div class="pv-cinta">Propuesta del bloque C · no forma parte del sitio · datos de ejemplo</div>
+
+<div class="pv-marco">
+
+  <h1 class="pv-titulo">Ficha de vivienda</h1>
+  <p class="pv-sub">Una sola línea de atributos. Hoy dormitorios, baños y superficie
+  salen dos veces: en la línea bajo el título y otra vez en la tabla de datos.
+  La jerarquía es foto, comuna, costo total mensual y desglose, la misma del
+  buscador y de guardados.</p>
+
+  <div class="pvp-ficha">
+    <div>
+      <div class="pvp-foto">
+        <img src="../img/demo-interiores/int-1.webp" alt="Salón del departamento" width="800" height="600">
+      </div>
+    </div>
+
+    <div>
+      <p class="pvp-comuna">Ñuñoa · Plaza Ñuñoa</p>
+      <h2 class="pvp-titulo">Departamento 2D/1B en Ñuñoa</h2>
+
+      <!-- UNA línea. Los mismos datos ya no se repiten en la tabla de abajo. -->
+      <p class="pvp-attr">Departamento · 2 dormitorios · 1 baño · 58 m²</p>
+
+      <div>
+        <span class="pvp-etq">Costo total mensual</span>
+        <span class="pvp-precio">$520.000</span><span class="pvp-precio-u"> /mes</span>
+      </div>
+
+      <ul class="pvp-desglose">
+        <li><span>Arriendo</span><b>$450.000</b></li>
+        <li><span>Tarifa Lofti</span><b>$10.000</b></li>
+        <li><span>Gastos comunes</span><b>$60.000</b></li>
+      </ul>
+
+      <!-- La tabla conserva lo que NO está en la línea de atributos. -->
+      <div class="pvp-datos">
+        <p class="pvp-dato"><span>Tipo de vivienda</span><b>Departamento</b></p>
+        <p class="pvp-dato"><span>Comuna</span><b>Ñuñoa</b></p>
+        <p class="pvp-dato"><span>Garantía</span><b>$450.000 (1 mes)</b></p>
+        <p class="pvp-dato"><span>Disponible desde</span><b>1 de marzo</b></p>
+      </div>
+
+      <div class="pvp-acciones">
+        <a class="btn btn-brand" href="#postular">Postular</a>
+        <a class="btn btn-ghost" href="#escribir">Escribir</a>
+        <a class="btn btn-ghost" href="#visita">Agendar visita</a>
+      </div>
+
+      <p class="muted" style="margin-top:16px;font-size:.875rem">
+        La garantía se acuerda directamente con el propietario. Lofti no la recibe ni la retiene.
+      </p>
+    </div>
+  </div>
+
+  <hr style="margin:46px 0;border:none;border-top:1px solid var(--line)">
+
+  <h2 class="pv-titulo">Gastos comunes: cero no es «sin informar»</h2>
+  <p class="pv-sub">Dos viviendas distintas, y el desglose lo dice sin que haya
+  que adivinarlo. Un edificio sin gastos comunes no es lo mismo que un aviso
+  que no los declaró.</p>
+
+  <div class="pv-par">
+    <div>
+      <p class="pv-col-t">Declarados en cero</p>
+      <ul class="pvp-desglose" style="border:1px solid var(--line);border-radius:var(--r-lg);padding:6px 16px">
+        <li><span>Arriendo</span><b>$390.000</b></li>
+        <li><span>Tarifa Lofti</span><b>$10.000</b></li>
+        <li><span>Gastos comunes</span><b>$0 · no tiene</b></li>
+        <li><span><b>Costo total mensual</b></span><b>$400.000</b></li>
+      </ul>
+    </div>
+    <div>
+      <p class="pv-col-t">Sin informar</p>
+      <ul class="pvp-desglose" style="border:1px solid var(--line);border-radius:var(--r-lg);padding:6px 16px">
+        <li><span>Arriendo</span><b>$390.000</b></li>
+        <li><span>Tarifa Lofti</span><b>$10.000</b></li>
+        <li><span>Gastos comunes</span><b class="pvp-sininf">Sin informar</b></li>
+        <li><span><b>Costo mensual conocido</b></span><b>$400.000</b></li>
+      </ul>
+      <p class="muted" style="margin-top:8px;font-size:.8125rem">
+        No se dice «total»: falta un dato que el inquilino va a pagar igual.
+      </p>
+    </div>
+  </div>
+
+  <hr style="margin:46px 0;border:none;border-top:1px solid var(--line)">
+
+  <h2 class="pv-titulo">Guardados</h2>
+  <p class="pv-sub">La misma jerarquía de la ficha: foto, comuna, atributos en
+  una línea, costo total. Quitar se puede deshacer.</p>
+
+  <div class="pvg-deshacer" style="margin-bottom:18px">
+    <span>Quitaste <strong>Departamento 1D/1B en Santiago Centro</strong> de guardados.</span>
+    <button type="button" class="btn btn-ghost btn-sm">Deshacer</button>
+  </div>
+
+  <div class="pvg-grid">
+    <article class="pvg-card">
+      <div class="pvg-card-foto"><img src="../img/demo-interiores/int-2.webp" alt="" width="400" height="300"></div>
+      <div class="pvg-card-cuerpo">
+        <p class="pvg-card-comuna">Ñuñoa</p>
+        <p class="pvg-card-attr">2 dormitorios · 1 baño · 58 m²</p>
+        <p class="pvg-card-etq">Costo total mensual</p>
+        <p class="pvg-card-precio">$520.000</p>
+        <button type="button" class="pvg-quitar">Quitar de guardados</button>
+      </div>
+    </article>
+    <article class="pvg-card">
+      <div class="pvg-card-foto"><img src="../img/demo-interiores/int-3.webp" alt="" width="400" height="300"></div>
+      <div class="pvg-card-cuerpo">
+        <p class="pvg-card-comuna">Providencia</p>
+        <p class="pvg-card-attr">1 dormitorio · 1 baño · 40 m²</p>
+        <p class="pvg-card-etq">Costo mensual conocido</p>
+        <p class="pvg-card-precio">$400.000</p>
+        <button type="button" class="pvg-quitar">Quitar de guardados</button>
+      </div>
+    </article>
+    <article class="pvg-card">
+      <div class="pvg-card-foto"><img src="../img/demo-interiores/int-4.webp" alt="" width="400" height="300"></div>
+      <div class="pvg-card-cuerpo">
+        <p class="pvg-card-comuna">Macul</p>
+        <p class="pvg-card-attr">Pieza · 1 baño compartido · 14 m²</p>
+        <p class="pvg-card-etq">Costo total mensual</p>
+        <p class="pvg-card-precio">$190.000</p>
+        <button type="button" class="pvg-quitar">Quitar de guardados</button>
+      </div>
+    </article>
+  </div>
+
+  <p class="pv-nota" style="margin-top:28px"><strong>Guardados vacío</strong>
+  La lista sin nada guardado no lleva aviso de error ni ilustración: un título,
+  una frase y el botón de buscar. Nada guardado es un estado normal, no un
+  problema que avisar.</p>
+
+</div>
+</body>
+</html>
