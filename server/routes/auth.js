@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import bcrypt from 'bcrypt';
 import prisma from '../lib/prisma.js';
 import { requireAuth, ROLE_MAP } from '../middleware/auth.js';
+import { normalizarRut, rutValido } from '../lib/cotejo-identidad.js';
 import config from '../lib/config.js';
 
 const router = Router();
@@ -132,7 +133,7 @@ router.get('/me', async (req, res) => {
   try {
     const user = await prisma.user.findUnique({
       where: { id: req.session.userId },
-      select: { id: true, email: true, name: true, role: true, roles: true, verified: true, phone: true, createdAt: true }
+      select: { id: true, email: true, name: true, role: true, roles: true, verified: true, phone: true, rut: true, createdAt: true }
     });
 
     if (!user) {
@@ -147,6 +148,62 @@ router.get('/me', async (req, res) => {
     res.json({ ...user, roles: rolesList });
   } catch (err) {
     console.error('Me error:', err);
+    res.status(500).json({ error: 'Error interno' });
+  }
+});
+
+/**
+ * Guardar el RUT del titular de la cuenta.
+ *
+ * Se escribe una vez. Una cuenta que ya lo tiene no lo cambia desde aquí, y
+ * la razón es el cotejo del Conservador: si el RUT se pudiera reescribir en
+ * cualquier momento, bastaría con teclear el del documento justo antes de
+ * subirlo y el cotejo no probaría nada. Guardado de antemano, el documento
+ * tiene que coincidir con lo que la cuenta ya decía.
+ *
+ * Esto no convierte el RUT en verificado: nadie ha comprobado todavía que sea
+ * el de quien lo escribe. Lo que hace es fijarlo antes de que exista un
+ * documento con el que compararlo, que es lo que le da sentido al cotejo. La
+ * verificación de identidad sigue pendiente.
+ */
+router.post('/rut', requireAuth, async (req, res) => {
+  const { rut } = req.body || {};
+  if (!rut) return res.status(400).json({ error: 'Falta el RUT' });
+  if (typeof rut !== 'string' || rut.length > 20) {
+    return res.status(400).json({ error: 'RUT inválido' });
+  }
+  /* El dígito verificador se comprueba aquí y no solo en el navegador: un RUT
+     mal tecleado y guardado es un cotejo que fallará siempre sin que su dueño
+     entienda por qué, y encima no se puede corregir sin soporte. */
+  if (!rutValido(rut)) {
+    return res.status(400).json({ error: 'El RUT no es válido: revisa el dígito verificador' });
+  }
+
+  try {
+    const actual = await prisma.user.findUnique({
+      where: { id: req.userId }, select: { rut: true }
+    });
+    if (actual && actual.rut) {
+      return res.status(409).json({
+        error: 'Tu cuenta ya tiene un RUT registrado. Para cambiarlo, escribe a soporte.'
+      });
+    }
+
+    const user = await prisma.user.update({
+      where: { id: req.userId },
+      data: { rut: normalizarRut(rut) },
+      select: { rut: true }
+    });
+    res.json({ rut: user.rut });
+  } catch (err) {
+    /* P2002 es el índice único: otra cuenta lo tiene. No se dice cuál ni de
+       quién, o la ruta se convierte en un buscador de RUT. */
+    if (err && err.code === 'P2002') {
+      return res.status(409).json({ error: 'Ese RUT ya está registrado en otra cuenta' });
+    }
+    /* Sin volcar el error: su mensaje puede arrastrar el valor, que es dato
+       personal. */
+    console.error('Guardar RUT: error al escribir');
     res.status(500).json({ error: 'Error interno' });
   }
 });

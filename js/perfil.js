@@ -1,4 +1,10 @@
 (function() {
+  /* En modo real manda js/perfil-real.js, que pinta la cuenta de verdad
+     contra /api/auth/me. Este es el perfil de la demostración y se aparta
+     antes de dibujar nada, o sobrescribiría lo que el otro acaba de poner. */
+  var S = window.LOFTI_SESSION;
+  if (S && typeof S.isReal === 'function' && S.isReal()) return;
+
   var role; try { role = localStorage.getItem('lofti-role'); } catch(e) {} role = role || 'inquilino';
   var isOwner = role === 'propietario' || role === 'dueño';
 

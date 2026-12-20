@@ -17,6 +17,20 @@ model User {
   role          String     // primary: "arrendatario" | "dueño"
   roles         String     @default("[]") // JSON array — multi-role support
   phone         String?
+  /* RUT del titular de la cuenta, tal como lo deja `normalizarRut`: sin
+     puntos, con guion y el verificador en mayúscula («12345678-5»). Se guarda
+     en una sola forma para que «12.345.678-5», «12345678-5» y «123456785» no
+     acaben siendo tres cuentas distintas; los puntos se ponen al mostrarlo.
+
+     Opcional porque una cuenta de inquilino no lo necesita para nada: lo pide
+     el cotejo de titularidad del Conservador, que es cosa de propietarios.
+     Único porque identifica a una persona: dos cuentas con el mismo RUT son
+     la misma persona dos veces, y eso rompe el cotejo. En SQLite varios NULL
+     conviven bajo un índice único, así que las cuentas sin RUT no estorban.
+
+     Dato personal: no se registra en logs, no se devuelve a nadie más que a
+     su dueño y no viaja en ninguna respuesta pública. */
+  rut           String?    @unique
   verified      Boolean    @default(false)
   passwordChangedAt DateTime?
   createdAt     DateTime   @default(now())

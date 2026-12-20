@@ -84,9 +84,7 @@
         'el RUT, el nombre y la dirección del documento sean los tuyos. El ' +
         'archivo no se guarda.</p>' +
 
-      '<label class="field"><span>RUT del titular</span>' +
-        '<input id="rl-rut" type="text" inputmode="text" autocomplete="off" placeholder="12.345.678-9" required>' +
-      '</label>' +
+      '<p class="muted" id="rl-rut-cuenta">Comprobando el RUT de tu cuenta…</p>' +
 
       '<label class="field"><span>Dirección del inmueble</span>' +
         '<input id="rl-direccion" type="text" maxlength="300" placeholder="Calle y número, departamento si lo hay" required>' +
@@ -126,6 +124,29 @@
 
   var acreditado = false;
 
+  /* El cotejo necesita que la cuenta tenga RUT. Se dice al abrir y no al
+     fallar el envío: enterarse después de elegir el archivo es peor. */
+  function conPuntos(rut) {
+    var m = /^(\d+)-([\dkK])$/.exec(String(rut || ''));
+    return m ? m[1].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + '-' + m[2].toUpperCase() : (rut || '');
+  }
+  fetch('/api/auth/me')
+    .then(function (r) { return r.json(); })
+    .then(function (me) {
+      var el = $('rl-rut-cuenta');
+      if (!el) return;
+      if (me && me.rut) {
+        el.textContent = 'Se cotejará contra el RUT de tu cuenta: ' + conPuntos(me.rut);
+      } else {
+        el.innerHTML = 'Tu cuenta todavía no tiene RUT y el cotejo lo necesita. ' +
+          '<a href="perfil.html">Regístralo en tu perfil</a>.';
+      }
+    })
+    .catch(function () {
+      var el = $('rl-rut-cuenta');
+      if (el) el.textContent = 'No se pudo leer el RUT de tu cuenta.';
+    });
+
   function pinta(el, clase, titulo, cuerpo) {
     el.hidden = false;
     el.className = 'rl-veredicto rl-veredicto--' + clase;
@@ -141,16 +162,17 @@
   $('rl-cotejar').addEventListener('click', function () {
     var salida = $('rl-veredicto');
     var archivo = $('rl-certificado').files && $('rl-certificado').files[0];
-    var rut = $('rl-rut').value.trim();
     var direccion = $('rl-direccion').value.trim();
     var comuna = $('rl-comuna').value;
 
     if (!archivo) return pinta(salida, 'malo', 'Falta el certificado', '');
-    if (!rut || !direccion) return pinta(salida, 'malo', 'Falta el RUT o la dirección', '');
+    if (!direccion) return pinta(salida, 'malo', 'Falta la dirección', '');
 
+    /* El RUT no se manda: lo pone el servidor desde la cuenta. Si se
+       declarara aquí, quien sube podría teclear el del propio documento y la
+       comparación no diría nada. Se registra una vez en el perfil. */
     var datos = new FormData();
     datos.append('certificado', archivo);
-    datos.append('rut', rut);
     datos.append('direccion', direccion);
     datos.append('comuna', comuna);
 

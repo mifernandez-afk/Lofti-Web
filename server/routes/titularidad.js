@@ -18,10 +18,12 @@
  *   la consulta que cierra el asunto y no la hace este código.
  * - No prueba que siga siendo el dueño hoy. Certifica el registro a la fecha
  *   que el documento declara.
- * - El RUT y la dirección los declara quien sube el archivo. Lo que no se
- *   declara es el nombre: ese sale de la cuenta. Un documento ajeno con el
- *   RUT y la dirección copiados choca contra el nombre del titular de la
- *   sesión, que quien sube no eligió al momento de subir.
+ * - La dirección la declara quien sube el archivo, porque es la del inmueble
+ *   que va a publicar. El nombre y el RUT no: salen de la cuenta, y el RUT
+ *   quedó fijado antes de que existiera documento alguno con el que
+ *   compararlo. Un certificado ajeno choca contra los dos.
+ * - Que ese RUT sea de verdad el de quien lo escribió. Nadie lo ha
+ *   verificado todavía.
  */
 import { Router } from 'express';
 import { requireOwner } from '../middleware/auth.js';
@@ -80,19 +82,32 @@ router.post('/', requireOwner, async (req, res) => {
       return res.status(400).json({ error: 'Falta el certificado' });
     }
 
-    const { rut, direccion, comuna } = req.body || {};
-    if (!rut || !direccion) {
-      return res.status(400).json({ error: 'Falta el RUT o la dirección del inmueble' });
+    const { direccion, comuna } = req.body || {};
+    if (!direccion) {
+      return res.status(400).json({ error: 'Falta la dirección del inmueble' });
     }
 
-    /* El nombre sale de la cuenta, no del formulario: es el único de los tres
-       campos que quien sube el archivo no escribe en ese momento. `requireAuth`
-       deja `req.userId` y los roles, no el nombre, así que se consulta. */
+    /* El nombre y el RUT salen de la cuenta, no del formulario. El RUT se
+       declaraba aquí y eso vaciaba el cotejo: quien subía el documento podía
+       teclear el RUT que el propio documento traía, y entonces la comparación
+       solo decía que alguien sabe copiar. Ahora el RUT está en la cuenta
+       desde antes, se escribe una vez (POST /api/auth/rut) y no se cambia sin
+       soporte, así que el documento tiene que coincidir con lo que la cuenta
+       ya decía.
+
+       Sigue sin ser identidad verificada: nadie ha comprobado que ese RUT sea
+       el de su dueño. Lo que cambia es el orden, y el orden es lo que hace
+       que el cotejo signifique algo. */
     const usuario = await prisma.user.findUnique({
-      where: { id: req.userId }, select: { name: true }
+      where: { id: req.userId }, select: { name: true, rut: true }
     });
     if (!usuario) return res.status(401).json({ error: 'No autenticado' });
-    const cuenta = { nombre: usuario.name, rut, direccion, comuna };
+    if (!usuario.rut) {
+      return res.status(409).json({
+        error: 'Tu cuenta todavía no tiene un RUT registrado. Añádelo en tu perfil antes de subir el certificado.'
+      });
+    }
+    const cuenta = { nombre: usuario.name, rut: usuario.rut, direccion, comuna };
 
     let examen;
     try {
