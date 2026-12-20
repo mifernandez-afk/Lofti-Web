@@ -798,19 +798,19 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
   .pay2-row.total b{color:var(--brand)}
   @media(max-width:520px){.sign-row{flex-direction:column}}
 
-/* --- Multi-page nav active state --- */
-.nav-links a[aria-current="page"] {
-  opacity: 1;
-  border-bottom: 2px solid var(--brand);
-  padding-bottom: 2px;
-}
+/* --- Multi-page nav active state ---
+   Llevaba una raya de 2 px debajo. Como el enlace mide 44 px de alto para que
+   se pueda tocar con el dedo, el borde caía al fondo de esa caja y no bajo la
+   palabra: quedaba despegada del texto y casi fuera de la barra. El color de
+   marca y el peso ya dicen cuál es la página actual, y lo dicen sin ensuciar
+   el borde inferior de la cabecera. */
+.nav-links a[aria-current="page"] { opacity: 1; font-weight: 600; }
 
 /* --- Hero de inicio (solo index) ------------------------------------------
-   Era todo apilado y centrado: titular, una frase y tres tarjetas iguales,
-   cada una con su botón relleno. Tres acciones primarias compitiendo y nada
-   que mandara. Ahora es un reparto asimétrico: a la izquierda el recorrido
-   que manda, con la única acción rellena; a la derecha los otros dos, más
-   pequeños y con enlace en vez de botón. Los tres destinos siguen ahí.
+   Titular y frase arriba, los tres recorridos en tres recuadros iguales
+   debajo, y una sola acción rellena, la de buscar. Hubo entremedias un
+   reparto en dos columnas que dejaba la primera pantalla medio vacía; este
+   comentario lo describía y ya no era cierto.
    La panorámica no se toca: es uno de los cuatro paisajes aprobados. */
 .hero-center {
   padding: clamp(24px, 4vw, 48px) 0 0;
@@ -3125,6 +3125,17 @@ input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="
 .neg-block:first-child { border-top: 0; padding-top: 0; }
 .neg-note { margin: 12px 0; padding: 12px 16px; background: var(--surface); border-left: 3px solid var(--line-strong); font-style: normal; }
 .neg-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+/* El aviso «Borrador guardado» del asistente de publicar. Es un span dentro
+   de una fila flex, así que se estiraba a la altura de los botones y su línea
+   base quedaba descuadrada contra la de ellos: parecía un tercer botón sin
+   recuadro, pegado al segundo. Se va al extremo opuesto y se centra, que es
+   donde se lee como lo que es, un estado. */
+#pub-saved { align-self: center; margin-left: auto; }
+@media (max-width: 520px) {
+  /* En una fila que ya ha dado la vuelta, «al extremo» lo dejaría solo en su
+     propio renglón contra el borde derecho. Debajo y a la izquierda. */
+  #pub-saved { margin-left: 0; flex-basis: 100%; }
+}
 .neg-terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 16px 0; }
 .neg-field { display: grid; gap: 4px; font: 500 .875rem/1.3 var(--sans); color: var(--ink-2); }
 .neg-field input { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font: 400 1rem/1.3 var(--sans); font-variant-numeric: tabular-nums; background: var(--paper); color: var(--ink); }
