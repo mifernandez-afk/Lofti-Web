@@ -17,7 +17,7 @@
 <link rel="canonical" href="https://www.loftichile.cl/">
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=1">
-<link rel="stylesheet" href="styles.css?v=54">
+<link rel="stylesheet" href="styles.css?v=55">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Lofti","url":"https://www.loftichile.cl","description":"Plataforma de arriendo urbano en Santiago de Chile"}</script>
 </head>
@@ -61,37 +61,36 @@
 <main id="main">
 
   <section class="hero-center" id="top" aria-labelledby="hero-title">
-    <div class="shell">
-      <h1 class="hero-center-title" id="hero-title">Todo tu arriendo, en un solo lugar</h1>
-      <!-- PENDIENTE DE VALIDACIÓN COMERCIAL. Esta frase decía «Lofti cobra el
-           arriendo cada mes», y pago-rechazado.html dice «Lofti no recibe la
-           renta»: las dos no pueden ser ciertas. Hasta que se confirme el papel
-           de cada parte —quién gestiona el cobro, quién lo procesa y quién
-           recibe el dinero— la portada no afirma ninguno de los dos. -->
-      <p class="hero-center-sub">Buscar, acordar y publicar, con el costo del mes a la vista</p>
-
-      <!-- Los tres párrafos ocupaban tres o cuatro líneas cada uno y en un
-           teléfono empujaban la panorámica fuera de la primera pantalla. Los
-           tres recorridos, sus destinos y sus botones no cambian: cambia el
-           largo del texto. -->
-      <div class="v9-cards v9-cards--3">
-        <div class="v9-card v9-card--housing">
-          <h3>Buscar arriendo</h3>
-          <p>Por comuna y por lo que puedes pagar al mes, con el total a la vista.</p>
-          <a class="btn btn-brand" href="vivienda.html" data-track="hero_buscar">Ver viviendas</a>
-        </div>
-        <div class="v9-card v9-card--together">
-          <h3>Arrendar juntos</h3>
-          <p>Acuerden horarios, visitas y gastos antes de buscar el lugar.</p>
-          <a class="btn btn-together" href="companeros.html" data-track="hero_juntos">Empezar de a dos</a>
-        </div>
-        <div class="v9-card v9-card--owner">
-          <h3>Tengo una propiedad</h3>
-          <!-- PENDIENTE DE VALIDACIÓN COMERCIAL, como la frase del hero. -->
-          <p>Publícala, revisa quién postula y sigue cada pago del mes.</p>
-          <a class="btn btn-owner" href="publicar.html" data-track="hero_publicar">Publicar la mía</a>
-        </div>
+    <div class="shell hero-reparto">
+      <div class="hero-principal">
+        <!-- PENDIENTE DE VALIDACIÓN COMERCIAL. Esta frase decía «Lofti cobra el
+             arriendo cada mes», y pago-rechazado.html dice «Lofti no recibe la
+             renta»: las dos no pueden ser ciertas. Hasta que se confirme el papel
+             de cada parte —quién gestiona el cobro, quién lo procesa y quién
+             recibe el dinero— la portada no afirma ninguno de los dos. -->
+        <h1 class="hero-center-title" id="hero-title">Todo tu arriendo, en un solo lugar</h1>
+        <p class="hero-center-sub">Buscar, acordar y publicar, con el costo del mes a la vista</p>
+        <a class="btn btn-brand hero-cta" href="vivienda.html" data-track="hero_buscar">Ver viviendas</a>
+        <p class="hero-nota">Por comuna y por lo que puedes pagar al mes, con el total a la vista</p>
       </div>
+
+      <!-- Los otros dos recorridos. Antes eran dos tarjetas del mismo tamaño que
+           la de buscar, cada una con su botón relleno: tres acciones primarias
+           compitiendo. Los destinos, los textos y los data-track no cambian;
+           cambia el peso que tienen en la página. -->
+      <ul class="hero-vias">
+        <li class="hero-via hero-via--together">
+          <h2>Arrendar juntos</h2>
+          <p>Acuerden horarios, visitas y gastos antes de buscar el lugar</p>
+          <a href="companeros.html" data-track="hero_juntos">Empezar de a dos</a>
+        </li>
+        <li class="hero-via hero-via--owner">
+          <h2>Tengo una propiedad</h2>
+          <!-- PENDIENTE DE VALIDACIÓN COMERCIAL, como la frase del hero. -->
+          <p>Publícala, revisa quién postula y sigue cada pago del mes</p>
+          <a href="publicar.html" data-track="hero_publicar">Publicar la mía</a>
+        </li>
+      </ul>
     </div>
     <img class="hero-center-img" src="img/hero-city.webp" alt="Santiago de Chile, skyline con cordillera de los Andes" loading="eager" width="1600" height="500">
   </section>
