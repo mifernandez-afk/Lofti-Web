@@ -113,32 +113,51 @@ router.post('/', requireAuth, async (req, res) => {
       return res.status(403).json({ error: 'No autorizado' });
     }
 
-    const existing = await prisma.contract.findFirst({
-      where: { negotiationId: neg.id, status: { notIn: ['terminated', 'cancelled'] } }
-    });
-    if (existing) return res.status(400).json({ error: 'Ya existe un contrato para esta negociación' });
-
     const terms = neg.proposals[0];
     if (!terms) return res.status(400).json({ error: 'Sin propuesta acordada' });
 
-    const contract = await prisma.contract.create({
-      data: {
-        negotiationId: neg.id,
-        propertyId: neg.propertyId,
-        tenantId: neg.tenantId,
-        ownerId: neg.ownerId,
-        rentClp: terms.rentClp,
-        durationMonths: terms.durationMonths,
-        startDate: terms.startDate,
-        depositMonths: terms.depositMonths,
-        commonExpenses: terms.commonExpenses,
-        pets: terms.pets,
-        specialTerms: terms.specialTerms,
-        status: 'draft'
+    /* La lectura y la escritura van en la misma transacción. Antes se
+       comprobaba que no hubiera contrato y después se creaba, las dos cosas
+       sueltas: dos peticiones simultáneas pasaban las dos la comprobación y la
+       misma negociación acababa con dos contratos vivos, cada uno con su
+       máquina de estados y su libro de pagos. `negotiationId` no tiene
+       restricción de unicidad en la base, y no puede tenerla a secas: el
+       `notIn` de abajo permite a propósito un contrato sucesor después de una
+       cancelación. Mismo patrón que terminaciones.js. */
+    const contract = await prisma.$transaction(async (tx) => {
+      const existing = await tx.contract.findFirst({
+        where: { negotiationId: neg.id, status: { notIn: ['terminated', 'cancelled'] } }
+      });
+      if (existing) {
+        const e = new Error('CONTRATO_DUPLICADO');
+        e.contractId = existing.id;
+        throw e;
       }
+      return tx.contract.create({
+        data: {
+          negotiationId: neg.id,
+          propertyId: neg.propertyId,
+          tenantId: neg.tenantId,
+          ownerId: neg.ownerId,
+          rentClp: terms.rentClp,
+          durationMonths: terms.durationMonths,
+          startDate: terms.startDate,
+          depositMonths: terms.depositMonths,
+          commonExpenses: terms.commonExpenses,
+          pets: terms.pets,
+          specialTerms: terms.specialTerms,
+          status: 'draft'
+        }
+      });
     });
     res.status(201).json(contract);
   } catch (err) {
+    if (err && err.message === 'CONTRATO_DUPLICADO') {
+      return res.status(409).json({
+        error: 'Ya existe un contrato para esta negociación',
+        contractId: err.contractId
+      });
+    }
     console.error('Create contract error:', err);
     res.status(500).json({ error: 'Error interno' });
   }
@@ -200,8 +219,14 @@ router.put('/:id', requireAuth, async (req, res) => {
 
     data.version = contract.version + 1;
 
+    /* El `where` afirma el estado contra el que se validó el congelado de
+       arriba. Sin él la condición se comprobaba contra una lectura vieja y la
+       escritura iba con `where: { id }` a secas: se podían escribir términos
+       nuevos sobre un contrato que entretanto había salido de la ventana
+       editable. Prisma devuelve P2025 cuando ya no calza, y eso se traduce en
+       «vuelve a leerlo». */
     const [updated] = await prisma.$transaction([
-      prisma.contract.update({ where: { id }, data }),
+      prisma.contract.update({ where: { id, status: contract.status }, data }),
       prisma.contractVersion.create({
         data: {
           contractId: contract.id,
@@ -220,6 +245,11 @@ router.put('/:id', requireAuth, async (req, res) => {
     ]);
     res.json(updated);
   } catch (err) {
+    if (err && err.code === 'P2025') {
+      return res.status(409).json({
+        error: 'El contrato cambió de estado mientras tanto. Vuelve a leerlo antes de modificarlo.'
+      });
+    }
     console.error('Update contract error:', err);
     res.status(500).json({ error: 'Error interno' });
   }
@@ -293,12 +323,31 @@ router.patch('/:id/status', requireAuth, async (req, res) => {
       });
     }
 
+    /* El `where` vuelve a exigir el estado contra el que se validó la tabla de
+       transiciones. Sin él, dos peticiones simultáneas leían el mismo estado,
+       las dos pasaban la tabla y la segunda escribía encima: un contrato que
+       la otra parte acababa de cancelar volvía a estar vivo, y «cancelled»
+       dejaba de ser final. P2025 significa que la vista con la que se decidió
+       ya no vale.
+
+       shortcut: el cambio de estado sigue sin quedar registrado. ContractVersion
+       lleva @@unique([contractId, version]) y aquí la versión no sube, así que
+       dos transiciones sobre la misma versión chocarían; y subirla haría que
+       terminacion.js:206 tratara un cambio de estado como un cambio de texto y
+       mandara a revisión las solicitudes de término abiertas. Auditarlos pide
+       su propia tabla de eventos de estado: hacerlo cuando se conecte la firma,
+       que es cuando estas transiciones empiezan a tener consecuencias. */
     const updated = await prisma.contract.update({
-      where: { id },
+      where: { id, status: contract.status },
       data: { status: newStatus }
     });
     res.json(updated);
   } catch (err) {
+    if (err && err.code === 'P2025') {
+      return res.status(409).json({
+        error: 'El contrato cambió de estado mientras tanto. Vuelve a leerlo antes de decidir.'
+      });
+    }
     console.error('Contract status transition error:', err);
     res.status(500).json({ error: 'Error interno' });
   }
