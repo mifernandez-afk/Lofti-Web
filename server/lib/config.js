@@ -77,16 +77,29 @@ const config = {
       .split(',').map((s) => s.trim()).filter(Boolean),
 
     /* Huellas SHA-256 de certificados de firmante aceptados a dedo, decisión
-       de la dueña del proyecto para desbloquear la revisión de documentos
-       antes de tener las raíces. Acepta cualquier documento firmado con ese
-       certificado exacto: una copia alterada no pasa, porque la firma se
-       rompe, y un certificado distinto con los mismos datos copiados tiene
-       otra huella. Lo que NO cubre: un certificado nuevo del mismo firmante,
-       otro abogado del Conservador, nada después de que el certificado venza,
-       y nada sobre revocación. Vaciarla en cuanto raicesAcreditadas tenga
-       contenido. */
-    firmantesAceptados: (process.env.CBR_FIRMANTES_ACEPTADOS || '')
-      .split(',').map((s) => s.replace(/[:\s]/g, '').toUpperCase()).filter(Boolean),
+       de la dueña del proyecto para desbloquear la revisión de documentos sin
+       descargar nada: la huella sale del certificado que el propio PDF trae
+       incrustado. Acepta cualquier documento firmado con ese certificado
+       exacto. Una copia alterada no pasa, porque la firma se rompe antes de
+       llegar a la lista, y un certificado distinto con el nombre y el correo
+       copiados tiene otra huella.
+
+       Lo que NO cubre, y por eso esto es un parche con fecha de caducidad:
+       - Un certificado nuevo del mismo firmante, o cualquier otro abogado del
+         Conservador: el documento queda en indeterminado.
+       - Nada después del 20-02-2027, cuando vence el certificado de abajo.
+       - La revocación. Si ese certificado se revoca mañana, la lista lo sigue
+         aceptando, porque no hay con qué preguntar.
+       Lo que corresponde es `raicesAcreditadas` con la raíz de la entidad
+       acreditada; en cuanto esté, vaciar esta lista. */
+    firmantesAceptados: (
+      process.env.CBR_FIRMANTES_ACEPTADOS ||
+      /* Certificado del abogado que firma las copias con vigencia del
+         Conservador de Bienes Raíces de Santiago, emitido por Acepta.com G4 y
+         vigente del 20-02-2026 al 20-02-2027. La huella es dato público: va
+         en todos los certificados que emite el Conservador. */
+      '68:8F:93:5B:B5:10:20:B0:80:42:85:13:70:D4:F7:5E:3C:0C:CE:DE:E2:F7:BB:68:8B:3D:98:1D:64:E7:FB:A7'
+    ).split(',').map((s) => s.replace(/[:\s]/g, '').toUpperCase()).filter(Boolean),
   },
 };
 

@@ -422,3 +422,21 @@ test('la huella se compara sin importar dos puntos ni mayúsculas', () => {
     );
   }
 });
+
+test('la configuración trae una huella de firmante por omisión y ninguna raíz', async () => {
+  /* Decisión de la dueña del proyecto: el sello se comprueba con la huella
+     del certificado que el propio PDF del Conservador trae incrustado, sin
+     descargar nada. Esta prueba existe para que nadie la quite por descuido,
+     y para que se note el día que se agreguen las raíces de verdad. */
+  process.env.NODE_ENV = process.env.NODE_ENV || 'test';
+  const { default: config } = await import('./config.js');
+
+  assert.equal(config.cbr.firmantesAceptados.length, 1);
+  assert.match(config.cbr.firmantesAceptados[0], /^[0-9A-F]{64}$/, 'huella SHA-256 sin dos puntos y en mayúsculas');
+  assert.equal(config.cbr.raicesAcreditadas.length, 0, 'todavía no hay raíces acreditadas: ese es el pendiente');
+
+  /* Un documento sintético no lleva ese certificado, así que la huella por
+     omisión no lo acredita. La lista es de un certificado, no un interruptor. */
+  const r = examinarCertificadoCbr(fs.readFileSync(FIRMADO), config.cbr);
+  assert.equal(r.firma.acreditada, false);
+});
