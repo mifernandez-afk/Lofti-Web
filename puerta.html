@@ -326,7 +326,13 @@ h1{
     /* El sacudón es el aviso para quien lo ve. Quien usa lector de pantalla,
        o pidió menos movimiento, necesita que alguien se lo diga. */
     var err = document.getElementById('code-error');
-    if (err) err.textContent = 'Esa clave no es. Prueba con DEMO.';
+    /* El aviso decía «Prueba con DEMO»: cualquiera que escribiera algo al azar
+       se llevaba la clave en el primer intento. Decir que no es la clave basta
+       para quien la tiene; a quien no la tiene no se le regala.
+       shortcut: la clave sigue a la vista en el código de js/demo-session.js,
+       que es un fichero público. Esto sube el listón, no cierra la puerta:
+       cerrarla de verdad es del lado del servidor. */
+    if (err) err.textContent = 'Esa clave no es.';
     inp.setAttribute('aria-invalid', 'true');
     inp.classList.add('shake');
     setTimeout(function(){ inp.classList.remove('shake'); }, 400);
