@@ -22,6 +22,14 @@
  * El umbral a partir del cual una coincidencia basta es una decisión del
  * negocio, no de este módulo, y para la propiedad de un inmueble en Chile la
  * respuesta concluyente la da el Conservador, no un parecido de cadenas.
+ *
+ * Y antes de cotejar nada: lo que diga un documento vale lo que valga el
+ * documento. `cbr-documento.js` entrega la inscripción como
+ * `inscripcionSinVerificar` a propósito, porque con `veredicto: 'rechazado'`
+ * esa frase dice lo que quiso quien editó el archivo, y con
+ * `indeterminado` dice lo que quiso quien lo firmó, que no es lo mismo que el
+ * Conservador. Cotejar contra la cuenta un titular que salió de un documento
+ * no verificado solo le pone un sello de aprobación a la falsificación.
  */
 
 /* ------------------------------------------------------------------ *
@@ -44,6 +52,17 @@ export function normalizar(s) {
     .replace(/[^A-Z0-9 ]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+/**
+ * Las dos cadenas tienen exactamente los mismos tokens significativos, en
+ * cualquier orden. Para calles y comunas, donde a diferencia de un nombre de
+ * persona no sobra ni falta ninguna palabra.
+ */
+export function mismoConjunto(x, y) {
+  const a = tokens(x).slice().sort();
+  const b = tokens(y).slice().sort();
+  return a.length > 0 && a.length === b.length && a.every((t, i) => t === b[i]);
 }
 
 /** Partículas que no distinguen a nadie y estorban al comparar. */
@@ -361,10 +380,14 @@ export function cotejarDireccion(documento, cuenta) {
     return { coincide: null, razon: 'falta la calle en el documento o en la cuenta', ...detalle };
   }
 
-  const nombreCalle = cotejarNombre(a.calle, b.calle);
-  const mismaCalle = nombreCalle.coincide === true;
+  /* La calle se compara entera, no como un nombre de persona: a un nombre se
+     le puede caer un apellido y sigue siendo la misma persona, pero «Pedro de
+     Valdivia» y «Valdivia» son dos calles, y `cotejarNombre` las daba por la
+     misma porque le faltaba un token a una. El orden sí da igual, por si una
+     viene como «Olmos, Los». */
+  const mismaCalle = mismoConjunto(a.calle, b.calle);
   const mismoNumero = a.numero !== null && b.numero !== null && a.numero === b.numero;
-  const mismaComuna = a.comuna && b.comuna ? cotejarNombre(a.comuna, b.comuna).coincide === true : null;
+  const mismaComuna = a.comuna && b.comuna ? mismoConjunto(a.comuna, b.comuna) : null;
 
   const unidadA = a.unidad ? a.unidad.numero : null;
   const unidadB = b.unidad ? b.unidad.numero : null;

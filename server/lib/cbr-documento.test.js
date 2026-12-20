@@ -112,13 +112,15 @@ function pkcs7(resumen) {
  * Pruebas
  * ------------------------------------------------------------------ */
 
-test('un PDF sin firma nunca sale como válido', () => {
-  const buf = pdfDePrueba({ lineas: ['Código de verificación: cpv1915580-1'] });
+test('un PDF sin firma se rechaza', () => {
+  const buf = pdfDePrueba({ lineas: ['Código de verificación: cpv0000001-1'] });
   const r = examinarCertificadoCbr(buf);
   assert.equal(r.ok, true);
   assert.equal(r.firma.presente, false);
-  assert.equal(r.firma.valida, false);
-  assert.ok(r.señales.some((s) => /no trae ninguna firma/.test(s)));
+  assert.equal(r.firma.integra, false);
+  assert.equal(r.firma.acreditada, false);
+  assert.equal(r.veredicto, 'rechazado');
+  assert.ok(r.rechazos.some((x) => /no trae ninguna firma/.test(x)));
 });
 
 test('un productor de editor de texto queda señalado, venga en UTF-16 o no', () => {
@@ -137,7 +139,8 @@ test('el resumen firmado tiene que ser el del archivo', () => {
   const buf = pdfDePrueba({ der: pkcs7(crypto.createHash('sha1').update('otra cosa').digest()) });
   const r = examinarCertificadoCbr(buf);
   assert.equal(r.firma.presente, true);
-  assert.equal(r.firma.valida, false);
+  assert.equal(r.firma.integra, false);
+  assert.equal(r.veredicto, 'rechazado');
   assert.match(r.firma.razon, /resumen firmado no corresponde/);
 });
 
@@ -151,7 +154,8 @@ test('con el resumen correcto pero sin certificados tampoco vale', () => {
   const buf = pdfDePrueba({ der: pkcs7(resumen) });
 
   const r = examinarCertificadoCbr(buf);
-  assert.equal(r.firma.valida, false, 'sin certificado no hay con qué verificar nada');
+  assert.equal(r.firma.integra, false, 'sin certificado no hay con qué verificar nada');
+  assert.equal(r.veredicto, 'rechazado');
   assert.match(r.firma.razon, /no trae certificados/);
 });
 
@@ -170,7 +174,7 @@ test('un PDF corrupto no lanza', () => {
   ]);
   const r = examinarCertificadoCbr(buf);
   assert.equal(r.ok, true);
-  assert.equal(r.firma.valida, false);
+  assert.equal(r.firma.integra, false);
 });
 
 test('la fecha del diccionario de firma se lee como ISO', () => {
@@ -218,40 +222,151 @@ test('la inscripción entrega titular, RUT e inmueble', () => {
   assert.match(i.inmueble, /calle Los Olmos número trescientos quince/);
 });
 
-test('sin firma válida la inscripción no se entrega como dato', () => {
+test('la inscripción de un documento sin firma se marca como sin verificar', () => {
   const buf = pdfDePrueba({
     lineas: ['Doña ROSA ELENA SOTO CARRASCO, C.I. 18.765.432-7, casada, de este domicilio , es dueña del inmueble que corresponde a: calle Los Olmos número trescientos quince, Comuna de Macul, Región Metropolitana']
   });
   const r = examinarCertificadoCbr(buf);
   /* Lo que dice un documento sin firma válida es lo que quiso quien lo editó.
-     Cotejarlo contra la cuenta sería darle crédito a la falsificación. */
-  assert.equal(r.inscripcion.titular, null);
-  assert.ok(r.inscripcionSinVerificar, 'pero sí se muestra aparte, para poder revisar qué cambió');
+     Se entrega para poder revisar qué cambió, nunca como dato bueno. */
+  assert.equal(r.veredicto, 'rechazado');
+  assert.equal('inscripcion' in r, false);
+  assert.ok(r.inscripcionSinVerificar.titular, 'se lee, pero marcada como sin verificar');
 });
 
 /* ------------------------------------------------------------------ *
- * Camino positivo, solo si hay un documento de verdad a mano
+ * Camino positivo y ataques, con los documentos sintéticos del repositorio
  * ------------------------------------------------------------------ */
 
-const CARPETA = path.join(import.meta.dirname, '__fixtures__');
-const FIRMADO = path.join(CARPETA, 'cbr-firmado.pdf');
+const SINTETICOS = path.join(import.meta.dirname, 'pruebas-cbr');
+const FIRMADO = path.join(SINTETICOS, 'firmado.pdf');
+const AUTOFIRMADO = path.join(SINTETICOS, 'autofirmado.pdf');
+const RAIZ = fs.readFileSync(path.join(SINTETICOS, 'raiz-ficticia.pem'), 'utf8');
 
-test('un certificado firmado de verdad valida de punta a punta', { skip: !fs.existsSync(FIRMADO) && 'falta server/lib/__fixtures__/cbr-firmado.pdf (fuera del control de versiones)' }, () => {
-  const r = examinarCertificadoCbr(fs.readFileSync(FIRMADO));
-  assert.equal(r.firma.presente, true);
-  assert.equal(r.firma.valida, true, r.firma.razon || '');
-  assert.equal(r.firma.cubreTodoElArchivo, true);
-  assert.match(r.firma.firmante.correo, /@conservador\.cl$/);
-  assert.ok(r.campos.codigoVerificacion, 'tiene que traer código de verificación');
-  assert.ok(r.inscripcion.titular, 'con la firma válida sí se entrega la inscripción');
-  assert.equal(r.firma.cadenaVerificada, false, 'la cadena sigue sin comprobarse');
+test('una firma que valida da íntegra, y la cadena solo con la raíz confiada', () => {
+  const buf = fs.readFileSync(FIRMADO);
+
+  const sinRaices = examinarCertificadoCbr(buf);
+  assert.equal(sinRaices.firma.integra, true, sinRaices.firma.razon || '');
+  assert.equal(sinRaices.firma.cubreTodoElArchivo, true);
+  /* Sin raíces configuradas no se puede saber quién firmó, así que no se
+     acredita nada por más que la firma sea coherente. */
+  assert.equal(sinRaices.firma.acreditada, false);
+  assert.equal(sinRaices.veredicto, 'indeterminado');
+
+  const conRaiz = examinarCertificadoCbr(buf, { raicesAcreditadas: [RAIZ] });
+  assert.equal(conRaiz.firma.acreditada, true);
+  assert.equal(conRaiz.firma.cadena.acreditado, true);
+  /* Ni siquiera con la cadena verificada el veredicto pasa a aprobado: falta
+     confirmar el código en el sitio del Conservador. */
+  assert.equal(conRaiz.veredicto, 'indeterminado');
+  assert.ok(conRaiz.pendiente.some((p) => /c[óo]digo/i.test(p)));
 });
 
-test('un certificado de verdad al que se le cambia un byte deja de validar', { skip: !fs.existsSync(FIRMADO) && 'falta el documento de ejemplo' }, () => {
+test('cambiar un byte de un documento firmado lo rechaza', () => {
   const buf = Buffer.from(fs.readFileSync(FIRMADO));
-  // Un byte dentro del rango firmado, lejos del relleno de la firma.
-  buf[1000] = buf[1000] ^ 0xff;
-  const r = examinarCertificadoCbr(buf);
-  assert.equal(r.firma.valida, false);
+  buf[600] = buf[600] ^ 0xff;                 // dentro del rango firmado
+  const r = examinarCertificadoCbr(buf, { raicesAcreditadas: [RAIZ] });
+  assert.equal(r.veredicto, 'rechazado');
+  assert.equal(r.firma.integra, false);
   assert.match(r.firma.razon, /resumen firmado no corresponde/);
+});
+
+test('un certificado autofirmado con los datos del firmante real se rechaza', () => {
+  /* El ataque que hay que parar: cualquiera emite en dos minutos un
+     certificado con el nombre, el cargo, el RUT y el correo @conservador.cl
+     del abogado que firma de verdad, y con él firma un documento inventado.
+     La firma valida, la integridad es perfecta y el documento es falso. */
+  const r = examinarCertificadoCbr(fs.readFileSync(AUTOFIRMADO), { raicesAcreditadas: [RAIZ] });
+  assert.equal(r.firma.integra, true, 'la firma valida: ese es justamente el problema');
+  assert.match(r.firma.firmante.correo, /@conservador\.cl$/);
+  assert.equal(r.firma.autofirmado, true);
+  assert.equal(r.veredicto, 'rechazado');
+  assert.equal(r.firma.acreditada, false);
+  assert.ok(r.rechazos.some((x) => /autofirmado/.test(x)));
+});
+
+test('agregar bytes después de firmar rechaza el documento', () => {
+  /* Firmar algo inocuo y después pegarle una actualización incremental que
+     cambia lo que se ve es el ataque clásico contra los PDF firmados. */
+  const buf = Buffer.concat([
+    fs.readFileSync(FIRMADO),
+    Buffer.from('\n9 0 obj\n<</Type/Catalog>>\nendobj\nstartxref\n0\n%%EOF\n', 'latin1')
+  ]);
+  const r = examinarCertificadoCbr(buf, { raicesAcreditadas: [RAIZ] });
+  assert.equal(r.firma.cubreTodoElArchivo, false);
+  assert.equal(r.veredicto, 'rechazado');
+  assert.ok(r.rechazos.some((x) => /no cubre todo el archivo/.test(x)));
+});
+
+test('la inscripción nunca se entrega como dato verificado', () => {
+  for (const archivo of [FIRMADO, AUTOFIRMADO]) {
+    const r = examinarCertificadoCbr(fs.readFileSync(archivo), { raicesAcreditadas: [RAIZ] });
+    assert.equal('inscripcion' in r, false, 'no debe existir un campo que parezca verificado');
+    assert.ok(r.inscripcionSinVerificar, 'pero sí la lectura, marcada como sin verificar');
+  }
+});
+
+test('una raíz ilegible no acredita nada', () => {
+  const r = examinarCertificadoCbr(fs.readFileSync(FIRMADO), { raicesAcreditadas: ['no soy un PEM'] });
+  assert.equal(r.firma.integra, true);
+  assert.equal(r.firma.acreditada, false);
+  assert.match(r.firma.cadena.razon, /se pudo leer/);
+});
+
+test('una raíz confiada que no emitió el certificado no cierra la cadena', () => {
+  /* El autofirmado no lo emitió la raíz ficticia, así que por mucho que esa
+     raíz esté confiada la cadena no puede llegar a ella. */
+  const r = examinarCertificadoCbr(fs.readFileSync(AUTOFIRMADO), { raicesAcreditadas: [RAIZ] });
+  assert.equal(r.firma.acreditada, false);
+  assert.equal(r.firma.cadena.acreditado, false);
+});
+
+/* ------------------------------------------------------------------ *
+ * Entradas malintencionadas
+ * ------------------------------------------------------------------ */
+
+test('una cadena UTF-16 truncada no hace reventar la lectura', () => {
+  /* `swap16` lanza con un largo impar, y el archivo lo sube un desconocido. */
+  const buf = Buffer.concat([
+    Buffer.from('%PDF-1.4\n9 0 obj\n<</Producer (', 'latin1'),
+    Buffer.from([0xfe, 0xff, 0x00, 0x4d, 0x00]),
+    Buffer.from(')>>\nendobj\n%%EOF', 'latin1')
+  ]);
+  const r = examinarCertificadoCbr(buf);
+  assert.equal(r.ok, true);
+});
+
+test('una bomba de descompresión no se descomprime entera', () => {
+  const ceros = zlib.deflateSync(Buffer.alloc(8 * 1024 * 1024));
+  const partes = [Buffer.from('%PDF-1.4\n', 'latin1')];
+  for (let i = 0; i < 40; i++) {
+    partes.push(Buffer.from('obj\nstream\n', 'latin1'), ceros, Buffer.from('\nendstream\n', 'latin1'));
+  }
+  partes.push(Buffer.from('%%EOF', 'latin1'));
+  const t0 = Date.now();
+  const r = examinarCertificadoCbr(Buffer.concat(partes));
+  assert.equal(r.ok, true);
+  assert.ok(Date.now() - t0 < 5000, 'no puede quedarse inflando megas de ceros');
+});
+
+/* ------------------------------------------------------------------ *
+ * Un documento real, si está puesto a mano
+ * ------------------------------------------------------------------ */
+
+const REAL = path.join(import.meta.dirname, '__fixtures__', 'cbr-firmado.pdf');
+
+test('un certificado del Conservador de verdad sale íntegro e indeterminado', { skip: !fs.existsSync(REAL) && 'falta server/lib/__fixtures__/cbr-firmado.pdf (fuera del control de versiones)' }, () => {
+  const r = examinarCertificadoCbr(fs.readFileSync(REAL));
+  assert.equal(r.firma.integra, true, r.firma.razon || '');
+  assert.equal(r.firma.cubreTodoElArchivo, true);
+  assert.equal(r.firma.autofirmado, false);
+  assert.match(r.firma.firmante.correo, /@conservador\.cl$/);
+  assert.ok(r.campos.codigoVerificacion, 'tiene que traer código de verificación');
+  assert.ok(r.inscripcionSinVerificar.titular, 'y se tiene que poder leer el titular');
+  /* Sin las raíces de las acreditadas, un documento auténtico y uno falsificado
+     con una CA propia quedan los dos en indeterminado. Eso es exacto, no un
+     defecto: el módulo no puede distinguirlos y no finge que sí. */
+  assert.equal(r.veredicto, 'indeterminado');
+  assert.equal(r.firma.acreditada, false);
 });

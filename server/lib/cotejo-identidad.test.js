@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   normalizar, normalizarRut, digitoVerificador, rutValido,
   cotejarRut, cotejarNombre, numeroEnPalabras,
-  normalizarDireccion, cotejarDireccion
+  normalizarDireccion, cotejarDireccion, mismoConjunto
 } from './cotejo-identidad.js';
 
 /* Los casos de aquí no son inventados: son las formas en que la misma persona
@@ -143,4 +143,18 @@ test('lo que no se pudo comparar se dice, no se da por bueno', () => {
 
   const sinCalle = cotejarDireccion(INSCRIPCION, { direccion: '', comuna: 'Macul' });
   assert.equal(sinCalle.coincide, null);
+});
+
+test('la calle se compara entera, no como un nombre al que le falta un apellido', () => {
+  /* A una persona se le puede caer un apellido y sigue siendo la misma; a una
+     calle no. «Pedro de Valdivia» y «Valdivia» son dos calles distintas, y
+     comparar calles con las reglas de los nombres las daba por la misma. */
+  assert.equal(mismoConjunto('Los Olmos', 'los olmos'), true);
+  assert.equal(mismoConjunto('Olmos, Los', 'Los Olmos'), true, 'el orden sí da igual');
+  assert.equal(mismoConjunto('Pedro de Valdivia', 'Valdivia'), false);
+  assert.equal(mismoConjunto('', ''), false);
+
+  const conPedro = 'del Edificio ubicado en calle Pedro de Valdivia número trescientos quince, Comuna de Macul';
+  assert.equal(cotejarDireccion(conPedro, { direccion: 'Valdivia 315', comuna: 'Macul' }).coincide, false);
+  assert.equal(cotejarDireccion(conPedro, { direccion: 'Pedro de Valdivia 315', comuna: 'Macul' }).coincide, true);
 });

@@ -3,22 +3,27 @@
  *
  * Qué prueba y qué no, porque de eso depende para qué sirve:
  *
- * - La firma SÍ es prueba de integridad. El Conservador de Santiago emite sus
- *   copias con una firma PKCS#7 incrustada (`adbe.pkcs7.sha1`) que cubre todos
- *   los bytes del archivo. Si la firma valida, el PDF es byte a byte el que
- *   emitió el Conservador. Cambiar una letra, reimprimirlo desde Word o
- *   recomprimirlo rompe la firma sin excepción: no hay forma de alterar el
- *   documento y conservar la firma sin la llave privada del firmante.
+ * - La firma SÍ es prueba de integridad, y nada más que de integridad. El
+ *   Conservador de Santiago emite sus copias con una firma PKCS#7 incrustada
+ *   (`adbe.pkcs7.sha1`) que cubre todos los bytes del archivo. Si valida, los
+ *   bytes son los que estaban cuando se firmó: cambiar una letra, reimprimirlo
+ *   desde Word o recomprimirlo la rompe sin excepción.
+ * - La firma NO prueba QUIÉN firmó. Es la confusión que cuesta caro: una firma
+ *   válida solo dice que quien tenga la llave privada del certificado
+ *   incrustado firmó estos bytes, y el certificado lo trae el propio
+ *   documento. Cualquiera emite uno en dos minutos con el nombre, el RUT, el
+ *   cargo y el correo @conservador.cl del abogado que firma de verdad. Ese
+ *   documento pasa todas las comprobaciones de integridad. Lo que distingue al
+ *   verdadero es la cadena de certificación, y para construirla hacen falta
+ *   los certificados raíz de las entidades acreditadas ante el Ministerio de
+ *   Economía. Van en `raicesAcreditadas`; con la lista vacía —como viene—
+ *   `firma.acreditada` es false para todo documento.
  * - La firma NO prueba que el certificado siga vigente hoy. La copia con
  *   vigencia certifica el estado del registro al día que dice, no al de la
  *   consulta. Un documento legítimo de hace ocho meses puede describir a un
  *   dueño que ya vendió.
- * - La cadena de certificación NO se verifica aquí. Este módulo lee quién
- *   firmó y quién emitió su certificado, pero no comprueba que el emisor sea
- *   una entidad acreditada ante el Ministerio de Economía, porque eso exige
- *   tener los certificados raíz de las acreditadas y consultar revocación
- *   (OCSP o CRL) a la fecha de firma. Mientras eso no exista, `emisor` es un
- *   dato para revisar, no un sello de confianza.
+ * - La revocación NO se consulta. Un certificado revocado antes de la firma se
+ *   ve igual que uno vigente sin preguntarle a la entidad (OCSP o CRL).
  * - La fecha de firma NO está sellada por un tercero. Viene del campo `/M` del
  *   diccionario de firma. Está dentro del rango firmado, así que nadie puede
  *   cambiarla sin romper la firma, pero la declara el propio firmante: no hay
@@ -27,11 +32,12 @@
  *   con cualquier herramienta. Que digan «Microsoft Word» en un documento del
  *   Conservador es una señal fuerte de reimpresión, pero una señal.
  *
- * Por eso ninguna función de aquí devuelve «auténtico». Devuelven qué validó,
- * qué no se pudo validar y una lista de señales. El veredicto lo arma el flujo
- * de negocio, y para un documento del Conservador la confirmación definitiva
- * es el código de verificación consultado en el sitio del propio Conservador,
- * donde está disponible 90 días desde su emisión.
+ * De ahí la regla que gobierna este módulo: PUEDE PROBAR QUE UN DOCUMENTO ES
+ * FALSO, NO PUEDE PROBAR QUE SEA AUTÉNTICO. `veredicto` solo toma dos valores,
+ * `rechazado` e `indeterminado`, y nunca uno que signifique aprobado. La
+ * confirmación que cierra el asunto es el código de verificación consultado en
+ * el sitio del propio Conservador, donde está 90 días desde la emisión, y eso
+ * no lo hace este módulo.
  *
  * Entrada no confiable: el PDF lo sube un desconocido. Todo va acotado, nada
  * lanza por un archivo mal formado y ningún recorrido depende de que el
@@ -43,6 +49,9 @@ import zlib from 'zlib';
 
 /** Más allá de esto no es un certificado del Conservador, es otra cosa. */
 const MAX_BYTES = 20 * 1024 * 1024;
+
+/** Tope del total descomprimido al leer el texto, contra bombas de zip. */
+const MAX_INFLADO = 16 * 1024 * 1024;
 
 /** Productores que delatan que el archivo pasó por un editor de texto. */
 const PRODUCTORES_DE_EDITOR = [
@@ -107,12 +116,13 @@ function hijos(buf, t) {
  */
 function leerDiccionarioDeFirma(buf) {
   const txt = buf.toString('latin1');
-  const mRango = /\/ByteRange\s*\[\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s*\]/.exec(txt);
-  if (!mRango) return { firmado: false };
+  const rangos = [...txt.matchAll(/\/ByteRange\s*\[\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s*\]/g)];
+  if (!rangos.length) return { firmado: false, firmas: 0 };
+  const mRango = rangos[0];
 
   const [a, b, c, d] = mRango.slice(1).map(Number);
   if (a !== 0 || b <= 0 || c <= a + b || d <= 0 || c + d > buf.length) {
-    return { firmado: true, rangoCoherente: false, a, b, c, d };
+    return { firmado: true, firmas: rangos.length, rangoCoherente: false, a, b, c, d };
   }
 
   // El hueco entre los dos tramos lleva el PKCS#7 en hexadecimal, con relleno.
@@ -131,6 +141,7 @@ function leerDiccionarioDeFirma(buf) {
 
   return {
     firmado: true,
+    firmas: rangos.length,
     rangoCoherente: true,
     a, b, c, d,
     cubreTodoElArchivo: c + d === buf.length,
@@ -160,8 +171,17 @@ function fechaPdf(s) {
  */
 function cadenaPdf(crudo) {
   const b = Buffer.from(crudo, 'latin1');
-  if (b.length >= 2 && b[0] === 0xfe && b[1] === 0xff) return b.subarray(2).swap16().toString('utf16le');
-  if (b.length >= 2 && b[0] === 0xff && b[1] === 0xfe) return b.subarray(2).toString('utf16le');
+  /* `swap16` lanza si el largo es impar, y un archivo subido por un
+     desconocido puede traer una cadena UTF-16 truncada a propósito. Se recorta
+     el byte suelto en vez de reventar. */
+  const cuerpo = (desde) => {
+    const c = b.subarray(desde);
+    return c.length % 2 ? c.subarray(0, c.length - 1) : c;
+  };
+  if (b.length >= 4 && b[0] === 0xfe && b[1] === 0xff) {
+    return Buffer.from(cuerpo(2)).swap16().toString('utf16le');
+  }
+  if (b.length >= 4 && b[0] === 0xff && b[1] === 0xfe) return cuerpo(2).toString('utf16le');
   return b.toString('latin1');
 }
 
@@ -186,14 +206,22 @@ function textoDeFlujos(buf) {
   const partes = [];
   let i = 0;
   let vueltas = 0;
-  while ((i = buf.indexOf('stream', i)) !== -1 && vueltas++ < 500) {
+  /* Tope sobre el total descomprimido, no solo sobre cada flujo: quinientos
+     flujos de cuatro megas cada uno son dos gigas de trabajo con un archivo
+     subido de 300 KB. Un certificado del Conservador no pasa del medio mega
+     de texto. */
+  let inflado = 0;
+  while ((i = buf.indexOf('stream', i)) !== -1 && vueltas++ < 500 && inflado < MAX_INFLADO) {
     let s = i + 6;
     if (buf[s] === 0x0d) s++;
     if (buf[s] === 0x0a) s++;
     const fin = buf.indexOf('endstream', s);
     if (fin === -1) break;
     try {
-      const inf = zlib.inflateSync(buf.subarray(s, fin), { maxOutputLength: 4 * 1024 * 1024 });
+      const inf = zlib.inflateSync(buf.subarray(s, fin), {
+        maxOutputLength: Math.min(4 * 1024 * 1024, MAX_INFLADO - inflado)
+      });
+      inflado += inf.length;
       const t = inf.toString('latin1');
       if (t.includes('Tj') || t.includes('TJ')) {
         for (const m of t.matchAll(/\(((?:[^()\\]|\\.)*)\)\s*Tj/g)) {
@@ -286,7 +314,7 @@ function leerInmueble(texto) {
  * firmó.
  */
 function verificarPkcs7(der, bytesFirmados) {
-  const no = (razon) => ({ valida: false, razon, firmante: null, emisor: null });
+  const no = (razon) => ({ integra: false, razon, firmante: null, emisor: null, certs: [], cert: null });
   if (!der || der.length < 32) return no('el documento no trae el bloque de firma');
 
   const raiz = tlv(der, 0);
@@ -308,8 +336,16 @@ function verificarPkcs7(der, bytesFirmados) {
   }
   const contenidoFirmado = der.subarray(eContent.inicio, eContent.fin);
 
-  // 1. El digest declarado tiene que ser el de los bytes del archivo.
-  const algo = contenidoFirmado.length === 32 ? 'sha256' : 'sha1';
+  /* 1. El digest declarado tiene que ser el de los bytes del archivo.
+     El algoritmo se lee del OID que declara el SignerInfo, no se adivina por
+     el largo del resumen: veinte bytes también los produce algún otro
+     algoritmo, y dar por hecho SHA-1 era suponer en vez de leer. */
+  const infoPrevia = hijos(der, campos.filter((h) => h.tag === 0x31).pop() || { inicio: 0, fin: 0 })[0];
+  const algo = algoritmoDeResumen(der, infoPrevia) ||
+               (contenidoFirmado.length === 32 ? 'sha256' : 'sha1');
+  if (crypto.createHash(algo).digest().length !== contenidoFirmado.length) {
+    return no('el resumen firmado no tiene el largo del algoritmo declarado');
+  }
   const calculado = crypto.createHash(algo).update(bytesFirmados).digest();
   if (!calculado.equals(contenidoFirmado)) {
     return no('el resumen firmado no corresponde al contenido del archivo');
@@ -350,17 +386,109 @@ function verificarPkcs7(der, bytesFirmados) {
     } catch { ok = false; }
     if (!ok) continue;
     return {
-      valida: true,
+      integra: true,
       razon: null,
       algoritmo: algo,
       firmante: datosDeCertificado(cert),
       emisor: campoDn(cert.issuer, 'CN') || cert.issuer,
       emisorRut: campoDn(cert.issuer, 'serialNumber'),
       certValidoDesde: new Date(cert.validFrom).toISOString(),
-      certValidoHasta: new Date(cert.validTo).toISOString()
+      certValidoHasta: new Date(cert.validTo).toISOString(),
+      autofirmado: cert.subject === cert.issuer,
+      certs,
+      cert
     };
   }
   return no('la firma no valida con ninguno de los certificados del documento');
+}
+
+/** El algoritmo de resumen que declara el SignerInfo, por su OID. */
+function algoritmoDeResumen(der, info) {
+  if (!info) return null;
+  const OIDS = {
+    '2b0e03021a': 'sha1',
+    '608648016503040201': 'sha256',
+    '608648016503040202': 'sha384',
+    '608648016503040203': 'sha512'
+  };
+  for (const h of hijos(der, info)) {
+    if (h.tag !== 0x30) continue;
+    const oid = hijos(der, h).find((x) => x.tag === 0x06);
+    if (!oid) continue;
+    const nombre = OIDS[der.subarray(oid.inicio, oid.fin).toString('hex')];
+    if (nombre) return nombre;                 // el primero es digestAlgorithm
+  }
+  return null;
+}
+
+/**
+ * Construye la cadena desde el firmante hasta una raíz de confianza.
+ *
+ * Esto es lo que de verdad distingue a un certificado del Conservador de uno
+ * que cualquiera emite en dos minutos con `openssl req -x509`. Sin raíces
+ * configuradas no hay nada que comprobar, y entonces la respuesta es «no se
+ * pudo», nunca «está bien».
+ *
+ * `raices` son certificados en PEM de las entidades acreditadas ante el
+ * Ministerio de Economía. No vienen con el módulo: hay que obtenerlos de la
+ * propia entidad y ponerlos en la configuración del servidor. Mientras la
+ * lista esté vacía, ningún documento puede darse por acreditado.
+ */
+function verificarCadena(cert, certs, raices, cuando) {
+  if (!raices || !raices.length) {
+    return { acreditado: false, razon: 'no hay raíces acreditadas configuradas', largo: 0 };
+  }
+
+  const confianza = [];
+  for (const pem of raices) {
+    try { confianza.push(new crypto.X509Certificate(pem)); } catch { /* PEM inválido */ }
+  }
+  if (!confianza.length) {
+    return { acreditado: false, razon: 'ninguna de las raíces configuradas se pudo leer', largo: 0 };
+  }
+
+  const huellasDeConfianza = new Set(confianza.map((c) => c.fingerprint256));
+  const candidatos = certs.concat(confianza);
+
+  let actual = cert;
+  const vistos = new Set();
+  for (let paso = 0; paso < 8; paso++) {
+    if (huellasDeConfianza.has(actual.fingerprint256)) {
+      return { acreditado: true, razon: null, largo: paso };
+    }
+    if (vistos.has(actual.fingerprint256)) {
+      return { acreditado: false, razon: 'la cadena se cierra sobre sí misma', largo: paso };
+    }
+    vistos.add(actual.fingerprint256);
+
+    if (actual.subject === actual.issuer) {
+      return { acreditado: false, razon: 'la cadena termina en un certificado autofirmado que no es una raíz acreditada', largo: paso };
+    }
+
+    /* Lo que prueba la emisión es la firma: `actual.verify(c.publicKey)` no se
+       puede falsear sin la llave privada del emisor. `checkIssued` solo sirve
+       para elegir al candidato, y ni siquiera siempre: devuelve false en
+       certificados que no traen las extensiones de identificador de clave,
+       aunque el emisor sí los haya emitido. Exigirlo rechazaba cadenas
+       legítimas. */
+    const emisor = candidatos.find((c) => {
+      if (c.fingerprint256 === actual.fingerprint256) return false;
+      let candidato = false;
+      try { candidato = c.subject === actual.issuer || c.checkIssued(actual); } catch { candidato = false; }
+      if (!candidato) return false;
+      try { return actual.verify(c.publicKey); } catch { return false; }
+    });
+    if (!emisor) {
+      return { acreditado: false, razon: 'falta el certificado del emisor para seguir la cadena', largo: paso };
+    }
+    /* Cada eslabón tenía que estar vigente cuando se firmó, no hoy: un
+       certificado que ya venció no invalida lo que firmó estando vigente. */
+    if (cuando && (cuando < Date.parse(emisor.validFrom) || cuando > Date.parse(emisor.validTo))) {
+      return { acreditado: false, razon: 'un certificado de la cadena no estaba vigente a la fecha de firma', largo: paso };
+    }
+    actual = emisor;
+  }
+  return { acreditado: false, razon: 'la cadena es más larga de lo razonable', largo: 8 };
 }
 
 /** Un campo del nombre distinguido («CN=...»), tolerante al formato. */
@@ -386,13 +514,38 @@ function datosDeCertificado(cert) {
 /**
  * Examina un certificado del Conservador.
  *
- * Devuelve lo que se pudo comprobar, lo que no, y las señales. No emite
- * veredicto de autenticidad: con la firma válida el archivo es el que emitió
- * el Conservador, pero quién es el dueño hoy solo lo dice el Conservador, y
- * para eso está `campos.codigoVerificacion`.
+ * ESTE MÓDULO PUEDE PROBAR QUE UN DOCUMENTO ES FALSO. NO PUEDE PROBAR QUE SEA
+ * AUTÉNTICO. Los dos veredictos que emite son `rechazado` e `indeterminado`,
+ * y la diferencia importa:
+ *
+ * - `rechazado` es concluyente. No hay firma, o la firma no cubre el archivo
+ *   entero, o el resumen firmado no es el de estos bytes, o la firma no valida
+ *   con ningún certificado del documento. Cualquiera de esas cosas significa
+ *   que el archivo no es el que emitió el Conservador. Un documento
+ *   reimpreso desde un editor de texto cae aquí siempre.
+ * - `indeterminado` NO es una aprobación. Significa que la firma es
+ *   internamente coherente, que es bastante menos de lo que parece: cualquiera
+ *   emite en dos minutos un certificado autofirmado con el nombre, el RUT, el
+ *   cargo y el correo @conservador.cl del abogado que firma de verdad, y firma
+ *   con él un documento inventado. Ese documento pasa todas las
+ *   comprobaciones de integridad, porque la integridad solo dice que los bytes
+ *   no se tocaron DESPUÉS de firmar, no quién firmó.
+ *
+ * Quién firmó lo decide la cadena de certificación, y para eso hacen falta los
+ * certificados raíz de las entidades acreditadas ante el Ministerio de
+ * Economía. Pásalos en `raicesAcreditadas`. Mientras esa lista esté vacía
+ * —que es como viene— `firma.acreditada` es false para todo documento, sin
+ * excepción, y ninguna cantidad de señales verdes cambia eso.
+ *
+ * Y aun con la cadena verificada, que el documento sea el que emitió el
+ * Conservador no dice que describa la situación de hoy: una copia con vigencia
+ * certifica el registro al día que dice. La confirmación que cierra el asunto
+ * es el código de verificación consultado en el sitio del Conservador, donde
+ * está 90 días desde la emisión. Eso no lo hace este módulo.
  */
-export function examinarCertificadoCbr(buf) {
+export function examinarCertificadoCbr(buf, { raicesAcreditadas = [] } = {}) {
   const señales = [];
+  const rechazos = [];
   if (!Buffer.isBuffer(buf)) return { ok: false, error: 'No se recibió un archivo.' };
   if (buf.length === 0) return { ok: false, error: 'El archivo viene vacío.' };
   if (buf.length > MAX_BYTES) return { ok: false, error: 'El archivo es demasiado grande.' };
@@ -410,11 +563,18 @@ export function examinarCertificadoCbr(buf) {
     señales.push('El archivo declara haber sido producido por un editor de texto, no por el sistema del Conservador.');
   }
   if (!dic.firmado) {
-    señales.push('El archivo no trae ninguna firma electrónica incrustada.');
-  } else if (!dic.rangoCoherente) {
-    señales.push('El rango de bytes que declara la firma no es coherente con el archivo.');
-  } else if (!dic.cubreTodoElArchivo) {
-    señales.push('La firma no cubre todo el archivo: hay bytes agregados después de firmar.');
+    rechazos.push('El archivo no trae ninguna firma electrónica incrustada.');
+  } else if (dic.firmas > 1) {
+    señales.push('El archivo trae ' + dic.firmas + ' diccionarios de firma; solo se verificó el primero.');
+  }
+  if (dic.firmado && !dic.rangoCoherente) {
+    rechazos.push('El rango de bytes que declara la firma no es coherente con el archivo.');
+  } else if (dic.firmado && !dic.cubreTodoElArchivo) {
+    /* Firmar un documento inocuo y después agregarle una actualización
+       incremental que cambia lo que se ve en pantalla es el ataque clásico
+       contra los PDF firmados. Si la firma no llega hasta el último byte, no
+       hay nada que discutir. */
+    rechazos.push('La firma no cubre todo el archivo: hay bytes agregados después de firmar.');
   }
   if (!campos.codigoVerificacion) {
     señales.push('No se encontró el código de verificación, así que no hay con qué consultar al Conservador.');
@@ -422,59 +582,85 @@ export function examinarCertificadoCbr(buf) {
 
   const firma = dic.firmado && dic.rangoCoherente
     ? verificarPkcs7(dic.der, dic.firmado_bytes)
-    : { valida: false, razon: dic.firmado ? 'rango de firma incoherente' : 'sin firma', firmante: null, emisor: null };
+    : { integra: false, razon: dic.firmado ? 'rango de firma incoherente' : 'sin firma', firmante: null, emisor: null, certs: [], cert: null };
 
-  if (dic.firmado && !firma.valida) {
-    señales.push('La firma incrustada no valida: ' + firma.razon + '.');
+  if (dic.firmado && !firma.integra) {
+    rechazos.push('La firma incrustada no valida: ' + firma.razon + '.');
   }
-  if (firma.valida) {
+
+  let cadena = { acreditado: false, razon: 'la firma no es íntegra', largo: 0 };
+  if (firma.integra) {
+    const cuando = dic.fechaDeclarada ? Date.parse(dic.fechaDeclarada) : null;
+    cadena = verificarCadena(firma.cert, firma.certs, raicesAcreditadas, cuando);
+
+    if (firma.autofirmado) {
+      /* Es exactamente el documento que arma un falsificador: firma válida,
+         datos del firmante copiados del documento real, y un certificado que
+         se emitió a sí mismo. */
+      rechazos.push('El certificado del firmante está autofirmado: no lo emitió ninguna entidad certificadora.');
+    } else if (!cadena.acreditado) {
+      señales.push('No se pudo comprobar que el emisor del certificado sea una entidad acreditada: ' + cadena.razon + '.');
+    }
+
     const correo = firma.firmante?.correo || '';
     if (!correo.endsWith('@' + DOMINIO_CONSERVADOR)) {
-      señales.push('La firma valida, pero el correo del firmante (' + (correo || 'sin correo') +
+      señales.push('El correo del firmante (' + (correo || 'sin correo') +
                    ') no es del dominio ' + DOMINIO_CONSERVADOR + '.');
     }
-    if (dic.fechaDeclarada) {
-      const t = Date.parse(dic.fechaDeclarada);
-      if (t < Date.parse(firma.certValidoDesde) || t > Date.parse(firma.certValidoHasta)) {
-        señales.push('La fecha declarada de firma queda fuera de la vigencia del certificado del firmante.');
-      }
+    if (cuando !== null &&
+        (cuando < Date.parse(firma.certValidoDesde) || cuando > Date.parse(firma.certValidoHasta))) {
+      rechazos.push('La fecha declarada de firma queda fuera de la vigencia del certificado del firmante.');
     }
   }
 
+  const veredicto = rechazos.length ? 'rechazado' : 'indeterminado';
+  const acreditada = cadena.acreditado === true && firma.integra === true && !rechazos.length;
+
+  /* La inscripción se entrega siempre como lectura sin verificar, incluso con
+     la firma íntegra. Entregarla como dato bueno le daba crédito a un
+     documento autofirmado, y no hay forma de que quien llama se dé cuenta de
+     que lo que recibió no se verificó contra nadie. */
   return {
     ok: true,
+    veredicto,
+    /* Lo que falta para que un `indeterminado` pueda volverse una decisión. */
+    rechazos,
     firma: {
       presente: dic.firmado === true,
-      valida: firma.valida === true,
+      /* `integra` es un hecho criptográfico estrecho: los bytes del archivo
+         son los que estaban cuando se firmó. NO dice quién firmó. Nunca
+         decidas con este campo solo. */
+      integra: firma.integra === true,
+      /* Esto es lo que habría que mirar para decidir, y hoy es false siempre
+         porque no hay raíces acreditadas configuradas. */
+      acreditada,
       razon: firma.razon,
       subFilter: dic.subFilter || null,
       cubreTodoElArchivo: dic.cubreTodoElArchivo === true,
       algoritmo: firma.algoritmo || null,
       fechaDeclarada: dic.fechaDeclarada || null,
+      autofirmado: firma.autofirmado === true,
       firmante: firma.firmante,
       emisor: firma.emisor || null,
       emisorRut: firma.emisorRut || null,
       certValidoDesde: firma.certValidoDesde || null,
       certValidoHasta: firma.certValidoHasta || null,
-      /* No se comprobó que el emisor esté acreditado ni que su certificado
-         siguiera vigente al firmar. Hace falta la lista de raíces acreditadas
-         y una consulta de revocación. */
-      cadenaVerificada: false,
+      cadena: { acreditado: cadena.acreditado === true, razon: cadena.razon, largo: cadena.largo },
       revocacionConsultada: false,
       selladoDeTiempo: false
     },
     metadatos: meta,
     campos,
-    /* Vale solo si `firma.valida`. Sin firma válida, esta frase dice lo que
-       quiso quien editó el archivo, y cotejarla contra la cuenta sería darle
-       crédito a la falsificación. */
-    inscripcion: firma.valida ? inscripcion : { titular: null, rut: null, inmueble: null },
-    inscripcionSinVerificar: firma.valida ? null : inscripcion,
+    inscripcionSinVerificar: inscripcion,
     señales,
-    /* La única confirmación concluyente, y no la hace este módulo. */
-    pendiente: campos.codigoVerificacion
-      ? 'Confirmar el código ' + campos.codigoVerificacion + ' en el sitio del Conservador.'
-      : 'Sin código de verificación no hay forma de confirmarlo con el Conservador.'
+    pendiente: [
+      raicesAcreditadas.length
+        ? null
+        : 'Configurar los certificados raíz de las entidades acreditadas: sin ellos no se puede saber quién firmó.',
+      campos.codigoVerificacion
+        ? 'Confirmar el código ' + campos.codigoVerificacion + ' en el sitio del Conservador.'
+        : 'Sin código de verificación no hay forma de confirmarlo con el Conservador.'
+    ].filter(Boolean)
   };
 }
 
