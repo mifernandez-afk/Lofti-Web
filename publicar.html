@@ -19,6 +19,7 @@
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=1">
 <link rel="stylesheet" href="styles.css?v=36">
+<link rel="stylesheet" href="css/lofti-paisajes.css?v=1">
 </head>
 <body class="app">
 <a href="#main" class="skip-link">Ir al contenido</a>
@@ -44,13 +45,17 @@
 <script src="js/site-nav.js?v=20" defer></script>
 
 <main id="main">
-  <section class="band">
+  <!-- Paisaje aprobado: Las Condes. Solo se ve en el primer paso; de eso se
+       encarga renderProgress() en js/publicar.js, que ya sabe el paso.
+       El enlace de vuelta conserva su icono y su destino. -->
+  <div class="lofti-vista publicar">
     <div class="shell">
       <a href="dashboard.html" class="prop-back"><svg viewBox="0 0 256 256" width="14" height="14" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M216 128H40M112 56l-72 72 72 72"/></svg> Volver al panel</a>
-      <h1 class="h2">Publicar propiedad</h1>
-      <p class="lead">Son cinco pasos. Lo que escribas se guarda como borrador a medida que avanzas, aunque cierres la página.</p>
+      <h1 class="h1">Publica <em>tu propiedad</em></h1>
+      <p>Son cinco pasos. Guardamos tu avance como borrador.</p>
     </div>
-  </section>
+    <div class="ciudad" aria-hidden="true"></div>
+  </div>
 
   <div class="shell pub-layout">
     <ol class="gw-steps" id="pub-steps" aria-label="Pasos de la publicación"></ol>
@@ -201,6 +206,6 @@
   <div class="legal shell"><span>© 2026 Lofti</span><span>Santiago de Chile</span></div>
 </footer>
 
-<script src="js/publicar.js?v=10" defer></script>
+<script src="js/publicar.js?v=11" defer></script>
 </body>
 </html>

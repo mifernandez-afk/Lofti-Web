@@ -19,6 +19,7 @@
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=1">
 <link rel="stylesheet" href="styles.css?v=36">
+<link rel="stylesheet" href="css/lofti-paisajes.css?v=1">
 </head>
 <body>
 <a href="#main" class="skip-link">Ir al contenido</a>
@@ -35,10 +36,18 @@
 <main id="main">
 
   <!-- ─── Hero: Arrendar juntos ─── -->
+  <!-- Paisaje aprobado: Ñuñoa con jacarandás. El h1 sale del hero y se queda
+       con su id, así que el aria-labelledby de .aj-hero lo sigue nombrando. -->
+  <div class="lofti-vista companeros">
+    <div class="shell">
+      <h1 class="h1" id="juntos-title">¿Con quién quieres <em>vivir?</em></h1>
+      <p>Encuentra a alguien con hábitos parecidos o invita a quien ya conoces.</p>
+    </div>
+    <div class="ciudad" aria-hidden="true"></div>
+  </div>
+
   <section class="aj-hero lofti-editorial shell" aria-labelledby="juntos-title">
     <div class="lofti-editorial__copy">
-      <h1 class="h1" id="juntos-title">¿Buscas arrendar con alguien?</h1>
-      <p class="aj-hero-sub">No necesitan pensar igual para vivir bien. Lofti te ayuda a explorar hábitos, expectativas y temas que conviene conversar antes de compartir un hogar. También puedes buscar vivienda con alguien que ya conoces.</p>
 
       <div class="aj-paths">
         <button type="button" class="aj-path-card" id="path-find" aria-expanded="false">

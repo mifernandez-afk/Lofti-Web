@@ -1,0 +1,23 @@
+/* Paisajes aprobados de las cuatro portadas internas. Entregado por la
+   dueña del proyecto; usa solo tokens ya declarados en styles.css.
+   El paisaje vive fuera de .shell, a ancho completo, debajo del texto. */
+.lofti-vista.vivienda {--acento:var(--home-ink);--claro:var(--home);--foto:url('../img/paisajes/san-cristobal.webp')}
+.lofti-vista.companeros {--acento:var(--match-ink);--claro:var(--match);--foto:url('../img/paisajes/nunoa.webp')}
+.lofti-vista.publicar {--acento:var(--people-ink);--claro:var(--people);--foto:url('../img/paisajes/las-condes.webp')}
+.lofti-vista.como-funciona {--acento:var(--brand);--claro:var(--brand-soft);--foto:url('../img/paisajes/bellas-artes.webp')}
+.lofti-vista .ciudad {height:clamp(94px,12.8vw,250px);margin-top:14px;background:var(--foto) center min(-3px,-.35vw) / max(100%,610px) auto no-repeat}
+.lofti-vista .ciudad[hidden]{display:none}
+.lofti-vista{margin:clamp(18px,2.5vw,36px) 0 18px}
+.lofti-vista h1{font:570 clamp(30px,3.15vw,47px)/1.12 var(--sans);letter-spacing:-.048em;margin:0;color:var(--ink);text-wrap:balance}
+.lofti-vista em{color:var(--acento);font-style:normal;background:linear-gradient(transparent 78%,var(--claro) 78% 94%,transparent 94%);overflow-wrap:anywhere}
+.lofti-vista p{font:400 clamp(16px,1.3vw,19px)/1.42 var(--sans);color:var(--ink-2);margin:12px 0 0}
+.lofti-vista #exp-communes{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.lofti-vista #exp-communes button{font:500 15px var(--sans);color:var(--home-ink);background:var(--home-soft);border:1px solid var(--home);border-radius:25px;padding:10px 15px}
+.lofti-vista #exp-communes button[aria-pressed=true]{background:var(--home-ink);color:white}
+.lofti-vista + #explorar,.lofti-vista + .aj-hero,.lofti-vista + #como-funciona,.lofti-vista + .pub-layout{padding-top:0;margin-top:0}
+.lofti-vista .prop-back{color:var(--people-ink);margin-bottom:12px}
+.lofti-vista.publicar{margin-top:12px}
+@media(max-width:600px){.lofti-vista #exp-communes button{padding:10px 13px;font-size:14px}.lofti-vista #exp-communes{gap:6px}.lofti-vista h1{font-size:29px}.lofti-vista p{margin-top:8px}}
+.lofti-vista #exp-communes button{min-height:44px}
+.lofti-vista #exp-communes button[aria-pressed=true]{font-weight:650;box-shadow:inset 0 0 0 2px var(--home-ink)}
+.lofti-vista #exp-communes button:focus-visible{outline:3px solid var(--home-ink);outline-offset:2px}

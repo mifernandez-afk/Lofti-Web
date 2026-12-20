@@ -18,6 +18,7 @@
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=1">
 <link rel="stylesheet" href="styles.css?v=36">
+<link rel="stylesheet" href="css/lofti-paisajes.css?v=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'">
 </head>
 <body>
@@ -58,10 +59,15 @@
 <script src="js/site-nav.js?v=20" defer></script>
 
 <main id="main">
-  <section class="v9-header shell" id="para-que">
-    <h1 class="h1">Así funciona un arriendo con Lofti</h1>
-    <p class="lead">De la búsqueda a la firma, paso a paso: qué se revisa en cada uno, qué queda por escrito y en qué momento aparece el dinero.</p>
-  </section>
+  <!-- Paisaje aprobado: Bellas Artes. Conserva el id para-que, al que apunta
+       el enlace del pie. Las dos pestañas siguen debajo, en #como-funciona. -->
+  <div class="lofti-vista como-funciona" id="para-que">
+    <div class="shell">
+      <h1 class="h1">Arrendar con Lofti <em>paso a paso</em></h1>
+      <p>Elige tu recorrido y revisa qué se acuerda, qué se firma y cuándo se paga.</p>
+    </div>
+    <div class="ciudad" aria-hidden="true"></div>
+  </div>
 
   <section class="shell flush-top" id="como-funciona">
     <div class="v9-tabs" role="tablist" aria-label="Tipo de recorrido">

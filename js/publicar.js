@@ -180,6 +180,12 @@
     var txt = document.getElementById('pub-progress-text');
     if (bar) { bar.value = step; bar.max = LAST; }
     if (txt) txt.textContent = 'Paso ' + step + ' de ' + LAST + ' · ' + STEPS[step - 1];
+    /* El paisaje solo acompaña al primer paso. Va aquí y no en un escuchador
+       propio porque esta función ya corre en cada cambio de paso, incluidos
+       los borradores recuperados y la navegación hacia atrás: un segundo
+       contador del estado se desincroniza del primero tarde o temprano. */
+    var paisaje = document.querySelector('.lofti-vista.publicar .ciudad');
+    if (paisaje) paisaje.hidden = step !== 1;
   }
 
   function renderSteps() {
