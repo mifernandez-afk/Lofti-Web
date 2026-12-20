@@ -9,7 +9,11 @@
   var isOwner = role === 'propietario' || role === 'dueño';
 
   var DEMO_USER = isOwner
-    ? { name: 'Carolina Muñoz', initials: 'CM', email: 'carolina.munoz@email.cl', phone: '+56 9 8765 4321', rut: 'No aplica (demostración)', role: 'Propietaria', joined: '2026-06-15' }
+    /* Nombre y RUT reales de la dueña del proyecto, por decisión suya: quería
+       verse a sí misma en la demostración y no a una propietaria inventada.
+       Es la excepción a que los datos demo sean ficticios, y alcanza solo a
+       esos dos campos: el correo y el teléfono siguen siendo de mentira. */
+    ? { name: 'María Ignacia Fernández', initials: 'MI', email: 'maria.ignacia@email.cl', phone: '+56 9 8765 4321', rut: '20.283.993-2', role: 'Propietaria', joined: '2026-06-15' }
     : { name: 'Martín Soto', initials: 'MS', email: 'martin.soto@email.cl', phone: '+56 9 1234 5678', rut: 'No aplica (demostración)', role: 'Inquilino', joined: '2026-08-25' };
 
   function icon(id, size) {

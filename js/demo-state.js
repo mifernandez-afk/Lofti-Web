@@ -166,7 +166,7 @@ var LOFTI_DEMO_STORE = (function () {
      del mercado base. Aqui no cambia la forma del dato sino su contenido, y
      un dataset v4 guardado antes seguia mostrando Las Condes y Macul para
      siempre, porque el catalogo solo se siembra la primera vez. */
-  var VERSION = 5;
+  var VERSION = 6;
   var cache = {};
 
   function keyFor(datasetId) { return 'lofti.demo.' + datasetId + '.v' + VERSION; }

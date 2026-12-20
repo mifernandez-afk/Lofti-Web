@@ -177,7 +177,7 @@
 
       var role; try { role = localStorage.getItem('lofti-role'); } catch(e) {} role = role || 'inquilino';
       var isOwner = role === 'propietario' || role === 'dueño';
-      var name = isOwner ? 'Carolina M.' : 'Martin S.';
+      var name = isOwner ? 'María Ignacia F.' : 'Martin S.';
       var initials = isOwner ? 'CM' : 'MS';
 
       REVIEWS.unshift({

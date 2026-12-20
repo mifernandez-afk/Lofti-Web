@@ -149,6 +149,15 @@
     return u ? u.name : '—';
   }
 
+  /* El RUT sale del usuario cuando lo tiene. El inquilino de la
+     demostración es inventado y no tiene, así que sigue diciendo que no
+     aplica, que es la verdad. */
+  function ownerRut() {
+    var c = DEMO.contract;
+    var u = c ? SERVICE.user(c.ownerId) : null;
+    return (u && u.rut) || 'No aplica (demostración)';
+  }
+
   function tenantName() {
     var c = DEMO.contract;
     var u = c ? SERVICE.user(c.tenantId) : null;
@@ -1206,7 +1215,7 @@
         rent: p.rent, durationMonths: 12,
         startDate: p.startDate, depositMonths: 1,
         commonExpenses: 'Inquilino', pets: 'No permitidas', version: 1,
-        ownerName: 'Carolina Munoz Sepulveda', ownerRut: 'No aplica (demostración)', ownerSigned: true,
+        ownerName: 'María Ignacia Fernández Ibáñez', ownerRut: '20.283.993-2', ownerSigned: true,
         tenantName: 'Martin Soto Vergara', tenantRut: 'No aplica (demostración)', tenantSigned: true
       }, true) + '</div>';
     }
@@ -1233,7 +1242,7 @@
       property: p.address + ', ' + p.comuna, rent: p.rent,
       durationMonths: 12, startDate: p.startDate, depositMonths: 1,
       commonExpenses: 'Inquilino', pets: 'No permitidas', version: 1,
-      ownerName: 'Carolina Munoz Sepulveda', ownerRut: 'No aplica (demostración)', ownerSigned: true,
+      ownerName: 'María Ignacia Fernández Ibáñez', ownerRut: '20.283.993-2', ownerSigned: true,
       tenantName: 'Martin Soto Vergara', tenantRut: 'No aplica (demostración)', tenantSigned: true
     };
   }
@@ -1244,7 +1253,7 @@
     var p = DEMO.property;
     docs.openViewer('Acta de Entrega', 1, docs.deliveryActHTML({
       date: p.startDate, address: p.address, comuna: p.comuna,
-      ownerName: 'Carolina Munoz Sepulveda', ownerRut: 'No aplica (demostración)', ownerSigned: true,
+      ownerName: 'María Ignacia Fernández Ibáñez', ownerRut: '20.283.993-2', ownerSigned: true,
       tenantName: 'Martin Soto Vergara', tenantRut: 'No aplica (demostración)', tenantSigned: true,
       items: [
         { name: 'Electricidad', status: 'bueno', statusLabel: 'Bueno', notes: 'Funcionando correctamente' },
@@ -1270,7 +1279,7 @@
       folio: '2026-0901-001', date: p.startDate,
       amount: p.rent, months: 1, paymentMethod: 'Transferencia bancaria',
       property: p.title, address: p.address + ', ' + p.comuna,
-      ownerName: ownerName(), ownerRut: 'No aplica (demostración)',
+      ownerName: ownerName(), ownerRut: ownerRut(),
       tenantName: tenantName(), tenantRut: 'No aplica (demostración)'
     }, true));
   }
@@ -1296,7 +1305,7 @@
     var q = SERVICE.quote(rentClp, method || 'debit');
     docs.openViewer('Liquidación Propietario', 1, docs.landlordSettlementHTML({
       folio: folio, period: month, property: p.title,
-      ownerName: ownerName(), ownerRut: 'No aplica (demostración)',
+      ownerName: ownerName(), ownerRut: ownerRut(),
       rent: q.rentClp, loftiFeeOwner: q.ownerFeeClp,
       ventiFee: q.gatewayFeeClp, date: date
     }, true));

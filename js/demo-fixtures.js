@@ -54,7 +54,7 @@ var LOFTI_DEMO_FIXTURES = (function () {
       { id: 'u-tenant-1',  name: 'Martín Soto',      role: 'inquilino',    initials: 'MS', demo: true },
       { id: 'u-tenant-2',  name: 'Javiera Rojas',    role: 'inquilino',    initials: 'JR', demo: true },
       { id: 'u-tenant-3',  name: 'Ignacio Flores',   role: 'inquilino',    initials: 'IF', demo: true },
-      { id: 'u-owner-1',   name: 'Carolina Muñoz',   role: 'propietario',  initials: 'CM', demo: true },
+      { id: 'u-owner-1',   name: 'María Ignacia Fernández', role: 'propietario',  initials: 'MI', rut: '20.283.993-2', demo: true },
       { id: 'u-owner-2',   name: 'Patricia Herrera', role: 'propietario',  initials: 'PH', demo: true },
       { id: 'u-owner-3',   name: 'Rodrigo Valdés',   role: 'propietario',  initials: 'RV', demo: true },
       { id: 'u-new-tenant', name: 'Cuenta nueva',    role: 'inquilino',    initials: 'TU', demo: true, isNew: true },
@@ -211,7 +211,7 @@ var LOFTI_DEMO_FIXTURES = (function () {
       ],
       messages: [
         { id: 'msg-1', conversationId: 'conv-1', from: 'u-tenant-1',
-          body: 'Hola Carolina, te escribo porque hay una filtración en el baño. Subí una foto a la solicitud.',
+          body: 'Hola María Ignacia, te escribo porque hay una filtración en el baño. Subí una foto a la solicitud.',
           at: ts(addDays(now, -4)) },
         { id: 'msg-2', conversationId: 'conv-1', from: 'u-owner-1',
           body: 'Hola Martín, gracias por avisar. Voy a coordinar con un gásfiter esta semana.',
@@ -234,7 +234,7 @@ var LOFTI_DEMO_FIXTURES = (function () {
           at: ts(addDays(now, -2)) },
 
         { id: 'msg-8', conversationId: 'conv-3', from: 'u-tenant-2',
-          body: 'Hola Carolina, envié mi postulación al departamento de Lastarria.',
+          body: 'Hola María Ignacia, envié mi postulación al departamento de Lastarria.',
           at: ts(addDays(now, -2)) },
         { id: 'msg-9', conversationId: 'conv-3', from: 'u-tenant-2',
           body: '¿Necesitas algún documento adicional?',
