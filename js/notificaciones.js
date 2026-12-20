@@ -64,7 +64,7 @@
     if (countEl) {
       countEl.innerHTML = unreadCount > 0
         ? '<span class="notif-unread-badge">' + unreadCount + '</span> sin leer'
-        : 'Al dia';
+        : 'Al día';
     }
 
     if (markAllBtn) {

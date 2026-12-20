@@ -17,7 +17,7 @@
 <link rel="canonical" href="https://www.loftichile.cl/vivienda.html">
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=1">
-<link rel="stylesheet" href="styles.css?v=57">
+<link rel="stylesheet" href="styles.css?v=58">
 <link rel="stylesheet" href="css/lofti-paisajes.css?v=1">
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'">
@@ -135,7 +135,13 @@
         </div>
       </div>
 
-      <section id="exp-list" class="properties-grid" aria-label="Resultados en lista"></section>
+      <!-- El h2 cierra el salto H1 → H3: las fichas pintan h3 y antes colgaban
+           del h1 sin nada en medio, de modo que quien navega por encabezados se
+           comía nueve fichas y solo después encontraba el h2 del mapa, que está
+           más abajo en el documento. Va en .vh porque el rótulo visible de esta
+           lista son los propios controles de arriba. -->
+      <h2 class="vh" id="exp-list-t">Viviendas encontradas</h2>
+      <section id="exp-list" class="properties-grid" aria-labelledby="exp-list-t"></section>
       <nav id="exp-pagination" class="exp-pagination" aria-label="Paginación de resultados" hidden></nav>
 
       <section id="exp-map-wrap" class="map-layout" aria-label="Resultados en mapa" hidden>

@@ -18,7 +18,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'">
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=1">
-<link rel="stylesheet" href="styles.css?v=57">
+<link rel="stylesheet" href="styles.css?v=58">
 </head>
 <body>
 <a href="#main" class="skip-link">Ir al contenido</a>
@@ -50,8 +50,11 @@
     <!-- Write review -->
     <div class="card rev-form card-padded-sm mb-md">
       <h2 class="h3 mb-sm">Escribe tu valoración</h2>
-      <form id="rev-form">
-        <div class="rev-form-stars" id="rev-form-stars"></div>
+      <form id="rev-form" novalidate>
+        <!-- role="radiogroup": dentro se pintan spans con role="radio", y un radio
+             sin su grupo es ARIA inválido. Hace falta además para que
+             aria-invalid y aria-describedby los anuncie alguien. -->
+        <div class="rev-form-stars" id="rev-form-stars" role="radiogroup" aria-label="Puntuación, de 1 a 5 estrellas"></div>
         <div class="prf-input-group mt-sm">
           <label for="rev-text">Tu valoración</label>
           <textarea id="rev-text" class="pub-textarea" placeholder="¿Cómo fue tu experiencia? ¿Qué destacas del arriendo?" required></textarea>
@@ -84,6 +87,6 @@
   <div class="legal shell"><span>© 2026 Lofti</span><span>Santiago de Chile</span></div>
 </footer>
 
-<script src="js/reviews.js?v=10" defer></script>
+<script src="js/reviews.js?v=11" defer></script>
 </body>
 </html>

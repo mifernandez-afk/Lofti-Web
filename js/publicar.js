@@ -97,25 +97,41 @@
       var v = valueOf(f);
       if (f.required && (v === '' || v === 0 || v == null)) {
         problems.push('Falta ' + f.label + '.');
-        markError(input);
+        markError(input, 'Falta ' + f.label);
         return;
       }
       if (f.number && f.min && v && v < f.min) {
         problems.push(f.label.charAt(0).toUpperCase() + f.label.slice(1) + ': el mínimo es ' + fmt(f.min) + '.');
-        markError(input);
+        markError(input, 'El mínimo es ' + fmt(f.min));
       }
     });
     return problems;
   }
 
-  function markError(input) {
+  /* Cada campo con su propio mensaje. Antes los tres apuntaban con
+     aria-describedby al mismo nodo del resumen, así que enfocar el select de
+     comuna leía «Falta título. Falta tipo de propiedad. Falta comuna.»: tres
+     errores, uno de ellos el suyo, y había que adivinar cuál. El resumen al pie
+     se queda, que es lo que ve quien mira la pantalla. */
+  function markError(input, msg) {
     input.setAttribute('aria-invalid', 'true');
-    /* El resumen de errores vive al pie del formulario; sin esto, quien usa
-       lector de pantalla oye «campo no válido» sin saber qué pasa. */
-    input.setAttribute('aria-describedby', 'pub-error');
     input.classList.add('prf-input--error');
+    if (!msg) { input.setAttribute('aria-describedby', 'pub-error'); return; }
+    var id = input.id + '-error';
+    var span = document.getElementById(id);
+    if (!span) {
+      span = document.createElement('span');
+      span.id = id;
+      span.className = 'field-error';
+      span.setAttribute('role', 'alert');
+      input.parentNode.insertBefore(span, input.nextSibling);
+    }
+    span.textContent = msg;
+    input.setAttribute('aria-describedby', id);
   }
   function clearError(input) {
+    var span = document.getElementById(input.id + '-error');
+    if (span) span.remove();
     input.removeAttribute('aria-invalid');
     input.removeAttribute('aria-describedby');
     input.classList.remove('prf-input--error');

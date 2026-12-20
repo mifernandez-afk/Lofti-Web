@@ -539,8 +539,10 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
   #objetivo .obj-list b{color:var(--ink)}
   #explorar .exp-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}
   #explorar .exp-communes{display:flex;flex-wrap:wrap;gap:8px}
-  #explorar .exp-chip{font:500 14px/1 var(--sans);color:var(--ink-2);background:var(--paper);border:1px solid var(--line-strong);border-radius:999px;padding:13px 15px;cursor:pointer;transition: background-color .15s, border-color .15s, color .15s}
-  #explorar .exp-chip[aria-pressed="true"]{background:var(--brand);color: var(--on-accent);border-color:var(--brand)}
+  /* Las dos reglas de .exp-chip que vivían aquí nunca casaban: #exp-communes
+     está fuera de #explorar (vivienda.html). Quien pinta las píldoras es
+     css/lofti-paisajes.css. Eran dos ficheros describiendo el mismo
+     componente y uno inalcanzable: editar este no hacía nada. */
   #explorar .exp-selects{display:flex;gap:10px;flex-wrap:wrap}
   #explorar select.exp-sel{font:500 14px var(--sans);color:var(--ink);background:var(--paper);border:1px solid var(--line-strong);border-radius:var(--r);padding:10px 12px;cursor:pointer}
   #explorar .exp-toggle{display:flex;background:var(--paper);border:1px solid var(--line-strong);border-radius:var(--r);padding:3px;margin-left:auto}
@@ -2932,7 +2934,10 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 
 /* ═══════════════ E6: Field-level validation ═══════════════ */
 .field-error { display: block; color: var(--danger); font: 400 .8125rem/1.4 var(--sans); margin-top: 4px; }
-.field-error::before { content: '⚠ '; }
+/* Era content: '⚠ '. U+26A0 se dibuja distinto en cada sistema, algunos
+   lectores lo anuncian como «señal de advertencia» delante de cada error, y
+   CLAUDE.md fija los iconos en img/lofti-editorial/. El color --danger mide
+   7,36:1 sobre blanco y ya distingue el mensaje por sí solo. */
 input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="true"] {
   border-color: var(--danger);
 }

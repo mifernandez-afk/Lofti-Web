@@ -128,12 +128,52 @@
     }).join('');
   }
 
+  /* Mismo patrón que publicar y reportar: el error vive junto al campo, con
+     role="alert" y aria-describedby, y el foco va ahí. Antes solo salía un
+     toast, que es aria-live="polite" y no dice de qué campo habla: las
+     estrellas quedaban sin aria-invalid y sin mensaje. */
+  function marcarError(el, msg) {
+    if (!el) return;
+    var id = el.id + '-error';
+    var span = document.getElementById(id);
+    if (!span) {
+      span = document.createElement('span');
+      span.id = id;
+      span.className = 'field-error';
+      span.setAttribute('role', 'alert');
+      el.parentNode.insertBefore(span, el.nextSibling);
+    }
+    span.textContent = msg;
+    el.setAttribute('aria-invalid', 'true');
+    el.setAttribute('aria-describedby', id);
+  }
+
+  function limpiarError(el) {
+    if (!el) return;
+    var span = document.getElementById(el.id + '-error');
+    if (span) span.remove();
+    el.removeAttribute('aria-invalid');
+    el.removeAttribute('aria-describedby');
+  }
+
   if (form) {
     form.addEventListener('submit', function(e) {
       e.preventDefault();
-      var text = document.getElementById('rev-text').value.trim();
-      if (!selectedRating) { loftiToast('Selecciona una puntuacion.'); return; }
-      if (!text) { loftiToast('Escribe un comentario antes de enviar.'); return; }
+      var starsEl = document.getElementById('rev-form-stars');
+      var textEl = document.getElementById('rev-text');
+      var text = textEl.value.trim();
+      limpiarError(starsEl); limpiarError(textEl);
+      if (!selectedRating) {
+        marcarError(starsEl, 'Elige una puntuación de 1 a 5 estrellas');
+        var primera = starsEl ? starsEl.querySelector('[tabindex="0"]') : null;
+        (primera || starsEl).focus();
+        return;
+      }
+      if (!text) {
+        marcarError(textEl, 'Escribe un comentario antes de enviar');
+        textEl.focus();
+        return;
+      }
 
       var role; try { role = localStorage.getItem('lofti-role'); } catch(e) {} role = role || 'inquilino';
       var isOwner = role === 'propietario' || role === 'dueño';
@@ -149,12 +189,14 @@
       });
 
       selectedRating = 0;
+      limpiarError(document.getElementById('rev-form-stars'));
+      limpiarError(textEl);
       form.reset();
       renderFormStars();
       renderSummary();
       renderList();
 
-      loftiToast('Valoracion publicada.');
+      loftiToast('Valoración publicada.');
     });
   }
 
