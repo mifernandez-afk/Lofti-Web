@@ -149,12 +149,18 @@
            las presentaba como una sola cantidad exacta. */
         if (isOwner && !p.method) estimado = true;
       });
-      summaryEl.innerHTML = card(fmt(paid), isOwner ? 'Recibido en total' : 'Pagado en total')
-        + card(String(count), count === 1 ? 'Mes pagado' : 'Meses pagados')
-        + card(fmt(pending), 'Por pagar', estimado ? 'estimado' : '')
+      /* Lo que falta por pagar va primero y ocupa el ancho: es el dato por el
+         que se entra. Detrás, los acumulados en dos columnas compactas. Con
+         tres tarjetas iguales en el móvil quedaban dos arriba y una huérfana
+         debajo, y la más importante podía caer en cualquiera de las tres. */
+      summaryEl.innerHTML =
+        card(fmt(pending), isOwner ? 'Por recibir' : 'Por pagar',
+             estimado ? 'estimado' : '', 'pay-summary-card--principal')
         + (nRejected
             ? card(fmt(rejected), nRejected === 1 ? 'Rechazado' : 'Rechazados', '', 'pay-summary-card--fallido')
-            : '');
+            : '')
+        + card(fmt(paid), isOwner ? 'Recibido en total' : 'Pagado en total')
+        + card(String(count), count === 1 ? 'Mes pagado' : 'Meses pagados');
     }
 
     if (!body) return;

@@ -17,7 +17,7 @@
 <link rel="canonical" href="https://www.loftichile.cl/">
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=1">
-<link rel="stylesheet" href="styles.css?v=46">
+<link rel="stylesheet" href="styles.css?v=51">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Lofti","url":"https://www.loftichile.cl","description":"Plataforma de arriendo urbano en Santiago de Chile"}</script>
 </head>
@@ -63,7 +63,12 @@
   <section class="hero-center" id="top" aria-labelledby="hero-title">
     <div class="shell">
       <h1 class="hero-center-title" id="hero-title">Todo tu arriendo, en un solo lugar.</h1>
-      <p class="hero-center-sub">Lofti cobra el arriendo cada mes, deja por escrito lo que acuerdan y guarda los documentos donde las dos partes los encuentran.</p>
+      <!-- PENDIENTE DE VALIDACIÓN COMERCIAL. Esta frase decía «Lofti cobra el
+           arriendo cada mes», y pago-rechazado.html dice «Lofti no recibe la
+           renta»: las dos no pueden ser ciertas. Hasta que se confirme el papel
+           de cada parte —quién gestiona el cobro, quién lo procesa y quién
+           recibe el dinero— la portada no afirma ninguno de los dos. -->
+      <p class="hero-center-sub">Revisa tu arriendo, los acuerdos y los pagos en un solo lugar.</p>
 
       <div class="v9-cards v9-cards--3">
         <div class="v9-card v9-card--housing">
@@ -78,7 +83,8 @@
         </div>
         <div class="v9-card v9-card--owner">
           <h3>Tengo una propiedad</h3>
-          <p>Publícala, revisa quién postula y cobra el arriendo cada mes sin andar persiguiendo transferencias.</p>
+          <!-- PENDIENTE DE VALIDACIÓN COMERCIAL, como la frase del hero. -->
+          <p>Publícala, revisa quién postula y sigue cada pago del mes sin andar persiguiendo transferencias.</p>
           <a class="btn btn-owner" href="publicar.html" data-track="hero_publicar">Publicar la mía</a>
         </div>
       </div>

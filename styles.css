@@ -2361,6 +2361,9 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
   .neg-main { display: none; height: calc(100vh - 70px); }
   .neg-main:has(.neg-main-info:not(:empty)) { display: flex; }
   .neg-back { display: inline-flex; }
+  /* Con dos o tres postulaciones el pie institucional arrancaba a media
+     pantalla y ocupaba más que la lista. La lista reserva el alto. */
+  .neg-sidebar { min-height: calc(100dvh - 70px - 56px); }
   .neg-empty { display: none; }
   .sign-row { flex-direction: column; }
 }
@@ -4225,3 +4228,88 @@ body:has(.v9-header--buscador) #explorar { padding-top: 0; }
    para que la página no salte mientras cargan. */
 .lofti-scene { display: block; width: 100%; max-width: 380px; height: auto; object-fit: contain; margin-inline: auto; }
 @media (max-width: 768px) { .lofti-scene { max-width: 260px; } }
+
+/* La pantalla de fotos sin un aviso al que pertenecer: ni cámara ni galería,
+   solo el camino de vuelta. */
+.upload-sin-prop { padding: 28px 24px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-lg); text-align: center; }
+.upload-sin-prop p { margin: 0 0 8px; font: 400 1rem/1.5 var(--sans); }
+.upload-sin-prop .btn { margin-top: 10px; min-height: 44px; }
+
+/* ═══════════ Pago rechazado ═══════════
+   La lista de supuestos usa .ayuda-ops, que no tenía ninguna regla: salían
+   las viñetas nativas del <ul>. Y cada opción es un <button>, no el <a> para
+   el que estaba escrito .ayuda-op-link, así que el navegador la pintaba gris
+   con borde negro y los <span> de título y descripción quedaban en el mismo
+   renglón, pegados. La lista sigue siendo semántica: solo se quita la viñeta
+   visual, y solo aquí dentro. */
+#pago-vista .ayuda-ops { list-style: none; margin: 18px 0 0; padding: 0;
+  display: grid; gap: 12px; max-width: 72ch; }
+#pago-vista .ayuda-op-link {
+  display: block; width: 100%; text-align: left;
+  padding: 16px 18px; background: var(--paper);
+  border: 1px solid var(--line); border-radius: 12px;
+  font: inherit; color: var(--ink); cursor: pointer;
+  /* Altura flexible: un supuesto de tres líneas no se recorta. */
+  height: auto; min-height: 44px;
+  transition: border-color .15s, background .15s;
+}
+#pago-vista .ayuda-op-link:hover { border-color: var(--brand-soft); background: var(--brand-tint); }
+#pago-vista .ayuda-op-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+/* Título y descripción en renglones propios: como <span> en línea, el margen
+   de .ayuda-op-t no hacía nada. */
+#pago-vista .ayuda-op-t { display: block; }
+#pago-vista .ayuda-op-c { display: block; margin-bottom: 0; }
+
+/* ═══════════ Contratos: la tarjeta del registro ═══════════
+   Nombre, versión, plazo y renta iban en un solo renglón apretado. Ahora
+   son tres: título y estado, contraparte y vigencia, monto etiquetado con
+   su acción. La versión queda abajo, pequeña pero legible. */
+.ctr-card-quien { margin-top: 6px; font: 400 .9375rem/1.4 var(--sans); color: var(--ink-2); }
+.ctr-sep { color: var(--line-strong); }
+.ctr-card-pie { display: flex; align-items: baseline; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap; margin-top: 12px; }
+.ctr-card-monto { font: 600 1.25rem/1.2 var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
+.ctr-card-etq { display: block; font: 400 .8125rem/1.3 var(--sans); color: var(--muted); margin-bottom: 2px; }
+.ctr-card-ver { display: inline-flex; align-items: center; gap: 5px; flex: none;
+  font: 500 .9375rem/1 var(--sans); color: var(--brand); }
+.ctr-card-ver-dato { margin-top: 10px; font: 400 .8125rem/1.3 var(--sans); color: var(--muted); }
+
+@media (max-width: 560px) {
+  /* Apilado: el monto arriba y la acción debajo, sin que ninguno se recorte. */
+  .ctr-card-pie { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
+
+/* ═══════════ Notificaciones: filtros y fecha ═══════════
+   Los filtros desplazaban en horizontal y en 390 px el último quedaba
+   cortado por la mitad: media palabra no se lee ni se sabe que hay más.
+   Ahora se reparten en varias filas y se ven todos. */
+@media (max-width: 760px) {
+  .notif-filters { flex-wrap: wrap; overflow-x: visible; gap: 2px 4px; border-bottom: none; }
+  .notif-filter { padding: 10px 12px; min-height: 44px; border: 1px solid var(--line);
+    border-radius: 999px; }
+  .notif-filter.active { border-color: var(--brand); background: var(--brand-tint); }
+}
+.notif-fecha { margin: 6px 0 0; font: 400 .8125rem/1.3 var(--sans); color: var(--muted); }
+
+/* El registro con un solo contrato dejaba el pie comercial compitiendo con
+   la tarjeta. La zona de la lista reserva alto. */
+#ctr-list { min-height: 46vh; }
+
+/* ═══════════ Historial de pagos: el resumen ═══════════
+   La tarjeta de lo que falta por pagar manda: es el dato por el que se
+   entra a esta pantalla. En el móvil ocupa el ancho entero y los
+   acumulados quedan debajo, en dos columnas compactas, en vez de tres
+   tarjetas iguales que dejaban una huérfana. */
+.pay-summary-card--principal { text-align: left; background: var(--surface);
+  border-color: var(--line-strong); }
+.pay-summary-card--principal strong { font-size: 2rem; }
+
+@media (max-width: 680px) {
+  .pay-summary { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pay-summary-card--principal,
+  .pay-summary-card--fallido { grid-column: 1 / -1; }
+  .pay-summary-card { padding: 14px 16px; text-align: left; }
+  .pay-summary-card strong { font-size: 1.25rem; }
+  .pay-summary-card--principal strong { font-size: 1.875rem; }
+}

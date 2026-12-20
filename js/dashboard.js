@@ -153,18 +153,15 @@
     return u ? u.name : '—';
   }
 
-  // ─── Demo watermark banner ───
+  /* La franja «DEMOSTRACIÓN — Datos ficticios» bajo la barra se quitó por
+     decisión de la dueña del proyecto: ocupaba el primer renglón de cada
+     pantalla del panel. Las marcas DENTRO de los documentos, comprobantes y
+     pagos simulados se mantienen: esas sí dicen que un papel no vale, y no
+     son decoración. La clave DEMO y el aislamiento de la demostración no
+     cambian. */
   function renderDemoBanner() {
-    if (state.mode !== 'demo' && state.mode !== 'demo-blank') return;
     var existing = document.getElementById('dash-demo-banner');
-    if (existing) return;
-    var banner = document.createElement('div');
-    banner.id = 'dash-demo-banner';
-    banner.className = 'dash-demo-banner';
-    banner.setAttribute('role', 'status');
-    banner.innerHTML = icon('i-warn', 16) + ' <span>' + DEMO_BADGE + '</span>';
-    var main = el('main');
-    if (main) main.insertBefore(banner, main.firstChild);
+    if (existing) existing.remove();
   }
 
   // ─── Empty state builder ───

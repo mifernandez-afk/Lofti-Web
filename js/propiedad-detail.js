@@ -117,7 +117,7 @@
 
     container.innerHTML =
       '<a href="vivienda.html" class="prop-back">&larr; Volver al buscador</a>'
-      + (demoFlag ? '<div class="demo-banner" role="status">Datos de demostración — esta vivienda, su precio y su ubicación son ficticios.</div>' : '')
+      /* Recuadro de demostración retirado por decisión de la dueña. */
       + '<div class="prop-page-grid">'
         + '<div class="prop-page-photo' + (d.photo ? '' : ' prop-page-photo--empty') + '">'
           + (d.photo

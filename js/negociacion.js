@@ -441,8 +441,17 @@
     if (!back) return;
     back.addEventListener('click', function () {
       var main = el('neg-main'), side = el('neg-sidebar');
+      var lista = el('neg-conv-list');
+      /* Volver no reinicia la lista: conserva su posición y devuelve el foco
+         a la conversación de la que vienes. */
+      var pos = lista ? lista.scrollTop : 0;
       if (main) main.classList.remove('neg-main--open');
       if (side) side.classList.remove('neg-sidebar--hidden');
+      if (lista) {
+        lista.scrollTop = pos;
+        var abierta = lista.querySelector('[aria-current="true"]');
+        if (abierta) abierta.focus({ preventScroll: true });
+      }
     });
   }
 

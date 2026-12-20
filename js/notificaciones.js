@@ -109,9 +109,13 @@
           + '<div class="notif-body">'
           + '<div class="notif-top">'
           + '<strong>' + esc(n.title) + '</strong>'
-          + '<span class="muted">' + formatDate(n.createdAt) + '</span>'
           + '</div>'
           + (n.body ? '<p>' + esc(n.body) + '</p>' : '')
+          /* La fecha va en un renglón propio y dice de qué fecha habla: es
+             cuándo llegó el aviso, no cuándo ocurre lo que anuncia. Pegada
+             al título, una visita «el 22» y un aviso recibido «el 20» se
+             leían como la misma fecha. */
+          + '<p class="notif-fecha">Recibido el ' + esc(formatDate(n.createdAt)) + '</p>'
           + '</div>'
           + (!n.read ? '<button type="button" class="notif-read-btn" data-read="' + n.id + '" aria-label="Marcar como leído"></button>' : '')
           + '</div>';

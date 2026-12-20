@@ -219,26 +219,33 @@
   }
 
   function aviso() {
+    /* El texto decía que el botón abre el selector de archivos. Dejó de ser
+       cierto: la captura pasa por js/camara-dialogo.js y getUserMedia, y no
+       hay ninguna rama que acepte un archivo de la galería. Un aviso que
+       describe un flujo que ya no existe es peor que ninguno. */
+    var captura = '<p><strong>Cómo se toma la fotografía.</strong> Toma una foto con la cámara '
+      + 'de este dispositivo. No puedes elegir fotos de la galería.</p>';
+
     var resguardo = demo
-      ? '<p><strong>Qué no comprueba.</strong> El botón abre la cámara en el teléfono, pero no '
-        + 'impide subir una fotografía antigua o editada: en el escritorio abre el selector de '
-        + 'archivos y en el teléfono la cámara es una sugerencia del navegador. La revisión del '
-        + 'origen de cada fotografía la hace el servidor, y en esta demostración no hay servidor: '
-        + 'el resguardo lo calcula tu propio navegador y vale como ensayo, no como respaldo. '
-        + 'La fotografía también se reduce para que quepa en el navegador.</p>'
-      : '<p><strong>Qué no comprueba.</strong> El botón abre la cámara en el teléfono, pero no '
-        + 'impide subir una fotografía antigua o editada: en el escritorio abre el selector de '
-        + 'archivos y en el teléfono la cámara es una sugerencia del navegador. Por eso el '
-        + 'servidor revisa además el origen de cada una y avisa cuando algo no calza, por '
-        + 'ejemplo si viene sin datos de cámara o con marcas de un programa de edición. Son '
-        + 'señales, no un veredicto: esos datos los escribe la cámara y se pueden editar.</p>';
+      ? '<p><strong>Qué no comprueba.</strong> Que la foto venga de la cámara no prueba que lo '
+        + 'que muestra sea de hoy ni que nadie la haya retocado antes o después. En esta '
+        + 'demostración no hay servidor: el resguardo lo calcula tu propio navegador y vale '
+        + 'como ensayo, no como respaldo. La fotografía también se reduce para que quepa en el '
+        + 'navegador.</p>'
+      : '<p><strong>Qué no comprueba.</strong> Que la foto venga de la cámara no prueba que lo '
+        + 'que muestra sea de hoy ni que nadie la haya retocado. Por eso el servidor revisa '
+        + 'además el origen de cada una y avisa cuando algo no calza, por ejemplo si viene sin '
+        + 'datos de cámara o con marcas de un programa de edición. Son señales, no un '
+        + 'veredicto: esos datos los escribe la cámara y se pueden editar.</p>';
 
     return '<div class="estado-aviso">'
+      + captura
       + '<p><strong>Qué queda registrado.</strong> Cada fotografía se guarda con un resguardo '
       + '(un SHA-256 de sus bytes) y la hora en que se recibió. Eso permite demostrar más '
       + 'adelante que una fotografía es la misma que se subió hoy, o que no lo es.</p>'
       + resguardo
-      + '<p>Cuando las dos partes confirmen una etapa, queda cerrada y no acepta más fotografías.</p>'
+      + '<p>Cuando ambas partes confirmen esta etapa, se cerrará el registro de fotos: la etapa '
+      + 'queda cerrada y no acepta más fotografías.</p>'
       + '</div>';
   }
 
@@ -315,7 +322,10 @@
   }
 
   function pintar() {
-    root.innerHTML = cabecera() + aviso() + pestanas() + panel(faseActiva, estado[faseActiva]);
+    /* La explicación técnica va al final. Antes se interponía entre el
+       contrato y las pestañas, y había que leer tres párrafos sobre
+       SHA-256 para llegar al botón de tomar la foto. */
+    root.innerHTML = cabecera() + pestanas() + panel(faseActiva, estado[faseActiva]) + aviso();
     enlazar();
   }
 

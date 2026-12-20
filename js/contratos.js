@@ -168,7 +168,9 @@
     detailEl.style.display = 'none';
     listEl.style.display = '';
 
-    var html = isDemo ? '<div class="doc-demo-mark">DATOS DE DEMOSTRACIÓN</div>' : '';
+    /* Sin recuadro «DATOS DE DEMOSTRACIÓN» sobre la lista: la marca dentro
+       del documento abierto sí se mantiene (js/lofti-docs.js). */
+    var html = '';
 
     if (contracts.length === 0) {
       html += '<div class="empty-state">'
@@ -192,17 +194,28 @@
          Sin fecha de inicio se cae a la de creación, dicha como tal. */
       var created = vigencia(c.startDate, c.durationMonths)
         || (c.createdAt ? 'Creado ' + fechaCorta(c.createdAt) : '');
+      /* Tres renglones, no uno apretado. Antes la contraparte, la versión, la
+         duración y la renta iban seguidos en la misma línea y ninguna de las
+         cuatro se leía: el monto sin etiqueta podía ser la renta, la garantía
+         o el total del año. */
       html += '<button type="button" class="ctr-card" data-idx="' + i + '">'
         + '<div class="ctr-card-top">'
         + '<strong>' + esc(c.property) + '</strong>'
         + '<span class="ctr-status ' + cls + '">' + esc(label) + '</span>'
         + '</div>'
-        + '<div class="ctr-card-info">'
-        + '<span>' + esc(c.otherName) + '</span>'
-        + '<span>v' + c.version + ' · ' + c.durationMonths + ' meses</span>'
-        + '<span>' + fmt(c.rent) + '/mes</span>'
+        + '<div class="ctr-card-quien">' + esc(c.otherName)
+        + (created ? ' <span class="ctr-sep">·</span> ' + esc(created) : '')
         + '</div>'
-        + (created ? '<div class="ctr-card-info muted" style="font-size:.75rem">' + esc(created) + '</div>' : '')
+        + '<div class="ctr-card-pie">'
+        + '<span class="ctr-card-monto"><span class="ctr-card-etq">Renta mensual</span>'
+        + fmt(c.rent) + '</span>'
+        /* contratos.html no carga el sprite de iconos: la flecha va en línea. */
+        + '<span class="ctr-card-ver">Ver contrato'
+        + ' <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">'
+        + '<path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69'
+        + 'L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></span>'
+        + '</div>'
+        + '<div class="ctr-card-ver-dato">Versión ' + c.version + ' · ' + c.durationMonths + ' meses</div>'
         + '</button>';
     }
     html += '</div>';
@@ -224,7 +237,9 @@
     var cls = STATUS_CLASS[c.status] || '';
     var isSigned = c.tenantSigned && c.ownerSigned;
 
-    var html = isDemo ? '<div class="doc-demo-mark">DATOS DE DEMOSTRACIÓN</div>' : '';
+    /* Sin recuadro «DATOS DE DEMOSTRACIÓN» sobre la lista: la marca dentro
+       del documento abierto sí se mantiene (js/lofti-docs.js). */
+    var html = '';
     html += '<div class="ctr-detail-header">'
       + '<h2 class="h3">' + esc(c.property) + '</h2>'
       + '<span class="ctr-status ' + cls + '">' + esc(label) + ' · v' + c.version + '</span>'

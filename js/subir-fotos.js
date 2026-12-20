@@ -54,6 +54,28 @@
     RECURSO = null;
   }
 
+  /* Sin propiedad válida no hay dónde guardar: RECURSO es null y cada foto
+     que se tomara se perdería al recargar. La zona dejaba igual de abierta
+     la cámara. Ahora dice por qué no y lleva de vuelta a publicar. */
+  if (!RECURSO) {
+    zona.replaceWith(avisoSinPropiedad());
+    if (galeria) galeria.hidden = true;
+    var cuenta = document.getElementById('upload-count');
+    if (cuenta) cuenta.hidden = true;
+    return;
+  }
+
+  function avisoSinPropiedad() {
+    var d = document.createElement('div');
+    d.className = 'upload-sin-prop';
+    d.innerHTML = '<p><strong>Todavía no hay un aviso al que agregar fotos.</strong></p>'
+      + '<p class="muted">Las fotografías se guardan dentro del aviso de una propiedad '
+      + 'concreta. Crea o abre el aviso y vuelve desde ahí: así no se mezclan con las de '
+      + 'otra vivienda.</p>'
+      + '<a class="btn btn-brand" href="publicar">Volver a publicar</a>';
+    return d;
+  }
+
   /* Identificador de la fotografía. crypto.getRandomValues, no Math.random:
      no es un token de seguridad, pero no cuesta nada hacerlo bien. */
   function nuevoId() {
