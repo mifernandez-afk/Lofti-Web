@@ -2342,6 +2342,13 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .pay-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 28px; }
 .pay-summary-card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 20px; text-align: center; }
 .pay-summary-card strong { display: block; font: 600 1.5rem/1.2 var(--mono); color: var(--ink); margin-bottom: 4px; }
+/* «estimado» junto a la cifra, no en lugar de ella: la fila ya lo dice y la
+   tarjeta tiene que decir lo mismo. */
+.pay-summary-nota { font: 400 .75rem/1 var(--sans); color: var(--muted); }
+/* Un cobro rechazado no se pinta como uno por vencer. */
+.pay-summary-card--fallido { border-color: color-mix(in srgb, var(--danger) 35%, var(--line)); }
+.pay-summary-card--fallido strong { color: var(--danger); }
+.pay-filtro-aviso { margin: 0 0 12px; font: 400 .8125rem/1.4 var(--sans); color: var(--muted); }
 .pay-summary-card span { font: 400 .8125rem/1 var(--sans); color: var(--muted); }
 @media (max-width: 600px) {
   .pay-table th:nth-child(3), .pay-table td:nth-child(3) { display: none; }

@@ -18,7 +18,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'">
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=1">
-<link rel="stylesheet" href="styles.css?v=38">
+<link rel="stylesheet" href="styles.css?v=39">
 <link rel="stylesheet" href="css/lofti-docs.css">
 </head>
 <body class="app">
@@ -45,8 +45,10 @@
   <section class="band">
     <div class="shell">
       <a href="dashboard.html" class="prop-back"><svg viewBox="0 0 256 256" width="14" height="14" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M216 128H40M112 56l-72 72 72 72"/></svg> Volver al panel</a>
-      <h1 class="h2">Historial de pagos</h1>
-      <p class="lead">Revisa tus pagos anteriores y descarga recibos.</p>
+      <!-- Título y bajada los pone js/historial-pagos.js según el rol: el
+           propietario llega desde «Cobros» y no paga, cobra. -->
+      <h1 class="h2" id="pay-title">Historial de pagos</h1>
+      <p class="lead" id="pay-lead">Revisa tus pagos anteriores y descarga recibos.</p>
     </div>
   </section>
 
@@ -72,8 +74,14 @@
       </button>
     </div>
 
+    <!-- Las tarjetas de arriba son de todo el historial, no de lo filtrado.
+         Sin este aviso, filtrar un año dejaba la tabla con una fila y las
+         cifras intactas, y nada decía que no correspondían. -->
+    <p class="pay-filtro-aviso" id="pay-filter-note" role="status" hidden></p>
+
     <div class="table-scroll">
       <table class="pay-table">
+        <caption class="vh">Pagos del arriendo, del más reciente al más antiguo: fecha, concepto, método, monto, estado y acciones.</caption>
         <thead>
           <tr>
             <th scope="col">Fecha</th>
@@ -112,6 +120,6 @@
 <script src="js/lofti-docs.js?v=9" defer></script>
 <script src="js/lofti-receipt.js?v=9" defer></script>
 <script src="js/monto-animado.js?v=1" defer></script>
-<script src="js/historial-pagos.js?v=12" defer></script>
+<script src="js/historial-pagos.js?v=13" defer></script>
 </body>
 </html>

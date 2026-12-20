@@ -98,21 +98,63 @@
     if (keep) filterYear.value = keep;
   }
 
+  /* El propietario llega a esta pantalla desde «Cobros» y no paga: cobra. El
+     mismo título y la misma bajada para los dos decían «Revisa tus pagos» a
+     quien los recibe. */
+  function nombrarPagina() {
+    var t = el('pay-title'), l = el('pay-lead');
+    if (t) t.textContent = isOwner ? 'Cobros' : 'Historial de pagos';
+    if (l) {
+      l.textContent = isOwner
+        ? 'Revisa lo que has recibido mes a mes y descarga cada comprobante.'
+        : 'Revisa tus pagos anteriores y descarga recibos.';
+    }
+    document.title = (isOwner ? 'Cobros' : 'Historial de pagos') + ' | Lofti';
+  }
+
   function render() {
     fillYears();
     var rows = filtered();
 
+    /* Las tarjetas resumen todo el historial, nunca lo filtrado: filtrar por
+       «Pendiente» dejaría «Pagado en total» en $0, que es exacto y no sirve
+       de nada. Lo que faltaba era decirlo. */
+    var aviso = el('pay-filter-note');
+    if (aviso) {
+      var filtrando = rows.length !== payments.length;
+      aviso.hidden = !filtrando;
+      if (filtrando) {
+        aviso.textContent = rows.length === 0
+          ? 'Ningún pago coincide con el filtro. Las cifras de arriba son de todo el historial.'
+          : 'Viendo ' + rows.length + ' de ' + payments.length
+            + ' pagos. Las cifras de arriba son de todo el historial.';
+      }
+    }
+
     if (summaryEl) {
-      var paid = 0, pending = 0, count = 0;
+      var paid = 0, pending = 0, rejected = 0, count = 0, nRejected = 0, estimado = false;
       payments.forEach(function (p) {
         var q = SERVICE ? SERVICE.quote(p.rentClp, p.method) : null;
         var amount = isOwner ? (q ? q.ownerNetClp : p.rentClp) : (q ? q.tenantTotalClp : p.rentClp);
-        if (p.status === APPROVED) { paid += amount; count++; }
-        else pending += amount;
+        if (p.status === APPROVED) { paid += amount; count++; return; }
+        /* Un cobro rechazado no es un cobro por vencer. Antes el «else» los
+           sumaba juntos: un marzo que falló hace nueve meses engordaba la
+           cifra «Pendiente» junto al arriendo de enero, y nada decía cuál era
+           cuál. La tabla ya los distingue —«Rechazado» con «Reintentar pago»
+           frente a «Pendiente» con «Pagar»—; el resumen no. */
+        if (p.status === 'payment_rejected') { rejected += amount; nRejected++; return; }
+        pending += amount;
+        /* Sin medio de pago elegido el neto del propietario es estimación, y
+           cada fila lo dice. La tarjeta sumaba estimaciones y cifras firmes y
+           las presentaba como una sola cantidad exacta. */
+        if (isOwner && !p.method) estimado = true;
       });
       summaryEl.innerHTML = card(fmt(paid), isOwner ? 'Recibido en total' : 'Pagado en total')
         + card(String(count), count === 1 ? 'Mes pagado' : 'Meses pagados')
-        + card(fmt(pending), 'Pendiente');
+        + card(fmt(pending), 'Por pagar', estimado ? 'estimado' : '')
+        + (nRejected
+            ? card(fmt(rejected), nRejected === 1 ? 'Rechazado' : 'Rechazados', '', 'pay-summary-card--fallido')
+            : '');
     }
 
     if (!body) return;
@@ -183,8 +225,10 @@
     return '<span class="pay-td-label">' + esc(texto) + '</span>';
   }
 
-  function card(value, label) {
-    return '<div class="pay-summary-card"><strong>' + esc(value) + '</strong><span>' + esc(label) + '</span></div>';
+  function card(value, label, nota, extraCls) {
+    return '<div class="pay-summary-card' + (extraCls ? ' ' + extraCls : '') + '">'
+      + '<strong>' + esc(value) + (nota ? ' <span class="pay-summary-nota">' + esc(nota) + '</span>' : '') + '</strong>'
+      + '<span>' + esc(label) + '</span></div>';
   }
 
   /* ── Pasarela de pago en cinco pasos (§17) ──────────────────────────────
@@ -449,5 +493,6 @@
     if (e.key === 'Escape' && gw) closeGateway();
   });
 
+  nombrarPagina();
   load();
 })();
