@@ -60,7 +60,9 @@
   function fromService(p) {
     return {
       id: p.id, titulo: p.titulo, comuna: p.comuna, sector: p.sector, tipo: p.tipo,
-      precio: p.precio, gastosComunes: p.gastosComunes || 0,
+      /* `|| 0` convertía «sin informar» en «cero»: dos cosas distintas para
+         quien va a pagar. Null se conserva y la ficha lo dice. */
+      precio: p.precio, gastosComunes: p.gastosComunes == null ? null : p.gastosComunes,
       piezas: p.piezas, m2: p.m2,
       bano: p.banos === 1 ? '1 baño' : p.banos + ' baños',
       desc: p.descripcion,
@@ -109,9 +111,12 @@
     var st = myState(d);
     var q = isDemo ? SERVICE.quoteOrNull(d.precio, 'debit', d.gastosComunes) : null;
     /* El total que se muestra incluye gastos comunes cuando estan declarados,
-       igual que el buscador y guardados. Sin dato no se inventa la suma. */
-    var total = q ? (q.tenantTotalConGcClp !== null ? q.tenantTotalConGcClp : q.tenantTotalClp)
+       igual que el buscador y guardados. Sin dato no se inventa la suma, y
+       entonces la cifra no se llama «total»: falta algo que se paga igual. */
+    var gcSinInformar = q ? q.gastosComunesClp === null : d.gastosComunes == null;
+    var total = q ? (gcSinInformar ? q.tenantTotalClp : q.tenantTotalConGcClp)
                   : d.precio + 10000;
+    var etiquetaTotal = gcSinInformar ? 'Costo mensual conocido' : 'Costo total mensual';
     var rented = d.status === 'rented';
     var mine = isDemo && d.ownerId === SESSION.userId();
 
@@ -125,15 +130,16 @@
               : '<span class="muted">Sin fotografías</span>')
         + '</div>'
         + '<div class="prop-page-info">'
-          + '<h1 class="prop-page-title">' + esc(d.titulo) + '</h1>'
-          + '<p class="prop-page-meta">'
-            + (tipoText ? esc(tipoText) + ' · ' : '')
+          /* La comuna encabeza, igual que en guardados y en el buscador. */
+          + '<p class="prop-page-comuna">'
             + esc(d.comuna) + (d.sector ? ' · ' + esc(d.sector) : '')
           + '</p>'
-          /* Seis tramos unidos por puntos medios no se leen. Los metros, los
-             baños y los dormitorios bajan a su propia línea, y están además
-             en la tabla de datos de abajo. */
+          + '<h1 class="prop-page-title">' + esc(d.titulo) + '</h1>'
+          /* UNA línea de atributos. Dormitorios, baños y superficie salían
+             aquí y otra vez en la tabla de datos; la tabla se queda con lo
+             que esta línea no dice. */
           + '<p class="prop-page-meta">'
+            + (tipoText ? esc(tipoText) + ' · ' : '')
             + d.piezas + (d.piezas > 1 ? ' dormitorios' : ' dormitorio')
             + ' · ' + esc(d.bano)
             + (d.m2 ? ' · ' + esc(d.m2) + ' m²' : '')
@@ -143,24 +149,26 @@
              el total, así que la misma vivienda decía dos números. Y el
              desglose se contradecía: sumaba los gastos comunes al total y en
              la misma frase decía que iban aparte. */
+          + '<p class="prop-page-etq">' + etiquetaTotal + '</p>'
           + '<div class="prop-page-price">'
             + '<span class="prop-page-price-main">' + fmt(total) + '</span>'
             + '<span class="prop-page-price-per"> /mes</span>'
           + '</div>'
-          + '<p class="prop-page-total">'
-            + fmt(d.precio) + ' de arriendo + $10.000 de Lofti'
-            + (d.gastosComunes ? ' + ' + fmt(d.gastosComunes) + ' de gastos comunes' : '')
-            + (isDemo && !d.gastosComunes ? '. Sin gastos comunes.' : '.')
-          + '</p>'
+          + '<ul class="prop-page-desglose">'
+            + '<li><span>Arriendo</span><b>' + fmt(d.precio) + '</b></li>'
+            + '<li><span>Tarifa Lofti</span><b>$10.000</b></li>'
+            + '<li><span>Gastos comunes</span><b>'
+              + (gcSinInformar ? '<em class="prop-page-sininf">Sin informar</em>'
+                 : d.gastosComunes === 0 ? '$0 · no tiene' : fmt(d.gastosComunes))
+            + '</b></li>'
+          + '</ul>'
           + '<div class="prop-page-divider"></div>'
+          /* Tipo, comuna, dormitorios, baños y superficie ya están en la
+             línea de atributos de arriba. Aquí queda lo que no está, más la
+             superficie cuando nadie la declaró, que no son cero metros. */
           + '<div class="prop-page-details">'
-            + item('Tipo', tipoText)
-            + item('Comuna', d.comuna)
-            /* Una superficie que nadie declaró no son cero metros. */
-            + item('Superficie', d.m2 ? d.m2 + ' m²' : 'Sin indicar')
-            + item('Dormitorios', String(d.piezas))
-            + item('Baños', d.bano)
             + item('Garantía', fmt(d.precio) + ' (1 mes)')
+            + (d.m2 ? '' : item('Superficie', 'Sin indicar'))
           + '</div>'
           + '<div class="prop-page-divider"></div>'
           + (d.desc ? '<div class="prop-page-desc"><h3>Descripción</h3><p>' + esc(d.desc) + '</p></div>' : '')

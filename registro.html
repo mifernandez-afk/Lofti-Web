@@ -18,7 +18,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'">
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=1">
-<link rel="stylesheet" href="styles.css?v=51">
+<link rel="stylesheet" href="styles.css?v=52">
 </head>
 <body>
 <a href="#main" class="skip-link">Ir al contenido</a>
@@ -35,14 +35,18 @@
 <main id="main">
 
   <!-- ─── Progress bar ─── -->
-  <div class="reg-progress shell">
+  <div class="reg-progress shell" id="reg-progress" role="progressbar"
+       aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Avance del registro">
     <div class="reg-progress-bar" id="reg-bar" style="width:0%"></div>
   </div>
-  <div class="reg-steps shell" id="reg-steps"></div>
+  <div class="reg-steps shell" id="reg-steps" aria-hidden="true"></div>
+  <!-- Bajo 640 px los nombres de los puntos se ocultan y el avance quedaba en
+       círculos sin texto. Esta línea dice en qué paso estás a cualquier ancho,
+       y es la que leen los lectores de pantalla. -->
+  <p class="reg-paso-nombre shell" id="reg-paso-nombre" role="status"></p>
 
   <!-- ═══════════════ Step 0: Role selection ═══════════════ -->
   <section class="reg-panel shell" id="step-0">
-    <span class="label">PASO 1 DE 7</span>
     <h1 class="h1">¿Qué te trae a Lofti?</h1>
     <p>Selecciona tu perfil para personalizar tu experiencia. Podrás cambiar esto después.</p>
     <p class="muted small">¿Ya tienes cuenta? <a href="entrar.html">Entrar</a>.</p>
@@ -51,13 +55,16 @@
     <div class="reg-role-cards">
       <button type="button" class="reg-role-card" id="role-inquilino" aria-pressed="false">
         <svg aria-hidden="true" width="48" height="48" viewBox="0 0 256 256" fill="none"><path d="M218.83,103.77l-80-75.48a1.14,1.14,0,0,1-.11-.11,16,16,0,0,0-21.53,0l-.11.11L37.17,103.77A16,16,0,0,0,32,115.55V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V160h32v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V115.55A16,16,0,0,0,218.83,103.77ZM208,208H160V160a16,16,0,0,0-16-16H112a16,16,0,0,0-16,16v48H48V115.55l.11-.1L128,40l79.9,75.43.11.1Z" fill="currentColor"/></svg>
-        <h2>Busco dónde vivir</h2>
+        <!-- Los dos términos de la interfaz, los mismos que usan el panel y
+             el menú de cuenta. Antes decía «Busco dónde vivir», que no es
+             ninguno de los dos. -->
+        <h2>Inquilino</h2>
         <p>Busco arriendo en Santiago.</p>
       </button>
 
       <button type="button" class="reg-role-card" id="role-dueno" aria-pressed="false">
         <svg aria-hidden="true" width="48" height="48" viewBox="0 0 256 256" fill="none"><path d="M248,208H232V96a16,16,0,0,0-16-16H168V32a16,16,0,0,0-16-16H40A16,16,0,0,0,24,32V208H8a8,8,0,0,0,0,16H248a8,8,0,0,0,0-16ZM168,96h48V208H168Zm-16,112H104V160h48Zm-64,0H40V32H152V208H104Zm32-80a8,8,0,0,1-8,8H80a8,8,0,0,1,0-16h48A8,8,0,0,1,120,128Zm0-32a8,8,0,0,1-8,8H80a8,8,0,0,1,0-16h48A8,8,0,0,1,120,96ZM120,64a8,8,0,0,1-8,8H80a8,8,0,0,1,0-16h48A8,8,0,0,1,120,64Zm80,96a8,8,0,0,1-8,8H184a8,8,0,0,1,0-16h8A8,8,0,0,1,200,160Zm0-32a8,8,0,0,1-8,8H184a8,8,0,0,1,0-16h8A8,8,0,0,1,200,128Z" fill="currentColor"/></svg>
-        <h2>Quiero publicar mi propiedad</h2>
+        <h2>Propietario</h2>
         <p>Tengo una vivienda y quiero arrendarla.</p>
       </button>
     </div>
@@ -65,7 +72,6 @@
 
   <!-- ═══════════════ Step 1: Account creation ═══════════════ -->
   <section class="reg-panel shell" id="step-1" hidden>
-    <span class="label">PASO 2 DE 7</span>
     <h2 class="h2">Crear tu cuenta</h2>
     <p>Estos datos se usarán para identificarte en la plataforma. En esta demostración no se envía ningún dato real.</p>
     <span class="kyc-demo">Demostración</span>
@@ -101,7 +107,6 @@
 
   <!-- ═══════════════ Step 2: Identity verification (KYC) ═══════════════ -->
   <section class="reg-panel shell" id="step-2" hidden>
-    <span class="label">PASO 3 DE 7</span>
     <h2 class="h2">Verificación de identidad</h2>
     <p>Verificamos la identidad de todos los usuarios para proteger a inquilinos y propietarios. Este paso es obligatorio.</p>
     <span class="kyc-demo">Demostración</span>
@@ -146,7 +151,6 @@
 
   <!-- ═══════════════ Step 3A: Income verification (Tenant) ═══════════════ -->
   <section class="reg-panel shell" id="step-3-inquilino" hidden>
-    <span class="label">PASO 4 DE 7 · INQUILINO</span>
     <h2 class="h2">Verificación de solvencia</h2>
     <p>Para postular a una propiedad, necesitamos verificar tu capacidad de pago. Esto protege a ambas partes.</p>
     <span class="kyc-demo">Demostración</span>
@@ -189,7 +193,6 @@
 
   <!-- ═══════════════ Step 3B: Property data (Owner) ═══════════════ -->
   <section class="reg-panel shell" id="step-3-dueno" hidden>
-    <span class="label">PASO 4 DE 7 · PROPIETARIO</span>
     <h2 class="h2">Datos de tu propiedad</h2>
     <p>Registra la información de la propiedad que quieres arrendar. Podrás agregar más propiedades después.</p>
     <span class="kyc-demo">Demostración</span>
@@ -246,7 +249,6 @@
 
   <!-- ═══════════════ Step 4A: Rental preferences (Tenant) ═══════════════ -->
   <section class="reg-panel shell" id="step-4-inquilino" hidden>
-    <span class="label">PASO 5 DE 7 · INQUILINO</span>
     <h2 class="h2">Preferencias de arriendo</h2>
     <p>Cuéntanos qué buscas para mostrarte propiedades que se ajusten a tu presupuesto y necesidades.</p>
     <span class="kyc-demo">Demostración</span>
@@ -287,7 +289,6 @@
 
   <!-- ═══════════════ Step 4B: Rental conditions (Owner) ═══════════════ -->
   <section class="reg-panel shell" id="step-4-dueno" hidden>
-    <span class="label">PASO 5 DE 7 · PROPIETARIO</span>
     <h2 class="h2">Condiciones de arriendo</h2>
     <p>Define los términos bajo los cuales deseas arrendar tu propiedad. Estos se incluirán en el contrato.</p>
     <span class="kyc-demo">Demostración</span>
@@ -326,7 +327,6 @@
 
   <!-- ═══════════════ Step 5: Profile summary ═══════════════ -->
   <section class="reg-panel shell" id="step-5" hidden>
-    <span class="label">PASO 6 DE 7</span>
     <h2 class="h2">Resumen de tu perfil</h2>
     <p>Revisa que toda la información esté correcta antes de continuar al contrato.</p>
     <span class="kyc-demo">Demostración</span>
@@ -357,7 +357,6 @@
 
   <!-- ═══════════════ Step 6: Contract review / negotiation ═══════════════ -->
   <section class="reg-panel shell" id="step-6" hidden>
-    <span class="label">PASO 7 DE 7</span>
     <h2 class="h2">Contrato de arriendo</h2>
     <p>Revisa los términos del contrato modelo. Ambas partes deben estar de acuerdo antes de firmar.</p>
     <span class="kyc-demo">Demostración</span>
@@ -543,11 +542,25 @@
 
     var pct = Math.round((n / totalSteps) * 100);
     bar.style.width = pct + '%';
+    var progEl = document.getElementById('reg-progress');
+    if (progEl) progEl.setAttribute('aria-valuenow', String(pct));
 
     stepsEl.innerHTML = STEP_LABELS.map(function(label, i){
       var cls = i < n ? 'reg-step-dot done' : (i === n ? 'reg-step-dot active' : 'reg-step-dot');
       return '<div class="' + cls + '"><span class="reg-step-num">' + (i+1) + '</span><span class="reg-step-label">' + label + '</span></div>';
     }).join('');
+
+    /* Sustituye las nueve etiquetas «PASO 4 DE 7 · INQUILINO» que estaban
+       escritas a mano en cada panel, en versales y con el total repetido. */
+    var nombreEl = document.getElementById('reg-paso-nombre');
+    if (nombreEl) {
+      var deRol = (n === 3 || n === 4) && role
+        ? ' · ' + (role === 'dueno' ? 'Propietario' : 'Inquilino')
+        : '';
+      nombreEl.textContent = STEP_LABELS[n]
+        ? 'Paso ' + (n + 1) + ' de ' + STEP_LABELS.length + ' · ' + STEP_LABELS[n] + deRol
+        : '';
+    }
 
     if(n === 0){
       navEl.hidden = true;

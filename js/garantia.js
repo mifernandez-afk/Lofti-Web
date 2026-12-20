@@ -83,6 +83,66 @@
       return '<li>' + esc(u.name || 'Pendiente de verificar') + ' · ' + esc(fmt(a.montoClp)) + '</li>';
     }).join('');
 
+    /* Resumen de cuatro datos. Antes había que recorrer una lista de
+       definiciones de seis filas para saber cuánto, quién y cuándo. */
+    var listaAp = g.aportantes || [];
+    var nombreAportante = listaAp.length === 1
+      ? ((SERVICE.user(listaAp[0].userId) || {}).name || 'Pendiente de verificar')
+      : listaAp.length + ' personas';
+
+    /* Tres cosas distintas que la tabla plana hacía pesar igual: lo que las
+       dos partes confirmaron, lo que declaró una sola y lo que nadie ha
+       verificado. La etiqueta lo dice con palabras, no con un color. */
+    function estado(tono, titulo, detalle, sello) {
+      return '<li class="gar-estado gar-estado--' + tono + '">'
+        + '<div><p class="gar-estado-t">' + titulo + '</p>'
+        + '<p class="gar-estado-d">' + detalle + '</p></div>'
+        + '<span class="gar-estado-sello">' + esc(sello) + '</span></li>';
+    }
+
+    var entregaEl = fecha(g.entrega && g.entrega.declaradaEl);
+    var recibidaEl = g.entrega && g.entrega.confirmadaEl ? fecha(g.entrega.confirmadaEl) : null;
+    var constancia = (g.entrega && g.entrega.constancia) || null;
+
+    var estados = '';
+    estados += recibidaEl
+      ? estado('confirmado', 'Entrega y recepción',
+          esc(nombreAportante) + ' informó la entrega el ' + esc(entregaEl) + ' y '
+            + esc(benef.name || 'la otra parte') + ' confirmó haberla recibido el '
+            + esc(recibidaEl) + '. Las dos partes lo dicen.',
+          'Confirmado por ambos')
+      : estado('porverificar', 'Entrega y recepción',
+          esc(nombreAportante) + ' informó la entrega el ' + esc(entregaEl)
+            + ', y quien debía recibirla todavía no lo ha confirmado.',
+          'Sin confirmar');
+    estados += constancia
+      ? estado('declarado', 'Medio y constancia',
+          esc((g.entrega && g.entrega.medio) || 'Medio sin indicar')
+            + ', con la constancia <code>' + esc(constancia) + '</code> adjunta por quien aportó.',
+          'Declarado por una parte')
+      : estado('porverificar', 'Medio y constancia',
+          'Nadie ha adjuntado una constancia de la entrega.',
+          'Pendiente de verificar');
+    estados += r.beneficiarioVerificado
+      ? estado('confirmado', 'Receptor pactado',
+          'El contrato nombra a ' + esc(benef.name || 'la otra parte')
+            + ', con la identidad verificada.',
+          'Verificado')
+      : estado('porverificar', 'Receptor pactado',
+          'El contrato nombra a ' + esc(benef.name || 'la otra parte')
+            + ', y nadie ha verificado todavía que la cuenta de destino sea suya.',
+          'Pendiente de verificar');
+    if (c.disputadoClp) {
+      estados += estado('porverificar', 'En disputa',
+        esc(fmt(c.disputadoClp)) + ' sin acuerdo entre las partes. Nadie lo decide por defecto.',
+        'Sin acuerdo');
+    } else if (c.pendienteDeDevolucionClp) {
+      estados += estado('confirmado', 'Pendiente de devolver',
+        esc(fmt(c.pendienteDeDevolucionClp)) + ' sin controversia y todavía no devueltos. '
+          + 'Es un cálculo de registro, no una orden de pago ni una deuda exigible.',
+        'Sin controversia');
+    }
+
     var descuentos = (g.descuentos || []).length
       ? (g.descuentos || []).map(function (d) {
         var puedeResponder = r.papel === 'aportante' && d.estado === 'propuesto';
@@ -142,24 +202,29 @@
     }).join('');
 
     cont.innerHTML =
-      '<p class="gar-aviso" role="note">' + esc(r.aviso) + ' Ningún botón de esta pantalla mueve dinero.</p>'
+      /* Quién tiene el dinero es lo primero, no una nota al pie: es la
+         pregunta que trae a nadie a esta pantalla. */
+      '<div class="gar-quien-tiene" role="note">'
+      + '<strong>Quién tiene este dinero</strong>'
+      + 'Lo tiene ' + esc(benef.name || 'quien el contrato nombre como receptor') + '. '
+      + esc(r.aviso) + ' Ningún botón de esta pantalla mueve dinero.'
+      + '</div>'
 
-      + '<section class="gar-bloque"><h2 class="h3">Acuerdo</h2><dl class="gar-dl">'
-      + '<dt>Contrato</dt><dd>' + esc(contrato.id) + ' · ' + esc(prop.comuna || 'Pendiente de verificar') + '</dd>'
-      + '<dt>Moneda</dt><dd>' + esc(g.moneda || 'CLP') + '</dd>'
-      + '<dt>Receptor pactado</dt><dd>' + esc(benef.name || 'Pendiente de verificar')
-      + ' · ' + (r.beneficiarioVerificado
-        ? 'identidad verificada'
-        : '<span class="gar-pendiente">Pendiente de verificar</span>') + '</dd>'
-      + '<dt>Entrega informada</dt><dd>' + esc(fecha(g.entrega && g.entrega.declaradaEl))
-      + (g.entrega && g.entrega.medio ? ' · ' + esc(g.entrega.medio) : '') + '</dd>'
-      + '<dt>Recepción confirmada</dt><dd>' + esc(fecha(g.entrega && g.entrega.confirmadaEl)) + '</dd>'
-      + '<dt>Constancia de entrega</dt><dd>' + esc((g.entrega && g.entrega.constancia) || 'Pendiente de verificar') + '</dd>'
-      + '</dl>'
-      + '<h3 class="h4">Quién aportó</h3><ul class="gar-lista">' + aportantes + '</ul>'
+      + '<div class="gar-resumen">'
+      + '<div class="gar-dato"><span>Monto</span><b>' + esc(fmt(c.respaldadoClp)) + '</b></div>'
+      + '<div class="gar-dato"><span>Aportó</span><b>' + esc(nombreAportante) + '</b></div>'
+      + '<div class="gar-dato"><span>Recibió</span><b>' + esc(benef.name || 'Pendiente de verificar') + '</b></div>'
+      + '<div class="gar-dato"><span>Fecha</span><b>' + esc(entregaEl) + '</b></div>'
+      + '</div>'
+
+      + '<section class="gar-bloque"><h2 class="h3">En qué estado está cada cosa</h2>'
+      + '<ul class="gar-estados">' + estados + '</ul>'
+      + '<p class="muted small">Contrato ' + esc(contrato.id) + ' · '
+      + esc(prop.comuna || 'Comuna pendiente de verificar') + ' · ' + esc(g.moneda || 'CLP') + '</p>'
       + '</section>'
 
-      + '<section class="gar-bloque"><h2 class="h3">Saldo</h2>'
+      + '<details class="gar-mas"><summary>Ver la conciliación al peso y quién aportó</summary>'
+      + '<div class="gar-mas-cuerpo">'
       + '<table class="gar-tabla"><tbody>'
       + filaSaldo('Saldo respaldado', c.respaldadoClp, 'Lo que las partes reconocen entregado')
       + (c.reajusteClp ? filaSaldo('Reajuste', c.reajusteClp, 'En línea separada, no sumado al respaldado') : '')
@@ -181,7 +246,8 @@
         ? '<p class="muted small">Hoy no hay controversia sobre ' + esc(fmt(c.liberableClp))
           + '. Es un cálculo de registro, no una orden de pago ni una deuda exigible.</p>'
         : '')
-      + '</section>'
+      + '<h3 class="h4">Quién aportó</h3><ul class="gar-lista">' + aportantes + '</ul>'
+      + '</div></details>'
 
       + '<section class="gar-bloque"><h2 class="h3">Descuentos</h2>'
       + '<ul class="gar-lista">' + descuentos + '</ul>'

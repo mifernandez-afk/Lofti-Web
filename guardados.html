@@ -18,7 +18,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'">
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=1">
-<link rel="stylesheet" href="styles.css?v=51">
+<link rel="stylesheet" href="styles.css?v=52">
 </head>
 <body class="app">
 <a href="#main" class="skip-link">Ir al contenido</a>
@@ -49,6 +49,8 @@
   </section>
 
   <div class="shell">
+    <!-- Vive fuera de la lista: al volver a pintarla no debe borrarse solo. -->
+    <div id="fav-undo"></div>
     <div id="fav-list" aria-live="polite"></div>
   </div>
 
@@ -73,6 +75,6 @@
 
 <script src="js/property-detail.js?v=9" defer></script>
 <script src="js/property-constants.js?v=9" defer></script>
-<script src="js/guardados.js?v=10" defer></script>
+<script src="js/guardados.js?v=11" defer></script>
 </body>
 </html>

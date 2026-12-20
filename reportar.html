@@ -18,7 +18,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://tiles.openfreemap.org; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'">
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=1">
-<link rel="stylesheet" href="styles.css?v=51">
+<link rel="stylesheet" href="styles.css?v=52">
 </head>
 <body class="app">
 <a href="#main" class="skip-link">Ir al contenido</a>
@@ -42,7 +42,8 @@
 <script src="js/toast.js?v=10" defer></script>
 <script src="js/site-nav.js?v=21" defer></script>
 
-<main id="main">
+<!-- pg-compacta: ver ayuda.html. Acorta el ritmo de `section` solo aquí. -->
+<main id="main" class="pg-compacta">
   <section class="band">
     <div class="shell">
       <a href="dashboard.html" class="prop-back"><svg viewBox="0 0 256 256" width="14" height="14" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M216 128H40M112 56l-72 72 72 72"/></svg> Volver al panel</a>
@@ -55,6 +56,10 @@
     <div class="card card-padded">
       <h2 class="h3 section-heading">Nuevo reporte</h2>
       <form id="rep-form" class="rep-form">
+        <!-- El aviso de emergencia estaba dentro del grupo «Tipo de
+             problema», a media pantalla: quien tiene una urgencia ya está
+             escribiendo cuando lo ve. Mismas palabras, antes del formulario. -->
+        <p class="rep-emergencia" role="note">Si hay peligro inmediato, llama a Carabineros al <a href="tel:133">133</a>, a Bomberos al <a href="tel:132">132</a> o al SAMU al <a href="tel:131">131</a>. Lofti no atiende emergencias en tiempo real.</p>
         <!-- Solo aparece con más de una vivienda arrendada, y sin preselección:
              el problema tiene que ir a la vivienda correcta. -->
         <div class="prf-input-group" id="rep-contrato-grupo" hidden>
@@ -63,7 +68,6 @@
         </div>
         <div class="prf-input-group">
           <label>Tipo de problema</label>
-          <p class="rep-emergencia" role="note">Si hay peligro inmediato, llama a Carabineros al <a href="tel:133">133</a>, a Bomberos al <a href="tel:132">132</a> o al SAMU al <a href="tel:131">131</a>. Lofti no atiende emergencias en tiempo real.</p>
           <div class="rep-categories" id="rep-categories">
             <label class="rep-cat" data-cat="dano">
               <svg class="i" width="28" height="28" aria-hidden="true"><use href="#i-warning"/></svg>

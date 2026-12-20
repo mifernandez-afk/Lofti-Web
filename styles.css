@@ -4313,3 +4313,156 @@ body:has(.v9-header--buscador) #explorar { padding-top: 0; }
   .pay-summary-card strong { font-size: 1.25rem; }
   .pay-summary-card--principal strong { font-size: 1.875rem; }
 }
+
+/* ── Bloque C · 1. Ficha de vivienda y guardados ──────────────────────────
+   La ficha repetía dormitorios, baños y superficie: una vez bajo el título y
+   otra en la tabla de datos. Ahora hay una sola línea de atributos y las dos
+   pantallas comparten la misma jerarquía: foto, comuna, costo total mensual
+   y desglose. */
+
+.prop-page-comuna { font: 500 .9375rem/1.3 var(--sans); color: var(--home-ink); margin: 0 0 2px; }
+.prop-page-etq { font: 400 .8125rem/1.3 var(--sans); color: var(--muted); margin: 14px 0 2px; }
+.prop-page-desglose { list-style: none; margin: 10px 0 16px; padding: 0; }
+.prop-page-desglose li {
+  display: flex; justify-content: space-between; gap: 16px; padding: 7px 0;
+  font: 400 .9375rem/1.4 var(--sans); border-bottom: 1px solid var(--line);
+}
+.prop-page-desglose li:last-child { border-bottom: none; }
+.prop-page-desglose b { font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Sin informar no es una cifra: no se pone en versales ni en cursiva, solo
+   se apaga, porque es la ausencia de un dato que sí se va a pagar. */
+.prop-page-sininf { font-style: normal; font-weight: 400; color: var(--muted); }
+
+@media (max-width: 760px) {
+  /* «Postular» manda y queda por encima de la barra inferior, no debajo.
+     Las otras acciones siguen visibles a su lado. */
+  .prop-page-actions {
+    position: sticky; z-index: 2;
+    bottom: calc(var(--alto-barra-inferior, 56px) + env(safe-area-inset-bottom));
+    background: var(--paper); padding: 10px 0;
+    border-top: 1px solid var(--line);
+  }
+  .prop-page-actions .btn { min-height: 48px; }
+  .prop-page-actions .btn:first-child { flex: 1 1 100%; }
+  .prop-page-actions .btn:not(:first-child) { flex: 1 1 0; padding: 0 12px; }
+}
+
+.fav-card-comuna { font: 500 .875rem/1.3 var(--sans); color: var(--home-ink); margin: 0; }
+.fav-card-attr { font: 400 .8125rem/1.35 var(--sans); color: var(--muted); margin: 2px 0 8px; }
+.fav-card-etq { font: 400 .75rem/1.3 var(--sans); color: var(--muted); margin: 8px 0 0; }
+.fav-card-etq + .fav-card-price { margin-top: 2px; }
+
+.fav-undo {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; margin-bottom: 18px; padding: 14px 16px;
+  background: var(--surface); border: 1px dashed var(--line-strong);
+  border-radius: var(--r-lg); font: 400 .9375rem/1.4 var(--sans);
+}
+.fav-undo .btn { min-height: 44px; }
+
+/* ── Bloque C · 2. Portada ────────────────────────────────────────────────
+   En un teléfono las tres tarjetas del hero sumaban más de una pantalla y la
+   panorámica quedaba fuera. Se compactan sin tocar los tres recorridos, el
+   banner ni la cordillera del pie. */
+
+@media (max-width: 760px) {
+  .hero-center .v9-cards { margin-top: 22px; gap: 10px; }
+  .hero-center .v9-card {
+    padding: 14px 16px; gap: 6px;
+    display: grid; grid-template-columns: 1fr auto;
+    align-items: center; text-align: left;
+  }
+  .hero-center .v9-card h3 { grid-column: 1; font-size: 1.0625rem; }
+  .hero-center .v9-card p { grid-column: 1; grid-row: 2; font-size: .875rem; line-height: 1.4; }
+  .hero-center .v9-card .btn {
+    grid-column: 2; grid-row: 1 / span 2; align-self: center;
+    margin-top: 0; min-height: 44px; white-space: nowrap;
+  }
+}
+/* Un botón de 38 px no se acierta con el pulgar. */
+.v9-card .btn { min-height: 44px; }
+
+/* ── Bloque C · 3. Garantía ───────────────────────────────────────────────
+   Seis filas planas hacían pesar igual lo que una parte declaró, lo que las
+   dos confirmaron y lo que nadie ha verificado. Ahora son tres estados con
+   su etiqueta en palabras, y la conciliación al peso baja a segundo nivel. */
+
+.gar-quien-tiene {
+  padding: 16px 18px; margin-bottom: 20px;
+  background: var(--brand-tint); border: 1px solid var(--brand-soft);
+  border-radius: var(--r-lg); font: 400 1rem/1.55 var(--sans); color: var(--ink);
+}
+.gar-quien-tiene strong { display: block; margin-bottom: 4px; }
+
+.gar-resumen { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+.gar-dato {
+  padding: 14px 16px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--r);
+}
+.gar-dato span { display: block; margin-bottom: 3px; font: 400 .8125rem/1.3 var(--sans); color: var(--muted); }
+.gar-dato b { font: 600 1.0625rem/1.3 var(--sans); font-variant-numeric: tabular-nums; }
+
+.gar-estados { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 10px; }
+.gar-estado {
+  display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px;
+  background: var(--paper); border: 1px solid var(--line);
+  border-left: 3px solid var(--line-strong); border-radius: var(--r);
+}
+.gar-estado--confirmado { border-left-color: var(--success); }
+.gar-estado--declarado { border-left-color: var(--home); }
+.gar-estado--porverificar { border-left-color: var(--warning); }
+.gar-estado-t { margin: 0; font: 500 1rem/1.35 var(--sans); }
+.gar-estado-d { margin: 2px 0 0; font: 400 .875rem/1.45 var(--sans); color: var(--muted); }
+/* El sello dice el estado con palabras: el color del borde no es la única
+   distinción. */
+.gar-estado-sello {
+  flex: none; padding: 5px 9px; font: 500 .75rem/1 var(--sans); color: var(--muted);
+  border: 1px solid var(--line); border-radius: 999px;
+}
+
+.gar-mas { margin: 0 0 22px; border: 1px solid var(--line); border-radius: var(--r-lg); }
+.gar-mas summary { padding: 14px 18px; min-height: 44px; cursor: pointer; font: 500 .9375rem/1.4 var(--sans); }
+.gar-mas summary:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.gar-mas-cuerpo { padding: 0 18px 16px; }
+
+@media (max-width: 760px) {
+  .gar-resumen { grid-template-columns: 1fr 1fr; }
+  .gar-estado { flex-direction: column; gap: 8px; }
+}
+
+/* ── Bloque C · 4. Ayuda, reportar y preguntas ────────────────────────────
+   El ritmo de `section` es el de las páginas de presentación: entre 64 y
+   104 px arriba y abajo. En una pantalla a la que se entra con un problema
+   ponía casi una pantalla antes de la primera opción. La regla global no se
+   toca; esto solo vale para las páginas con .pg-compacta. */
+
+.pg-compacta section { padding: 22px 0 28px; }
+.pg-compacta section:first-child { padding-top: 26px; }
+.pg-compacta .ayuda-intro { padding-top: 26px; }
+.pg-compacta .ayuda-menu-t { margin-top: 22px; }
+.pg-compacta .v9-header { padding-bottom: 18px; }
+.pg-compacta .band { padding: 22px 0; }
+/* Los avisos no se compactan: el crítico y el de demostración se quedan
+   enteros y con su propio espacio. */
+.pg-compacta .ayuda-aviso,
+.pg-compacta .rep-emergencia { margin: 16px 0; }
+.rep-form > .rep-emergencia { margin-bottom: 20px; }
+
+/* ── Bloque C · 5. Registro ───────────────────────────────────────────────
+   Bajo 640 px los nombres de los puntos se ocultan y el avance quedaba en
+   círculos sin texto. Esta línea dice el paso a cualquier ancho y sustituye
+   las nueve etiquetas en versales que estaban escritas a mano en cada panel. */
+
+.reg-paso-nombre {
+  margin: 10px auto 0; font: 400 .9375rem/1.4 var(--sans); color: var(--muted);
+  text-align: center;
+}
+
+/* ── Bloque C · 6. Precios ────────────────────────────────────────────────
+   En un teléfono el simulador quedaba debajo de la tarjeta de tarifas, y es
+   a lo que se entra. Las cifras ya salen de quoteMonthly, la misma fuente
+   que la ficha y el panel. */
+
+@media (max-width: 760px) {
+  .precios-cols .v9-card--active { order: -1; }
+}

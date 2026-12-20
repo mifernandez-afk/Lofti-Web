@@ -18,7 +18,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://tiles.openfreemap.org; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'">
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=1">
-<link rel="stylesheet" href="styles.css?v=51">
+<link rel="stylesheet" href="styles.css?v=52">
 </head>
 <body>
 <a href="#main" class="skip-link">Ir al contenido</a>
@@ -42,15 +42,18 @@
 <script src="js/toast.js?v=10" defer></script>
 <script src="js/site-nav.js?v=21" defer></script>
 
-<main id="main" class="page">
-  <section class="shell ayuda-intro">
+<!-- pg-compacta: el ritmo de `section` es el de las páginas de presentación,
+     64 a 104 px arriba y abajo. Aquí ponía casi una pantalla entre el título
+     y la primera opción, y quien entra ya sabe que tiene un problema. La
+     regla global no se toca: se acorta solo en estas páginas. -->
+<main id="main" class="page pg-compacta">
+  <!-- Intro y opciones en una sola sección: el problema a resolver primero. -->
+  <section class="shell ayuda-intro" aria-labelledby="ayuda-menu-t">
     <h1 class="h2">Ayuda y gestiones</h1>
     <p class="muted">Elige lo que te está pasando. Cada opción dice qué cubre y quién va a ver lo que escribas.</p>
     <p class="ayuda-aviso" id="ayuda-soporte" role="note" hidden></p>
-  </section>
 
-  <section class="shell" aria-labelledby="ayuda-menu-t">
-    <h2 id="ayuda-menu-t" class="h3">¿Qué necesitas hacer?</h2>
+    <h2 id="ayuda-menu-t" class="h3 ayuda-menu-t">¿Qué necesitas hacer?</h2>
     <ul class="ayuda-menu" id="ayuda-menu"></ul>
   </section>
 
