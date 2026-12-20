@@ -26,13 +26,44 @@ const PROPERTIES = [
   { title: 'Casa 2D+1B Ñuñoa con jardín', address: 'Los Orientales 456', comuna: 'Ñuñoa', type: 'casa', price: 500000, rooms: 2, bathrooms: 1, area: 75, description: 'Casita con jardín interior. Barrio residencial. Mascotas bienvenidas.', lat: -33.4600, lng: -70.5900, ownerIdx: 2 }
 ];
 
+/* Tres cosas que este script no comprobaba y ahora sí.
+
+   La contraseña estaba escrita aquí y salía por consola, así que cualquier
+   base sembrada con él tenía cuatro cuentas con una clave que está en el
+   repositorio. Ahora viene de SEED_PASSWORD y, sin ella, el script no siembra.
+
+   Y antes de eso borraba todos los usuarios y todas las propiedades de lo que
+   apuntara DATABASE_URL, sin preguntar qué base era. No se importa
+   lib/config.js a propósito: arrastraría su propio process.exit y sus
+   comprobaciones de secretos a un script que solo necesita Prisma y bcrypt. */
+function comprobarEntorno(accion) {
+  const entorno = process.env.NODE_ENV;
+  if (entorno === 'production' || entorno === 'staging') {
+    console.error(`${accion} no se ejecuta con NODE_ENV=${entorno}.`);
+    process.exit(1);
+  }
+  const url = process.env.DATABASE_URL || '';
+  if (url && !/^file:/.test(url)) {
+    console.error(`${accion} solo corre contra una base local (file:). DATABASE_URL apunta a otra cosa.`);
+    process.exit(1);
+  }
+}
+
 async function seed() {
+  comprobarEntorno('La siembra');
+
+  const clave = process.env.SEED_PASSWORD;
+  if (!clave) {
+    console.error('Falta SEED_PASSWORD. Elige una contraseña para las cuentas de prueba y expórtala.');
+    process.exit(1);
+  }
+
   console.log('Seeding database...');
 
   await prisma.property.deleteMany();
   await prisma.user.deleteMany();
 
-  const passwordHash = await bcrypt.hash('demo1234', 10);
+  const passwordHash = await bcrypt.hash(clave, 10);
 
   const owners = [];
   for (const o of OWNERS) {
@@ -55,7 +86,9 @@ async function seed() {
 
   console.log(`Created ${owners.length} owners + 1 tenant`);
   console.log(`Created ${PROPERTIES.length} properties`);
-  console.log('\nTest accounts (password: demo1234):');
+  /* La contraseña no se imprime: la eligió quien lanzó el script y ya la
+     tiene, y un registro de consola acaba en un historial o en un CI. */
+  console.log('\nTest accounts (password: the one in SEED_PASSWORD):');
   console.log('  Inquilino: demo@lofti.cl');
   console.log('  Dueños: maria@demo.cl, carlos@demo.cl, andrea@demo.cl');
 }

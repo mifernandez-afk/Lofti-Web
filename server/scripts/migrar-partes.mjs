@@ -53,7 +53,24 @@ async function conteos() {
   return { contracts, payments, parties, signatures, plans, shares, accounts, charges };
 }
 
+/* Misma guarda que prisma/seed.js, y por el mismo motivo: abajo hay seis
+   deleteMany({}) sin filtro contra lo que apunte DATABASE_URL. El recuento de
+   contratos y pagos del final avisa después del borrado, no antes. */
+function comprobarEntorno(accion) {
+  const entorno = process.env.NODE_ENV;
+  if (entorno === 'production' || entorno === 'staging') {
+    console.error(`${accion} no se ejecuta con NODE_ENV=${entorno}.`);
+    process.exit(1);
+  }
+  const url = process.env.DATABASE_URL || '';
+  if (url && !/^file:/.test(url)) {
+    console.error(`${accion} solo corre contra una base local (file:). DATABASE_URL apunta a otra cosa.`);
+    process.exit(1);
+  }
+}
+
 async function revertir() {
+  comprobarEntorno('La reversión');
   const antes = await conteos();
   /* En orden inverso a las dependencias. */
   await prisma.accountCharge.deleteMany({});

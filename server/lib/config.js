@@ -4,7 +4,16 @@
 
 const VALID_ENVS = ['development', 'test', 'staging', 'production'];
 
-const NODE_ENV = process.env.NODE_ENV || 'development';
+/* Sin valor por defecto. Antes era `process.env.NODE_ENV || 'development'`, y
+   como nada en el repositorio exporta la variable, un despliegue que la
+   olvidara arrancaba en desarrollo: cookie sin secure, secreto de sesión
+   inventado en el código, trazas de pila en las respuestas. Una omisión no
+   debe ser la opción insegura; ahora no arranca y el error dice qué falta. */
+const NODE_ENV = process.env.NODE_ENV;
+if (!NODE_ENV) {
+  console.error(`NODE_ENV is required. Set it to one of: ${VALID_ENVS.join(', ')}`);
+  process.exit(1);
+}
 if (!VALID_ENVS.includes(NODE_ENV)) {
   console.error(`Invalid NODE_ENV "${NODE_ENV}". Must be one of: ${VALID_ENVS.join(', ')}`);
   process.exit(1);
@@ -22,6 +31,18 @@ const config = {
   sessionSecret: process.env.SESSION_SECRET || null,
 
   corsOrigins: (process.env.CORS_ORIGINS || 'http://localhost:8081,http://localhost:3000,http://127.0.0.1:8081').split(','),
+
+  /* Cuántos proxies hay delante, para que req.ip sea la dirección real y no la
+     que escriba quien llama. Antes se ponía a 1 por el solo hecho de ser
+     producción, lo que da por supuesta una topología que el repositorio no
+     conoce: si no hay un proxy que reescriba X-Forwarded-For, cualquiera puede
+     inventarse una dirección y repartir sus intentos de contraseña entre mil
+     cubos del limitador. Sin TRUSTED_PROXIES se confía en nadie. */
+  trustProxy: process.env.TRUSTED_PROXIES
+    ? (/^\d+$/.test(process.env.TRUSTED_PROXIES)
+        ? Number(process.env.TRUSTED_PROXIES)
+        : process.env.TRUSTED_PROXIES)
+    : false,
 
   session: {
     name: 'lofti.sid',

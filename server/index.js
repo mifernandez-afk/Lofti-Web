@@ -28,9 +28,10 @@ import { GeocodingStatus } from './lib/geocoding-adapter.js';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
 
-if (config.isProd || config.isStaging) {
-  app.set('trust proxy', 1);
-}
+/* Va por topología declarada, no por nombre de entorno. Ver config.trustProxy:
+   confiar en un proxy que no existe convierte X-Forwarded-For en un campo que
+   escribe quien llama, y con él la clave del limitador de intentos. */
+app.set('trust proxy', config.trustProxy);
 
 app.use(express.json({ limit: '1mb' }));
 app.use(cors({
@@ -117,6 +118,19 @@ app.get('/api/providers', (_req, res) => {
 
 app.get('/api/features', (_req, res) => {
   res.json(config.features);
+});
+
+/* Manejador de errores final, con los cuatro argumentos que Express exige para
+   reconocerlo como tal. Sin él, un fallo no capturado en una ruta cae en el
+   manejador por defecto de Express, que responde con la traza de pila siempre
+   que el entorno no sea 'production' —y qué entorno es se decidía por una
+   variable que nadie exportaba—. Esto no depende del nombre del entorno: la
+   traza va al registro del servidor y al cliente le llega un 500 genérico. */
+// eslint-disable-next-line no-unused-vars
+app.use((err, _req, res, _next) => {
+  console.error('[error]', err && err.stack ? err.stack : err);
+  if (res.headersSent) return;
+  res.status(500).json({ error: 'Error interno del servidor.' });
 });
 
 app.listen(config.port, () => {
