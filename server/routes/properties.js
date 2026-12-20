@@ -52,7 +52,30 @@ router.get('/', async (req, res) => {
            lo comprueba, así que publicarlo —y en una ruta sin autenticar— sería
            presentar como real una verificación que todavía no existe. Vuelve con
            la verificación de identidad, no antes. */
-        include: { owner: { select: { name: true } } },
+        /* select explícito, no include a secas. Con include, Prisma devuelve
+           TODOS los escalares de Property, y estas dos rutas no piden sesión:
+           `address` y `ownerId` salían a cualquiera que paginara el catálogo,
+           que son el domicilio de quien vive ahí y la identidad de su dueño.
+           El propio mapProp del buscador los descarta — no los usa nadie. Las
+           coordenadas sí se quedan: las necesita el mapa. */
+        select: {
+          id: true,
+          title: true,
+          comuna: true,
+          type: true,
+          price: true,
+          rooms: true,
+          bathrooms: true,
+          area: true,
+          description: true,
+          photos: true,
+          lat: true,
+          lng: true,
+          available: true,
+          status: true,
+          createdAt: true,
+          owner: { select: { name: true } }
+        },
         orderBy,
         skip,
         take: pageSize
@@ -107,7 +130,15 @@ router.get('/:id', async (req, res) => {
        las suyas por GET /api/properties/me. */
     const property = await prisma.property.findFirst({
       where: { id, available: true },
-      include: { owner: { select: { name: true } } }
+      /* Mismo select que la lista, y por la misma razón: la ficha pública no
+         pide sesión. */
+      select: {
+        id: true, title: true, comuna: true, type: true, price: true,
+        rooms: true, bathrooms: true, area: true, description: true,
+        photos: true, lat: true, lng: true, available: true, status: true,
+        createdAt: true,
+        owner: { select: { name: true } }
+      }
     });
 
     if (!property) {
@@ -214,9 +245,20 @@ router.put('/:id', requireOwner, requirePropertyOwner, async (req, res) => {
   if (!Number.isFinite(id)) return res.status(400).json({ error: 'ID inválido' });
   try {
     const { title, address, comuna, type, price, rooms, bathrooms, area, description, available, lat, lng } = req.body;
+    /* El POST comprueba comuna, tipo, dirección y descripción; el PUT no
+       comprobaba ninguna de las cuatro. Una publicación ya viva podía quedar
+       con una comuna fuera de la lista blanca que el propio buscador usa como
+       contrato, y con una descripción de hasta un mega —el techo de
+       express.json— que después se sirve en GET /api/properties, hasta 50 por
+       página y sin pedir sesión. Mismos límites que el alta. */
     if (title !== undefined && (typeof title !== 'string' || title.length > 200)) return res.status(400).json({ error: 'Título inválido' });
-    if (price !== undefined && (!Number.isFinite(Number(price)) || Number(price) <= 0)) return res.status(400).json({ error: 'Precio inválido' });
-    if (rooms !== undefined && (!Number.isFinite(Number(rooms)) || Number(rooms) < 0)) return res.status(400).json({ error: 'Habitaciones inválido' });
+    if (address !== undefined && (typeof address !== 'string' || address.length > 300)) return res.status(400).json({ error: 'Dirección inválida (máx 300 caracteres)' });
+    if (comuna !== undefined && !VALID_COMUNAS.includes(comuna)) return res.status(400).json({ error: 'Comuna no válida' });
+    if (type !== undefined && !VALID_TYPES.includes(type)) return res.status(400).json({ error: 'Tipo debe ser: ' + VALID_TYPES.join(', ') });
+    if (price !== undefined && (!Number.isFinite(Number(price)) || Number(price) <= 0 || Number(price) > 50000000)) return res.status(400).json({ error: 'Precio debe ser positivo y razonable' });
+    if (rooms !== undefined && (!Number.isInteger(Number(rooms)) || Number(rooms) < 1 || Number(rooms) > 20)) return res.status(400).json({ error: 'Piezas debe ser entero entre 1 y 20' });
+    if (bathrooms !== undefined && bathrooms !== null && (!Number.isInteger(Number(bathrooms)) || Number(bathrooms) < 1 || Number(bathrooms) > 20)) return res.status(400).json({ error: 'Baños debe ser entero entre 1 y 20' });
+    if (description !== undefined && description !== null && (typeof description !== 'string' || description.length > 2000)) return res.status(400).json({ error: 'Descripción máx 2000 caracteres' });
 
     const updated = await prisma.property.update({
       where: { id },

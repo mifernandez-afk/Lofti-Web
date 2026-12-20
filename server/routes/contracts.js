@@ -79,7 +79,19 @@ router.get('/:id', requireAuth, async (req, res) => {
         negotiation: { include: { property: true, proposals: { orderBy: { createdAt: 'desc' }, take: 1 } } },
         tenant: { select: { id: true, name: true, email: true } },
         owner: { select: { id: true, name: true, email: true } },
-        payments: { orderBy: { createdAt: 'desc' } }
+        /* Sin select, cada pago incrustado traía idempotencyKey y gatewayRef,
+           que son referencias internas de la pasarela. Misma lista que usa
+           GET /api/payments. */
+        payments: {
+          select: {
+            id: true, contractId: true, tenantId: true, ownerId: true,
+            periodMonth: true, periodYear: true, rentClp: true,
+            tenantFeeClp: true, ownerFeeClp: true, ventiFeeClp: true,
+            totalClp: true, paymentMethod: true, status: true,
+            paidAt: true, createdAt: true, updatedAt: true
+          },
+          orderBy: { createdAt: 'desc' }
+        }
       }
     });
     if (!contract) return res.status(404).json({ error: 'Contrato no encontrado' });
@@ -120,6 +132,41 @@ router.post('/', requireAuth, async (req, res) => {
 
     const terms = neg.proposals[0];
     if (!terms) return res.status(400).json({ error: 'Sin propuesta acordada' });
+
+    /* negotiations.js solo valida rentClp y durationMonths: depositMonths,
+       startDate, commonExpenses y pets entran sin comprobar tipo, rango ni
+       formato, y de ahí se copian tal cual al contrato. El PUT de abajo sí
+       los revisa, es decir que la validación existe donde ya no importa y
+       falta donde el contrato nace.
+
+       Lo que está en juego: startDate es String en el esquema, y
+       terminacion.js compara effectiveEndDate < startDate como cadenas. Un
+       contrato nacido con "9999-99-99" no se puede terminar nunca, porque
+       ninguna fecha real pasa esa guarda y el atajo active → terminated se
+       retiró a propósito. depositMonths: -5 entraba igual de limpio en la
+       garantía. Un punto, no dos: aquí, que es donde la propuesta se
+       convierte en contrato. */
+    if (!Number.isSafeInteger(terms.rentClp) || terms.rentClp <= 0) {
+      return res.status(400).json({ error: 'La propuesta acordada tiene una renta inválida' });
+    }
+    if (!Number.isSafeInteger(terms.durationMonths) || terms.durationMonths < 1 || terms.durationMonths > 60) {
+      return res.status(400).json({ error: 'La propuesta acordada tiene una duración inválida (1-60 meses)' });
+    }
+    if (!Number.isSafeInteger(terms.depositMonths) || terms.depositMonths < 0 || terms.depositMonths > 12) {
+      return res.status(400).json({ error: 'La propuesta acordada tiene meses de garantía inválidos (0-12)' });
+    }
+    if (!esFecha(terms.startDate)) {
+      return res.status(400).json({ error: 'La fecha de inicio tiene que ser una fecha real, en formato AAAA-MM-DD' });
+    }
+    for (const key of ['commonExpenses', 'pets']) {
+      if (terms[key] != null && (typeof terms[key] !== 'string' || terms[key].length > 200)) {
+        return res.status(400).json({ error: 'Valor inválido en ' + key });
+      }
+    }
+    if (terms.specialTerms != null
+        && (typeof terms.specialTerms !== 'string' || terms.specialTerms.length > 5000)) {
+      return res.status(400).json({ error: 'Términos especiales exceden largo máximo' });
+    }
 
     const contract = await prisma.contract.create({
       data: {
@@ -463,6 +510,24 @@ router.post('/:id/condition-photos', requireAuth, async (req, res) => {
           await borrar(req.files);
           return res.status(409).json({
             error: 'Las dos partes ya confirmaron este registro; no admite más fotografías.'
+          });
+        }
+
+        /* Cuota. Sin esto son 10 ficheros de 5 MB por peticion, 100
+           peticiones por minuto y nadie que borre nunca: no hay ruta de
+           borrado de ConditionPhoto ni limpieza programada. Es la misma razon
+           por la que se retiro el POST /photos de uploads.js. Con SQLite,
+           llenar el disco son escrituras fallidas en todo el servidor, no
+           solo en fotos. 40 bastan para documentar un inmueble por fase. */
+        const MAX_POR_FASE = 40;
+        const yaHay = await prisma.conditionPhoto.count({
+          where: { contractId: contract.id, phase }
+        });
+        if (yaHay + req.files.length > MAX_POR_FASE) {
+          await borrar(req.files);
+          return res.status(409).json({
+            error: 'Este registro ya tiene ' + yaHay + ' de ' + MAX_POR_FASE +
+                   ' fotografías. Borra alguna antes de subir más.'
           });
         }
 

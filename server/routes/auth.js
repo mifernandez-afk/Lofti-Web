@@ -233,12 +233,20 @@ router.post('/request-reset', async (req, res) => {
     const user = await prisma.user.findUnique({ where: { email: String(email).trim().toLowerCase() } });
     if (!user) return res.json(genericResponse);
 
-    // Sweep expired tokens to prevent unbounded growth
+    /* Una misma pasada barre los caducados y el token anterior de esta
+       persona: un token vivo por cuenta, y el nuevo reemplaza al viejo.
+
+       Antes había un tope global de 1000. Con el mapa lleno, cualquier otra
+       persona que pidiera recuperar su clave recibía un 200 diciendo
+       «recibirás instrucciones» y no se emitía ningún token: una denegación
+       silenciosa de la recuperación de cuenta para toda la plataforma, con
+       una respuesta que afirmaba lo contrario. Y el mapa no se vaciaba solo,
+       porque la purga solo corre dentro de una petición. Indexando por
+       persona, el mapa no puede pasar del número de cuentas y el tope sobra. */
     const now = Date.now();
     for (const [k, v] of resetTokens) {
-      if (v.expires < now) resetTokens.delete(k);
+      if (v.expires < now || v.userId === user.id) resetTokens.delete(k);
     }
-    if (resetTokens.size >= 1000) return res.json(genericResponse);
 
     const token = crypto.randomBytes(32).toString('hex');
     resetTokens.set(token, { userId: user.id, issuedAt: now, expires: now + RESET_TOKEN_TTL });

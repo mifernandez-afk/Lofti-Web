@@ -109,7 +109,12 @@ router.get('/:id', requireAuth, async (req, res) => {
     if (!(await puede(payment.contract, userId, 'canViewPayments'))) {
       return res.status(403).json({ error: 'No autorizado' });
     }
-    res.json(payment);
+    /* La lista hermana ya saca idempotencyKey y gatewayRef con un select
+       explícito; el detalle los seguía publicando. Son referencias internas de
+       la pasarela y no le hacen falta a ninguna vista. Se quitan al responder y
+       no en la consulta, porque `puede` necesita el contrato entero. */
+    const { idempotencyKey: _ik, gatewayRef: _gr, ...publico } = payment;
+    res.json(publico);
   } catch (err) {
     console.error('Get payment error:', err);
     res.status(500).json({ error: 'Error interno' });
