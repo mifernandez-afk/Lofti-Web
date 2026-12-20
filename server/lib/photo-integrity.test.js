@@ -221,3 +221,56 @@ test('fechaExif entiende el formato EXIF y rechaza el resto', () => {
   assert.equal(fechaExif(''), null);
   assert.equal(fechaExif(null), null);
 });
+
+/**
+ * Un JPEG cuyo IFD0 trae `entradas` punteros a un IFD, todos al mismo sitio.
+ * El ayudante de arriba no puede construir esto: emite como mucho un puntero
+ * Exif y uno GPS, así que ninguna prueba podía repetir un puntero ni hacer que
+ * dos apuntaran al mismo IFD, que es exactamente la forma que se desbocaba.
+ */
+function jpegConIfdQueSeApuntaASiMismo(entradas) {
+  const OFF_IFD0 = 8;
+  const tiff = Buffer.alloc(OFF_IFD0 + 2 + entradas * 12 + 4);
+  tiff.write('II', 0, 'latin1');
+  tiff.writeUInt16LE(42, 2);
+  tiff.writeUInt32LE(OFF_IFD0, 4);
+  tiff.writeUInt16LE(entradas, OFF_IFD0);
+  for (let i = 0; i < entradas; i++) {
+    const e = OFF_IFD0 + 2 + i * 12;
+    tiff.writeUInt16LE(0x8769, e);       // EXIF_IFD
+    tiff.writeUInt16LE(4, e + 2);        // LONG
+    tiff.writeUInt32LE(1, e + 4);
+    tiff.writeUInt32LE(OFF_IFD0, e + 8); // se apunta a sí mismo
+  }
+  const cabecera = Buffer.from('Exif\0\0', 'latin1');
+  const app1 = Buffer.alloc(4);
+  app1.writeUInt16BE(0xffe1, 0);
+  app1.writeUInt16BE(2 + cabecera.length + tiff.length, 2);
+  return Buffer.concat([Buffer.from([0xff, 0xd8]), app1, cabecera, tiff, Buffer.from([0xff, 0xd9])]);
+}
+
+test('un IFD que se apunta a sí mismo no desboca el analizador', () => {
+  /* 512 entradas apuntando al IFD que las contiene daban 512 + 512² + 512³ =
+     134.480.384 vueltas sobre unos 6 KB de fichero, con el único hilo del
+     proceso bloqueado mientras tanto. El presupuesto lo corta. */
+  const buf = jpegConIfdQueSeApuntaASiMismo(512);
+  assert.ok(buf.length < 8 * 1024, `el fichero pesa ${buf.length} bytes`);
+  const t0 = Date.now();
+  assert.doesNotThrow(() => leerExif(buf));
+  const ms = Date.now() - t0;
+  assert.ok(ms < 1000, `leerExif tardó ${ms} ms: el presupuesto no está acotando`);
+});
+
+test('el presupuesto no estorba a un EXIF normal', () => {
+  const buf = jpegConExif({
+    ifd0: { [MAKE]: 'Apple', [MODEL]: 'iPhone 13', [SOFTWARE]: 'iOS 18.2' },
+    exif: { [ORIGINAL]: '2026:12:09 10:30:00' },
+    gps: true
+  });
+  const x = leerExif(buf);
+  assert.equal(x.make, 'Apple');
+  assert.equal(x.model, 'iPhone 13');
+  assert.equal(x.software, 'iOS 18.2');
+  assert.equal(x.dateTimeOriginal, '2026:12:09 10:30:00');
+  assert.equal(x.hasGps, true);
+});

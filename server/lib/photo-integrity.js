@@ -72,6 +72,17 @@ export function leerExif(buf) {
 
   const out = { ...vacio };
 
+  /* Presupuesto total de entradas, compartido por todos los IFD.
+
+     La profundidad por sí sola no acotaba nada: 512 entradas que apunten al
+     IFD que las contiene dan 512 + 512² + 512³ = 134.480.384 vueltas sobre los
+     mismos 6 KB de fichero, y el proceso tiene un solo hilo. Recordar los
+     desplazamientos ya visitados tampoco basta, porque 512 IFD hijos distintos
+     de 14 bytes caben igual de bien en unos pocos kilobytes. Un presupuesto
+     acota el trabajo pase lo que pase con la profundidad, la anchura o los
+     alias, y un EXIF de verdad baja a Exif y a GPS y nada más. */
+  let presupuesto = 2048;
+
   const leerIfd = (desplazamiento, profundidad) => {
     if (profundidad > 2) return; // IFD0 -> Exif -> GPS basta; corta cualquier ciclo
     const base = tiff + desplazamiento;
@@ -81,6 +92,7 @@ export function leerExif(buf) {
     if (base + 2 + n * 12 > buf.length) return;
 
     for (let i = 0; i < n; i++) {
+      if (--presupuesto < 0) return;
       const e = base + 2 + i * 12;
       const etiqueta = u16(e);
       const tipo = u16(e + 2);
