@@ -9,6 +9,21 @@
 
   function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
+  function fechaCorta(iso) {
+    var d = new Date(iso);
+    return isNaN(d) ? '' : d.toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  /* «Del X al Y»: el plazo del arriendo, calculado desde el inicio y los meses
+     pactados. setMonth corrige solo el desbordamiento de año. */
+  function vigencia(inicio, meses) {
+    if (!inicio || !meses) return '';
+    var a = new Date(inicio);
+    if (isNaN(a)) return '';
+    var b = new Date(a.getTime());
+    b.setMonth(b.getMonth() + Number(meses));
+    return 'Del ' + fechaCorta(a) + ' al ' + fechaCorta(b);
+  }
+
   /* Agrupa por espacio las fotografías del estado del inmueble, separando
      entrada de salida, para que el inventario las muestre como documento. */
   function roomsDesdeEstado(contractId) {
@@ -170,7 +185,13 @@
       var c = contracts[i];
       var label = STATUS_LABELS[c.status] || c.status;
       var cls = STATUS_CLASS[c.status] || '';
-      var created = c.createdAt ? new Date(c.createdAt).toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+      /* La tarjeta decía «Creado 19 feb 2026»: la fecha del documento, no la
+         del arriendo. De un contrato vigente lo que se busca es desde cuándo
+         corre y cuándo vence —aquí, del 28 feb 2026 al 28 feb 2027—, y entre
+         «12 meses» y la fecha de creación no se deducía ninguna de las dos.
+         Sin fecha de inicio se cae a la de creación, dicha como tal. */
+      var created = vigencia(c.startDate, c.durationMonths)
+        || (c.createdAt ? 'Creado ' + fechaCorta(c.createdAt) : '');
       html += '<button type="button" class="ctr-card" data-idx="' + i + '">'
         + '<div class="ctr-card-top">'
         + '<strong>' + esc(c.property) + '</strong>'
@@ -181,7 +202,7 @@
         + '<span>v' + c.version + ' · ' + c.durationMonths + ' meses</span>'
         + '<span>' + fmt(c.rent) + '/mes</span>'
         + '</div>'
-        + (created ? '<div class="ctr-card-info muted" style="font-size:.75rem">Creado ' + created + '</div>' : '')
+        + (created ? '<div class="ctr-card-info muted" style="font-size:.75rem">' + esc(created) + '</div>' : '')
         + '</button>';
     }
     html += '</div>';

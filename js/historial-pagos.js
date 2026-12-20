@@ -247,11 +247,22 @@
   }
 
   function closeGateway() {
+    /* El id, antes de soltar gw: load() vuelve a pintar la tabla y destruye el
+       botón que abrió la pasarela, así que el foco que _modalTrap devuelve
+       apunta a un nodo que ya no existe. Hay que buscarlo otra vez. */
+    var idPagado = gw && gw.payment ? gw.payment.id : null;
     gw = null;
     var host = el('pay-gateway');
+    /* Soltar antes de quitar: _modalTrap.close libera el fondo y quita la
+       inercia del resto de la página. */
+    if (host && window._modalTrap) window._modalTrap.close(host);
     if (host) host.remove();
     document.body.classList.remove('modal-open');
     load();
+    if (idPagado && body) {
+      var vuelta = body.querySelector('[data-pay="' + idPagado + '"], [data-receipt="' + idPagado + '"]');
+      if (vuelta) vuelta.focus();
+    }
   }
 
   function gatewayHost() {
@@ -265,6 +276,13 @@
       host.setAttribute('aria-labelledby', 'pay-gw-title');
       document.body.appendChild(host);
       document.body.classList.add('modal-open');
+      /* El modal se declaraba aria-modal="true" y dejaba el fondo entero
+         alcanzable: el lector de pantalla oía que el resto de la página está
+         oculto mientras el teclado se iba justo ahí. Pulsabas «Pagar» y el
+         foco se quedaba detrás, en la tabla. _modalTrap mete el foco dentro,
+         vuelve inerte lo demás y lo devuelve al cerrar. */
+      if (window._modalTrap) window._modalTrap.open(host);
+      host.dataset.reciénAbierto = '1';
     }
     return host;
   }
@@ -295,6 +313,15 @@
     var close = el('gw-close');
     if (close) close.addEventListener('click', closeGateway);
     host.addEventListener('click', function (e) { if (e.target === host) closeGateway(); });
+
+    /* gatewayHost() crea el modal vacío y solo después se le pone el
+       contenido, así que cuando _modalTrap buscó algo que enfocar no había
+       nada. El foco entra aquí, una sola vez por apertura: en los pasos
+       siguientes se queda donde lo dejó quien navega. */
+    if (host.dataset.reciénAbierto && close) {
+      delete host.dataset.reciénAbierto;
+      close.focus();
+    }
 
     Array.prototype.forEach.call(host.querySelectorAll('[data-gw]'), function (b) {
       b.addEventListener('click', function () { gatewayAction(this.dataset.gw); });

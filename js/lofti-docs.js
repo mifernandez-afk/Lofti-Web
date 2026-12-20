@@ -131,19 +131,61 @@
     return viewerEl;
   }
 
+  /* El visor se abría sin llevarse el foco: quien navega con el teclado pulsaba
+     «Ver contrato» y el foco se quedaba detrás, de modo que el siguiente Tab
+     recorría la página tapada en vez del contrato. Y al cerrar, el foco no
+     volvía al botón que lo abrió.
+
+     No se usa window._modalTrap, que hace justo esto, porque oculta con la
+     propiedad hidden y este visor se oculta con aria-hidden más CSS: al cerrar
+     le pondría display:none y se perdería la transición. Son catorce líneas;
+     el apaño para convivir con las dos formas de ocultar sería peor. */
+  var SEL_FOCO = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+  var focoPrevio = null;
+
+  function inertizarFondo(poner) {
+    Array.prototype.forEach.call(document.body.children, function (el) {
+      if (el === viewerEl || el.tagName === 'SCRIPT' || el.tagName === 'LINK' || el.tagName === 'STYLE') return;
+      if (poner) { el.setAttribute('inert', ''); el.setAttribute('aria-hidden', 'true'); }
+      else { el.removeAttribute('inert'); el.removeAttribute('aria-hidden'); }
+    });
+  }
+
+  function atraparTab(e) {
+    if (e.key !== 'Tab' || !viewerEl) return;
+    var nodos = Array.prototype.slice.call(viewerEl.querySelectorAll(SEL_FOCO));
+    if (!nodos.length) return;
+    var primero = nodos[0], ultimo = nodos[nodos.length - 1];
+    if (e.shiftKey && document.activeElement === primero) { e.preventDefault(); ultimo.focus(); }
+    else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primero.focus(); }
+  }
+
   function openViewer(title, version, contentHTML) {
     var v = ensureViewer();
     v.querySelector('.doc-toolbar-title').textContent = title;
     v.querySelector('.doc-toolbar-version').textContent = version ? 'v' + version : '';
     v.querySelector('.doc-viewer-body').innerHTML = '<div class="doc-page">' + contentHTML + '</div>';
     v.setAttribute('aria-hidden', 'false');
+    v.setAttribute('aria-modal', 'true');
     document.body.style.overflow = 'hidden';
+
+    focoPrevio = document.activeElement;
+    inertizarFondo(true);
+    document.addEventListener('keydown', atraparTab);
+    var cerrar = v.querySelector('.doc-viewer-close');
+    if (cerrar) cerrar.focus();
   }
 
   function closeViewer() {
     if (!viewerEl) return;
     viewerEl.setAttribute('aria-hidden', 'true');
+    viewerEl.removeAttribute('aria-modal');
     document.body.style.overflow = '';
+
+    document.removeEventListener('keydown', atraparTab);
+    inertizarFondo(false);
+    if (focoPrevio && focoPrevio.focus) focoPrevio.focus();
+    focoPrevio = null;
   }
 
   function printDoc() {
