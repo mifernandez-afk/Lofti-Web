@@ -414,3 +414,83 @@ export function cotejarDireccion(documento, cuenta) {
     ...detalle
   };
 }
+
+/**
+ * Decide si un certificado del Conservador acredita que el titular del
+ * inmueble es el dueño de la cuenta.
+ *
+ * La regla es de negocio, no criptográfica, y la fijó la dueña del proyecto:
+ * con sello de firma avanzada y coincidencia de RUT, nombre y dirección, el
+ * documento se aprueba. Las cuatro condiciones son obligatorias, y la primera
+ * es la que sostiene a las otras tres: sin cadena acreditada, el titular que
+ * se cotejó lo escribió quien firmó el documento, que puede ser cualquiera.
+ * Por eso `examinarCertificadoCbr` nunca devuelve «aprobado» y esta función
+ * sí: el módulo de abajo dice qué pudo verificar, y esta arma el veredicto.
+ *
+ * Lo que una aprobación NO dice, y queda en `pendiente`:
+ * - Que siga siendo el dueño HOY. La copia certifica el registro al día que
+ *   dice. Un documento legítimo de hace ocho meses puede describir a alguien
+ *   que ya vendió.
+ * - Que el código de verificación exista en el sitio del Conservador. Esa es
+ *   la comprobación que cierra el asunto y no la hace este código.
+ * - Que el certificado del firmante no esté revocado.
+ *
+ * @param {object} examen lo que devolvió `examinarCertificadoCbr`
+ * @param {object} cuenta `{ nombre, rut, direccion, comuna }` de la cuenta
+ */
+export function evaluarTitularidad(examen, cuenta) {
+  const no = (veredicto, razon, extra = {}) => ({
+    veredicto, razon, rut: null, nombre: null, direccion: null, pendiente: [], ...extra
+  });
+
+  if (!examen || typeof examen !== 'object' || examen.ok !== true) {
+    return no('rechazado', 'no se pudo leer el documento');
+  }
+  if (examen.veredicto === 'rechazado') {
+    return no('rechazado', examen.rechazos && examen.rechazos.length
+      ? examen.rechazos[0]
+      : 'el documento se rechazó al verificar la firma');
+  }
+  /* El sello. Sin esto no hay nada que cotejar: el nombre y la dirección del
+     documento son los que escribió quien lo firmó. */
+  if (!examen.firma || examen.firma.acreditada !== true) {
+    return no('indeterminado', 'el documento no tiene sello de firma electrónica avanzada comprobable: ' +
+      ((examen.firma && examen.firma.cadena && examen.firma.cadena.razon) || 'no se verificó la cadena de certificación'));
+  }
+
+  const i = examen.inscripcionSinVerificar || {};
+  const rut = cotejarRut(i.rut, cuenta && cuenta.rut);
+  const nombre = cotejarNombre(i.titular, cuenta && cuenta.nombre);
+  const direccion = cotejarDireccion({ direccion: i.inmueble }, cuenta);
+  const tres = { rut, nombre, direccion };
+
+  const pendiente = [
+    'Confirmar el código de verificación en el sitio del Conservador: es la comprobación definitiva y no la hace este código.',
+    'La copia certifica el registro a su fecha de emisión, no al día de hoy: no prueba que siga siendo el dueño.',
+    examen.revocacionConsultada ? null : 'No se consultó si el certificado del firmante está revocado.',
+    examen.firma.cadena && examen.firma.cadena.porLista
+      ? 'El sello se aceptó por una huella de certificado en lista blanca, no por su cadena de certificación.'
+      : null
+  ].filter(Boolean);
+
+  /* Un desacuerdo rechaza. Un campo que falta no: deja el veredicto en
+     indeterminado, porque quien todavía no cargó su RUT no es un impostor. */
+  const discrepa = Object.entries(tres).filter(([, v]) => v.coincide === false);
+  if (discrepa.length) {
+    return { veredicto: 'rechazado', razon: discrepa.map(([, v]) => v.razon).join('; '), ...tres, pendiente };
+  }
+  const faltan = Object.entries(tres).filter(([, v]) => v.coincide !== true);
+  if (faltan.length) {
+    return {
+      veredicto: 'indeterminado',
+      razon: 'falta comparar ' + faltan.map(([k]) => k).join(' y ') + ': ' + faltan.map(([, v]) => v.razon).join('; '),
+      ...tres, pendiente
+    };
+  }
+
+  return {
+    veredicto: 'aprobado',
+    razon: 'sello de firma avanzada comprobado; coinciden RUT, nombre y dirección',
+    ...tres, pendiente
+  };
+}

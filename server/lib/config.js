@@ -64,6 +64,30 @@ const config = {
     CLOUD_STORAGE_ENABLED: process.env.FEATURE_STORAGE === 'true',
     GEOCODING_ENABLED: process.env.FEATURE_GEOCODING === 'true',
   },
+
+  /* Verificación de certificados del Conservador de Bienes Raíces.
+     Ver server/lib/cbr-documento.js: una firma válida prueba integridad, no
+     quién firmó. Lo que prueba al firmante es la cadena hasta una entidad
+     acreditada ante el Ministerio de Economía. */
+  cbr: {
+    /* Certificados raíz de las entidades acreditadas, en PEM, separados por
+       coma. Mientras esté vacío, NINGÚN documento sale acreditado. Es lo que
+       corresponde configurar; lo de abajo es un parche. */
+    raicesAcreditadas: (process.env.CBR_RAICES_ACREDITADAS || '')
+      .split(',').map((s) => s.trim()).filter(Boolean),
+
+    /* Huellas SHA-256 de certificados de firmante aceptados a dedo, decisión
+       de la dueña del proyecto para desbloquear la revisión de documentos
+       antes de tener las raíces. Acepta cualquier documento firmado con ese
+       certificado exacto: una copia alterada no pasa, porque la firma se
+       rompe, y un certificado distinto con los mismos datos copiados tiene
+       otra huella. Lo que NO cubre: un certificado nuevo del mismo firmante,
+       otro abogado del Conservador, nada después de que el certificado venza,
+       y nada sobre revocación. Vaciarla en cuanto raicesAcreditadas tenga
+       contenido. */
+    firmantesAceptados: (process.env.CBR_FIRMANTES_ACEPTADOS || '')
+      .split(',').map((s) => s.replace(/[:\s]/g, '').toUpperCase()).filter(Boolean),
+  },
 };
 
 if ((config.isProd || config.isStaging) && !config.sessionSecret) {

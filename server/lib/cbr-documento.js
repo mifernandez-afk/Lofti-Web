@@ -434,7 +434,29 @@ function algoritmoDeResumen(der, info) {
  * propia entidad y ponerlos en la configuración del servidor. Mientras la
  * lista esté vacía, ningún documento puede darse por acreditado.
  */
-function verificarCadena(cert, certs, raices, cuando) {
+function verificarCadena(cert, certs, raices, cuando, firmantesAceptados = []) {
+  /* Atajo explícito, decidido por la dueña del proyecto: un certificado de
+     firmante cuya huella está en la lista se da por bueno sin recorrer la
+     cadena. NO es verificación, es una lista blanca, y conviene tener claro
+     qué cubre y qué no:
+     - Cubre: cualquier documento firmado con ESE certificado. Una copia
+       alterada no pasa, porque la firma se rompe antes de llegar aquí, y un
+       certificado distinto con los mismos datos copiados tiene otra huella.
+     - No cubre: un certificado nuevo del mismo firmante, ni otro abogado del
+       Conservador, ni nada después de que ese certificado venza. Tampoco dice
+       que la entidad emisora esté acreditada, ni consulta revocación: si ese
+       certificado se revoca mañana, la lista lo sigue aceptando.
+     Es un parche con fecha de caducidad. Lo que corresponde es la raíz de la
+     entidad acreditada, y entonces esta lista sobra. */
+  const huella = cert.fingerprint256.replace(/:/g, '').toUpperCase();
+  const aceptadas = firmantesAceptados.map((h) => String(h).replace(/[:\s]/g, '').toUpperCase());
+  if (aceptadas.includes(huella)) {
+    if (cuando && (cuando < Date.parse(cert.validFrom) || cuando > Date.parse(cert.validTo))) {
+      return { acreditado: false, razon: 'el certificado de la lista no estaba vigente a la fecha de firma', largo: 0, porLista: true };
+    }
+    return { acreditado: true, razon: null, largo: 0, porLista: true };
+  }
+
   if (!raices || !raices.length) {
     return { acreditado: false, razon: 'no hay raíces acreditadas configuradas', largo: 0 };
   }
@@ -543,7 +565,7 @@ function datosDeCertificado(cert) {
  * es el código de verificación consultado en el sitio del Conservador, donde
  * está 90 días desde la emisión. Eso no lo hace este módulo.
  */
-export function examinarCertificadoCbr(buf, { raicesAcreditadas = [] } = {}) {
+export function examinarCertificadoCbr(buf, { raicesAcreditadas = [], firmantesAceptados = [] } = {}) {
   const señales = [];
   const rechazos = [];
   if (!Buffer.isBuffer(buf)) return { ok: false, error: 'No se recibió un archivo.' };
@@ -591,7 +613,7 @@ export function examinarCertificadoCbr(buf, { raicesAcreditadas = [] } = {}) {
   let cadena = { acreditado: false, razon: 'la firma no es íntegra', largo: 0 };
   if (firma.integra) {
     const cuando = dic.fechaDeclarada ? Date.parse(dic.fechaDeclarada) : null;
-    cadena = verificarCadena(firma.cert, firma.certs, raicesAcreditadas, cuando);
+    cadena = verificarCadena(firma.cert, firma.certs, raicesAcreditadas, cuando, firmantesAceptados);
 
     if (firma.autofirmado) {
       /* Es exactamente el documento que arma un falsificador: firma válida,
@@ -640,12 +662,24 @@ export function examinarCertificadoCbr(buf, { raicesAcreditadas = [] } = {}) {
       algoritmo: firma.algoritmo || null,
       fechaDeclarada: dic.fechaDeclarada || null,
       autofirmado: firma.autofirmado === true,
+      /* La huella del certificado del firmante, que es lo que se pone en
+         `firmantesAceptados`. Se entrega siempre, también en un documento
+         rechazado, porque es el dato con que se configura la confianza. */
+      huellaCertificado: firma.cert ? firma.cert.fingerprint256 : null,
       firmante: firma.firmante,
       emisor: firma.emisor || null,
       emisorRut: firma.emisorRut || null,
       certValidoDesde: firma.certValidoDesde || null,
       certValidoHasta: firma.certValidoHasta || null,
-      cadena: { acreditado: cadena.acreditado === true, razon: cadena.razon, largo: cadena.largo },
+      cadena: {
+        acreditado: cadena.acreditado === true,
+        razon: cadena.razon,
+        largo: cadena.largo,
+        /* true: se aceptó por la lista de huellas, no porque la cadena llegara
+           a una raíz acreditada. Quien muestre esto a alguien tiene que decir
+           la diferencia. */
+        porLista: cadena.porLista === true
+      },
       revocacionConsultada: false,
       selladoDeTiempo: false
     },
@@ -654,9 +688,12 @@ export function examinarCertificadoCbr(buf, { raicesAcreditadas = [] } = {}) {
     inscripcionSinVerificar: inscripcion,
     señales,
     pendiente: [
-      raicesAcreditadas.length
+      raicesAcreditadas.length || firmantesAceptados.length
         ? null
         : 'Configurar los certificados raíz de las entidades acreditadas: sin ellos no se puede saber quién firmó.',
+      cadena.porLista
+        ? 'Este documento se aceptó por una huella de certificado en lista blanca, no por su cadena de certificación. Reemplazar la lista por la raíz de la entidad acreditada.'
+        : null,
       campos.codigoVerificacion
         ? 'Confirmar el código ' + campos.codigoVerificacion + ' en el sitio del Conservador.'
         : 'Sin código de verificación no hay forma de confirmarlo con el Conservador.'

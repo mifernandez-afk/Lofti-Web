@@ -3,8 +3,11 @@ import assert from 'node:assert/strict';
 import {
   normalizar, normalizarRut, digitoVerificador, rutValido,
   cotejarRut, cotejarNombre, numeroEnPalabras,
-  normalizarDireccion, cotejarDireccion, mismoConjunto
+  normalizarDireccion, cotejarDireccion, mismoConjunto, evaluarTitularidad
 } from './cotejo-identidad.js';
+import { examinarCertificadoCbr } from './cbr-documento.js';
+import fs from 'fs';
+import path from 'path';
 
 /* Los casos de aquí no son inventados: son las formas en que la misma persona
    aparece escrita en una cédula, en una inscripción del Conservador y en un
@@ -157,4 +160,77 @@ test('la calle se compara entera, no como un nombre al que le falta un apellido'
   const conPedro = 'del Edificio ubicado en calle Pedro de Valdivia número trescientos quince, Comuna de Macul';
   assert.equal(cotejarDireccion(conPedro, { direccion: 'Valdivia 315', comuna: 'Macul' }).coincide, false);
   assert.equal(cotejarDireccion(conPedro, { direccion: 'Pedro de Valdivia 315', comuna: 'Macul' }).coincide, true);
+});
+
+/* ------------------------------------------------------------------ *
+ * La regla de aprobación: sello de firma avanzada + RUT + nombre + dirección
+ * ------------------------------------------------------------------ */
+
+const SINTETICOS = path.join(import.meta.dirname, 'pruebas-cbr');
+const RAIZ = fs.readFileSync(path.join(SINTETICOS, 'raiz-ficticia.pem'), 'utf8');
+const FIRMADO = fs.readFileSync(path.join(SINTETICOS, 'firmado.pdf'));
+const AUTOFIRMADO = fs.readFileSync(path.join(SINTETICOS, 'autofirmado.pdf'));
+
+/* La cuenta que corresponde al titular del documento sintético. */
+const CUENTA = {
+  nombre: 'Persona Ficticia de Prueba',
+  rut: '11.111.111-1',
+  direccion: 'Los Olmos 315, depto 712',
+  comuna: 'Macul'
+};
+
+const conRaiz = (buf) => examinarCertificadoCbr(buf, { raicesAcreditadas: [RAIZ] });
+
+test('con sello y las tres coincidencias, el documento se aprueba', () => {
+  const r = evaluarTitularidad(conRaiz(FIRMADO), CUENTA);
+  assert.equal(r.veredicto, 'aprobado');
+  assert.equal(r.rut.coincide, true);
+  assert.equal(r.nombre.coincide, true);
+  assert.equal(r.direccion.coincide, true);
+  /* Una aprobación no borra lo que falta: el código del Conservador sigue sin
+     consultarse y la copia certifica su fecha, no el día de hoy. */
+  assert.ok(r.pendiente.some((p) => /c[óo]digo de verificaci[óo]n/i.test(p)));
+  assert.ok(r.pendiente.some((p) => /no prueba que siga siendo/i.test(p)));
+});
+
+test('sin sello comprobable no se aprueba aunque todo coincida', () => {
+  /* Es la condición que sostiene a las otras tres: sin cadena verificada, el
+     titular y la dirección los escribió quien firmó, que puede ser cualquiera. */
+  const r = evaluarTitularidad(examinarCertificadoCbr(FIRMADO), CUENTA);
+  assert.equal(r.veredicto, 'indeterminado');
+  assert.match(r.razon, /sello de firma electr[óo]nica avanzada/);
+  assert.equal(r.rut, null, 'ni siquiera se cotejan los datos');
+});
+
+test('un autofirmado con los datos copiados no se aprueba', () => {
+  const r = evaluarTitularidad(conRaiz(AUTOFIRMADO), CUENTA);
+  assert.equal(r.veredicto, 'rechazado');
+  assert.match(r.razon, /autofirmado/);
+});
+
+test('un dato que no cuadra rechaza, y dice cuál', () => {
+  const otroRut = evaluarTitularidad(conRaiz(FIRMADO), { ...CUENTA, rut: '15.432.876-9' });
+  assert.equal(otroRut.veredicto, 'rechazado');
+  assert.match(otroRut.razon, /RUT/);
+
+  const otraComuna = evaluarTitularidad(conRaiz(FIRMADO), { ...CUENTA, comuna: 'Ñuñoa' });
+  assert.equal(otraComuna.veredicto, 'rechazado');
+  assert.match(otraComuna.razon, /comuna es otra/);
+
+  const otroNombre = evaluarTitularidad(conRaiz(FIRMADO), { ...CUENTA, nombre: 'Rosa Elena Soto Carrasco' });
+  assert.equal(otroNombre.veredicto, 'rechazado');
+  assert.match(otroNombre.razon, /nombre/);
+});
+
+test('un campo que falta deja indeterminado, no rechazado', () => {
+  /* Quien todavía no cargó su RUT no es un impostor. */
+  const r = evaluarTitularidad(conRaiz(FIRMADO), { ...CUENTA, rut: null });
+  assert.equal(r.veredicto, 'indeterminado');
+  assert.match(r.razon, /falta comparar rut/);
+});
+
+test('una entrada que no es un examen no se aprueba', () => {
+  for (const basura of [null, undefined, {}, { ok: false }, 'aprobado', { ok: true, veredicto: 'aprobado' }]) {
+    assert.notEqual(evaluarTitularidad(basura, CUENTA).veredicto, 'aprobado');
+  }
 });

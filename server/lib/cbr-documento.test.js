@@ -370,3 +370,55 @@ test('un certificado del Conservador de verdad sale íntegro e indeterminado', {
   assert.equal(r.veredicto, 'indeterminado');
   assert.equal(r.firma.acreditada, false);
 });
+
+/* ------------------------------------------------------------------ *
+ * Lista blanca de firmantes: el atajo decidido por la dueña
+ * ------------------------------------------------------------------ */
+
+test('una huella en la lista acredita ese certificado y nada más', () => {
+  const firmado = fs.readFileSync(FIRMADO);
+  assert.equal(
+    examinarCertificadoCbr(firmado, { raicesAcreditadas: [RAIZ] }).firma.cadena.acreditado,
+    true, 'control: con la raíz sí cierra la cadena'
+  );
+
+  /* La raíz NO es el firmante: ponerla en la lista no acredita nada, porque
+     la lista es de certificados de firmante. */
+  const raiz = new crypto.X509Certificate(RAIZ);
+  const r = examinarCertificadoCbr(firmado, { firmantesAceptados: [raiz.fingerprint256] });
+  assert.equal(r.firma.acreditada, false, 'la lista es de firmantes, no de raíces');
+});
+
+test('la lista no deja pasar una copia alterada ni un certificado copiado', () => {
+  /* Esto es lo que hace defendible la lista blanca: fija el certificado, no el
+     documento ni su código de verificación. */
+  const huellaBuena = examinarCertificadoCbr(fs.readFileSync(FIRMADO)).firma.huellaCertificado;
+  assert.ok(huellaBuena, 'la huella se tiene que entregar para poder configurarla');
+
+  const conLista = examinarCertificadoCbr(fs.readFileSync(FIRMADO), { firmantesAceptados: [huellaBuena] });
+  assert.equal(conLista.firma.acreditada, true);
+  assert.equal(conLista.firma.cadena.porLista, true);
+  assert.ok(conLista.pendiente.some((p) => /lista blanca/.test(p)), 'tiene que decir que se aceptó por lista');
+
+  // Un byte cambiado: la firma se rompe antes de llegar a la lista.
+  const roto = Buffer.from(fs.readFileSync(FIRMADO));
+  roto[600] = roto[600] ^ 0xff;
+  const rAlterado = examinarCertificadoCbr(roto, { firmantesAceptados: [huellaBuena] });
+  assert.equal(rAlterado.veredicto, 'rechazado');
+  assert.equal(rAlterado.firma.acreditada, false);
+
+  // El autofirmado copia nombre, cargo y correo, pero no la huella.
+  const rAuto = examinarCertificadoCbr(fs.readFileSync(AUTOFIRMADO), { firmantesAceptados: [huellaBuena] });
+  assert.equal(rAuto.veredicto, 'rechazado');
+  assert.equal(rAuto.firma.acreditada, false);
+});
+
+test('la huella se compara sin importar dos puntos ni mayúsculas', () => {
+  const huella = examinarCertificadoCbr(fs.readFileSync(FIRMADO)).firma.huellaCertificado;
+  for (const forma of [huella, huella.replace(/:/g, ''), huella.toLowerCase(), ' ' + huella + ' ']) {
+    assert.equal(
+      examinarCertificadoCbr(fs.readFileSync(FIRMADO), { firmantesAceptados: [forma] }).firma.acreditada,
+      true, `no reconoció la huella escrita como «${forma.slice(0, 20)}…»`
+    );
+  }
+});
