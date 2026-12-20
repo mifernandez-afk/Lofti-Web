@@ -82,9 +82,9 @@ var LOFTI_DEMO_FIXTURES = (function () {
         photos: [interior(1, 'Living con sofá claro, mesa de centro y salida al balcón')],
         descripcion: 'Departamento interior, silencioso, con logia. Estacionamiento opcional.',
         demo: true },
-      { id: 3, ownerId: 'u-owner-3', publicadaEn: publicada(3, now), titulo: 'Casa familiar en Las Condes', comuna: 'Las Condes',
-        sector: 'Sector Estoril', tipo: 'casa', precio: 590000, gastosComunes: 0,
-        piezas: 3, banos: 2, m2: 74, amoblado: false, lat: -33.414, lng: -70.575,
+      { id: 3, ownerId: 'u-owner-3', publicadaEn: publicada(3, now), titulo: 'Casa familiar en Independencia', comuna: 'Independencia',
+        sector: 'Sector Av. Independencia', tipo: 'casa', precio: 590000, gastosComunes: 0,
+        piezas: 3, banos: 2, m2: 74, amoblado: false, lat: -33.4178, lng: -70.6648,
         status: 'published', disponible: later,
         photos: [interior(7, 'Living amplio con sofá de cuero, ventanales y piso de madera')],
         descripcion: 'Casa de un piso con patio y quincho. Tres dormitorios, dos baños.',
@@ -96,9 +96,9 @@ var LOFTI_DEMO_FIXTURES = (function () {
         photos: [interior(8, 'Estudio con cama, escritorio y repisas sobre el muro')],
         descripcion: 'Estudio amoblado con cocina americana. Incluye cama, escritorio y refrigerador.',
         demo: true },
-      { id: 5, ownerId: 'u-owner-2', publicadaEn: publicada(5, now), titulo: 'Casa con terraza en Macul', comuna: 'Macul',
-        sector: 'Sector Av. Macul', tipo: 'casa', precio: 450000, gastosComunes: 0,
-        piezas: 3, banos: 2, m2: 68, amoblado: false, lat: -33.489, lng: -70.599,
+      { id: 5, ownerId: 'u-owner-2', publicadaEn: publicada(5, now), titulo: 'Casa con terraza en Estación Central', comuna: 'Estación Central',
+        sector: 'Sector Av. Ecuador', tipo: 'casa', precio: 450000, gastosComunes: 0,
+        piezas: 3, banos: 2, m2: 68, amoblado: false, lat: -33.4521, lng: -70.6842,
         status: 'published', disponible: soon,
         photos: [interior(6, 'Living con sofá verde, láminas enmarcadas y ventana al patio')],
         descripcion: 'Casa con terraza techada y estacionamiento. Cerca de colegios y feria.',
@@ -142,7 +142,7 @@ var LOFTI_DEMO_FIXTURES = (function () {
         photos: [interior(3, 'Cocina abierta de muebles verdes con mesón y dos piso altos')],
         descripcion: 'Un dormitorio amoblado, cocina equipada. A dos cuadras del metro.',
         demo: true },
-      { id: 22, ownerId: 'u-owner-1', publicadaEn: publicada(22, now), titulo: 'Pieza en Macul', comuna: 'Macul',
+      { id: 22, ownerId: 'u-owner-1', publicadaEn: publicada(22, now), titulo: 'Pieza en Estación Central', comuna: 'Estación Central',
         sector: null, tipo: 'habitacion', precio: 0, gastosComunes: 0,
         piezas: 1, banos: 1, m2: 0, amoblado: false, lat: null, lng: null,
         status: 'draft', disponible: null, photos: [],
@@ -328,7 +328,7 @@ var LOFTI_DEMO_FIXTURES = (function () {
       ],
       activity: [
         { id: 'a-1', userId: 'u-tenant-1', text: 'Enviaste una postulación en Providencia', at: ts(addDays(now, -7)) },
-        { id: 'a-2', userId: 'u-tenant-1', text: 'Guardaste una propiedad en Macul', at: ts(addDays(now, -5)) },
+        { id: 'a-2', userId: 'u-tenant-1', text: 'Guardaste una propiedad en Estación Central', at: ts(addDays(now, -5)) },
         { id: 'a-3', userId: 'u-owner-1', text: 'Publicaste el departamento de Santiago Centro', at: ts(addDays(now, -16)) }
       ]
     };

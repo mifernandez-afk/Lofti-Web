@@ -7,16 +7,16 @@
   'use strict';
 
   var TINT = {
-    'Las Condes': 'var(--home)', 'Providencia': 'var(--people-soft)',
-    'Ñuñoa': 'var(--match-soft)', 'Santiago': 'var(--brand-soft)',
-    'Macul': 'var(--home-soft)', 'La Florida': 'var(--match-soft)'
+    'Santiago': 'var(--brand-soft)', 'Estación Central': 'var(--home)',
+    'Independencia': 'var(--home-soft)', 'Ñuñoa': 'var(--match-soft)',
+    'Providencia': 'var(--people-soft)'
   };
   var API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
     ? (window.location.port === '3000' ? '' : 'http://localhost:3000')
     : '';
   var DATA = [];
   var TIPO_LABEL = window.LOFTI_PROPERTY_TYPES || { departamento: 'Departamento', casa: 'Casa', habitacion: 'Pieza o habitación', estudio: 'Estudio' };
-  var COMUNAS = window.LOFTI_EXPLORER_COMUNAS || ['Providencia', 'Ñuñoa', 'Santiago', 'Las Condes', 'La Florida', 'Macul'];
+  var COMUNAS = window.LOFTI_EXPLORER_COMUNAS || ['Santiago', 'Estación Central', 'Independencia', 'Ñuñoa', 'Providencia'];
   var STORAGE_KEY = 'lofti.propertyView';
 
   /* El catálogo de demostración vive en js/demo-fixtures.js. */

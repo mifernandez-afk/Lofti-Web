@@ -21,7 +21,10 @@
     'Huechuraba', 'Quilicura', 'Cerrillos', 'Lo Prado', 'Quinta Normal'
   ];
 
+  /* Las cinco comunas del mercado base: edificios formales y arrendatarios
+     jóvenes. No es la lista de validación de más abajo, que sigue aceptando
+     toda la Región Metropolitana; es lo que Lofti ofrece recorrer. */
   window.LOFTI_EXPLORER_COMUNAS = [
-    'Providencia', 'Ñuñoa', 'Santiago', 'Las Condes', 'La Florida', 'Macul'
+    'Santiago', 'Estación Central', 'Independencia', 'Ñuñoa', 'Providencia'
   ];
 })();

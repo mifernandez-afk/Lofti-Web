@@ -160,8 +160,13 @@ var LOFTI_DEMO_STORE = (function () {
      estan. Cada cambio de forma de las fixtures sube este numero.
 
      v4: las fixtures ganaron `guarantees`. Un dataset v3 no lo tiene y la
-     pantalla de garantia decia que el contrato no tenia ninguna. */
-  var VERSION = 4;
+     pantalla de garantia decia que el contrato no tenia ninguna.
+
+     v5: tres propiedades cambiaron de comuna para quedar dentro de las cinco
+     del mercado base. Aqui no cambia la forma del dato sino su contenido, y
+     un dataset v4 guardado antes seguia mostrando Las Condes y Macul para
+     siempre, porque el catalogo solo se siembra la primera vez. */
+  var VERSION = 5;
   var cache = {};
 
   function keyFor(datasetId) { return 'lofti.demo.' + datasetId + '.v' + VERSION; }
