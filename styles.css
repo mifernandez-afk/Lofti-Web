@@ -2562,7 +2562,10 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 
 /* Fav button */
 .exp-fav { position: absolute; top: 10px; right: 10px; z-index: 2; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--paper) 85%, transparent); border: none; border-radius: 50%; cursor: pointer; transition: background .15s; }
-.exp-fav svg { fill: none; stroke: var(--ink); stroke-width: 1.5; transition: fill .15s, stroke .15s; }
+/* El corazón usa un viewBox de 256 unidades: stroke-width 1.5 sobre esa
+   escala dibuja un pelo de medio píxel que se perdía sobre cualquier
+   fotografía clara. 18 es el grosor equivalente al resto de los iconos. */
+.exp-fav svg { fill: none; stroke: var(--ink); stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; transition: fill .15s, stroke .15s; }
 .exp-fav:hover { background: var(--paper); }
 /* Guardar es una acción positiva: con --danger gastaba la señal de peligro. */
 .exp-fav--active svg { fill: var(--brand); stroke: var(--brand); }
@@ -4070,3 +4073,10 @@ body:has(.v9-header--buscador) #explorar { padding-top: 0; }
   /* 64px de aire entre el último control y la primera tarjeta. */
   #exp-list { padding-top: 16px; }
 }
+
+/* ── Escenas del elenco oficial ─────────────────────────────────────────
+   Fondo transparente y 627 × 627 reales: contain y alto automático para no
+   recortar cabezas ni computadores, y width/height intrínsecos en el HTML
+   para que la página no salte mientras cargan. */
+.lofti-scene { display: block; width: 100%; max-width: 380px; height: auto; object-fit: contain; margin-inline: auto; }
+@media (max-width: 768px) { .lofti-scene { max-width: 260px; } }
