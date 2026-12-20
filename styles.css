@@ -832,32 +832,36 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
   margin: 0;
 }
 
-/* El reparto. Siete y cinco: ninguna de las dos columnas queda vacía en una
-   esquina, y la de la izquierda se lee primero sin que la otra compita. */
+/* El titular arriba, los tres recuadros debajo. La versión anterior partía la
+   primera pantalla en siete y cinco, y las dos mitades terminaban a alturas
+   distintas: quedaba un hueco ancho entre el final del texto y la panorámica.
+   Una sola columna no lo deja aparecer. */
 .hero-reparto {
   position: relative; z-index: 2;
   display: grid; grid-template-columns: 1fr;
   gap: 28px; align-items: start;
 }
-@media (min-width: 769px) {
-  .hero-reparto { grid-template-columns: 7fr 5fr; gap: clamp(32px, 4vw, 64px); }
-}
-.hero-cta { margin-top: 28px; min-height: 48px; padding: 0 22px; }
-/* Lo que decía la tarjeta de «Buscar arriendo». El recorrido es ahora la
-   acción del hero, así que su línea acompaña al botón. */
-.hero-nota { margin: 12px 0 0; max-width: 42ch;
-  font: 400 .9375rem/1.5 var(--sans); color: var(--muted); }
 
-/* Las dos cajas miden igual hoy porque sus dos frases parten en el mismo
-   número de líneas. Con 1fr miden igual pase lo que pase con el texto. */
+/* Tres en fila, del mismo ancho y del mismo alto. `1fr` para el alto y no
+   `auto`: en una rejilla las celdas de una fila comparten alto, pero el
+   contenido de cada una se alinearía arriba y los tres botones acabarían a
+   tres alturas. Con la tarjeta en columna y el enlace empujado abajo, los
+   tres quedan en la misma línea sea cual sea el largo de las frases. */
 .hero-vias { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px;
   grid-auto-rows: 1fr; }
-.hero-via { padding: 16px 18px; background: var(--paper);
-  border: 1px solid var(--line); border-radius: var(--r-lg); }
+@media (min-width: 769px) {
+  .hero-vias { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+}
+.hero-via { padding: 18px 20px; background: var(--paper);
+  border: 1px solid var(--line); border-radius: var(--r-lg);
+  display: flex; flex-direction: column; align-items: flex-start; }
+.hero-via p { flex: 1 1 auto; }
+.hero-via--principal { border-color: var(--line-strong); }
+.hero-via .btn { margin-top: 14px; min-height: 44px; }
 .hero-via h2 { font: 500 1.0625rem/1.3 var(--sans); color: var(--ink); margin: 0 0 4px; }
 .hero-via p { margin: 0; font: 400 .9375rem/1.5 var(--sans); color: var(--muted); }
-.hero-via a { display: inline-flex; align-items: center; min-height: 44px;
-  font: 500 .9375rem/1 var(--sans); color: var(--brand); }
+.hero-via a:not(.btn) { display: inline-flex; align-items: center; min-height: 44px;
+  margin-top: 10px; font: 500 .9375rem/1 var(--sans); color: var(--brand); }
 .hero-center-img {
   display: block;
   width: 100%;
@@ -4558,7 +4562,7 @@ body:has(.v9-header--buscador) #explorar { padding-top: 0; }
   /* El reparto se apila en orden de lectura y los dos recorridos se
      compactan, para que la panorámica siga entrando en la primera pantalla. */
   .hero-reparto { gap: 22px; }
-  .hero-cta { margin-top: 20px; width: 100%; }
+  .hero-via .btn { width: 100%; justify-content: center; }
   .hero-via { padding: 14px 16px; }
 }
 /* Un botón de 38 px no se acierta con el pulgar. */
