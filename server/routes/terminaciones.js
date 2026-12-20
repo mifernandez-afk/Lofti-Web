@@ -260,6 +260,15 @@ router.post('/terminations/:id/transition', requireAuth, async (req, res) => {
         contrato = await tx.contract.update({
           where: { id: solicitud.contractId }, data: { status: 'terminated' }
         });
+        /* También en la bitácora de estados del contrato, no solo en la de la
+           solicitud: si no, el historial de estados se cortaría justo antes del
+           único cambio que de verdad importa. */
+        await tx.contractStatusEvent.create({
+          data: {
+            contractId: solicitud.contractId, actorId: req.userId,
+            fromStatus: contratoVigente.status, toStatus: 'terminated'
+          }
+        });
       }
       return { request: actualizada, contract: contrato };
     });

@@ -229,6 +229,37 @@ model Contract {
   plans           DistributionPlan[]
   accounts        MonthlyAccount[]
   terminations    TerminationRequest[]
+  statusEvents    ContractStatusEvent[]
+}
+
+/// Bitácora de los cambios de estado del contrato.
+///
+/// Vive aparte de ContractVersion porque no son lo mismo. ContractVersion
+/// guarda el texto —renta, plazo, cláusulas— y lleva @@unique([contractId,
+/// version]), así que no admite dos filas para la misma versión; un cambio de
+/// estado no cambia el texto ni sube la versión, y subirla haría que
+/// lib/terminacion.js tratara la transición como un cambio de términos y
+/// mandara a revisión las solicitudes de término abiertas.
+///
+/// Sin esta tabla las transiciones no quedaban registradas en ningún sitio, y
+/// eso es justo lo que hacía invisible el caso que motivó la precondición de
+/// estado del manejador: una cancelación revertida por una escritura
+/// concurrente no dejaba rastro de haber ocurrido.
+model ContractStatusEvent {
+  id         Int      @id @default(autoincrement())
+  contractId Int
+  actorId    Int
+  fromStatus String
+  toStatus   String
+  at         DateTime @default(now())
+
+  /// `actorId` queda sin relación, como en TerminationEvent: una bitácora no
+  /// tiene por qué impedir que se borre una cuenta.
+  contract Contract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+
+  /// Por id y no por `at`: dos eventos del mismo milisegundo quedaban en orden
+  /// indefinido, y de una bitácora se espera el orden en que pasaron las cosas.
+  @@index([contractId, id])
 }
 
 /// Solicitud de término. Vive aparte de Contract.status a propósito: proponer

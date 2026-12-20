@@ -330,17 +330,24 @@ router.patch('/:id/status', requireAuth, async (req, res) => {
        dejaba de ser final. P2025 significa que la vista con la que se decidió
        ya no vale.
 
-       shortcut: el cambio de estado sigue sin quedar registrado. ContractVersion
-       lleva @@unique([contractId, version]) y aquí la versión no sube, así que
-       dos transiciones sobre la misma versión chocarían; y subirla haría que
-       terminacion.js:206 tratara un cambio de estado como un cambio de texto y
-       mandara a revisión las solicitudes de término abiertas. Auditarlos pide
-       su propia tabla de eventos de estado: hacerlo cuando se conecte la firma,
-       que es cuando estas transiciones empiezan a tener consecuencias. */
-    const updated = await prisma.contract.update({
-      where: { id, status: contract.status },
-      data: { status: newStatus }
-    });
+       La bitácora va en la misma transacción que el cambio: un estado que se
+       movió sin su evento, o un evento de un cambio que no llegó a escribirse,
+       serían peores que no tener bitácora. No usa ContractVersion, que guarda
+       el texto del contrato y no admite dos filas por versión. */
+    const [updated] = await prisma.$transaction([
+      prisma.contract.update({
+        where: { id, status: contract.status },
+        data: { status: newStatus }
+      }),
+      prisma.contractStatusEvent.create({
+        data: {
+          contractId: contract.id,
+          actorId: userId,
+          fromStatus: contract.status,
+          toStatus: newStatus
+        }
+      })
+    ]);
     res.json(updated);
   } catch (err) {
     if (err && err.code === 'P2025') {
@@ -374,6 +381,33 @@ router.get('/:id/versions', requireAuth, async (req, res) => {
     res.json(versions);
   } catch (err) {
     console.error('Contract versions error:', err);
+    res.status(500).json({ error: 'Error interno' });
+  }
+});
+
+/* Bitácora de estados. Aparte de /versions, que devuelve el texto del contrato
+   y cuya forma no se toca: son dos historiales distintos, y una bitácora que
+   nadie puede leer no es una bitácora. */
+router.get('/:id/status-events', requireAuth, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id)) return res.status(400).json({ error: 'ID inválido' });
+
+  try {
+    const contract = await prisma.contract.findUnique({ where: { id }, select: { tenantId: true, ownerId: true } });
+    if (!contract) return res.status(404).json({ error: 'Contrato no encontrado' });
+
+    const userId = req.userId;
+    if (contract.tenantId !== userId && contract.ownerId !== userId) {
+      return res.status(403).json({ error: 'No autorizado' });
+    }
+
+    const events = await prisma.contractStatusEvent.findMany({
+      where: { contractId: id },
+      orderBy: { id: 'asc' }
+    });
+    res.json(events);
+  } catch (err) {
+    console.error('Contract status events error:', err);
     res.status(500).json({ error: 'Error interno' });
   }
 });
