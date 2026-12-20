@@ -57,8 +57,12 @@
       var other = SERVICE.counterpart(c);
       var prop = SERVICE.property(c.propertyId);
       var last = SERVICE.lastMessage(c.id);
+      var sol = SERVICE.applicationForConversation(c);
       return {
         id: c.id,
+        /* Null cuando el vínculo no es inequívoco: la cabecera queda sin
+           acción antes que llevar al caso de otra persona. */
+        applicationId: sol ? sol.id : null,
         /* comuna y dirección viajan aunque no se pinten: el buscador filtra
            por ellas, y separarlas aquí evita partir cadenas más tarde. */
         property: prop ? {
@@ -215,24 +219,16 @@
     }
   }
 
-  /* «Ver solicitud» aparece solo si existe de verdad una postulación de esta
-     conversación en la que yo soy parte. Sin eso, la cabecera no lleva
-     acción: un enlace que no va a ninguna parte es peor que ninguno. */
-  function solicitudDe(conv) {
-    if (!isDemo || !conv || !conv.property || typeof SERVICE.myApplications !== 'function') return null;
-    var pid = Number(conv.property.id);
-    if (!pid) return null;
-    return SERVICE.myApplications().filter(function (a) {
-      return Number(a.propertyId) === pid;
-    })[0] || null;
-  }
-
+  /* «Ver solicitud» aparece solo si el hilo tiene una postulación vinculada
+     de forma inequívoca y yo soy parte. La resolución está en
+     SERVICE.applicationForConversation, que comprueba aviso, dueño,
+     inquilino y participantes; aquí solo se pinta lo que resolvió. */
   function pintarAccion(conv) {
     var host = document.getElementById('msg-chat-action');
     if (!host) return;
-    var sol = solicitudDe(conv);
-    host.innerHTML = sol
-      ? '<a class="msg-chat-action-link" href="negociacion.html?caso=' + encodeURIComponent(sol.id) + '">'
+    var id = conv && conv.applicationId;
+    host.innerHTML = id
+      ? '<a class="msg-chat-action-link" href="negociacion.html?caso=' + encodeURIComponent(id) + '">'
         + 'Ver solicitud</a>'
       : '';
   }

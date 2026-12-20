@@ -8,16 +8,16 @@
 <meta name="theme-color" content="#F6F1EA">
 <link rel="icon" type="image/png" href="img/img_0.png">
 <title>Precios | Lofti</title>
-<meta name="description" content="Cuánto cobra Lofti: $10.000 al mes a cada parte, con el desglose a la vista.">
+<meta name="description" content="Cuánto cobra Lofti al mes, con el desglose a la vista: tarifa fija, sin porcentaje sobre el arriendo.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Lofti">
 <meta property="og:title" content="Precios | Lofti">
-<meta property="og:description" content="Cuánto cobra Lofti: $10.000 al mes a cada parte, con el desglose a la vista.">
+<meta property="og:description" content="Cuánto cobra Lofti al mes, con el desglose a la vista: tarifa fija, sin porcentaje sobre el arriendo.">
 <meta property="og:image" content="https://www.loftichile.cl/img/principal.png">
 <link rel="canonical" href="https://www.loftichile.cl/precios.html">
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=1">
-<link rel="stylesheet" href="styles.css?v=60">
+<link rel="stylesheet" href="styles.css?v=62">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'">
 </head>
 <body>
@@ -48,11 +48,11 @@
 
 
 <div id="site-header"></div>
-<script src="js/pricing.js?v=10" defer></script>
+<script src="js/pricing.js?v=11" defer></script>
 <script src="js/demo-fixtures.js?v=11" defer></script>
 <script src="js/demo-state.js?v=10" defer></script>
 <script src="js/demo-session.js?v=13" defer></script>
-<script src="js/demo-service.js?v=12" defer></script>
+<script src="js/demo-service.js?v=13" defer></script>
 <script src="js/api.js?v=10" defer></script>
 <script src="js/toast.js?v=10" defer></script>
 <script src="js/site-nav.js?v=21" defer></script>
@@ -60,7 +60,7 @@
 <main id="main">
   <section class="v9-header shell">
     <h1 class="h1">Lo que cobra Lofti</h1>
-    <p class="lead">Son $10.000 al mes a cada parte. Cambia el valor del arriendo y mira cuánto paga quien arrienda y cuánto recibe quien es dueño de la propiedad.</p>
+    <p class="lead">La tarifa es fija y no sube con el arriendo: <span data-tarifa="inquilino">$10.000</span> al inquilino y <span data-tarifa="propietario">$10.000</span> al propietario, cada mes. Cambia el valor del arriendo y mira cuánto paga quien arrienda y cuánto recibe quien es dueño de la propiedad.</p>
   </section>
 
   <!-- precios-cols: en un teléfono el simulador quedaba debajo de la tarjeta
@@ -72,8 +72,8 @@
         <h2 class="h3">Quién paga qué</h2>
         <div class="pricing-detail">
           <!-- Los dos términos de la interfaz, y por qué período. -->
-          <p><strong>Inquilino</strong><br>Paga el arriendo más $10.000 de Lofti, cada mes, mientras el contrato esté vigente.</p>
-          <p><strong>Propietario</strong><br>Recibe el arriendo menos $10.000 de Lofti, cada mes, mientras el contrato esté vigente.</p>
+          <p><strong>Inquilino</strong><br>Paga el arriendo más <span data-tarifa="inquilino">$10.000</span> de Lofti, cada mes, mientras el contrato esté vigente.</p>
+          <p><strong>Propietario</strong><br>Recibe el arriendo menos <span data-tarifa="propietario">$10.000</span> de Lofti, cada mes, mientras el contrato esté vigente.</p>
           <p><strong>Pasarela</strong><br>La comisión de procesamiento la cobra la pasarela al propietario y depende del medio con que se pague. No es ingreso de Lofti.</p>
           <p><strong>Garantía</strong><br>Se acuerda entre las partes. Lofti no la recibe, no la retiene y no la devuelve.</p>
           <p class="pricing-note">Tarifa fija por contrato activo. No depende del monto de la renta.</p>
@@ -95,8 +95,8 @@
         </form>
         <div aria-live="polite" class="pricing-results">
           <div class="pricing-row"><span>Paga el inquilino, al mes</span><strong id="o1" class="mono">$610.000</strong></div>
-          <div class="pricing-row muted"><span>Tarifa Lofti, inquilino</span><span class="mono">$10.000</span></div>
-          <div class="pricing-row muted"><span>Tarifa Lofti, propietario</span><span class="mono">$10.000</span></div>
+          <div class="pricing-row muted"><span>Tarifa Lofti, inquilino</span><span class="mono" data-tarifa="inquilino">$10.000</span></div>
+          <div class="pricing-row muted"><span>Tarifa Lofti, propietario</span><span class="mono" data-tarifa="propietario">$10.000</span></div>
           <div class="pricing-row muted"><span>Comisión de pasarela, referencial</span><strong id="o-venti" class="mono">$9.282</strong></div>
           <div class="pricing-row--total"><span><strong>Recibe el propietario, al mes</strong></span><strong id="o2" class="mono">$580.718</strong></div>
           <p class="pricing-footnote">Comisión Venti es referencial (sobre renta, confirmar base y condiciones reales). Lofti no cobra ni retiene comisión Venti. Los gastos comunes y servicios básicos se pagan aparte.</p>

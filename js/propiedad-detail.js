@@ -115,7 +115,7 @@
        entonces la cifra no se llama «total»: falta algo que se paga igual. */
     var gcSinInformar = q ? q.gastosComunesClp === null : d.gastosComunes == null;
     var total = q ? (gcSinInformar ? q.tenantTotalClp : q.tenantTotalConGcClp)
-                  : d.precio + 10000;
+                  : d.precio + window.LOFTI_TARIFAS.vigente().tenantFeeClp;
     var etiquetaTotal = gcSinInformar ? 'Costo mensual conocido' : 'Costo total mensual';
     var rented = d.status === 'rented';
     var mine = isDemo && d.ownerId === SESSION.userId();
@@ -156,7 +156,7 @@
           + '</div>'
           + '<ul class="prop-page-desglose">'
             + '<li><span>Arriendo</span><b>' + fmt(d.precio) + '</b></li>'
-            + '<li><span>Tarifa Lofti</span><b>$10.000</b></li>'
+            + '<li><span>Tarifa Lofti</span><b>' + fmt(window.LOFTI_TARIFAS.vigente().tenantFeeClp) + '</b></li>'
             + '<li><span>Gastos comunes</span><b>'
               + (gcSinInformar ? '<em class="prop-page-sininf">Sin informar</em>'
                  : d.gastosComunes === 0 ? '$0 · no tiene' : fmt(d.gastosComunes))

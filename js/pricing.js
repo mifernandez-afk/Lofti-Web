@@ -1,9 +1,75 @@
 /* Browser copy of pricing-core.mjs — keep in sync. */
+
+/* ── Escenarios de tarifa ────────────────────────────────────────────────
+   Dos modelos de cobro conviven en el código y solo uno está activo.
+
+   - «ambas-partes» es el vigente: $10.000 al inquilino, sumados a la renta, y
+     $10.000 al propietario, descontados de la renta.
+   - «suscripcion-propietario» es la hipótesis del modelo v4: $14.000 al
+     propietario y nada al inquilino. Es una hipótesis, no una decisión: la
+     toman las fundadoras.
+
+   Cambiar ESCENARIO_TARIFA_ACTIVO es lo único que hace falta para ver el otro
+   escenario en la demostración. Ninguna pantalla escribe las cifras a mano:
+   todas las leen de aquí, para que calculadora, ficha, guardados, cobros,
+   historial, preguntas y metadatos no puedan discrepar.
+
+   La comisión de la pasarela no vive en este mapa: la cobra Venti al
+   propietario y no es ingreso de Lofti. */
+var ESCENARIOS_TARIFA = {
+  'ambas-partes': {
+    id: 'ambas-partes',
+    etiqueta: 'Tarifa por parte',
+    tenantFeeClp: 10000,
+    landlordFeeClp: 10000
+  },
+  'suscripcion-propietario': {
+    id: 'suscripcion-propietario',
+    etiqueta: 'Suscripción del propietario',
+    tenantFeeClp: 0,
+    landlordFeeClp: 14000
+  }
+};
+
+var ESCENARIO_TARIFA_ACTIVO = 'ambas-partes';
+
+function tarifas() {
+  var e = ESCENARIOS_TARIFA[ESCENARIO_TARIFA_ACTIVO];
+  if (!e) throw new Error('Escenario de tarifa desconocido: ' + ESCENARIO_TARIFA_ACTIVO);
+  return e;
+}
+
+/* Un texto fijo en el HTML no puede contradecir al escenario activo: los
+   montos se escriben desde aquí. `data-tarifa="inquilino|propietario|total"`
+   marca el sitio y el número que trae el HTML es el respaldo si no hay
+   JavaScript. */
+function pintarTarifas(raiz) {
+  var t = tarifas();
+  var cifras = {
+    inquilino: t.tenantFeeClp,
+    propietario: t.landlordFeeClp,
+    total: tarifaTotalClp()
+  };
+  var nodos = (raiz || document).querySelectorAll('[data-tarifa]');
+  for (var i = 0; i < nodos.length; i++) {
+    var clave = nodos[i].getAttribute('data-tarifa');
+    if (cifras[clave] == null) continue;
+    nodos[i].textContent = '$' + cifras[clave].toLocaleString('es-CL');
+  }
+}
+
+/* Total mensual que recibe Lofti por un contrato activo, sea cual sea el
+   reparto entre las partes. */
+function tarifaTotalClp() {
+  var t = tarifas();
+  return t.tenantFeeClp + t.landlordFeeClp;
+}
+
 function quoteMonthly(opts) {
   var rentClp = opts.rentClp;
   var method = opts.method;
-  var tenantFeeClp = opts.tenantFeeClp != null ? opts.tenantFeeClp : 10000;
-  var landlordFeeClp = opts.landlordFeeClp != null ? opts.landlordFeeClp : 10000;
+  var tenantFeeClp = opts.tenantFeeClp != null ? opts.tenantFeeClp : tarifas().tenantFeeClp;
+  var landlordFeeClp = opts.landlordFeeClp != null ? opts.landlordFeeClp : tarifas().landlordFeeClp;
   var vat = opts.vat != null ? opts.vat : 0.19;
   var debitRate = opts.debitRate != null ? opts.debitRate : 0.013;
   var creditRate = opts.creditRate != null ? opts.creditRate : 0.016;
@@ -224,6 +290,17 @@ function disponibleParaImputar(cuotaClp, yaImputadoClp) {
 
 if (typeof window !== 'undefined') {
   window.quoteMonthly = quoteMonthly;
+  window.LOFTI_TARIFAS = { escenarios: ESCENARIOS_TARIFA, activo: ESCENARIO_TARIFA_ACTIVO,
+                          vigente: tarifas, totalClp: tarifaTotalClp,
+                          pintar: pintarTarifas };
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () { pintarTarifas(); });
+    } else {
+      pintarTarifas();
+    }
+  }
+
   window.repartirMonto = repartirMonto;
   window.saldoDeCuenta = saldoDeCuenta;
   

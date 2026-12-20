@@ -2,8 +2,10 @@
   'use strict';
 
   // ─── Constants ───
-  var LOFTI_TENANT_FEE = 10000;
-  var LOFTI_LANDLORD_FEE = 10000;
+  /* Las dos tarifas salen de js/pricing.js: un escenario de cobro distinto no
+     puede dejar el panel con las cifras del anterior. */
+  var LOFTI_TENANT_FEE = window.LOFTI_TARIFAS.vigente().tenantFeeClp;
+  var LOFTI_LANDLORD_FEE = window.LOFTI_TARIFAS.vigente().landlordFeeClp;
   var DEMO_WATERMARK = 'DOCUMENTO DE DEMOSTRACIÓN — SIN VALIDEZ CONTRACTUAL NI TRIBUTARIA';
   var DEMO_BADGE = 'DEMOSTRACIÓN — Datos ficticios';
 

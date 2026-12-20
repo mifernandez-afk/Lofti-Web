@@ -257,8 +257,10 @@
         + '<dt>El inquilino paga cada mes</dt><dd>' + fmt(q.tenantTotalClp) + '</dd>'
         + '<dt>El propietario recibe</dt><dd>' + fmt(q.ownerNetClp) + '</dd>'
       + '</dl>'
-      + '<p class="muted small">Incluye $10.000 de Lofti a cada parte y '
-        + fmt(q.gatewayFeeClp) + ' de la pasarela de pago, que se descuentan de lo que recibe el propietario.</p>';
+      + '<p class="muted small">Incluye ' + fmt(window.LOFTI_TARIFAS.vigente().tenantFeeClp)
+        + ' de Lofti al inquilino, ' + fmt(window.LOFTI_TARIFAS.vigente().landlordFeeClp)
+        + ' al propietario y ' + fmt(q.gatewayFeeClp)
+        + ' de la pasarela de pago, que se descuentan de lo que recibe el propietario.</p>';
 
     if (locked) {
       html += '<p class="neg-ok">Ambas partes aceptaron estas condiciones'

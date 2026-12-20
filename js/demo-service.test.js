@@ -1162,3 +1162,141 @@ test('una incidencia de pago queda registrada y rechaza datos incompletos', () =
   SESSION.setRole('propietario');
   assert.equal(SERVICE.incidenciasDePago().length, 0);
 });
+
+/* ── Vínculo entre conversación y postulación ──────────────────────────
+   Auditoría V12, hallazgo 01: con dos interesados en un mismo aviso, los dos
+   hilos abrían el mismo caso. El vínculo tiene que ser inequívoco o no
+   existir. Es privacidad, así que cada escenario va con prueba. */
+
+function conv(id) {
+  return SERVICE.myConversations().filter(function (c) { return c.id === id; })[0];
+}
+
+function parchar(fn) {
+  return STORE.patch(SESSION.datasetId(), fn);
+}
+
+function vinculoDe(convId) {
+  const c = conv(convId);
+  const a = SERVICE.applicationForConversation(c);
+  return a ? a.id : null;
+}
+
+test('dos postulantes en el mismo aviso abren cada uno su postulación', () => {
+  freshActivity('ARRENDADOR');
+  /* conv-5: Martín (u-tenant-1) y conv-3: la segunda inquilina, ambos en 21. */
+  assert.equal(vinculoDe('conv-5'), 'app-2');
+  assert.equal(vinculoDe('conv-3'), 'app-3');
+});
+
+test('con cinco postulantes cada hilo sigue abriendo el suyo', () => {
+  freshActivity('ARRENDADOR');
+  parchar(function (d) {
+    for (var i = 4; i <= 7; i++) {
+      d.users.push({ id: 'u-t' + i, name: 'Postulante ' + i, role: 'inquilino' });
+      d.applications.push({ id: 'app-' + i, propertyId: 21, tenantId: 'u-t' + i,
+        ownerId: 'u-owner-1', status: 'app_sent', createdAt: Date.now(), updatedAt: Date.now() });
+      d.conversations.push({ id: 'conv-t' + i, propertyId: 21,
+        participants: ['u-t' + i, 'u-owner-1'], topic: 'application',
+        unread: {}, updatedAt: Date.now() });
+    }
+  });
+  for (var i = 4; i <= 7; i++) {
+    assert.equal(vinculoDe('conv-t' + i), 'app-' + i);
+  }
+  /* Los dos originales no se contaminan. */
+  assert.equal(vinculoDe('conv-5'), 'app-2');
+  assert.equal(vinculoDe('conv-3'), 'app-3');
+});
+
+test('dos avisos del mismo dueño no se cruzan', () => {
+  freshActivity('ARRENDADOR');
+  parchar(function (d) {
+    d.applications.push({ id: 'app-otro', propertyId: 20, tenantId: 'u-tenant-2',
+      ownerId: 'u-owner-1', status: 'app_sent', createdAt: Date.now(), updatedAt: Date.now() });
+    d.conversations.push({ id: 'conv-otro', propertyId: 20,
+      participants: ['u-tenant-2', 'u-owner-1'], topic: 'application',
+      unread: {}, updatedAt: Date.now() });
+  });
+  assert.equal(vinculoDe('conv-otro'), 'app-otro');
+  assert.equal(vinculoDe('conv-3'), 'app-3');
+});
+
+test('una persona con postulaciones en varios avisos abre la del hilo', () => {
+  freshActivity('INQUILINO');
+  /* Martín postuló al 1 (app-1, con otro dueño) y al 21 (app-2). */
+  assert.equal(vinculoDe('conv-2'), 'app-1');
+  assert.equal(vinculoDe('conv-5'), 'app-2');
+});
+
+test('quien solo consultó se queda sin enlace', () => {
+  freshActivity('ARRENDADOR');
+  /* conv-4: tercer interesado en el 21, sin postular. */
+  assert.equal(vinculoDe('conv-4'), null);
+  /* Y el hilo del contrato vigente tampoco tiene postulación. */
+  assert.equal(vinculoDe('conv-1'), null);
+});
+
+test('una postulación rechazada y otra nueva dejan la vigente', () => {
+  freshActivity('ARRENDADOR');
+  parchar(function (d) {
+    d.applications.forEach(function (a) { if (a.id === 'app-3') a.status = 'app_rejected'; });
+    d.applications.push({ id: 'app-3b', propertyId: 21, tenantId: 'u-tenant-2',
+      ownerId: 'u-owner-1', status: 'app_sent', createdAt: Date.now(), updatedAt: Date.now() });
+  });
+  assert.equal(vinculoDe('conv-3'), 'app-3b');
+});
+
+test('una postulación rechazada sin reemplazo sigue siendo la del hilo', () => {
+  freshActivity('ARRENDADOR');
+  parchar(function (d) {
+    d.applications.forEach(function (a) { if (a.id === 'app-3') a.status = 'app_rejected'; });
+  });
+  assert.equal(vinculoDe('conv-3'), 'app-3');
+});
+
+test('una postulación aceptada mantiene el vínculo', () => {
+  freshActivity('INQUILINO');
+  /* app-2 ya está aceptada en el escenario. */
+  assert.equal(SERVICE.myApplications().filter(function (a) { return a.id === 'app-2'; })[0].status,
+    'app_accepted');
+  assert.equal(vinculoDe('conv-5'), 'app-2');
+});
+
+test('un hilo en el que no participo no resuelve ninguna postulación', () => {
+  freshActivity('INQUILINO');
+  /* conv-3 es de otra inquilina con la dueña: Martín no está en participants.
+     myConversations ya no lo devuelve, así que se pasa el crudo. */
+  const ajeno = SERVICE.dataset().conversations.filter(function (c) { return c.id === 'conv-3'; })[0];
+  assert.equal(SERVICE.applicationForConversation(ajeno), null);
+  assert.equal(conv('conv-3'), undefined);
+});
+
+test('cambiar de rol muestra la misma postulación por el otro lado', () => {
+  freshActivity('INQUILINO');
+  assert.equal(vinculoDe('conv-5'), 'app-2');
+  freshOwnerSameData();
+  assert.equal(vinculoDe('conv-5'), 'app-2');
+});
+
+test('alterar el orden de las postulaciones no cambia el resultado', () => {
+  freshActivity('ARRENDADOR');
+  const antes = [vinculoDe('conv-3'), vinculoDe('conv-5')];
+  parchar(function (d) { d.applications.reverse(); });
+  assert.deepEqual([vinculoDe('conv-3'), vinculoDe('conv-5')], antes);
+});
+
+test('el applicationId del hilo manda, y se comprueba', () => {
+  freshActivity('ARRENDADOR');
+  parchar(function (d) {
+    d.conversations.forEach(function (c) {
+      /* app-1 es de otro aviso y de otro dueño: no debe abrir nada. */
+      if (c.id === 'conv-3') c.applicationId = 'app-1';
+      if (c.id === 'conv-5') c.applicationId = 'app-2';
+      if (c.id === 'conv-4') c.applicationId = 'app-inexistente';
+    });
+  });
+  assert.equal(vinculoDe('conv-3'), null);
+  assert.equal(vinculoDe('conv-5'), 'app-2');
+  assert.equal(vinculoDe('conv-4'), null);
+});

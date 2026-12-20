@@ -2674,8 +2674,30 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .pricing-methods { border: none; padding: 0; margin: 0; display: flex; gap: 16px; }
 .pricing-method-label { display: flex; align-items: center; gap: 6px; font-size: .9375rem; cursor: pointer; }
 .pricing-results { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
-.pricing-row { display: flex; justify-content: space-between; font-size: .9375rem; }
-.pricing-row--total { display: flex; justify-content: space-between; font-size: 1.0625rem; padding-top: 8px; border-top: 1px dashed var(--line); }
+/* Rótulo y cifra en dos columnas, con 12 px entre medio: con
+   justify-content a secas, a 320 y 390 px el texto del concepto llegaba a
+   tocar el monto. La columna de la cifra se dimensiona por su contenido y
+   nunca se encoge. */
+.pricing-row,
+.pricing-row--total {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px; align-items: baseline;
+}
+.pricing-row { font-size: .9375rem; }
+.pricing-row--total { font-size: 1.0625rem; padding-top: 8px; border-top: 1px dashed var(--line); }
+.pricing-row > :last-child,
+.pricing-row--total > :last-child { text-align: right; }
+/* El monto del propietario no se lee bien más pequeño que su rótulo. */
+.pricing-row--total .mono { font-size: 1.0625rem; font-weight: 600; }
+
+/* El neto es la cifra que se va a recordar y su rótulo es el más largo: en
+   pantallas estrechas se lee en su propia fila, debajo del concepto. Los
+   demás conceptos caben a dos columnas incluso a 320 px y conservan sus
+   12 px. */
+@media (max-width: 420px) {
+  .pricing-row--total { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .pricing-row--total > :last-child { text-align: left; }
+}
 .pricing-footnote { font-size: .8125rem; color: var(--muted); margin-top: 8px; }
 
 /* ═══════════════ P6: Demo page consolidated styles ═══════════════ */
@@ -3718,6 +3740,18 @@ main, section, article { min-width: 0; }
 }
 .dash-pend-go:hover { color: var(--ink); }
 
+/* Plegado en teléfono: la tarea más urgente y un botón para el resto. Lo pone
+   y lo quita js/dashboard-pendientes.js, que es quien sabe si la pantalla es
+   estrecha; aquí no hace falta media query. */
+.dash-pend-list.is-resumen > .dash-pend-item:nth-child(n+2) { display: none; }
+.dash-pend-mas {
+  margin-top: 8px; padding: 12px 2px; min-height: 44px;
+  background: none; border: 0; cursor: pointer;
+  font: 500 .875rem/1 var(--sans); color: var(--brand);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.dash-pend-mas:hover { color: var(--ink); }
+
 @media (max-width: 420px) {
   .dash-pend-item { flex-direction: column; align-items: flex-start; gap: 6px;
     /* En columna, el flex-basis de 220px del texto sería su ALTO.
@@ -4528,12 +4562,16 @@ body:has(.v9-header--buscador) #explorar { padding-top: 0; }
    ponía casi una pantalla antes de la primera opción. La regla global no se
    toca; esto solo vale para las páginas con .pg-compacta. */
 
-.pg-compacta section { padding: 22px 0 28px; }
-.pg-compacta section:first-child { padding-top: 26px; }
-.pg-compacta .ayuda-intro { padding-top: 26px; }
+/* Solo el eje vertical. Con `padding` entero, una `section` que además es
+   `.shell` perdía el margen lateral del contenedor y el título quedaba
+   pegado al borde (x = 0 a 390 px). padding-block no toca padding-inline,
+   así que el margen de .shell sigue en pie y no se duplica. */
+.pg-compacta section { padding-block: 22px 28px; }
+.pg-compacta section:first-child { padding-block-start: 26px; }
+.pg-compacta .ayuda-intro { padding-block-start: 26px; }
 .pg-compacta .ayuda-menu-t { margin-top: 22px; }
-.pg-compacta .v9-header { padding-bottom: 18px; }
-.pg-compacta .band { padding: 22px 0; }
+.pg-compacta .v9-header { padding-block-end: 18px; }
+.pg-compacta .band { padding-block: 22px; }
 /* Los avisos no se compactan: el crítico y el de demostración se quedan
    enteros y con su propio espacio. */
 .pg-compacta .ayuda-aviso,

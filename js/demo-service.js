@@ -307,6 +307,49 @@ var LOFTI_DEMO_SERVICE = (function () {
     });
   }
 
+  /* ── Postulación vinculada a una conversación ──────────────────────────
+     Un hilo y una postulación son la misma gestión solo cuando el vínculo es
+     inequívoco. Tomar la primera postulación del aviso abría la de otra
+     persona en cuanto había dos interesados en la misma vivienda.
+
+     Cuatro condiciones, todas obligatorias: el aviso coincide, las dos partes
+     de la postulación participan en el hilo, y quien mira es una de ellas.
+     Si quedan dos candidatas, no hay vínculo: null, y la pantalla no ofrece
+     la acción. Un enlace al caso equivocado es peor que ninguno.
+
+     `applicationId` en la conversación manda sobre la deducción, y aun así se
+     comprueba: un identificador que apunta a otro aviso o a terceros no abre
+     nada. Esto es la demostración; en producción los permisos se validan en
+     el servidor (requireApplicationAccess). */
+  function applicationForConversation(conversation) {
+    if (!conversation) return null;
+    var mine = S().userId();
+    var participants = conversation.participants || [];
+    if (participants.indexOf(mine) === -1) return null;
+    var pid = Number(conversation.propertyId);
+    if (!pid) return null;
+
+    function vinculada(a) {
+      return Number(a.propertyId) === pid
+        && participants.indexOf(a.tenantId) !== -1
+        && participants.indexOf(a.ownerId) !== -1
+        && (a.tenantId === mine || a.ownerId === mine);
+    }
+
+    if (conversation.applicationId) {
+      var fijada = byId(ds().applications, conversation.applicationId);
+      return fijada && vinculada(fijada) ? fijada : null;
+    }
+
+    var candidatas = ds().applications.filter(vinculada);
+    /* Una postulación rechazada y otra nueva de la misma persona en el mismo
+       aviso no son ambigüedad: la cerrada ya no es la gestión en curso. */
+    if (candidatas.length > 1) {
+      candidatas = candidatas.filter(function (a) { return a.status !== 'app_rejected'; });
+    }
+    return candidatas.length === 1 ? candidatas[0] : null;
+  }
+
   function applicationsForProperty(propertyId) {
     var pid = Number(propertyId);
     return ds().applications.filter(function (a) { return a.propertyId === pid; });
@@ -1268,6 +1311,7 @@ var LOFTI_DEMO_SERVICE = (function () {
     unreadFor: unreadFor, openConversation: openConversation, sendMessage: sendMessage,
     markConversationRead: markConversationRead,
     myApplications: myApplications, applicationsForProperty: applicationsForProperty,
+    applicationForConversation: applicationForConversation,
     createApplication: createApplication, setApplicationStatus: setApplicationStatus,
     myVisits: myVisits, requestVisit: requestVisit, setVisitStatus: setVisitStatus,
     myNegotiations: myNegotiations, proposeTerms: proposeTerms, acceptTerms: acceptTerms,

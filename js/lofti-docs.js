@@ -424,7 +424,7 @@
     html += conditionSummary(pairs);
 
     html += '<h2>Desglose económico</h2>';
-    var loftiFee = typeof data.loftiFee === 'number' ? data.loftiFee : 10000;
+    var loftiFee = typeof data.loftiFee === 'number' ? data.loftiFee : window.LOFTI_TARIFAS.vigente().tenantFeeClp;
     html += breakdownHTML([
       { label: 'Arriendo mensual', amount: data.rent || 0 },
       { label: 'Cargo Lofti (arrendatario)', amount: loftiFee },
@@ -467,7 +467,7 @@
     var ventiDebit = data.ventiDebitFee || 0;
     var ventiCredit = data.ventiCreditFee || 0;
     var ventiFee = data.ventiFee || ventiDebit || ventiCredit;
-    var loftiFee = typeof data.loftiFeeOwner === 'number' ? data.loftiFeeOwner : 10000;
+    var loftiFee = typeof data.loftiFeeOwner === 'number' ? data.loftiFeeOwner : window.LOFTI_TARIFAS.vigente().landlordFeeClp;
     var netAmount = (data.rent || 0) - loftiFee - ventiFee;
 
     var rows = [
@@ -483,7 +483,10 @@
     html += breakdownHTML(rows);
 
     html += '<p style="font-size:.8125rem;color:var(--muted)">Nota: Venti es el gateway de pago. Su comisión (1.30%+IVA débito, 1.60%+IVA crédito) es cargo del propietario. No es ingreso Lofti.</p>';
-    html += '<p style="font-size:.8125rem;color:var(--muted)">Lofti cobra $10.000/mes al propietario y $10.000/mes al arrendatario por contrato activo. Total ingreso Lofti: $20.000/mes.</p>';
+    var T = window.LOFTI_TARIFAS.vigente();
+    html += '<p style="font-size:.8125rem;color:var(--muted)">Lofti cobra ' + fmt(T.landlordFeeClp)
+      + '/mes al propietario y ' + fmt(T.tenantFeeClp) + '/mes al arrendatario por contrato activo. '
+      + 'Total ingreso Lofti: ' + fmt(window.LOFTI_TARIFAS.totalClp()) + '/mes.</p>';
 
     html += docFooter(isDemo);
     return html;

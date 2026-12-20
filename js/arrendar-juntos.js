@@ -552,7 +552,8 @@
     }
 
     var method = document.getElementById('budget-pay-method').value;
-    var loftiFeeTotal = members * 10000;
+    var tarifaPorPersona = window.LOFTI_TARIFAS.vigente().tenantFeeClp;
+    var loftiFeeTotal = members * tarifaPorPersona;
     var maxRent = total - loftiFeeTotal;
     if(maxRent < 0) maxRent = 0;
 
@@ -566,7 +567,7 @@
     var dlEl = document.getElementById('budget-dl');
     var html = '<dt>Integrantes</dt><dd>' + members + '</dd>'
       + '<dt>Aporte total</dt><dd>' + monto('budget-total', total) + '/mes</dd>'
-      + '<dt>Fee Lofti (' + fmt(10000) + ' x ' + members + ')</dt><dd>' + monto('budget-fee', loftiFeeTotal) + '/mes</dd>'
+      + '<dt>Fee Lofti (' + fmt(tarifaPorPersona) + ' x ' + members + ')</dt><dd>' + monto('budget-fee', loftiFeeTotal) + '/mes</dd>'
       + '<dt>Arriendo máximo alcanzable</dt><dd class="aj-budget-highlight">' + monto('budget-max', maxRent) + '/mes</dd>';
 
     if(quote){

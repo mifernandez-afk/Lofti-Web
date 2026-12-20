@@ -18,7 +18,7 @@
   };
   var upd = function(commit) {
     var n = read(), msg = check(n);
-    if (!msg) { outs.forEach(function(o) { pon(o, 10000); }); outBox.dataset.stale = 'false'; showErr(''); return true; }
+    if (!msg) { outs.forEach(function(o) { pon(o, window.LOFTI_TARIFAS.vigente().tenantFeeClp); }); outBox.dataset.stale = 'false'; showErr(''); return true; }
     outBox.dataset.stale = 'true';
     if (commit) { outs.forEach(function(o) { pon(o, '—'); }); showErr(msg); }
     else if (renta.getAttribute('aria-invalid') === 'true') showErr(msg);

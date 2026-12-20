@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { quoteMonthly, repartirMonto, saldoDeCuenta, disponibleParaImputar, conciliarGarantia } from './pricing-core.mjs';
+import { quoteMonthly, repartirMonto, saldoDeCuenta, disponibleParaImputar, conciliarGarantia, ESCENARIOS_TARIFA, ESCENARIO_TARIFA_ACTIVO, tarifas, tarifaTotalClp } from './pricing-core.mjs';
 
 test('débito $600.000', () => {
   const q = quoteMonthly({ rentClp: 600000, method: 'debit' });
@@ -547,4 +547,35 @@ test('cuando el cobro no cabe en la renta, se dice', () => {
   const normal = quoteMonthly({ rentClp: 600000, method: 'debit' });
   assert.equal(normal.cobroNoCabeEnLaRenta, false);
   assert.equal(normal.loftiFeeTotalClp, 20000, 'el modelo de negocio no cambia');
+});
+
+/* ── Escenarios de tarifa ──────────────────────────────────────────────
+   El escenario por omisión es una decisión de negocio, no un detalle: si
+   alguien lo cambia sin querer, todas las pantallas cambian de precio. */
+test('el escenario activo es el vigente, $10.000 a cada parte', () => {
+  assert.equal(ESCENARIO_TARIFA_ACTIVO, 'ambas-partes');
+  assert.deepEqual(tarifas(), {
+    id: 'ambas-partes', etiqueta: 'Tarifa por parte',
+    tenantFeeClp: 10000, landlordFeeClp: 10000
+  });
+  assert.equal(tarifaTotalClp(), 20000);
+});
+
+test('la hipótesis de suscripción existe y no cobra al inquilino', () => {
+  const sub = ESCENARIOS_TARIFA['suscripcion-propietario'];
+  assert.equal(sub.tenantFeeClp, 0);
+  assert.equal(sub.landlordFeeClp, 14000);
+});
+
+test('cambiar de escenario mueve los montos, sin tocar la pasarela', () => {
+  const sub = ESCENARIOS_TARIFA['suscripcion-propietario'];
+  const q = quoteMonthly({
+    rentClp: 600000, method: 'debit',
+    tenantFeeClp: sub.tenantFeeClp, landlordFeeClp: sub.landlordFeeClp
+  });
+  assert.equal(q.tenantTotalClp, 600000, 'el inquilino paga solo la renta');
+  assert.equal(q.loftiFeeTotalClp, 14000);
+  /* La comisión Venti se calcula sobre la renta: no la mueve la tarifa. */
+  assert.equal(q.ventiFeeClp, 9282);
+  assert.equal(q.ownerNetClp, 600000 - 14000 - 9282);
 });

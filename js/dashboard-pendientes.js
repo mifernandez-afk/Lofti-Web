@@ -157,6 +157,61 @@
     return out.sort(function (a, b) { return a.urgencia - b.urgencia; }).slice(0, 5);
   }
 
+  /* ── Dónde va la sección, y cuánto muestra ─────────────────────────────
+     En un teléfono el bloque de resumen ocupa una pantalla entera, así que
+     el título «Necesita tu atención» empezaba a 869 px del borde superior:
+     detrás de la barra inferior o fuera de pantalla. Dos cambios, los dos
+     solo en pantalla estrecha:
+
+     - La sección se mueve en el DOM, justo debajo del resumen de pago. Se
+       mueve el nodo y no se reordena con CSS a propósito: con `order` el
+       orden visual y el del teclado dejan de coincidir.
+     - Se ve la tarea más urgente y un botón para las demás. Cinco tarjetas
+       abiertas empujan el resto de la página otra pantalla hacia abajo.
+
+     En escritorio la sección vuelve a su sitio y se muestra entera: ahí las
+     dos columnas caben al lado del resumen y no hay nada que plegar. */
+  var estrecho = window.matchMedia('(max-width: 900px)');
+  var anclaOriginal = seccion.nextSibling;
+  var padreOriginal = seccion.parentNode;
+  var boton = null;
+
+  function colocar() {
+    var colA = document.getElementById('dash-col-a');
+    if (estrecho.matches) {
+      if (colA && seccion.previousElementSibling !== colA) {
+        colA.parentNode.insertBefore(seccion, colA.nextSibling);
+      }
+    } else if (seccion.parentNode !== padreOriginal) {
+      padreOriginal.insertBefore(seccion, anclaOriginal);
+    }
+  }
+
+  function resumir(total) {
+    var plegado = estrecho.matches && total > 1;
+    lista.classList.toggle('is-resumen', plegado);
+    if (!plegado) {
+      if (boton) { boton.remove(); boton = null; }
+      return;
+    }
+    if (!boton) {
+      boton = document.createElement('button');
+      boton.type = 'button';
+      boton.className = 'dash-pend-mas';
+      boton.addEventListener('click', function () {
+        lista.classList.remove('is-resumen');
+        boton.remove();
+        boton = null;
+        /* Lo que estaba plegado recibe el foco: quien abrió con el teclado
+           sigue en el sitio que acaba de abrir. */
+        var siguiente = lista.children[1] && lista.children[1].querySelector('a');
+        if (siguiente) siguiente.focus();
+      });
+      seccion.appendChild(boton);
+    }
+    boton.textContent = 'Ver los ' + total + ' pendientes';
+  }
+
   function pintar() {
     var items;
     try { items = reunir(); } catch (e) { items = []; }
@@ -171,7 +226,17 @@
         + '<a class="dash-pend-go" href="' + esc(it.href) + '">' + esc(it.accion) + '</a>'
         + '</li>';
     }).join('');
+
+    colocar();
+    resumir(items.length);
   }
 
   pintar();
+  /* El panel pinta sus columnas de forma asíncrona: si #dash-col-a aún no
+     existía, se recoloca en cuanto aparezca. */
+  if (!document.getElementById('dash-col-a')) {
+    document.addEventListener('DOMContentLoaded', pintar);
+    window.addEventListener('load', pintar);
+  }
+  estrecho.addEventListener('change', pintar);
 })();

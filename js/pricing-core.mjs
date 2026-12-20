@@ -1,15 +1,63 @@
 /**
- * Lofti pricing calculations — CLP $10.000 fixed fee per party.
+ * Lofti pricing calculations — tarifa fija por parte, según el escenario
+ * activo en ESCENARIOS_TARIFA / ESCENARIO_TARIFA_ACTIVO (más abajo).
  * Venti commission is separate (charged to landlord by Venti, not Lofti revenue).
  * IVA treatment of Lofti fees pending tax confirmation — exposed as warning.
  *
  * Canonical source of truth. Browser copy: pricing.js (keep in sync).
  */
+
+/* ── Escenarios de tarifa ────────────────────────────────────────────────
+   Dos modelos de cobro conviven en el código y solo uno está activo.
+
+   - «ambas-partes» es el vigente: $10.000 al inquilino, sumados a la renta, y
+     $10.000 al propietario, descontados de la renta.
+   - «suscripcion-propietario» es la hipótesis del modelo v4: $14.000 al
+     propietario y nada al inquilino. Es una hipótesis, no una decisión: la
+     toman las fundadoras.
+
+   Cambiar ESCENARIO_TARIFA_ACTIVO es lo único que hace falta para ver el otro
+   escenario en la demostración. Ninguna pantalla escribe las cifras a mano:
+   todas las leen de aquí, para que calculadora, ficha, guardados, cobros,
+   historial, preguntas y metadatos no puedan discrepar.
+
+   La comisión de la pasarela no vive en este mapa: la cobra Venti al
+   propietario y no es ingreso de Lofti. */
+export const ESCENARIOS_TARIFA = {
+  'ambas-partes': {
+    id: 'ambas-partes',
+    etiqueta: 'Tarifa por parte',
+    tenantFeeClp: 10000,
+    landlordFeeClp: 10000
+  },
+  'suscripcion-propietario': {
+    id: 'suscripcion-propietario',
+    etiqueta: 'Suscripción del propietario',
+    tenantFeeClp: 0,
+    landlordFeeClp: 14000
+  }
+};
+
+export const ESCENARIO_TARIFA_ACTIVO = 'ambas-partes';
+
+export function tarifas() {
+  var e = ESCENARIOS_TARIFA[ESCENARIO_TARIFA_ACTIVO];
+  if (!e) throw new Error('Escenario de tarifa desconocido: ' + ESCENARIO_TARIFA_ACTIVO);
+  return e;
+}
+
+/* Total mensual que recibe Lofti por un contrato activo, sea cual sea el
+   reparto entre las partes. */
+export function tarifaTotalClp() {
+  var t = tarifas();
+  return t.tenantFeeClp + t.landlordFeeClp;
+}
+
 export function quoteMonthly(opts) {
   var rentClp = opts.rentClp;
   var method = opts.method;
-  var tenantFeeClp = opts.tenantFeeClp != null ? opts.tenantFeeClp : 10000;
-  var landlordFeeClp = opts.landlordFeeClp != null ? opts.landlordFeeClp : 10000;
+  var tenantFeeClp = opts.tenantFeeClp != null ? opts.tenantFeeClp : tarifas().tenantFeeClp;
+  var landlordFeeClp = opts.landlordFeeClp != null ? opts.landlordFeeClp : tarifas().landlordFeeClp;
   var vat = opts.vat != null ? opts.vat : 0.19;
   var debitRate = opts.debitRate != null ? opts.debitRate : 0.013;
   var creditRate = opts.creditRate != null ? opts.creditRate : 0.016;

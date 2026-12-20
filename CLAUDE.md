@@ -149,6 +149,26 @@ function fmt(n) { return '$' + Math.round(n).toLocaleString('es-CL'); }
 - Lofti NO es parte del contrato de arriendo (solo propietario + arrendatario firman)
 - Lofti es intermediario tecnológico
 
+### Dónde viven las tarifas
+
+`ESCENARIOS_TARIFA` y `ESCENARIO_TARIFA_ACTIVO`, en `js/pricing.js` (y su
+gemelo `js/pricing-core.mjs`). Son la única fuente de las dos cifras. Ninguna
+página escribe un monto de tarifa a mano: en JavaScript se lee
+`window.LOFTI_TARIFAS.vigente()`, y en HTML fijo se marca el sitio con
+`data-tarifa="inquilino|propietario|total"`, que `pintarTarifas` rellena al
+cargar. El número que trae el HTML es solo el respaldo sin JavaScript.
+
+Dos escenarios conviven y solo uno está activo:
+
+| id | Inquilino | Propietario | Estado |
+|---|---|---|---|
+| `ambas-partes` | $10.000 | $10.000 | **vigente** |
+| `suscripcion-propietario` | $0 | $14.000 | hipótesis del modelo v4 |
+
+El segundo es una hipótesis, no una decisión: la toman las fundadoras. Para
+verlo en la demostración se cambia `ESCENARIO_TARIFA_ACTIVO` y nada más. **No
+cambiar el escenario por omisión sin instrucción explícita de la dueña.**
+
 ---
 
 ## RESTRICCIONES OBLIGATORIAS

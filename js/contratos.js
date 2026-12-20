@@ -443,7 +443,7 @@
         if (isDemo) {
           docs.openViewer('Comprobante de Pago', 1, docs.paymentReceiptHTML({
             period: 'Ejemplo', property: c.property, address: c.address || c.property,
-            tenantName: c.tenantName, rent: c.rent, loftiFee: 10000,
+            tenantName: c.tenantName, rent: c.rent, loftiFee: window.LOFTI_TARIFAS.vigente().tenantFeeClp,
             ownerName: c.ownerName
           }, true));
         } else if (c.lastPayment) {
@@ -458,7 +458,7 @@
           docs.openViewer('Liquidación Propietario', 1, docs.landlordSettlementHTML({
             period: 'Ejemplo', property: c.property,
             ownerName: c.ownerName, ownerRut: c.ownerRut,
-            rent: c.rent, loftiFeeOwner: 10000,
+            rent: c.rent, loftiFeeOwner: window.LOFTI_TARIFAS.vigente().landlordFeeClp,
             ventiFee: Math.round(c.rent * 0.013 * 1.19)
           }, true));
         } else if (c.lastSettlement) {
