@@ -16,3 +16,6 @@ server/uploads/
 .env*
 !server/.env.example
 dist/
+
+# Documentos de ejemplo para pruebas: traen datos personales reales
+server/lib/__fixtures__/

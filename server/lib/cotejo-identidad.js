@@ -1,0 +1,393 @@
+/**
+ * Cotejo entre lo que dice un documento y lo que dice la cuenta.
+ *
+ * Tres comparaciones, de la más concluyente a la menos:
+ *
+ * 1. RUT. Es el único identificador único de verdad. Si el documento trae RUT
+ *    y la cuenta trae RUT, esta es la comparación que manda y las otras dos
+ *    sobran. Incluye el dígito verificador, así que un RUT inventado al azar
+ *    se cae solo.
+ * 2. Nombre. Tolera tildes, mayúsculas, orden de apellidos, apellidos que
+ *    faltan e iniciales, porque las tres cosas pasan todo el tiempo: el
+ *    Conservador escribe en mayúsculas sin tildes consistentes, la cédula
+ *    escribe los dos apellidos y la persona a veces escribe uno. Un nombre que
+ *    coincide NO prueba que sea la misma persona: hay homónimos.
+ * 3. Dirección. La inscripción del Conservador escribe los números con
+ *    palabras («calle Los Olmos número trescientos quince»), y la persona
+ *    escribe «Los Olmos 315». Hay que convertir antes de comparar, y aun así
+ *    dirección que coincide dice que el documento habla de ese inmueble, no
+ *    que quien lo manda sea el dueño.
+ *
+ * Ninguna función de aquí decide. Devuelven qué coincidió, qué no, y por qué.
+ * El umbral a partir del cual una coincidencia basta es una decisión del
+ * negocio, no de este módulo, y para la propiedad de un inmueble en Chile la
+ * respuesta concluyente la da el Conservador, no un parecido de cadenas.
+ */
+
+/* ------------------------------------------------------------------ *
+ * Normalización
+ * ------------------------------------------------------------------ */
+
+/**
+ * Quita tildes, pasa a mayúsculas y junta los espacios.
+ *
+ * La eñe se convierte en ene a propósito: «MUÑOZ» y «MUNOZ» son la misma
+ * persona escribiendo desde dos teclados distintos, y tratarlas como distintas
+ * rechaza a gente de verdad. La diéresis corre la misma suerte.
+ */
+export function normalizar(s) {
+  if (typeof s !== 'string') return '';
+  return s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')   // marcas combinantes: tildes, eñe, diéresis
+    .toUpperCase()
+    .replace(/[^A-Z0-9 ]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Partículas que no distinguen a nadie y estorban al comparar. */
+const PARTICULAS = new Set(['DE', 'DEL', 'LA', 'LAS', 'LOS', 'Y', 'DA', 'DOS']);
+
+/** Los tokens significativos de un nombre, sin partículas. */
+function tokens(nombre) {
+  return normalizar(nombre).split(' ').filter((t) => t && !PARTICULAS.has(t));
+}
+
+/* ------------------------------------------------------------------ *
+ * RUT
+ * ------------------------------------------------------------------ */
+
+/** `15.432.876-9`, `154328769`, `15432876-9` a `15432876-9`. Null si no calza. */
+export function normalizarRut(s) {
+  if (typeof s !== 'string') return null;
+  const limpio = s.replace(/[.\s]/g, '').replace(/-/g, '').toUpperCase();
+  if (!/^\d{7,8}[\dK]$/.test(limpio)) return null;
+  return limpio.slice(0, -1) + '-' + limpio.slice(-1);
+}
+
+/** El dígito verificador que le corresponde a un cuerpo de RUT (módulo 11). */
+export function digitoVerificador(cuerpo) {
+  let suma = 0;
+  let factor = 2;
+  for (let i = String(cuerpo).length - 1; i >= 0; i--) {
+    suma += Number(String(cuerpo)[i]) * factor;
+    factor = factor === 7 ? 2 : factor + 1;
+  }
+  const resto = 11 - (suma % 11);
+  if (resto === 11) return '0';
+  if (resto === 10) return 'K';
+  return String(resto);
+}
+
+/** Un RUT es válido si su dígito verificador cuadra. */
+export function rutValido(s) {
+  const r = normalizarRut(s);
+  if (!r) return false;
+  const [cuerpo, dv] = r.split('-');
+  return digitoVerificador(cuerpo) === dv;
+}
+
+/**
+ * Compara el RUT del documento con el de la cuenta.
+ *
+ * `coincide: null` significa que falta un dato, que no es lo mismo que no
+ * coincidir: tratar un campo vacío como desacuerdo rechaza a quien todavía no
+ * lo ha cargado.
+ */
+export function cotejarRut(documento, cuenta) {
+  const a = normalizarRut(documento);
+  const b = normalizarRut(cuenta);
+  if (!a || !b) return { coincide: null, razon: 'falta el RUT en el documento o en la cuenta', a, b };
+  if (!rutValido(a)) return { coincide: false, razon: 'el RUT del documento no pasa el dígito verificador', a, b };
+  if (!rutValido(b)) return { coincide: false, razon: 'el RUT de la cuenta no pasa el dígito verificador', a, b };
+  if (a === b) return { coincide: true, razon: 'el RUT es el mismo', a, b };
+  return { coincide: false, razon: 'el RUT del documento es de otra persona', a, b };
+}
+
+/* ------------------------------------------------------------------ *
+ * Nombre
+ * ------------------------------------------------------------------ */
+
+/** Dos tokens casan si son iguales, o si uno es la inicial del otro. */
+function casanTokens(x, y) {
+  if (x === y) return true;
+  if (x.length === 1 && y.startsWith(x)) return true;
+  if (y.length === 1 && x.startsWith(y)) return true;
+  return false;
+}
+
+/**
+ * Compara dos nombres sin importar tildes, mayúsculas ni el orden.
+ *
+ * Devuelve `puntaje` entre 0 y 1 y la razón. Qué puntaje basta lo decide quien
+ * llama: para dejar pasar un contrato probablemente nada menos que 1, y para
+ * mandar a revisión manual bastante menos.
+ *
+ * El orden no importa porque el Conservador escribe «FERNÁNDEZ IBÁÑEZ, MARÍA
+ * IGNACIA» en unos campos y «MARÍA IGNACIA FERNÁNDEZ IBÁÑEZ» en otros, y
+ * exigir un orden rechazaría a la misma persona según de dónde se leyó.
+ */
+export function cotejarNombre(documento, cuenta) {
+  const a = tokens(documento);
+  const b = tokens(cuenta);
+  if (!a.length || !b.length) {
+    return { coincide: null, puntaje: 0, razon: 'falta el nombre en el documento o en la cuenta' };
+  }
+
+  if (a.length === b.length && a.every((t, i) => t === b[i])) {
+    return { coincide: true, puntaje: 1, razon: 'el nombre es el mismo' };
+  }
+
+  // Emparejamiento sin orden: cada token se usa una sola vez.
+  const libres = b.slice();
+  let pares = 0;
+  let exactos = 0;
+  let peso = 0;
+  for (const t of a) {
+    let i = libres.findIndex((u) => u === t);
+    if (i !== -1) { exactos++; peso += 1; }
+    else {
+      i = libres.findIndex((u) => casanTokens(t, u));
+      /* Una inicial vale la mitad: «M. Fernández» puede ser María o Marcela.
+         Contarla entera daba puntaje 1 a un nombre que no se pudo confirmar. */
+      if (i !== -1) peso += 0.5;
+    }
+    if (i !== -1) { pares++; libres.splice(i, 1); }
+  }
+
+  const puntaje = (2 * peso) / (a.length + b.length);
+
+  if (pares === Math.min(a.length, b.length) && exactos === pares) {
+    const sobran = Math.abs(a.length - b.length);
+    if (sobran === 0) {
+      return { coincide: true, puntaje: 1, razon: 'el nombre es el mismo en otro orden' };
+    }
+    return {
+      coincide: true,
+      puntaje: Math.max(0.8, puntaje),
+      razon: `coinciden todos los nombres informados; a uno de los dos le faltan ${sobran}`
+    };
+  }
+
+  if (puntaje >= 0.5) {
+    return { coincide: false, puntaje, razon: 'el nombre se parece pero no es el mismo' };
+  }
+  return { coincide: false, puntaje, razon: 'el nombre es de otra persona' };
+}
+
+/* ------------------------------------------------------------------ *
+ * Números escritos con palabras
+ * ------------------------------------------------------------------ */
+
+const UNIDADES = {
+  CERO: 0, UN: 1, UNO: 1, UNA: 1, DOS: 2, TRES: 3, CUATRO: 4, CINCO: 5,
+  SEIS: 6, SIETE: 7, OCHO: 8, NUEVE: 9, DIEZ: 10, ONCE: 11, DOCE: 12,
+  TRECE: 13, CATORCE: 14, QUINCE: 15, DIECISEIS: 16, DIECISIETE: 17,
+  DIECIOCHO: 18, DIECINUEVE: 19, VEINTE: 20, VEINTIUNO: 21, VEINTIUN: 21,
+  VEINTIDOS: 22, VEINTITRES: 23, VEINTICUATRO: 24, VEINTICINCO: 25,
+  VEINTISEIS: 26, VEINTISIETE: 27, VEINTIOCHO: 28, VEINTINUEVE: 29,
+  TREINTA: 30, CUARENTA: 40, CINCUENTA: 50, SESENTA: 60, SETENTA: 70,
+  OCHENTA: 80, NOVENTA: 90
+};
+
+const CENTENAS = {
+  CIEN: 100, CIENTO: 100, DOSCIENTOS: 200, DOSCIENTAS: 200,
+  TRESCIENTOS: 300, TRESCIENTAS: 300, CUATROCIENTOS: 400, CUATROCIENTAS: 400,
+  QUINIENTOS: 500, QUINIENTAS: 500, SEISCIENTOS: 600, SEISCIENTAS: 600,
+  SETECIENTOS: 700, SETECIENTAS: 700, OCHOCIENTOS: 800, OCHOCIENTAS: 800,
+  NOVECIENTOS: 900, NOVECIENTAS: 900
+};
+
+/**
+ * Convierte un número escrito con palabras a cifra. Devuelve null si la frase
+ * no es un número.
+ *
+ * Hace falta porque la inscripción del Conservador no escribe cifras: dice
+ * «calle Los Olmos número trescientos quince» donde la persona escribe
+ * «Los Olmos 315». Cubre hasta 9999, que es todo lo que aparece en un número de
+ * calle o de departamento.
+ */
+export function numeroEnPalabras(frase) {
+  const ts = normalizar(frase).split(' ').filter(Boolean);
+  if (!ts.length) return null;
+  let total = 0;
+  let parcial = 0;
+  let vistos = 0;
+  for (const t of ts) {
+    if (t === 'MIL') {
+      total += (parcial || 1) * 1000;
+      parcial = 0;
+      vistos++;
+      continue;
+    }
+    if (t === 'Y') continue;
+    if (CENTENAS[t] !== undefined) { parcial += CENTENAS[t]; vistos++; continue; }
+    if (UNIDADES[t] !== undefined) { parcial += UNIDADES[t]; vistos++; continue; }
+    return null;                       // una palabra que no es número: no lo es
+  }
+  if (!vistos) return null;
+  return total + parcial;
+}
+
+/* ------------------------------------------------------------------ *
+ * Dirección
+ * ------------------------------------------------------------------ */
+
+/** Abreviaturas de vía que significan lo mismo. */
+const VIAS = [
+  [/^(AV|AVDA|AVE|AVENIDA)$/, 'AVENIDA'],
+  [/^(PJE|PSJE|PASAJE)$/, 'PASAJE'],
+  [/^(CL|CLL|CALLE)$/, 'CALLE'],
+  [/^(CAM|CAMINO)$/, 'CAMINO'],
+  [/^(SUBIDA|SUB)$/, 'SUBIDA']
+];
+
+/** Abreviaturas de unidad dentro del edificio. */
+const UNIDAD = [
+  [/^(DEPTO|DEPT|DPTO|DP|DEPARTAMENTO)$/, 'DEPARTAMENTO'],
+  [/^(OF|OFIC|OFICINA)$/, 'OFICINA'],
+  [/^(CASA|CS)$/, 'CASA'],
+  [/^(BOD|BODEGA)$/, 'BODEGA'],
+  [/^(EST|ESTAC|ESTACIONAMIENTO)$/, 'ESTACIONAMIENTO']
+];
+
+function canonico(token, tabla) {
+  for (const [re, valor] of tabla) if (re.test(token)) return valor;
+  return null;
+}
+
+/**
+ * Parte una dirección en vía, calle, número, unidad y comuna.
+ *
+ * Acepta tanto «Los Olmos 315, depto 712, Macul» como la forma del
+ * Conservador, «calle Los Olmos número trescientos quince ... Comuna de
+ * Macul», porque las dos entran al mismo cotejo.
+ */
+export function normalizarDireccion(entrada) {
+  /* La cuenta guarda la comuna en su propio campo y la escribe sin la palabra
+     «comuna», así que adivinarla del texto la dejaba siempre en null y el
+     cotejo daba por buena una dirección en otra comuna. Quien llama la pasa
+     aparte: `{ direccion, comuna }`. */
+  const esObjeto = entrada && typeof entrada === 'object';
+  const texto = esObjeto ? entrada.direccion : entrada;
+  const comunaDada = esObjeto ? normalizar(entrada.comuna) : '';
+
+  const t = normalizar(texto);
+  if (!t && !comunaDada) {
+    return { via: null, calle: null, numero: null, unidad: null, comuna: null, crudo: '' };
+  }
+
+  const comunaM = /COMUNA(?:\s+DE)?\s+([A-Z ]{3,40}?)(?:\s+(?:REGION|PROVINCIA|CHILE|COMUNA)\b|$)/.exec(t);
+  const comuna = comunaDada || (comunaM ? comunaM[1].trim() : null);
+
+  /* Lee un número a partir de una posición: en cifra, o en palabras tras
+     «NUMERO». Devuelve también dónde terminó, para seguir leyendo. */
+  const numeroDesde = (cola) => {
+    const cifra = /^\s*(?:N(?:UMERO|RO|°|º)?\.?\s*)?(\d{1,5})\b/.exec(cola);
+    if (cifra) return Number(cifra[1]);
+    const palabras = /^\s*N(?:UMERO|RO)?\.?\s+([A-Z ]{3,60}?)(?:\s+DEL?\s|\s+COMUNA\b|\s*,|$)/.exec(cola);
+    return palabras ? numeroEnPalabras(palabras[1]) : null;
+  };
+
+  // Unidad: «DEPARTAMENTO NUMERO CUATROCIENTOS CUATRO» o «DEPTO 404».
+  let unidad = null;
+  let finUnidad = -1;
+  for (const [re, nombre] of UNIDAD) {
+    const palabra = t.split(' ').find((x) => re.test(x));
+    if (!palabra) continue;
+    const i = t.indexOf(palabra);
+    const valor = numeroDesde(t.slice(i + palabra.length));
+    if (valor !== null) { unidad = { tipo: nombre, numero: valor }; finUnidad = i + palabra.length; break; }
+  }
+
+  // Vía y calle: lo que va entre la palabra de vía y el número.
+  let via = null;
+  let calle = null;
+  let trasCalle = null;
+  const palabras = t.split(' ');
+  for (let i = 0; i < palabras.length; i++) {
+    const v = canonico(palabras[i], VIAS);
+    if (!v) continue;
+    via = v;
+    const resto = palabras.slice(i + 1);
+    const corte = resto.findIndex((w) => /^\d/.test(w) || /^N(UMERO|RO)?\.?$/.test(w));
+    calle = (corte === -1 ? resto : resto.slice(0, corte)).join(' ').trim() || null;
+    trasCalle = corte === -1 ? '' : resto.slice(corte).join(' ');
+    break;
+  }
+  if (!calle) {
+    // Sin palabra de vía: la calle es lo que va antes del primer número.
+    const corte = palabras.findIndex((w) => /^\d/.test(w));
+    if (corte > 0) {
+      calle = palabras.slice(0, corte).join(' ');
+      trasCalle = palabras.slice(corte).join(' ');
+    }
+  }
+
+  /* El número de la calle es el que sigue al nombre de la calle, no el primero
+     del texto: la inscripción empieza por «Departamento número cuatrocientos
+     cuatro», y tomar ese dejaba la calle en el número del departamento y
+     hacía fallar el cotejo contra una dirección correcta. */
+  let numero = trasCalle !== null ? numeroDesde(trasCalle) : null;
+  if (numero === null && finUnidad !== -1) numero = numeroDesde(t.slice(finUnidad));
+  if (numero === null) {
+    const cifra = /(?:^|\s)(\d{1,5})(?=\s|,|$)/.exec(t);
+    if (cifra) numero = Number(cifra[1]);
+  }
+
+  // La calle puede haberse comido el tipo de unidad que la antecede.
+  if (calle) calle = calle.replace(/\b(DEL?|EDIFICIO|UBICADO|EN)\b/g, ' ').replace(/\s+/g, ' ').trim() || null;
+
+  return { via, calle: calle || null, numero, unidad, comuna, crudo: t };
+}
+
+/**
+ * Compara la dirección del documento con la que declara la cuenta.
+ *
+ * Lo que decide es calle + número + unidad; la comuna confirma. Una comuna
+ * distinta con la misma calle y número no es una coincidencia: hay una calle
+ * Los Alerces en media docena de comunas.
+ *
+ * Cada lado puede ser un texto o `{ direccion, comuna }`. Pasa la comuna
+ * aparte siempre que la tengas en su propio campo, que es el caso de la cuenta.
+ */
+export function cotejarDireccion(documento, cuenta) {
+  const a = normalizarDireccion(documento);
+  const b = normalizarDireccion(cuenta);
+  const detalle = { documento: a, cuenta: b };
+
+  if (!a.calle || !b.calle) {
+    return { coincide: null, razon: 'falta la calle en el documento o en la cuenta', ...detalle };
+  }
+
+  const nombreCalle = cotejarNombre(a.calle, b.calle);
+  const mismaCalle = nombreCalle.coincide === true;
+  const mismoNumero = a.numero !== null && b.numero !== null && a.numero === b.numero;
+  const mismaComuna = a.comuna && b.comuna ? cotejarNombre(a.comuna, b.comuna).coincide === true : null;
+
+  const unidadA = a.unidad ? a.unidad.numero : null;
+  const unidadB = b.unidad ? b.unidad.numero : null;
+  const mismaUnidad = unidadA !== null && unidadB !== null ? unidadA === unidadB : null;
+
+  if (!mismaCalle) return { coincide: false, razon: 'la calle es otra', ...detalle };
+  if (a.numero === null || b.numero === null) {
+    return { coincide: null, razon: 'falta el número de la calle', ...detalle };
+  }
+  if (!mismoNumero) return { coincide: false, razon: 'el número de la calle es otro', ...detalle };
+  if (mismaComuna === false) return { coincide: false, razon: 'la comuna es otra', ...detalle };
+  if (mismaUnidad === false) {
+    return { coincide: false, razon: 'es el mismo edificio pero otra unidad', ...detalle };
+  }
+
+  const faltas = [];
+  if (mismaComuna === null) faltas.push('la comuna');
+  if (mismaUnidad === null && (a.unidad || b.unidad)) faltas.push('el número de la unidad');
+  return {
+    coincide: true,
+    razon: faltas.length
+      ? 'coinciden calle y número; no se pudo comparar ' + faltas.join(' ni ')
+      : 'coinciden calle, número, unidad y comuna',
+    ...detalle
+  };
+}

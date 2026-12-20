@@ -1,0 +1,257 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import crypto from 'crypto';
+import zlib from 'zlib';
+import fs from 'fs';
+import path from 'path';
+import { examinarCertificadoCbr, fechaPdf, textoDeFlujos, leerCampos, leerInmueble } from './cbr-documento.js';
+
+/**
+ * Las pruebas arman los PDF a mano en vez de guardar un certificado de
+ * ejemplo en el repositorio, por dos razones: un certificado del Conservador
+ * trae el nombre, el RUT y el domicilio de una persona real, y un archivo de
+ * ejemplo tapa justo los casos raros que hay que probar.
+ *
+ * Lo que no se puede armar a mano es una firma válida: haría falta emitir un
+ * certificado X.509 y firmarlo, que es más código del que justifica una
+ * prueba. Así que el camino positivo —una firma que valida— se prueba contra
+ * un documento de verdad si está puesto en `server/lib/__fixtures__/`, que
+ * está fuera del control de versiones; si no está, esa prueba se salta y lo
+ * dice. Lo que sí se prueba siempre es lo que importa para la seguridad: que
+ * un documento sin firma, con la firma rota o con un resumen que no cuadra
+ * NUNCA salga como válido.
+ */
+
+/* ------------------------------------------------------------------ *
+ * Armado de PDF de prueba
+ * ------------------------------------------------------------------ */
+
+/** Un flujo Flate con los operadores de dibujo que lleva el texto. */
+function flujoDeTexto(lineas) {
+  const ops = lineas.map((l) => `BT /F1 10 Tf 1 0 0 1 50 700 Tm (${l}) Tj ET`).join('\n');
+  const z = zlib.deflateSync(Buffer.from(ops, 'latin1'));
+  return Buffer.concat([
+    Buffer.from(`4 0 obj\n<</Length ${z.length}/Filter/FlateDecode>>\nstream\n`, 'latin1'),
+    z,
+    Buffer.from('\nendstream\nendobj\n', 'latin1')
+  ]);
+}
+
+/**
+ * Arma un PDF con un diccionario de firma de verdad: el relleno hexadecimal en
+ * su sitio y el ByteRange apuntando a los bytes correctos. Si `der` es null,
+ * sale un PDF sin firma.
+ */
+function pdfDePrueba({ lineas = [], productor = 'itext-paulo-155', der = null, fecha = "D:20261029110619-03'00'" } = {}) {
+  const cabecera = Buffer.from('%PDF-1.4\n', 'latin1');
+  const texto = flujoDeTexto(lineas);
+  const meta = Buffer.from(`5 0 obj\n<</Producer (${productor})>>\nendobj\n`, 'latin1');
+
+  if (!der) {
+    return Buffer.concat([cabecera, texto, meta, Buffer.from('\n%%EOF\n', 'latin1')]);
+  }
+
+  // El relleno es el DER en hexadecimal más ceros, como lo escribe iText.
+  const hex = der.toString('hex') + '00'.repeat(32);
+  const antes = Buffer.concat([
+    cabecera, texto, meta,
+    Buffer.from(`6 0 obj\n<</Type/Sig/Filter/Adobe.PPKMS/SubFilter/adbe.pkcs7.sha1/M(${fecha})/ByteRange `, 'latin1')
+  ]);
+
+  /* El rango se escribe con ancho fijo para que escribirlo no mueva lo que
+     el propio rango mide. */
+  const rango = (a, b, c, d) => Buffer.from(`[${a} ${b} ${c} ${d}]`.padEnd(48, ' ') + '/Contents ', 'latin1');
+  const hueco = Buffer.from('<' + hex + '>', 'latin1');
+  const cola = Buffer.from('>>\nendobj\n%%EOF\n', 'latin1');
+
+  const b = antes.length + rango(0, 0, 0, 0).length;   // el '<' empieza aquí
+  const c = b + hueco.length;                          // justo después del '>'
+  const d = cola.length;
+  return Buffer.concat([antes, rango(0, b, c, d), hueco, cola]);
+}
+
+/* ------------------------------------------------------------------ *
+ * Codificador DER mínimo, para armar un PKCS#7 de prueba
+ * ------------------------------------------------------------------ */
+
+function der(tag, contenido) {
+  const c = Buffer.isBuffer(contenido) ? contenido : Buffer.concat(contenido);
+  let largo;
+  if (c.length < 0x80) largo = Buffer.from([c.length]);
+  else {
+    const n = [];
+    let v = c.length;
+    while (v > 0) { n.unshift(v & 0xff); v >>= 8; }
+    largo = Buffer.from([0x80 + n.length, ...n]);
+  }
+  return Buffer.concat([Buffer.from([tag]), largo, c]);
+}
+const SEQ = (...h) => der(0x30, h);
+const SET = (...h) => der(0x31, h);
+const CTX0 = (...h) => der(0xa0, h);
+const OCTET = (b) => der(0x04, b);
+const INT = (n) => der(0x02, Buffer.from([n]));
+const NULO = Buffer.from([0x05, 0x00]);
+const OID_SIGNED_DATA = Buffer.from('06092a864886f70d010702', 'hex');
+const OID_DATA = Buffer.from('06092a864886f70d010701', 'hex');
+const OID_SHA1 = Buffer.from('06052b0e03021a', 'hex');
+
+/** Un PKCS#7 SignedData con el resumen que se le pida y sin certificados. */
+function pkcs7(resumen) {
+  return der(0x30, [
+    OID_SIGNED_DATA,
+    CTX0(SEQ(
+      INT(1),
+      SET(SEQ(OID_SHA1, NULO)),
+      SEQ(OID_DATA, CTX0(OCTET(resumen)))
+    ))
+  ]);
+}
+
+/* ------------------------------------------------------------------ *
+ * Pruebas
+ * ------------------------------------------------------------------ */
+
+test('un PDF sin firma nunca sale como válido', () => {
+  const buf = pdfDePrueba({ lineas: ['Código de verificación: cpv1915580-1'] });
+  const r = examinarCertificadoCbr(buf);
+  assert.equal(r.ok, true);
+  assert.equal(r.firma.presente, false);
+  assert.equal(r.firma.valida, false);
+  assert.ok(r.señales.some((s) => /no trae ninguna firma/.test(s)));
+});
+
+test('un productor de editor de texto queda señalado, venga en UTF-16 o no', () => {
+  // Word escribe el productor en UTF-16BE con marca de orden.
+  const utf16 = Buffer.concat([Buffer.from([0xfe, 0xff]), Buffer.from('Microsoft Word', 'utf16le').swap16()]);
+  const buf = pdfDePrueba({ productor: utf16.toString('latin1') });
+  const r = examinarCertificadoCbr(buf);
+  assert.match(r.metadatos.productor, /Microsoft Word/);
+  assert.ok(r.señales.some((s) => /editor de texto/.test(s)));
+});
+
+test('el resumen firmado tiene que ser el del archivo', () => {
+  /* Lo decisivo: si el resumen del PKCS#7 no es el de los bytes del archivo,
+     la firma no vale, por más bien formado que venga el bloque. Es lo que
+     hace imposible editar un documento firmado y conservar la firma. */
+  const buf = pdfDePrueba({ der: pkcs7(crypto.createHash('sha1').update('otra cosa').digest()) });
+  const r = examinarCertificadoCbr(buf);
+  assert.equal(r.firma.presente, true);
+  assert.equal(r.firma.valida, false);
+  assert.match(r.firma.razon, /resumen firmado no corresponde/);
+});
+
+test('con el resumen correcto pero sin certificados tampoco vale', () => {
+  // Primero se arma para saber qué bytes se firman, y luego se firma de verdad.
+  const molde = pdfDePrueba({ der: pkcs7(Buffer.alloc(20)) });
+  const m = /\/ByteRange\s*\[(\d+) (\d+) (\d+) (\d+)\]/.exec(molde.toString('latin1'));
+  const [, a, b, c, d] = m.map(Number);
+  const firmado = Buffer.concat([molde.subarray(a, a + b), molde.subarray(c, c + d)]);
+  const resumen = crypto.createHash('sha1').update(firmado).digest();
+  const buf = pdfDePrueba({ der: pkcs7(resumen) });
+
+  const r = examinarCertificadoCbr(buf);
+  assert.equal(r.firma.valida, false, 'sin certificado no hay con qué verificar nada');
+  assert.match(r.firma.razon, /no trae certificados/);
+});
+
+test('una entrada que no es un PDF se rechaza sin reventar', () => {
+  assert.equal(examinarCertificadoCbr(Buffer.from('hola')).ok, false);
+  assert.equal(examinarCertificadoCbr(Buffer.alloc(0)).ok, false);
+  assert.equal(examinarCertificadoCbr(null).ok, false);
+  assert.equal(examinarCertificadoCbr(Buffer.from('%PDF-1.4 y nada más')).ok, true);
+});
+
+test('un PDF corrupto no lanza', () => {
+  const buf = Buffer.concat([
+    Buffer.from('%PDF-1.4\n7 0 obj\n<</Length 9999/Filter/FlateDecode>>\nstream\n', 'latin1'),
+    crypto.randomBytes(200),
+    Buffer.from('\nendstream\n/ByteRange [0 10 99999 10]\n%%EOF', 'latin1')
+  ]);
+  const r = examinarCertificadoCbr(buf);
+  assert.equal(r.ok, true);
+  assert.equal(r.firma.valida, false);
+});
+
+test('la fecha del diccionario de firma se lee como ISO', () => {
+  assert.equal(fechaPdf("D:20261029110619-03'00'"), '2026-10-29T14:06:19.000Z');
+  assert.equal(fechaPdf('D:20261029110619Z'), '2026-10-29T11:06:19.000Z');
+  assert.equal(fechaPdf('cualquier cosa'), null);
+  assert.equal(fechaPdf(null), null);
+});
+
+test('los campos se leen aunque el editor parta la línea', () => {
+  /* Word reparte una línea entre varios operadores: «cpv1915580» en uno y
+     «-1» en el siguiente. Leer solo el primero daba un código a medias, que
+     no sirve para consultarle nada al Conservador. */
+  const partido = 'Código de verificación: cpv1915580\n-1\nCarátula 26301824\n' +
+                  'Rol de avalúo número 1334\n-591';
+  const campos = leerCampos(partido);
+  assert.equal(campos.codigoVerificacion, 'cpv1915580-1');
+  assert.equal(campos.caratula, '26301824');
+  assert.equal(campos.rolAvaluo, '1334-591');
+});
+
+test('el texto se saca de los operadores Tj y de los arreglos TJ', () => {
+  // El cuerpo de la inscripción va letra por letra en un arreglo TJ.
+  const ops = 'BT [(O)0.37(l)0.37(m)0.37(o)0.37(s)] TJ ET';
+  const z = zlib.deflateSync(Buffer.from(ops, 'latin1'));
+  const buf = Buffer.concat([
+    Buffer.from('%PDF-1.4\n1 0 obj\n<</Length 1/Filter/FlateDecode>>\nstream\n', 'latin1'),
+    z,
+    Buffer.from('\nendstream\nendobj\n%%EOF', 'latin1')
+  ]);
+  assert.match(textoDeFlujos(buf), /Olmos/);
+});
+
+test('la inscripción entrega titular, RUT e inmueble', () => {
+  const texto = 'Santiago, treinta y uno de agosto del año dos mil veintiséis .- ' +
+    'Doña JUANA ANDREA PÉREZ MUÑOZ, C.I. 15.432.876- 9, soltera, de este ' +
+    'domicilio , es dueña del inmueble que corresponde a: Departamento número ' +
+    'setecientos doce del cuarto piso, del Edificio ubicado en calle Los Olmos ' +
+    'número trescientos quince, Comuna de Macul, Región Metropolitana, de ' +
+    'acuerdo al plano archivado bajo el número 4910';
+  const i = leerInmueble(texto);
+  assert.equal(i.titular, 'JUANA ANDREA PÉREZ MUÑOZ');
+  // El salto de línea dentro del RUT no debe partirlo.
+  assert.equal(i.rut, '15432876-9');
+  assert.match(i.inmueble, /calle Los Olmos número trescientos quince/);
+});
+
+test('sin firma válida la inscripción no se entrega como dato', () => {
+  const buf = pdfDePrueba({
+    lineas: ['Doña ROSA ELENA SOTO CARRASCO, C.I. 18.765.432-7, casada, de este domicilio , es dueña del inmueble que corresponde a: calle Los Olmos número trescientos quince, Comuna de Macul, Región Metropolitana']
+  });
+  const r = examinarCertificadoCbr(buf);
+  /* Lo que dice un documento sin firma válida es lo que quiso quien lo editó.
+     Cotejarlo contra la cuenta sería darle crédito a la falsificación. */
+  assert.equal(r.inscripcion.titular, null);
+  assert.ok(r.inscripcionSinVerificar, 'pero sí se muestra aparte, para poder revisar qué cambió');
+});
+
+/* ------------------------------------------------------------------ *
+ * Camino positivo, solo si hay un documento de verdad a mano
+ * ------------------------------------------------------------------ */
+
+const CARPETA = path.join(import.meta.dirname, '__fixtures__');
+const FIRMADO = path.join(CARPETA, 'cbr-firmado.pdf');
+
+test('un certificado firmado de verdad valida de punta a punta', { skip: !fs.existsSync(FIRMADO) && 'falta server/lib/__fixtures__/cbr-firmado.pdf (fuera del control de versiones)' }, () => {
+  const r = examinarCertificadoCbr(fs.readFileSync(FIRMADO));
+  assert.equal(r.firma.presente, true);
+  assert.equal(r.firma.valida, true, r.firma.razon || '');
+  assert.equal(r.firma.cubreTodoElArchivo, true);
+  assert.match(r.firma.firmante.correo, /@conservador\.cl$/);
+  assert.ok(r.campos.codigoVerificacion, 'tiene que traer código de verificación');
+  assert.ok(r.inscripcion.titular, 'con la firma válida sí se entrega la inscripción');
+  assert.equal(r.firma.cadenaVerificada, false, 'la cadena sigue sin comprobarse');
+});
+
+test('un certificado de verdad al que se le cambia un byte deja de validar', { skip: !fs.existsSync(FIRMADO) && 'falta el documento de ejemplo' }, () => {
+  const buf = Buffer.from(fs.readFileSync(FIRMADO));
+  // Un byte dentro del rango firmado, lejos del relleno de la firma.
+  buf[1000] = buf[1000] ^ 0xff;
+  const r = examinarCertificadoCbr(buf);
+  assert.equal(r.firma.valida, false);
+  assert.match(r.firma.razon, /resumen firmado no corresponde/);
+});
