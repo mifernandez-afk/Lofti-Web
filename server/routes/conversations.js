@@ -27,8 +27,14 @@ router.post('/', requireAuth, async (req, res) => {
       return res.status(400).json({ error: 'Mensaje requerido' });
     }
 
-    const property = await prisma.property.findUnique({
-      where: { id: propId },
+    /* Solo lo publicado, como GET /api/properties/:id. Sin este filtro, y como
+       los id son correlativos, abrir una conversación contra un id cualquiera
+       devolvía después el título, la comuna y la dirección de borradores que su
+       dueño todavía no publica, porque requireConversationAccess autoriza por
+       initiatorId, que lo puso el propio llamante. 404 y no 400, para no
+       delatar que el borrador existe. */
+    const property = await prisma.property.findFirst({
+      where: { id: propId, available: true },
       select: { id: true, ownerId: true }
     });
     if (!property) return res.status(404).json({ error: 'Propiedad no encontrada' });

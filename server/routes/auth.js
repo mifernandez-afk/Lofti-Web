@@ -124,14 +124,15 @@ router.post('/logout', (req, res) => {
   });
 });
 
-router.get('/me', async (req, res) => {
-  if (!req.session.userId) {
-    return res.status(401).json({ error: 'No autenticado' });
-  }
-
+/* requireAuth, como todas las demás rutas autenticadas: ahí vive la
+   comparación de passwordChangedAt con authAt. Sin él, una cookie anterior a
+   un restablecimiento de contraseña seguía devolviendo el perfil de la cuenta
+   mientras durara, que son siete días; reset-password no destruye ninguna
+   sesión, así que ese es justo el caso donde todas deberían dejar de valer. */
+router.get('/me', requireAuth, async (req, res) => {
   try {
     const user = await prisma.user.findUnique({
-      where: { id: req.session.userId },
+      where: { id: req.userId },
       select: { id: true, email: true, name: true, role: true, roles: true, verified: true, phone: true, createdAt: true }
     });
 
