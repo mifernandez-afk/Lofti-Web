@@ -3589,7 +3589,18 @@ main, section, article { min-width: 0; }
 .camino--sin-ilu { align-content: start; }
 
 /* ── Recorrido de ocho estaciones ── */
+/* Estas reglas estaban a medias: quedaban `.recorrido` y `.estaciones`, y de las
+   fichas solo la rejilla, sin la ficha misma ni su numero. El marcado que las
+   usaba salio de la portada en 91af0e3 y la hoja se quedo con el esqueleto. */
 .recorrido { padding: clamp(40px, 6vw, 80px) 0; background: var(--surface); }
+.recorrido-title {
+  font: 600 clamp(1.5rem, 2.6vw, 1.875rem)/1.25 var(--sans);
+  color: var(--ink); margin: 0 0 8px;
+}
+.recorrido-sub {
+  font: 400 1rem/1.6 var(--sans); color: var(--muted);
+  margin: 0 0 clamp(24px, 3vw, 36px); max-width: 60ch;
+}
 .estaciones {
   list-style: none; margin: 0; padding: 0;
   display: grid; gap: clamp(16px, 2.4vw, 24px);
@@ -3597,11 +3608,46 @@ main, section, article { min-width: 0; }
 @media (min-width: 860px) {
   .estaciones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.estacion {
+  position: relative; min-width: 0;
+  padding: clamp(18px, 2.2vw, 24px) clamp(18px, 2.2vw, 24px) clamp(18px, 2.2vw, 24px) 60px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+.estacion-n {
+  position: absolute; left: clamp(18px, 2.2vw, 24px); top: clamp(18px, 2.2vw, 24px);
+  width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--brand); color: #fff;
+  font: 600 .875rem/1 var(--sans); font-variant-numeric: tabular-nums;
+}
+.estacion-h { margin: 0 0 6px; font: 600 1.0625rem/1.35 var(--sans); color: var(--ink); }
+.estacion-p { margin: 0; font: 400 .9375rem/1.6 var(--sans); color: var(--muted); }
+.estacion-ilu {
+  width: 100%; height: auto; display: block;
+  margin-top: 14px; border-radius: var(--r);
+}
+/* Siete de las ocho ilustraciones son bandas apaisadas de 1024x438 y llenan el
+   ancho de la ficha sin crecer. La entrega de llaves es un retrato de 1120x1400:
+   al mismo ancho medía 460 de alto y dejaba su ficha en 598 px contra los 267 de
+   las demás, arrastrando además a su compañera de fila, porque en una rejilla
+   las dos celdas de una fila comparten alto. Aquí el retrato se mide por sí
+   mismo y no por la columna. */
+.estacion-ilu--retrato { width: auto; max-width: 100%; height: 200px; }
+.recorrido-pie { margin: clamp(24px, 3vw, 32px) 0 0; }
+.recorrido-pie .btn { min-height: 48px; }
 
 /* En celular el recorrido es una narrativa vertical: una linea une las
    estaciones, de modo que se lea como un camino y no como ocho fichas sueltas. */
 @media (max-width: 859px) {
   .estaciones { position: relative; }
+  .estacion::before {
+    content: ""; position: absolute;
+    left: 31px; top: -24px; width: 2px; height: 24px;
+    background: var(--line-strong);
+  }
+  .estacion:first-child::before { display: none; }
 }
 
 /* ═══════════════ V7-4: recorrido de fotografías por ambiente ═══════════════ */

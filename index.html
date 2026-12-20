@@ -17,7 +17,7 @@
 <link rel="canonical" href="https://www.loftichile.cl/">
 <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=1">
-<link rel="stylesheet" href="styles.css?v=63">
+<link rel="stylesheet" href="styles.css?v=64">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Lofti","url":"https://www.loftichile.cl","description":"Plataforma de arriendo urbano en Santiago de Chile"}</script>
 </head>
@@ -110,6 +110,85 @@
     </div>
     <div class="carrusel-pista" tabindex="0" role="group" aria-label="Viviendas recién publicadas, lista desplazable"></div>
     <p class="carrusel-nota">Viviendas de demostración. No corresponden a inmuebles reales.</p>
+  </section>
+
+
+  <!-- Tercera seccion de la portada, la que CLAUDE.md describe y el marcado no
+       tenia. Estuvo aqui hasta 91af0e3, que rehizo la portada y se la llevo
+       junto con la de los caminos; los caminos siguen en el hero, como las dos
+       vias de `.hero-vias` mas la accion principal, pero el recorrido no quedo
+       en ninguna parte. Vuelve tal como estaba, con sus ocho estaciones y las
+       cuatro ilustraciones del elenco aprobado.
+
+       Va despues del carrusel: quien llega busca vivienda, y el carrusel
+       responde a eso antes de explicar el procedimiento. -->
+  <section class="recorrido" aria-labelledby="recorrido-title">
+    <div class="shell">
+      <h2 class="recorrido-title" id="recorrido-title">De buscar a vivir, paso a paso</h2>
+      <p class="recorrido-sub">Ocho momentos. Lofti acompaña todos, y en ninguno es parte
+        del contrato de arriendo.</p>
+
+      <ol class="estaciones">
+        <li class="estacion">
+          <span class="estacion-n" aria-hidden="true">1</span>
+          <h3 class="estacion-h">Encuentra una vivienda</h3>
+          <p class="estacion-p">Busca por comuna y por el total mensual, con gastos comunes.</p>
+        </li>
+        <li class="estacion">
+          <span class="estacion-n" aria-hidden="true">2</span>
+          <h3 class="estacion-h">Conoce a la otra persona</h3>
+          <p class="estacion-p">Escriban por la plataforma. Queda registro de lo conversado.</p>
+        </li>
+        <li class="estacion">
+          <span class="estacion-n" aria-hidden="true">3</span>
+          <h3 class="estacion-h">Visita el departamento</h3>
+          <p class="estacion-p">Propongan día y hora, confirmen o reprogramen sin perderse mensajes.</p>
+        </li>
+        <li class="estacion estacion--con-ilu">
+          <span class="estacion-n" aria-hidden="true">4</span>
+          <h3 class="estacion-h">Acuerden las condiciones</h3>
+          <p class="estacion-p">Renta, plazo, garantía y quién paga qué. Por escrito antes de firmar.</p>
+          <img class="estacion-ilu" src="img/como-funciona/02-acuerdos-parque.webp"
+               width="1024" height="360" loading="lazy" decoding="async"
+               alt="Dos personas conversan las condiciones del arriendo en un parque">
+        </li>
+        <li class="estacion estacion--con-ilu">
+          <span class="estacion-n" aria-hidden="true">5</span>
+          <h3 class="estacion-h">Firmen digitalmente</h3>
+          <p class="estacion-p">El contrato lo firman propietario y arrendatario. Lofti no es parte.</p>
+          <img class="estacion-ilu" src="img/como-funciona/03-contrato-digital.webp"
+               width="1024" height="332" loading="lazy" decoding="async"
+               alt="Una pareja revisa su contrato digital en casa">
+        </li>
+        <li class="estacion estacion--con-ilu">
+          <span class="estacion-n" aria-hidden="true">6</span>
+          <h3 class="estacion-h">Registren la entrega</h3>
+          <p class="estacion-p">Fotografías de cada ambiente y acta de entrega, para que al salir
+            nadie discuta de memoria.</p>
+          <img class="estacion-ilu estacion-ilu--retrato" src="img/lofti-editorial/entrega_de_llaves.webp"
+               width="1120" height="1400" loading="lazy" decoding="async"
+               alt="Entrega de llaves entre el propietario y quien llega a vivir">
+        </li>
+        <li class="estacion">
+          <span class="estacion-n" aria-hidden="true">7</span>
+          <h3 class="estacion-h">Administren el arriendo</h3>
+          <p class="estacion-p">El pago mensual, los comprobantes, las reparaciones y los documentos,
+            en un solo lugar.</p>
+        </li>
+        <li class="estacion estacion--con-ilu">
+          <span class="estacion-n" aria-hidden="true">8</span>
+          <h3 class="estacion-h">Disfruten su nuevo hogar</h3>
+          <p class="estacion-p">Que la parte administrativa deje de ocupar espacio.</p>
+          <img class="estacion-ilu" src="img/como-funciona/04-nuevo-hogar.webp"
+               width="1024" height="386" loading="lazy" decoding="async"
+               alt="Una familia instalada en el living de su nueva vivienda">
+        </li>
+      </ol>
+
+      <p class="recorrido-pie">
+        <a class="btn btn-ghost" href="como-funciona.html">Ver cómo funciona en detalle</a>
+      </p>
+    </div>
   </section>
 
 </main>
