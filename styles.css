@@ -1651,7 +1651,10 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
 .v15-method .h2 { text-align: left; margin: 0 0 12px; max-width: none; }
 .v15-method-layout {
   display: grid;
-  grid-template-columns: minmax(0, 2.3fr) minmax(160px, 1fr);
+  /* La segunda columna se mide por el dibujo y no al revés: con `1fr` sobraba
+     ancho a los lados de una figura estrecha, y el personaje quedaba flotando
+     en un hueco en vez de acompañar al texto. */
+  grid-template-columns: minmax(0, 2.3fr) auto;
   grid-template-areas:
     "title   visual"
     "body    visual"
@@ -1670,8 +1673,15 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
 .v15-method-attribution h3 { font: 500 1rem/1.4 var(--sans); color: var(--ink); margin: 0 0 8px; }
 .v15-method-attribution p { font: 400 .9375rem/1.6 var(--sans); color: var(--ink); margin: 0; }
 .v15-method-attribution strong { font-weight: 600; color: var(--brand); }
-.v15-method-visual { grid-area: visual; display: grid; place-items: start center; padding-top: 8px; }
-.v15-method-visual img { width: auto; height: clamp(180px, 20vw, 240px); object-fit: contain; }
+/* Centrado contra el texto, no anclado arriba. El dibujo ocupa las cinco
+   filas del bloque; pegado al borde superior dejaba un vacío creciente bajo
+   él a medida que la bibliografía se abría. */
+.v15-method-visual { grid-area: visual; display: grid; place-items: center; }
+/* Damián es un retrato de 887x1774, uno a dos. Con el alto anterior salía de
+   102 px de ancho: a ese tamaño no es una ilustración, es una calcomanía.
+   El alto se acerca al del bloque de texto para que las dos columnas
+   terminen juntas. */
+.v15-method-visual img { width: auto; height: clamp(220px, 30vw, 340px); object-fit: contain; }
 .v15-method-disclaimer { grid-area: discl; font: 400 .8125rem/1.5 var(--sans); color: var(--text-muted); margin-top: 20px; }
 .v15-biblio { grid-area: biblio; max-width: none; margin: 0; background: var(--hover-soft); border: 1px solid var(--line-soft); border-radius: 12px; text-align: left; }
 @media (max-width: 768px) {

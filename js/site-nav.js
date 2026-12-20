@@ -115,11 +115,18 @@
      tenía en la barra: estando en dashboard.html —su propia página— ningún
      enlace quedaba marcado, así que el menú no decía dónde estabas. La barra
      inferior del móvil sí lo traía, y con el mismo nombre. */
+  /* Contratos y Pagos estaban solo del lado del propietario, y el inquilino
+     es quien firma el contrato y quien paga todos los meses. Las dos paginas
+     ya distinguen el rol por dentro: historial-pagos dice «Por pagar» y
+     «Pagado en total» en vez de «Por recibir» y «Recibido en total». Estaban
+     listas para el y la barra no las ofrecia. */
   var TENANT_LINKS = [
     { href: 'dashboard.html', label: 'Mi hogar' },
     { href: 'vivienda.html', label: 'Buscar vivienda' },
     { href: 'guardados.html', label: 'Guardados' },
     { href: 'negociacion.html', label: 'Postulaciones' },
+    { href: 'contratos.html', label: 'Contratos' },
+    { href: 'historial-pagos.html', label: 'Pagos' },
     { href: 'companeros.html', label: 'Arrendar juntos' }
   ];
   var OWNER_LINKS = [
@@ -218,17 +225,22 @@
     accountMenu = el('div', { className: 'nav-drop-menu nav-account-menu' });
 
     /* Primera entrada: el panel que corresponde al perfil. §8 */
+    /* Una direccion, un nombre. `dashboard.html` se llamaba «Mis propiedades»
+       en la barra y «Mi panel» aqui, a la misma persona y en la misma
+       pantalla; `contratos.html` era «Contratos» arriba y «Contrato y
+       documentos» aqui; `historial-pagos.html`, «Cobros» y «Cobros y
+       liquidaciones». Tres nombres para las mismas tres paginas, y de ahi
+       la sensacion de que el menu del inquilino, el del propietario y el
+       publico son sitios distintos.
+
+       Contratos y pagos ya no se repiten: desde ahora estan en la barra para
+       los dos roles, que es donde se buscan. Aqui queda lo que es de la
+       cuenta y no del arriendo. */
     var accountItems = isOwner ? [
-      { href: 'dashboard.html', label: 'Mi panel' },
       { href: 'publicar.html', label: 'Publicar propiedad' },
-      { href: 'contratos.html', label: 'Contratos' },
-      { href: 'historial-pagos.html', label: 'Cobros y liquidaciones' },
       { href: 'perfil.html', label: 'Mi perfil' },
       { href: 'como-funciona.html', label: 'Cómo funciona' }
     ] : [
-      { href: 'dashboard.html', label: 'Mi hogar' },
-      { href: 'contratos.html', label: 'Contrato y documentos' },
-      { href: 'historial-pagos.html', label: 'Historial de pagos' },
       { href: 'perfil.html', label: 'Mi perfil' },
       { href: 'como-funciona.html', label: 'Cómo funciona' }
     ];
@@ -293,10 +305,10 @@
      de la paleta: no hay colores nuevos. */
   var SECCIONES = hasRole
     ? [
-        /* El título dice lo que la sección contiene. Al inquilino esta le trae
-           la búsqueda y las postulaciones; su arriendo —hogar, contrato,
-           pagos— está en la segunda. Llamarla «Mi arriendo» dejaba las dos
-           etiquetas cambiadas respecto de su contenido. */
+        /* El título dice lo que la sección contiene: los mismos enlaces de la
+           barra de escritorio, ni uno más ni con otro nombre. La segunda
+           sección guarda lo de la cuenta. Antes esta traía la búsqueda y la
+           segunda el arriendo, pero contrato y pagos subieron a la barra. */
         { titulo: isOwner ? 'Mis propiedades' : 'Buscar y postular', tono: 'var(--brand)',
           items: mainLinks.concat([
             { href: 'mensajes.html', label: countLabel('Mensajes', unread.messages) },
