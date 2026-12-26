@@ -258,8 +258,31 @@
     return '<dt>' + esc(label) + '</dt><dd>' + esc(value || '—') + '</dd>';
   }
 
+  /* En qué paso se quedó. Los campos ya volvían del borrador, pero el
+     asistente arrancaba siempre en el primero, así que quien iba por el
+     cuarto tenía que pulsar «Continuar» tres veces para llegar a donde
+     estaba. Va aparte del borrador y no dentro de la propiedad: el paso es
+     de la pantalla, no del inmueble. Lleva el id del borrador para no
+     devolver a nadie al paso cuatro de otro aviso. */
+  var CLAVE_PASO = 'lofti.publicar.paso.v1';
+
+  function recordarPaso(n) {
+    if (!draftId) return;
+    try { localStorage.setItem(CLAVE_PASO, JSON.stringify({ id: draftId, paso: n })); } catch (e) {}
+  }
+
+  function pasoRecordado() {
+    try {
+      var g = JSON.parse(localStorage.getItem(CLAVE_PASO) || 'null');
+      if (!g || g.id !== draftId) return 1;
+      var n = Number(g.paso);
+      return n >= 1 && n <= LAST ? n : 1;
+    } catch (e) { return 1; }
+  }
+
   function show(n) {
     step = n;
+    recordarPaso(n);
     Array.prototype.forEach.call(document.querySelectorAll('.pub-step'), function (fs) {
       fs.hidden = Number(fs.dataset.step) !== n;
     });
@@ -346,11 +369,12 @@
       });
     });
     if (savedEl) savedEl.textContent = 'Retomamos tu borrador';
+    return pasoRecordado();
   }
 
-  resume();
+  var pasoInicial = resume() || 1;
   /* Al retomar un borrador el enlace tiene que apuntar ya a sus fotografías,
      y el estado decir cuántas faltan sin tener que pulsar nada. */
   refrescarEnlaceDeFotos();
-  show(1);
+  show(pasoInicial);
 })();

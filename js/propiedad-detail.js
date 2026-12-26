@@ -207,7 +207,7 @@
 
   function actionsBlock(st, rented, mine) {
     if (mine || rented) {
-      return '<div class="prop-page-actions"><a class="btn btn-ghost" href="vivienda.html">Ver otras viviendas</a></div>';
+      return '<div class="prop-page-actions prop-page-actions--sola"><a class="btn btn-ghost" href="vivienda.html">Ver otras viviendas</a></div>';
     }
     var canApply = !st || !st.application || st.application.status === 'app_rejected';
     var html = '<div class="prop-page-actions">';

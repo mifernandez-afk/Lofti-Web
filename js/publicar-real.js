@@ -22,7 +22,32 @@
   'use strict';
 
   var SESSION = window.LOFTI_SESSION;
-  if (!SESSION || typeof SESSION.isReal !== 'function' || !SESSION.isReal()) return;
+  /* El cartel que faltaba. Aquí puede correr el servidor, pero quien entró
+     con la clave DEMO está en el asistente de la demostración, que nunca
+     pide el certificado del Conservador: es esta otra pantalla. Sin esto, la
+     única pista de que hay que salir y volver a entrar con otra clave estaba
+     en la cabeza de quien lo programó.
+
+     Solo donde el modo real es posible. En loftichile.cl no aparece, porque
+     allí no hay servidor y mandar a nadie a una clave que no abre nada sería
+     peor que callar. */
+  function cartelDeModoDemo() {
+    if (!SESSION || typeof SESSION.hostPermitido !== 'function' || !SESSION.hostPermitido()) return;
+    var form = document.getElementById('pub-form');
+    if (!form || document.getElementById('pub-pista-real')) return;
+    var p = document.createElement('p');
+    p.id = 'pub-pista-real';
+    p.className = 'pub-aviso';
+    p.innerHTML = 'Estás en la demostración y aquí no se sube ningún documento. '
+      + 'Para acreditar que el inmueble es tuyo con el certificado del Conservador, '
+      + '<a href="puerta.html">vuelve a la puerta</a> y entra con la clave <strong>LOCAL</strong>.';
+    form.parentNode.insertBefore(p, form);
+  }
+
+  if (!SESSION || typeof SESSION.isReal !== 'function' || !SESSION.isReal()) {
+    cartelDeModoDemo();
+    return;
+  }
 
   var form = document.getElementById('pub-form');
   if (!form) return;
