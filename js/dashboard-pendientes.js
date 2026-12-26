@@ -49,6 +49,14 @@
     return Math.round((t - hoy.getTime()) / DIA);
   }
 
+  /* «el jueves 8 de enero», no «2027-01-08». La fecha se lee en voz alta,
+     no se teclea. */
+  function fechaLegible(fechaIso) {
+    var t = new Date(fechaIso);
+    if (isNaN(t.getTime())) return String(fechaIso || '');
+    return t.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+
   function cuando(d) {
     if (d === null) return '';
     if (d < 0) return d === -1 ? 'venció ayer' : 'venció hace ' + Math.abs(d) + ' días';
@@ -81,6 +89,27 @@
     /* Visitas agendadas que ocurren pronto. En esta máquina de estados
        «scheduled» ya es la visita acordada: sus únicas salidas son «done» y
        «cancelled». La fecha es `at` y la hora `time`. */
+    /* Visitas pedidas y sin responder. Las ve el propietario, que es quien
+       tiene que abrir la puerta: mientras no conteste, el inquilino no sabe
+       si va o no va. Por eso van primero. */
+    (SERVICE.myVisits ? SERVICE.myVisits() : []).forEach(function (v) {
+      if (v.status !== 'requested') return;
+      if (v.ownerId !== (SESSION && SESSION.userId && SESSION.userId())) return;
+      var pr = v.propertyId && SERVICE.property ? SERVICE.property(v.propertyId) : null;
+      var quien = v.tenantId && SERVICE.user ? SERVICE.user(v.tenantId) : null;
+      out.push({
+        urgencia: 1,
+        tono: 'atencion',
+        texto: (quien && quien.name ? quien.name : 'Alguien') + ' pide visitar '
+          + (pr && pr.titulo ? pr.titulo : 'tu propiedad') + ' el ' + fechaLegible(v.at)
+          + (v.time ? ' a las ' + v.time : '') + '.',
+        botones: [
+          { texto: 'Aceptar', visita: v.id, estado: 'scheduled' },
+          { texto: 'Rechazar', visita: v.id, estado: 'declined' }
+        ]
+      });
+    });
+
     (SERVICE.myVisits ? SERVICE.myVisits() : []).forEach(function (v) {
       if (v.status !== 'scheduled') return;
       var d = dias(v.at);
@@ -223,13 +252,38 @@
       return '<li class="dash-pend-item dash-pend-item--' + (it.tono || 'atencion')
         + (it.urgencia === 0 ? ' is-late' : '') + '">'
         + '<span class="dash-pend-text">' + esc(it.texto) + '</span>'
-        + '<a class="dash-pend-go" href="' + esc(it.href) + '">' + esc(it.accion) + '</a>'
+        + (it.botones
+            ? '<span class="dash-pend-botones">' + it.botones.map(function (b) {
+                return '<button type="button" class="btn btn-sm '
+                  + (b.estado === 'scheduled' ? 'btn-brand' : 'btn-ghost')
+                  + '" data-visita="' + esc(b.visita) + '" data-estado="' + esc(b.estado) + '">'
+                  + esc(b.texto) + '</button>';
+              }).join('') + '</span>'
+            : '<a class="dash-pend-go" href="' + esc(it.href) + '">' + esc(it.accion) + '</a>')
         + '</li>';
     }).join('');
 
     colocar();
     resumir(items.length);
   }
+
+  /* Aceptar o rechazar sin salir del panel: la respuesta a «¿puede venir
+     el jueves?» es una palabra, no una pantalla aparte. */
+  lista.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-visita]');
+    if (!b) return;
+    var r = SERVICE.setVisitStatus(b.dataset.visita, b.dataset.estado);
+    if (!r || !r.ok) {
+      if (typeof loftiToast === 'function') loftiToast((r && r.error) || 'No se pudo responder la visita', 3000);
+      return;
+    }
+    if (typeof loftiToast === 'function') {
+      loftiToast(b.dataset.estado === 'scheduled'
+        ? 'Visita aceptada. Queda en la agenda de los dos.'
+        : 'Visita rechazada. Avisamos a quien la pidió.', 3000);
+    }
+    pintar();
+  });
 
   pintar();
   /* El panel pinta sus columnas de forma asíncrona: si #dash-col-a aún no

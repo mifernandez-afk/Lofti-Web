@@ -263,7 +263,11 @@ var LOFTI_DEMO_FIXTURES = (function () {
         { id: 'v-1', propertyId: 1, tenantId: 'u-tenant-1', ownerId: 'u-owner-2',
           status: 'scheduled', at: iso(addDays(now, 3)), time: '18:30' },
         { id: 'v-2', propertyId: 21, tenantId: 'u-tenant-2', ownerId: 'u-owner-1',
-          status: 'scheduled', at: iso(addDays(now, 2)), time: '12:00' }
+          status: 'scheduled', at: iso(addDays(now, 2)), time: '12:00' },
+        /* Pedida y sin responder: es la que le pone al propietario el
+           «Aceptar o rechazar» en lo que necesita su atención. */
+        { id: 'v-3', propertyId: 21, tenantId: 'u-tenant-3', ownerId: 'u-owner-1',
+          status: 'requested', at: iso(addDays(now, 4)), time: '17:00' }
       ],
       negotiations: [
         { id: 'neg-1', applicationId: 'app-2', propertyId: 21, tenantId: 'u-tenant-1', ownerId: 'u-owner-1',

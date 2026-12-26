@@ -441,10 +441,12 @@ var LOFTI_DEMO_SERVICE = (function () {
     return patch(function (d) {
       var v = {
         id: uid('v'), propertyId: p.id, tenantId: mine, ownerId: p.ownerId,
-        status: 'scheduled', at: date, time: time || '', createdAt: Date.now()
+        /* Pedida, no acordada: hasta que el propietario la acepte no hay
+           visita, y decirle «agendada» al inquilino sería mentirle. */
+        status: 'requested', at: date, time: time || '', createdAt: Date.now()
       };
       d.visits.push(v);
-      notify(p.ownerId, 'visit', 'Visita solicitada para el ' + date + (time ? ' a las ' + time : ''));
+      notify(p.ownerId, 'visit', 'Te piden visitar el ' + date + (time ? ' a las ' + time : '') + '. Tienes que aceptarla o rechazarla.');
       return { ok: true, visit: v };
     });
   }

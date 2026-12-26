@@ -93,7 +93,7 @@
     })[0] || null;
     var conv = SERVICE.myConversations().filter(function (c) { return c.propertyId === d.id; })[0] || null;
     var visit = SERVICE.myVisits().filter(function (v) {
-      return v.propertyId === d.id && v.status === 'scheduled';
+      return v.propertyId === d.id && (v.status === 'requested' || v.status === 'scheduled');
     })[0] || null;
     return { application: app, conversation: conv, visit: visit, saved: SERVICE.isSaved(d.id) };
   }
@@ -200,7 +200,14 @@
     if (!st) return '';
     var lines = [];
     if (st.application) lines.push(APP_LABEL[st.application.status] || st.application.status);
-    if (st.visit) lines.push('Visita agendada para el ' + humanDate(st.visit.at) + (st.visit.time ? ' a las ' + st.visit.time : '') + '.');
+    if (st.visit) {
+      /* Pedida y agendada no son lo mismo: una espera respuesta y la otra
+         ya está acordada. Decir «agendada» a las dos haría esperar al
+         inquilino en una puerta que nadie prometió abrir. */
+      lines.push((st.visit.status === 'requested' ? 'Visita pedida para el ' : 'Visita agendada para el ')
+        + humanDate(st.visit.at) + (st.visit.time ? ' a las ' + st.visit.time : '')
+        + (st.visit.status === 'requested' ? '. Falta que el propietario la acepte.' : '.'));
+    }
     if (!lines.length) return '';
     return '<p class="prop-page-status">' + lines.map(esc).join(' ') + '</p>';
   }
@@ -321,83 +328,58 @@
 
     if (visitBtn) {
       visitBtn.addEventListener('click', function() {
-        requireAuthAction(function() {
-          if (!isDemo) { toast('Las visitas se coordinan desde tu panel.'); return; }
-          abreFormularioVisita(d, visitBtn);
-        });
+        /* Sin cuenta no hay visita: el propietario tiene que saber a quién
+           abre la puerta. Antes el botón saltaba al registro sin decir por
+           qué; ahora lo dice y deja volver aquí. */
+        if (!SESSION || !SESSION.role()) { pideCuenta(visitBtn); return; }
+        if (!isDemo) { toast('Las visitas se coordinan desde tu panel.'); return; }
+        abreFormularioVisita(d, visitBtn);
       });
     }
   }
-  /* Un formulario con los campos de fecha y hora del navegador. Antes eran
-     dos window.prompt() encadenados que pedían teclear «AAAA-MM-DD» a mano;
-     donde el navegador no los admite, la acción lanzaba «prompt() is not
-     supported» y pedir una visita era imposible. */
+
+  function pideCuenta(btn) {
+    if (document.getElementById('visita-cuenta')) return;
+    var ret = safeReturnUrl(location.pathname + location.search);
+    var caja = document.createElement('div');
+    caja.id = 'visita-cuenta';
+    caja.className = 'prop-page-note prop-cuenta';
+    caja.innerHTML = '<p>Para pedir una visita necesitas una cuenta de Lofti: '
+      + 'el propietario tiene que saber quién va a su departamento.</p>'
+      + '<a class="btn btn-brand btn-sm" href="registro.html'
+      + (ret ? '?return=' + encodeURIComponent(ret) : '') + '">Crear cuenta o entrar</a>';
+    btn.parentNode.insertAdjacentElement('afterend', caja);
+    var enlace = caja.querySelector('a');
+    if (enlace) enlace.focus();
+  }
+  /* El calendario del mes con las horas al lado, en js/visita-agenda.js.
+     Antes eran dos campos sueltos de fecha y hora del navegador: cada
+     sistema los dibuja distinto y ninguno decía qué días ni a qué horas se
+     puede visitar. */
   function abreFormularioVisita(d, btn) {
-    if (document.getElementById('visita-form')) {
-      var yaAbierto = document.getElementById('visita-dia');
-      if (yaAbierto) yaAbierto.focus();
-      return;
-    }
-    var hoy = new Date();
-    var min = hoy.getFullYear() + '-'
-      + String(hoy.getMonth() + 1).padStart(2, '0') + '-'
-      + String(hoy.getDate()).padStart(2, '0');
+    if (!window.LOFTI_VISITA) { toast('No se pudo abrir el calendario.'); return; }
 
-    var f = document.createElement('form');
-    f.id = 'visita-form';
-    f.className = 'prop-visita';
-    f.noValidate = true;
-    f.innerHTML =
-        '<p class="prop-visita-t">¿Cuándo quieres visitarla?</p>'
-      + '<div class="prop-visita-campos">'
-      +   '<div><label for="visita-dia">Día</label>'
-      +   '<input type="date" id="visita-dia" min="' + min + '" required'
-      +   ' aria-describedby="visita-error"></div>'
-      +   '<div><label for="visita-hora">Hora <span class="muted">(opcional)</span></label>'
-      +   '<input type="time" id="visita-hora"></div>'
-      + '</div>'
-      + '<p class="prop-visita-error" id="visita-error" role="status" aria-live="polite"></p>'
-      + '<div class="prop-visita-acciones">'
-      +   '<button type="submit" class="btn btn-brand btn-sm">Pedir la visita</button>'
-      +   '<button type="button" class="btn btn-ghost btn-sm" data-cancelar>Cancelar</button>'
-      + '</div>';
-
-    btn.parentNode.insertAdjacentElement('afterend', f);
-    btn.setAttribute('aria-expanded', 'true');
-    var dia = document.getElementById('visita-dia');
-    var hora = document.getElementById('visita-hora');
-    var err = document.getElementById('visita-error');
-    dia.focus();
-
-    function cierra() {
-      btn.setAttribute('aria-expanded', 'false');
-      f.remove();
-      btn.focus();
-    }
-    f.querySelector('[data-cancelar]').addEventListener('click', cierra);
-    f.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { e.preventDefault(); cierra(); }
+    /* Las horas que ya pediste para este inmueble se ven tachadas: pedir la
+       misma dos veces no agenda nada y confunde al propietario. */
+    var ocupadas = {};
+    SERVICE.myVisits().forEach(function (v) {
+      if (v.propertyId !== d.id || !v.at || !v.time) return;
+      if (v.status === 'cancelled' || v.status === 'declined') return;
+      (ocupadas[v.at] = ocupadas[v.at] || []).push(v.time);
     });
-    dia.addEventListener('input', function () { err.textContent = ''; });
 
-    f.addEventListener('submit', function (e) {
-      e.preventDefault();
-      if (!dia.value) {
-        err.textContent = 'Elige un día.';
-        dia.setAttribute('aria-invalid', 'true');
-        dia.focus();
-        return;
+    window.LOFTI_VISITA.abrir({
+      ancla: btn,
+      ocupadas: ocupadas,
+      alPedir: function (dia, hora, diaLegible) {
+        var r = SERVICE.requestVisit(d.id, dia, hora);
+        if (!r.ok) { toast(r.error); return; }
+        /* Pedida, no agendada: hasta que el propietario conteste no hay
+           visita, y en la demostración no se envía ningún aviso de verdad. */
+        toast('Visita pedida para el ' + diaLegible + ' a las ' + hora
+          + '. El propietario tiene que aceptarla.');
+        renderProperty(d, true);
       }
-      dia.removeAttribute('aria-invalid');
-      var r = SERVICE.requestVisit(d.id, dia.value, hora.value || '');
-      if (!r.ok) { err.textContent = r.error; return; }
-      f.remove();
-      btn.setAttribute('aria-expanded', 'false');
-      /* Nadie confirma nada: requestVisit la deja anotada y no hay pantalla
-         del propietario que la acepte. Decir «el propietario la confirmará»
-         prometía un paso que la demostración no tiene. */
-      toast('Visita pedida. En la demostración queda anotada; no se envía ningún aviso.');
-      renderProperty(d, true);
     });
   }
 

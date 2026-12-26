@@ -55,8 +55,13 @@ var LOFTI_DEMO = (function () {
     'solution_proposed': ['resolved', 'reopened'],
     'resolved':        ['reopened'],
     'reopened':        ['need_info', 'visit_proposed', 'in_repair', 'solution_proposed'],
-    /* Visitas */
+    /* Visitas. «requested» es la que pidió el inquilino y el propietario
+       todavía no mira: no es una visita acordada, es una petición. Solo
+       cuando el propietario la acepta pasa a «scheduled», que es la que
+       aparece en la agenda de los dos. */
+    'requested':       ['scheduled', 'declined', 'cancelled'],
     'scheduled':       ['done', 'cancelled'],
+    'declined':        [],
     'done':            [],
     'cancelled':       []
   };
@@ -166,7 +171,7 @@ var LOFTI_DEMO_STORE = (function () {
      del mercado base. Aqui no cambia la forma del dato sino su contenido, y
      un dataset v4 guardado antes seguia mostrando Las Condes y Macul para
      siempre, porque el catalogo solo se siembra la primera vez. */
-  var VERSION = 6;
+  var VERSION = 7;
   var cache = {};
 
   function keyFor(datasetId) { return 'lofti.demo.' + datasetId + '.v' + VERSION; }
