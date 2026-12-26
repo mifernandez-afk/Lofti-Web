@@ -79,6 +79,18 @@
     html += fila('Miembro desde', fecha(cuenta.createdAt));
     destino.innerHTML = html;
 
+    /* La cabecera la escribe `perfil.js`, que aquí no corre: sin esto se
+       queda con «Mi perfil» y el círculo del avatar vacío. */
+    var titulo = document.getElementById('prf-name');
+    if (titulo) titulo.textContent = cuenta.name || 'Mi perfil';
+    var rol = document.getElementById('prf-role');
+    if (rol) rol.textContent = cuenta.role === 'dueño' ? 'Propietario' : 'Inquilino';
+    var avatar = document.getElementById('prf-avatar');
+    if (avatar) {
+      avatar.textContent = String(cuenta.name || '?').trim().split(/\s+/)
+        .slice(0, 2).map(function (p) { return p.charAt(0).toUpperCase(); }).join('');
+    }
+
     var boton = document.getElementById('pr-guardar-rut');
     if (boton) boton.addEventListener('click', guardar);
   }
