@@ -33,6 +33,16 @@ router.post('/register', async (req, res) => {
     if (!canonicalRole) {
       return res.status(400).json({ error: 'Rol inválido' });
     }
+    /* Comparación de tiempo constante: el código viaja en cada intento de
+       registro y el limitador deja pasar veinte cada cuarto de hora. */
+    if (config.codigoDeInvitacion) {
+      const dado = Buffer.from(String(req.body.invitacion || ''));
+      const bueno = Buffer.from(config.codigoDeInvitacion);
+      const coincide = dado.length === bueno.length && crypto.timingSafeEqual(dado, bueno);
+      if (!coincide) {
+        return res.status(403).json({ error: 'Este sitio necesita un código de invitación para crear cuenta' });
+      }
+    }
     if (password.length < 8) {
       return res.status(400).json({ error: 'Contraseña debe tener al menos 8 caracteres' });
     }

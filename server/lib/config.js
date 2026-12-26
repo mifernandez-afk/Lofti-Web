@@ -30,6 +30,13 @@ const config = {
 
   sessionSecret: process.env.SESSION_SECRET || null,
 
+  /* Código compartido para poder crear cuenta. Vacío, el registro queda
+     abierto, que es lo que corresponde en una máquina de desarrollo. Puesto,
+     hace falta para registrarse: es lo mínimo en un sitio con dirección
+     pública donde lo primero que sube alguien es su cédula y su RUT. No es
+     autenticación, es un cerrojo para que no entre quien pasaba por ahí. */
+  codigoDeInvitacion: process.env.CODIGO_DE_INVITACION || null,
+
   corsOrigins: (process.env.CORS_ORIGINS || 'http://localhost:8081,http://localhost:3000,http://127.0.0.1:8081').split(','),
 
   /* Cuántos proxies hay delante, para que req.ip sea la dirección real y no la

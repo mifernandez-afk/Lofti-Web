@@ -43,6 +43,10 @@
     + '<input id="er-email" type="email" autocomplete="email" required></div>'
     + '<div class="prf-input-group"><label for="er-clave">Contraseña</label>'
     + '<input id="er-clave" type="password" autocomplete="current-password" required></div>'
+    + '<div class="prf-input-group" id="er-invitacion-campo" hidden>'
+    + '<label for="er-invitacion">Código de invitación</label>'
+    + '<input id="er-invitacion" type="text" autocomplete="off" maxlength="80">'
+    + '<p class="muted" style="margin:4px 0 0">Solo si el sitio lo pide. En tu máquina se deja vacío.</p></div>'
     + '<div class="prf-input-group" id="er-rol-campo" hidden><label for="er-rol">Entras como</label>'
     + '<select id="er-rol"><option value="propietario">Propietario</option>'
     + '<option value="inquilino">Inquilino</option></select></div>'
@@ -60,6 +64,7 @@
     $('er-nombre-label').hidden = !creando;
     $('er-nombre').required = creando;
     $('er-rol-campo').hidden = !creando;
+    $('er-invitacion-campo').hidden = !creando;
     $('er-clave').autocomplete = creando ? 'new-password' : 'current-password';
     $('er-enviar').textContent = creando ? 'Crear cuenta' : 'Entrar';
     $('er-modo-texto').textContent = creando
@@ -93,7 +98,8 @@
 
     var ruta = creando ? '/api/auth/register' : '/api/auth/login';
     var cuerpo = creando
-      ? { name: $('er-nombre').value.trim(), email: email, password: clave, role: $('er-rol').value }
+      ? { name: $('er-nombre').value.trim(), email: email, password: clave, role: $('er-rol').value,
+          invitacion: $('er-invitacion').value.trim() }
       : { email: email, password: clave };
 
     $('er-enviar').disabled = true;

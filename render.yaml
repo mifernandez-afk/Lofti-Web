@@ -1,0 +1,48 @@
+# Despliegue del piloto de Lofti en Render.
+#
+# Esto NO es loftichile.cl. El sitio público sigue en Vercel y sigue siendo
+# solo la demostración: `.vercelignore` deja fuera `server/` y así se queda.
+# Esto es un segundo sitio, privado, donde el servidor sí corre y donde se
+# puede comprobar de verdad el cotejo del Conservador.
+#
+# Un solo servicio sirve las dos cosas, las páginas y la API, porque
+# `server/index.js` ya hace `express.static` del repositorio. Así el navegador
+# habla con un único origen y no hay que tocar CORS ni poner la cookie de
+# sesión en `SameSite=None`, que es lo que vuelve frágiles estos montajes.
+#
+# El nombre del servicio importa: la puerta solo abre el modo real en los
+# hosts de la lista de `js/demo-session.js`, y ahí está escrito
+# `lofti-piloto.onrender.com`. Si el servicio se llama de otra manera, el
+# modo real quedará cerrado en él.
+services:
+  - type: web
+    name: lofti-piloto
+    runtime: node
+    plan: starter          # El gratuito no tiene disco y la base se borraría.
+    region: oregon
+    rootDir: server
+    buildCommand: npm ci && npx prisma generate && npx prisma db push --skip-generate
+    startCommand: npm start
+    healthCheckPath: /api/health
+
+    # SQLite sobre un disco que sobrevive a los reinicios. Es suficiente para
+    # un piloto: un solo proceso, pocas escrituras. El día que haya más de una
+    # instancia, esto deja de valer y toca Postgres.
+    disk:
+      name: datos
+      mountPath: /var/data
+      sizeGB: 1
+
+    envVars:
+      - key: NODE_ENV
+        value: staging     # No «production»: nada aquí está listo para serlo.
+      - key: DATABASE_URL
+        value: file:/var/data/lofti.db
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: TRUSTED_PROXIES
+        value: "1"         # Render pone un proxy delante y reescribe X-Forwarded-For.
+      # Sin esto cualquiera que dé con la dirección se crea una cuenta y sube
+      # documentos de identidad al servidor. Se pone a mano en la consola.
+      - key: CODIGO_DE_INVITACION
+        sync: false

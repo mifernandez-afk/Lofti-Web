@@ -58,14 +58,42 @@ var LOFTI_SESSION = (function () {
      `valid()` devuelve null, la sesión no existe y `gate.js` manda a la
      puerta. Ese es justamente el riesgo que el comentario anterior señalaba,
      y por eso la puerta nueva no la abre un valor escrito, sino el origen. */
+  function host() {
+    try { return String(window.location.hostname || '').toLowerCase(); } catch (e) { return ''; }
+  }
+
   function esLocal() {
-    var h = '';
-    try { h = String(window.location.hostname || '').toLowerCase(); } catch (e) { return false; }
+    var h = host();
     /* Lista cerrada. Nada de «contiene localhost»: `localhost.loftichile.cl`
        es un dominio ajeno y pasaría. */
     return h === 'localhost' || h === '127.0.0.1' || h === '::1' || h === '[::1]'
       || /\.localhost$/.test(h);
   }
+
+  /* El piloto: un sitio aparte, privado, donde el servidor sí corre y se
+     puede comprobar el cotejo del Conservador contra el backend de verdad.
+     No es loftichile.cl y no debe serlo nunca: ahí no hay servidor, y la
+     lista de abajo es la única razón por la que esta pantalla abre el modo
+     real fuera de una máquina de desarrollo.
+
+     Nombres exactos, uno por uno. Ni comodines ni «termina en onrender.com»:
+     cualquiera puede llamar a su servicio `lofti-algo` y heredaría el
+     permiso. Añadir un host aquí es decidir que ese sitio puede escribir en
+     una base de datos real, así que se añade a mano y se mira dos veces. */
+  var HOSTS_DEL_PILOTO = ['lofti-piloto.onrender.com'];
+
+  function esPiloto() {
+    var h = host();
+    for (var i = 0; i < HOSTS_DEL_PILOTO.length; i++) {
+      if (h === HOSTS_DEL_PILOTO[i]) return true;
+    }
+    return false;
+  }
+
+  /* Dónde se permite el modo real. El servidor no delega en esto: su control
+     de acceso sigue siendo `requireAuth`, y sin sesión no hay nada que ver.
+     Esto solo decide qué pantalla se dibuja. */
+  function hostPermitido() { return esLocal() || esPiloto(); }
 
   var VALID_MODE = { demo: true, real: true };
   var VALID_ROLE = { inquilino: true, propietario: true };
@@ -85,7 +113,7 @@ var LOFTI_SESSION = (function () {
        cualquier otro sitio la sesión se descarta entera, no se degrada a
        demostración: una sesión real caducada o copiada a otro dominio tiene
        que mandar a la puerta, no colar a alguien dentro con datos ficticios. */
-    if (s.mode === 'real' && !esLocal()) return null;
+    if (s.mode === 'real' && !hostPermitido()) return null;
     if (s.role !== null && s.role !== undefined
         && s.role !== 'inquilino' && s.role !== 'propietario') return null;
     if (!Object.prototype.hasOwnProperty.call(VALID_DATASET, s.datasetId)) return null;
@@ -136,7 +164,7 @@ var LOFTI_SESSION = (function () {
     if (!cfg) return null;
     /* La misma condición que `valid()`, aquí para que la puerta no llegue a
        escribir una sesión que luego se descartaría al leerla. */
-    if (cfg.mode === 'real' && !esLocal()) return null;
+    if (cfg.mode === 'real' && !hostPermitido()) return null;
     return write({
       v: 1, mode: cfg.mode, role: cfg.role, scenario: cfg.scenario,
       datasetId: cfg.datasetId, userId: userFor(cfg.datasetId, cfg.role),
@@ -176,6 +204,8 @@ var LOFTI_SESSION = (function () {
     KEY: KEY,
     CODES: CODES,
     esLocal: esLocal,
+    esPiloto: esPiloto,
+    hostPermitido: hostPermitido,
     isReal: isReal,
     startFromCode: startFromCode,
     setRole: setRole,
