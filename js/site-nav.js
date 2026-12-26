@@ -502,6 +502,10 @@
     bottomItems = [
       { href: 'dashboard.html', icon: 'ni-home', label: 'Mi hogar' },
       { href: 'vivienda.html', icon: 'ni-search', label: 'Buscar' },
+      /* Arrendar juntos estaba en la barra de escritorio y en el menú
+         desplegable, pero no aquí: en el teléfono, quien busca vivienda no
+         tenía cómo llegar a companeros.html sin abrir el menú. */
+      { href: 'companeros.html', icon: 'ni-group', label: 'Juntos' },
       { href: 'guardados.html', icon: 'ni-heart', label: 'Guardados' },
       { href: 'mensajes.html', icon: 'ni-chat', label: 'Mensajes', count: unread.messages },
       { href: 'perfil.html', icon: 'ni-user', label: 'Cuenta' }

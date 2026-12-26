@@ -1336,7 +1336,14 @@ footer { padding: clamp(56px, 7vw, 80px) 0 36px; border-top: 1px solid var(--lin
   .bnav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; text-decoration: none; color: var(--muted); font: 500 .6875rem/1 var(--sans); min-width: 48px; transition: color .12s; }
   .bnav-item.active { color: var(--brand); }
   .bnav-item svg { flex-shrink: 0; }
+  .bnav-item span:not(.nav-count) { white-space: nowrap; }
   body:has(.bottom-nav) { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+}
+/* Con seis destinos (al inquilino se le sumó «Juntos») los rótulos de un
+   teléfono angosto se tocaban. Se estrecha el relleno lateral, no el alto:
+   el área táctil sigue midiendo 44 px de lado. */
+@media (max-width: 400px) {
+  .bnav-item { padding-left: 2px; padding-right: 2px; min-width: 44px; }
 }
 
 /* ── Toast notifications ── */
