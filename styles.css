@@ -3029,11 +3029,20 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 
 /* Acta de entrega (§84) */
 .ctr-doc-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
-.ctr-timeline { display: flex; align-items: center; gap: 0; margin: 16px 0; overflow-x: auto; }
-.ctr-timeline-line { flex: 1; height: 2px; }
-.ctr-timeline-stage { display: flex; flex-direction: column; align-items: center; min-width: 56px; }
-.ctr-timeline-dot { border-radius: 50%; }
-.ctr-timeline-label { font: 400 .6875rem/1 var(--sans); margin-top: 4px; white-space: nowrap; }
+/* Los siete pasos del contrato, uno por columna y del mismo ancho. La
+   línea no es un elemento aparte: la dibuja cada paso hacia el anterior,
+   así que nunca se descuadra del punto. Sin `overflow`, que encendía una
+   barra de desplazamiento vertical por culpa del anillo del paso actual. */
+.ctr-timeline { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 16px 0 20px; padding: 0; list-style: none; }
+.ctr-timeline-stage { position: relative; display: grid; grid-template-rows: 24px auto; justify-items: center; align-items: center; }
+.ctr-timeline-stage + .ctr-timeline-stage::before { content: ''; position: absolute; top: 11px; right: 50%; left: -50%; height: 2px; background: var(--line); }
+.ctr-timeline-stage.is-done::before { background: var(--brand); }
+.ctr-timeline-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line-strong); }
+.ctr-timeline-stage.is-done .ctr-timeline-dot { background: var(--brand); }
+.ctr-timeline-stage.is-current .ctr-timeline-dot { width: 12px; height: 12px; box-shadow: 0 0 0 4px var(--brand-tint); }
+.ctr-timeline-label { font: 400 .75rem/1.25 var(--sans); color: var(--muted); text-align: center; overflow-wrap: break-word; min-width: 0; padding: 0 2px; }
+.ctr-timeline-stage.is-done .ctr-timeline-label { color: var(--ink-2); }
+.ctr-timeline-stage.is-current .ctr-timeline-label { color: var(--ink); font-weight: 500; }
 .ctr-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 16px; }
 .ctr-clause-bar { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 8px 12px; background: var(--surface); border-radius: 8px; }
 .ctr-clause-bar span:last-child { font: 400 .8125rem/1.4 var(--mono); }
@@ -4608,6 +4617,9 @@ body:has(.v9-header--buscador) #explorar { padding-top: 0; }
     border-top: 1px solid var(--line);
   }
   .prop-page-actions .btn { min-height: 48px; }
+  /* Siete columnas en un teléfono dan unos 50 px cada una: la etiqueta
+     baja de tamaño y parte en dos líneas antes que salirse. */
+  .ctr-timeline-label { font-size: .625rem; }
   /* En un teléfono el calendario ocupa el ancho y las horas pasan debajo,
      en una tira que se desliza: 136 px al lado dejaban el mes en nada. */
   .vag-cuerpo { grid-template-columns: minmax(0, 1fr); }

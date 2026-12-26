@@ -254,21 +254,22 @@
     var stageIdx = TIMELINE_STAGES.indexOf(c.status);
     if (stageIdx < 0) stageIdx = 0;
 
-    html += '<div class="ctr-timeline">';
+    /* Los colores y los tamaños los pone la hoja de estilos, por clase.
+       Antes iban en atributos `style` punto por punto y la barra llevaba
+       `overflow-x: auto`, que enciende también el desplazamiento vertical:
+       el anillo del paso actual sobresalía dos píxeles y aparecía una barra
+       de scroll al lado de «Terminado». */
+    html += '<ol class="ctr-timeline">';
     for (var s = 0; s < TIMELINE_STAGES.length; s++) {
-      var done = s <= stageIdx;
-      var current = s === stageIdx;
-      var dotColor = done ? 'var(--brand)' : 'var(--line)';
-      var lineColor = s < stageIdx ? 'var(--brand)' : 'var(--line)';
-      if (s > 0) {
-        html += '<div class="ctr-timeline-line" style="background:' + lineColor + '"></div>';
-      }
-      html += '<div class="ctr-timeline-stage">'
-        + '<div class="ctr-timeline-dot" style="width:' + (current ? '12' : '8') + 'px;height:' + (current ? '12' : '8') + 'px;background:' + dotColor + (current ? ';box-shadow:0 0 0 3px var(--brand-soft)' : '') + '"></div>'
-        + '<span class="ctr-timeline-label" style="color:' + (done ? 'var(--ink)' : 'var(--muted)') + '">' + TIMELINE_LABELS[TIMELINE_STAGES[s]] + '</span>'
-        + '</div>';
+      var clases = 'ctr-timeline-stage'
+        + (s <= stageIdx ? ' is-done' : '')
+        + (s === stageIdx ? ' is-current' : '');
+      html += '<li class="' + clases + '"' + (s === stageIdx ? ' aria-current="step"' : '') + '>'
+        + '<span class="ctr-timeline-dot" aria-hidden="true"></span>'
+        + '<span class="ctr-timeline-label">' + esc(TIMELINE_LABELS[TIMELINE_STAGES[s]]) + '</span>'
+        + '</li>';
     }
-    html += '</div>';
+    html += '</ol>';
 
     // Party info
     html += '<div class="ctr-parties">'
