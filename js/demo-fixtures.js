@@ -45,7 +45,32 @@ var LOFTI_DEMO_FIXTURES = (function () {
      filtrar u ordenar no la cambia y el listado, el mapa, guardados y la
      ficha muestran la misma. No se asignan a avisos reales. */
   function interior(n, alt) {
-    return photo('img/demo-interiores/int-' + n + '.webp', alt);
+    return photo('img/demo-interiores/int-' + n + '.webp', alt || ALT_INTERIOR[n] || '');
+  }
+
+  /* Qué se ve en cada una de las ocho. El texto alternativo tiene que
+     describir la fotografía, y la misma puede salir en varios avisos. */
+  var ALT_INTERIOR = {
+    1: 'Living con sofá claro, mesa de centro y salida al balcón',
+    2: 'Terraza con mesa, sillas de mimbre y vista a la cordillera',
+    3: 'Cocina abierta de muebles verdes con mesón y dos piso altos',
+    4: 'Living con muro de ladrillo, sofá verde oscuro y estantería',
+    5: 'Dormitorio con cama de dos plazas y ventanal a la ciudad',
+    6: 'Living con sofá verde, láminas enmarcadas y ventana al patio',
+    7: 'Living amplio con sofá de cuero, ventanales y piso de madera',
+    8: 'Estudio con cama, escritorio y repisas sobre el muro'
+  };
+
+  /* Tres vistas por aviso en vez de una. La primera es la de siempre, así
+     que el listado, el mapa y guardados siguen mostrando la misma; las
+     otras dos salen del mismo grupo de ocho, elegidas por el número de la
+     primera para que un aviso enseñe siempre las mismas tres y no cambien
+     al recargar. Son interiores de ejemplo, no fotografías del inmueble:
+     van marcadas como tales y no se asignan a avisos reales. */
+  function galeria(n) {
+    var otra = (n % 8) + 1;
+    var tercera = ((n + 3) % 8) + 1;
+    return [interior(n), interior(otra), interior(tercera)];
   }
 
   /* ── Personas ficticias ──────────────────────────────────────────── */
@@ -72,35 +97,35 @@ var LOFTI_DEMO_FIXTURES = (function () {
         sector: 'Cerca de Av. Providencia', tipo: 'departamento', precio: 420000, gastosComunes: 55000,
         piezas: 2, banos: 1, m2: 48, amoblado: false, lat: -33.432, lng: -70.614,
         status: 'published', disponible: soon,
-        photos: [interior(2, 'Terraza con mesa, sillas de mimbre y vista a la cordillera')],
+        photos: galeria(2),
         descripcion: 'Dos dormitorios, living comedor y cocina separada. Edificio con conserjería. A ocho cuadras del metro.',
         demo: true },
       { id: 2, ownerId: 'u-owner-2', publicadaEn: publicada(2, now), titulo: 'Departamento en Ñuñoa, cerca del metro', comuna: 'Ñuñoa',
         sector: 'Sector Plaza Ñuñoa', tipo: 'departamento', precio: 380000, gastosComunes: 48000,
         piezas: 2, banos: 1, m2: 52, amoblado: false, lat: -33.456, lng: -70.598,
         status: 'published', disponible: soon,
-        photos: [interior(1, 'Living con sofá claro, mesa de centro y salida al balcón')],
+        photos: galeria(1),
         descripcion: 'Departamento interior, silencioso, con logia. Estacionamiento opcional.',
         demo: true },
       { id: 3, ownerId: 'u-owner-3', publicadaEn: publicada(3, now), titulo: 'Casa familiar en Independencia', comuna: 'Independencia',
         sector: 'Sector Av. Independencia', tipo: 'casa', precio: 590000, gastosComunes: 0,
         piezas: 3, banos: 2, m2: 74, amoblado: false, lat: -33.4178, lng: -70.6648,
         status: 'published', disponible: later,
-        photos: [interior(7, 'Living amplio con sofá de cuero, ventanales y piso de madera')],
+        photos: galeria(7),
         descripcion: 'Casa de un piso con patio y quincho. Tres dormitorios, dos baños.',
         demo: true },
       { id: 4, ownerId: 'u-owner-3', publicadaEn: publicada(4, now), titulo: 'Estudio en Santiago Centro', comuna: 'Santiago',
         sector: 'Barrio República', tipo: 'estudio', precio: 270000, gastosComunes: 40000,
         piezas: 1, banos: 1, m2: 34, amoblado: true, lat: -33.446, lng: -70.656,
         status: 'published', disponible: iso(addDays(now, 8)),
-        photos: [interior(8, 'Estudio con cama, escritorio y repisas sobre el muro')],
+        photos: galeria(8),
         descripcion: 'Estudio amoblado con cocina americana. Incluye cama, escritorio y refrigerador.',
         demo: true },
       { id: 5, ownerId: 'u-owner-2', publicadaEn: publicada(5, now), titulo: 'Casa con terraza en Estación Central', comuna: 'Estación Central',
         sector: 'Sector Av. Ecuador', tipo: 'casa', precio: 450000, gastosComunes: 0,
         piezas: 3, banos: 2, m2: 68, amoblado: false, lat: -33.4521, lng: -70.6842,
         status: 'published', disponible: soon,
-        photos: [interior(6, 'Living con sofá verde, láminas enmarcadas y ventana al patio')],
+        photos: galeria(6),
         descripcion: 'Casa con terraza techada y estacionamiento. Cerca de colegios y feria.',
         demo: true },
       { id: 6, ownerId: 'u-owner-3', publicadaEn: publicada(6, now), titulo: 'Habitación luminosa en Providencia', comuna: 'Providencia',
@@ -113,14 +138,14 @@ var LOFTI_DEMO_FIXTURES = (function () {
         sector: 'Sector Irarrázaval', tipo: 'habitacion', precio: 260000, gastosComunes: 0,
         piezas: 1, banos: 1, m2: 14, amoblado: true, lat: -33.453, lng: -70.601,
         status: 'published', disponible: soon,
-        photos: [interior(5, 'Dormitorio con cama de dos plazas y ventanal a la ciudad')],
+        photos: galeria(5),
         descripcion: 'Pieza amoblada, baño compartido con un residente. WiFi y gastos incluidos.',
         demo: true },
       { id: 8, ownerId: 'u-owner-2', publicadaEn: publicada(8, now), titulo: 'Departamento en Santiago, buen metro', comuna: 'Santiago',
         sector: 'Barrio Yungay', tipo: 'departamento', precio: 340000, gastosComunes: 45000,
         piezas: 2, banos: 1, m2: 50, amoblado: false, lat: -33.449, lng: -70.651,
         status: 'published', disponible: later,
-        photos: [interior(4, 'Living con muro de ladrillo, sofá verde oscuro y estantería')],
+        photos: galeria(4),
         descripcion: 'Dos dormitorios a tres cuadras del metro. Edificio con bicicletero.',
         demo: true }
     ];
@@ -139,7 +164,7 @@ var LOFTI_DEMO_FIXTURES = (function () {
         sector: 'Barrio Lastarria', tipo: 'departamento', precio: 390000, gastosComunes: 50000,
         piezas: 1, banos: 1, m2: 38, amoblado: true, lat: -33.438, lng: -70.642,
         status: 'published', disponible: iso(addDays(now, 12)),
-        photos: [interior(3, 'Cocina abierta de muebles verdes con mesón y dos piso altos')],
+        photos: galeria(3),
         descripcion: 'Un dormitorio amoblado, cocina equipada. A dos cuadras del metro.',
         demo: true },
       { id: 22, ownerId: 'u-owner-1', publicadaEn: publicada(22, now), titulo: 'Pieza en Estación Central', comuna: 'Estación Central',

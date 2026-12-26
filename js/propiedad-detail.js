@@ -67,9 +67,52 @@
       bano: p.banos === 1 ? '1 baño' : p.banos + ' baños',
       desc: p.descripcion,
       photo: (p.photos && p.photos.length) ? p.photos[0].src : null,
+      photos: (p.photos || []).slice(),
       status: p.status, ownerId: p.ownerId
     };
   }
+
+  /* La fotografía grande y, debajo, las demás en miniatura. Con una sola
+     no hay miniaturas: una fila de un elemento no es una galería. */
+  function galeriaBloque(d) {
+    var fotos = (d.photos && d.photos.length) ? d.photos : (d.photo ? [{ src: d.photo, alt: d.titulo }] : []);
+    if (!fotos.length) {
+      return '<div class="prop-page-photo prop-page-photo--empty">'
+        + '<span class="muted">Sin fotografías</span></div>';
+    }
+    var html = '<div class="prop-page-galeria">'
+      + '<div class="prop-page-photo">'
+        + '<img id="prop-foto" src="' + esc(fotos[0].src) + '" alt="' + esc(fotos[0].alt || d.titulo) + '">'
+      + '</div>';
+    if (fotos.length > 1) {
+      html += '<div class="prop-page-minis" role="group" aria-label="Fotografías de la vivienda">'
+        + fotos.map(function (f, i) {
+            return '<button type="button" class="prop-mini' + (i === 0 ? ' is-sel' : '') + '"'
+              + ' data-foto="' + esc(f.src) + '" data-alt="' + esc(f.alt || d.titulo) + '"'
+              + ' aria-pressed="' + (i === 0 ? 'true' : 'false') + '">'
+              + '<img src="' + esc(f.src) + '" alt="' + esc(f.alt || '') + '" loading="lazy">'
+              + '</button>';
+          }).join('')
+        + '</div>';
+    }
+    return html + '</div>';
+  }
+
+  /* Un solo escuchador en el contenedor: las miniaturas se repintan en
+     cada render y atarlas una a una las dejaría sin respuesta. */
+  container.addEventListener('click', function (e) {
+    var mini = e.target.closest('[data-foto]');
+    if (!mini) return;
+    var grande = document.getElementById('prop-foto');
+    if (!grande) return;
+    grande.src = mini.dataset.foto;
+    grande.alt = mini.dataset.alt;
+    Array.prototype.forEach.call(container.querySelectorAll('.prop-mini'), function (b) {
+      var sel = b === mini;
+      b.classList.toggle('is-sel', sel);
+      b.setAttribute('aria-pressed', sel ? 'true' : 'false');
+    });
+  });
 
   function showNotFound() {
     container.innerHTML = '<div class="empty-state">'
@@ -124,11 +167,7 @@
       '<a href="vivienda.html" class="prop-back">&larr; Volver al buscador</a>'
       /* Recuadro de demostración retirado por decisión de la dueña. */
       + '<div class="prop-page-grid">'
-        + '<div class="prop-page-photo' + (d.photo ? '' : ' prop-page-photo--empty') + '">'
-          + (d.photo
-              ? '<img src="' + esc(d.photo) + '" alt="' + esc(d.titulo) + '">'
-              : '<span class="muted">Sin fotografías</span>')
-        + '</div>'
+        + galeriaBloque(d)
         + '<div class="prop-page-info">'
           /* La comuna encabeza, igual que en guardados y en el buscador. */
           + '<p class="prop-page-comuna">'
@@ -265,29 +304,10 @@
 
     if (applyBtn) {
       applyBtn.addEventListener('click', function() {
-        requireAuthAction(function() {
-          if (isDemo) {
-            var r = SERVICE.createApplication(d.id);
-            if (!r.ok) { toast(r.error); return; }
-            toast('Postulación enviada.');
-            renderProperty(d, true);
-            return;
-          }
-          applyBtn.disabled = true;
-          fetch('/api/applications', {
-            method: 'POST', credentials: 'include',
-            headers: { 'Content-Type': 'application/json', 'x-csrf-token': _csrf() },
-            body: JSON.stringify({ propertyId: d.id })
-          })
-          .then(function(r) { return r.json().then(function(b) { return { ok: r.ok, status: r.status, body: b }; }); })
-          .then(function(res) {
-            if (res.ok) toast('Postulación enviada.');
-            else if (res.status === 409) toast('Ya postulaste a esta vivienda.');
-            else toast(res.body.error || 'No pudimos enviar la postulación.');
-            applyBtn.disabled = false;
-          })
-          .catch(function() { toast('Sin conexión con el servidor.'); applyBtn.disabled = false; });
-        });
+        /* Antes de enviar nada, decir qué se envía. La postulación lleva tu
+           nombre y el resultado de tus verificaciones a una persona que no
+           conoces: eso se explica antes, no después. */
+        abrePostular(d, function () { postula(d, applyBtn); });
       });
     }
 
@@ -380,6 +400,81 @@
           + '. El propietario tiene que aceptarla.');
         renderProperty(d, true);
       }
+    });
+  }
+
+  /* Qué implica postular y qué hace falta tener hecho. Nada de esto está
+     conectado todavía a un proveedor de verdad: la ventana lo dice, porque
+     prometer una verificación que no existe es peor que no tenerla. */
+  function abrePostular(d, alConfirmar) {
+    var ov = document.getElementById('post-ov');
+    var cuerpo = document.getElementById('post-body');
+    if (!ov || !cuerpo || !window._modalTrap) { alConfirmar(); return; }
+
+    cuerpo.innerHTML =
+        '<ol class="post-pasos">'
+      +   '<li class="post-paso"><b>Tu postulación llega al propietario</b>'
+      +     '<span>Con tu nombre y el resultado de tus verificaciones. Tus documentos no se envían: solo si pasaste o no.</span></li>'
+      +   '<li class="post-paso"><b>El propietario responde</b>'
+      +     '<span>Puede aceptarla, pedirte más información o no seguir. Decide él; Lofti no elige por él.</span></li>'
+      +   '<li class="post-paso"><b>Si acepta, se acuerdan las condiciones</b>'
+      +     '<span>Renta, fecha de entrada y garantía. Recién entonces se arma el contrato.</span></li>'
+      + '</ol>'
+      + '<p class="post-tit">Lo que conviene tener hecho antes</p>'
+      + '<ul class="post-lista">'
+      +   '<li>Tu cuenta con el RUT registrado en tu perfil.</li>'
+      +   '<li>Identidad verificada: cédula y selfie, o ClaveÚnica.</li>'
+      +   '<li>Antecedentes comerciales revisados.</li>'
+      +   '<li>Tu ingreso declarado, para comparar con la renta.</li>'
+      + '</ul>'
+      + '<p class="post-nota">Las tres verificaciones todavía no están conectadas a un '
+      + 'proveedor: en esta demostración se simulan. Lofti nunca te pide la clave '
+      + 'del banco, el código de tu tarjeta ni tu clave del SII.</p>'
+      + '<div class="post-acciones">'
+      +   '<button type="button" class="btn btn-ghost" id="post-no">Ahora no</button>'
+      +   '<button type="button" class="btn btn-brand" id="post-si">Postular a esta vivienda</button>'
+      + '</div>';
+
+    function cerrar() {
+      window._modalTrap.close(ov);
+      cuerpo.innerHTML = '';
+      document.removeEventListener('keydown', porTecla);
+    }
+    function porTecla(e) { if (e.key === 'Escape') cerrar(); }
+
+    window._modalTrap.open(ov, document.getElementById('post-si'));
+    document.addEventListener('keydown', porTecla);
+    document.getElementById('post-x').onclick = cerrar;
+    document.getElementById('post-no').onclick = cerrar;
+    document.getElementById('post-si').onclick = function () { cerrar(); alConfirmar(); };
+    ov.onclick = function (e) { if (e.target === ov) cerrar(); };
+  }
+
+  /* El envío en sí, una vez que la persona leyó lo que implica. */
+  function postula(d, applyBtn) {
+    var isDemo = SESSION && SESSION.isDemo && SESSION.isDemo();
+    requireAuthAction(function() {
+        if (isDemo) {
+          var r = SERVICE.createApplication(d.id);
+          if (!r.ok) { toast(r.error); return; }
+          toast('Postulación enviada.');
+          renderProperty(d, true);
+          return;
+        }
+        applyBtn.disabled = true;
+        fetch('/api/applications', {
+          method: 'POST', credentials: 'include',
+          headers: { 'Content-Type': 'application/json', 'x-csrf-token': _csrf() },
+          body: JSON.stringify({ propertyId: d.id })
+        })
+        .then(function(r) { return r.json().then(function(b) { return { ok: r.ok, status: r.status, body: b }; }); })
+        .then(function(res) {
+          if (res.ok) toast('Postulación enviada.');
+          else if (res.status === 409) toast('Ya postulaste a esta vivienda.');
+          else toast(res.body.error || 'No pudimos enviar la postulación.');
+          applyBtn.disabled = false;
+        })
+        .catch(function() { toast('Sin conexión con el servidor.'); applyBtn.disabled = false; });
     });
   }
 
